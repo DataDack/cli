@@ -1,0 +1,423 @@
+// Package cli is the datadack command.
+package cli
+
+import (
+	"bufio"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/spf13/cobra"
+	"golang.org/x/term"
+
+	"github.com/DataDack/ddack-cli/internal/api"
+	"github.com/DataDack/ddack-cli/internal/auth"
+	"github.com/DataDack/ddack-cli/internal/brand"
+	"github.com/DataDack/ddack-cli/internal/catalog"
+	"github.com/DataDack/ddack-cli/internal/output"
+)
+
+// App is one run of the command. Its fields are the outside world, so tests
+// can replace it.
+type App struct {
+	Version string
+	In      io.Reader
+	Out     io.Writer
+	Err     io.Writer
+	Getenv  func(string) string
+	// Interactive: a person can answer a prompt.
+	Interactive bool
+	// ReadHidden reads a line without echoing it.
+	ReadHidden func() (string, error)
+	// Sleep is used between retries and between --wait checks.
+	Sleep func(ctx context.Context, d time.Duration) error
+
+	flags struct {
+		profile, endpoint, account, output, query string
+		columns                                   []string
+		yes, debug                                bool
+	}
+	profileSet bool
+
+	reader  *bufio.Reader
+	secrets []string
+	stdin   string // which flag already used stdin
+
+	dir     string
+	cfg     *auth.Config
+	profile string
+	client  *api.Client
+	session *auth.Session
+	account string
+}
+
+// New is an App on the real terminal.
+func New(version string) *App {
+	fd := int(os.Stdin.Fd())
+	return &App{
+		Version: version, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Getenv: os.Getenv,
+		Interactive: term.IsTerminal(fd) && term.IsTerminal(int(os.Stderr.Fd())),
+		ReadHidden: func() (string, error) {
+			b, err := term.ReadPassword(fd)
+			return string(b), err
+		},
+	}
+}
+
+// Run executes the command line and returns the exit code.
+func (a *App) Run(ctx context.Context, args []string) int {
+	a.reader = bufio.NewReader(a.In)
+	root, err := a.root()
+	if err == nil {
+		root.SetArgs(args)
+		root.SetIn(a.reader)
+		root.SetOut(a.Out)
+		root.SetErr(a.Err)
+		err = root.ExecuteContext(ctx)
+	}
+	if err == nil {
+		return ExitOK
+	}
+	code := ExitUsage // cobra's own errors: an unknown command or flag
+	var x *Exit
+	if errors.As(err, &x) {
+		code = x.Code
+	}
+	a.say("%s: %s", brand.Binary, err.Error())
+	if ctx.Err() != nil {
+		return 130
+	}
+	return code
+}
+
+// say writes one message to stderr. Everything the person sees that is not
+// the result goes through here, so a secret can never slip into it.
+func (a *App) say(format string, args ...any) {
+	msg := fmt.Sprintf(format, args...)
+	for _, s := range a.secrets {
+		msg = strings.ReplaceAll(msg, s, "[hidden]")
+	}
+	lines := strings.Split(msg, "\n")
+	for i := range lines {
+		lines[i] = output.Clean(lines[i])
+	}
+	_, _ = fmt.Fprintln(a.Err, strings.Join(lines, "\n"))
+}
+
+func (a *App) hide(s string) {
+	if len(s) >= 4 {
+		a.secrets = append(a.secrets, s)
+	}
+}
+
+func (a *App) root() (*cobra.Command, error) {
+	root := &cobra.Command{
+		Use:   brand.Binary,
+		Short: "Manage DataDack Cloud from the command line",
+		Long: named(`Manage DataDack Cloud from the command line.
+
+Sign in once with an access key from the console (IAM > Security credentials):
+
+  {cmd} login --key
+
+then run a command from one of the groups below:
+
+  {cmd} compute list-vms
+  {cmd} networking create-vpc --name web --region ap-south-3 --cidr 10.0.0.0/16`),
+		Version:       a.Version,
+		SilenceErrors: true,
+		SilenceUsage:  true,
+		Args:          cobra.ArbitraryArgs,
+		RunE:          a.onlyHelp,
+	}
+	root.SetVersionTemplate(fmt.Sprintf("%s %s (catalogue %.12s)\n", brand.Binary, a.Version, catalog.Source()))
+	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
+		return usage(fmt.Errorf("%w\nRun '%s --help' for its flags", err, c.CommandPath()))
+	})
+	f := root.PersistentFlags()
+	f.StringVar(&a.flags.profile, "profile", "", "settings to use (env DATADACK_PROFILE)")
+	f.StringVar(&a.flags.endpoint, "endpoint", "", "API address (env DATADACK_ENDPOINT)")
+	f.StringVar(&a.flags.account, "account-id", "", "account to act in (env DATADACK_ACCOUNT_ID)")
+	f.StringVarP(&a.flags.output, "output", "o", "", "table or json (default table)")
+	f.StringVar(&a.flags.query, "query", "", `part of the result to print, such as "id" or "[0].name"`)
+	f.StringSliceVar(&a.flags.columns, "columns", nil, "table columns to show, by field name")
+	f.BoolVarP(&a.flags.yes, "yes", "y", false, "do not ask for confirmation")
+	f.BoolVar(&a.flags.debug, "debug", false, "print each request's method, path, status and time")
+	_ = root.RegisterFlagCompletionFunc("output", cobra.FixedCompletions([]string{"table", "json"}, cobra.ShellCompDirectiveNoFileComp))
+	root.PersistentPreRunE = func(c *cobra.Command, _ []string) error {
+		a.profileSet = c.Flags().Changed("profile")
+		return a.settings()
+	}
+
+	root.AddGroup(&cobra.Group{ID: "services", Title: "Services:"}, &cobra.Group{ID: "setup", Title: "Setup:"})
+	root.AddCommand(a.configureCmd(), a.loginCmd(), a.logoutCmd(), a.whoamiCmd())
+	groups, err := catalog.Enabled()
+	if err != nil {
+		return nil, err
+	}
+	for i := range groups {
+		root.AddCommand(a.groupCmd(&groups[i]))
+	}
+	return root, nil
+}
+
+func (a *App) onlyHelp(c *cobra.Command, args []string) error {
+	if len(args) == 0 {
+		return c.Help()
+	}
+	msg := fmt.Sprintf("unknown command %q for %q", args[0], c.CommandPath())
+	if s := c.SuggestionsFor(args[0]); len(s) > 0 {
+		msg += "\nDid you mean: " + strings.Join(s, ", ") + "?"
+	}
+	return usage(errors.New(msg + "\nRun '" + c.CommandPath() + " --help' for the list"))
+}
+
+// named puts the command's name into help text.
+func named(s string) string { return strings.ReplaceAll(s, "{cmd}", brand.Binary) }
+
+func first(vals ...string) string {
+	for _, v := range vals {
+		if v != "" {
+			return v
+		}
+	}
+	return ""
+}
+
+// settings reads the config and resolves the profile and output format.
+func (a *App) settings() error {
+	var err error
+	if a.dir = a.Getenv("DATADACK_CONFIG_DIR"); a.dir == "" {
+		if a.dir, err = auth.Dir(); err != nil {
+			return fail(ExitError, err)
+		}
+	}
+	if a.cfg, err = auth.LoadConfig(a.dir); err != nil {
+		return fail(ExitError, err)
+	}
+	a.profile = first(a.flags.profile, a.Getenv("DATADACK_PROFILE"), auth.DefaultProfile)
+	if err := auth.CheckProfileName(a.profile); err != nil {
+		return usage(err)
+	}
+	a.flags.output = first(a.flags.output, a.current().Output, "table")
+	if a.flags.output != "table" && a.flags.output != "json" {
+		return usage(fmt.Errorf("--output is table or json, not %q", a.flags.output))
+	}
+	return nil
+}
+
+// current is the profile in use; a new one is empty and not yet saved.
+func (a *App) current() *auth.Profile {
+	if p := a.cfg.Profiles[a.profile]; p != nil {
+		return p
+	}
+	return &auth.Profile{}
+}
+
+func (a *App) endpoint() (string, error) {
+	e, err := auth.CheckEndpoint(first(a.flags.endpoint, a.Getenv("DATADACK_ENDPOINT"), a.current().Endpoint, auth.DefaultEndpoint))
+	return e, usage(err)
+}
+
+func (a *App) newClient(endpoint string) *api.Client {
+	c := api.New(endpoint, "datadack-cli/"+a.Version)
+	if a.Sleep != nil {
+		c.Sleep = a.Sleep
+	}
+	c.Note = func(s string) { a.say("%s", s) }
+	if a.flags.debug {
+		c.Debug = func(s string) { a.say("debug: %s", s) }
+	}
+	return c
+}
+
+// connect prepares a signed-in client.
+func (a *App) connect() error {
+	if a.client != nil {
+		return nil
+	}
+	endpoint, err := a.endpoint()
+	if err != nil {
+		return err
+	}
+	var cred auth.Credential
+	var cache auth.Store
+	// A key in the environment wins, unless --profile asks for a saved one.
+	if key := a.Getenv("DATADACK_ACCESS_KEY"); key != "" && !a.profileSet {
+		if cred, err = auth.NewAccessKey(key); err != nil {
+			return fail(ExitAuth, fmt.Errorf("DATADACK_ACCESS_KEY: %w", err))
+		}
+	} else {
+		cred, cache, err = auth.LoadCredential(a.dir, a.profile, a.cfg.Profiles[a.profile], endpoint)
+		if errors.Is(err, auth.ErrNoSecret) {
+			return fail(ExitAuth, fmt.Errorf("profile %q is not signed in; run: %s login --key", a.profile, brand.Binary))
+		}
+		if err != nil {
+			return fail(ExitAuth, err)
+		}
+	}
+	a.use(endpoint, cred, cache)
+	return nil
+}
+
+func (a *App) use(endpoint string, cred auth.Credential, cache auth.Store) {
+	a.hide(cred.Marshal())
+	c := a.newClient(endpoint)
+	a.session = &auth.Session{Credential: cred, Endpoint: endpoint, Post: c.Post, Cache: cache, OnToken: a.hide}
+	c.Token = func(ctx context.Context, fresh bool) (string, error) {
+		t, err := a.session.Token(ctx, fresh)
+		if err != nil {
+			return "", signInError(err)
+		}
+		return t.Value, nil
+	}
+	a.client = c
+}
+
+func signInError(err error) error {
+	var ae *api.Error
+	if errors.As(err, &ae) && ae.Status >= 400 && ae.Status < 500 && ae.Status != 429 {
+		return fail(ExitAuth, fmt.Errorf("sign-in refused: %w\nThe key may be inactive, expired or deleted. A signing key also needs this computer's clock to be right", err))
+	}
+	return classify(err)
+}
+
+type accountRow struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+func (a *App) myAccounts(ctx context.Context) ([]accountRow, error) {
+	resp, err := a.client.Do(ctx, api.Request{Method: "GET", Path: "/api/v1/org/accounts/me"})
+	if err != nil {
+		return nil, classify(err)
+	}
+	var env struct {
+		Data json.RawMessage `json:"data"`
+	}
+	var rows []accountRow
+	if err := json.Unmarshal(resp.Raw, &env); err != nil {
+		return nil, fail(ExitError, errors.New("could not read your accounts"))
+	}
+	if json.Unmarshal(env.Data, &rows) != nil {
+		var page struct {
+			Items []accountRow `json:"items"`
+		}
+		if err := json.Unmarshal(env.Data, &page); err != nil {
+			return nil, fail(ExitError, errors.New("could not read your accounts"))
+		}
+		rows = page.Items
+	}
+	return rows, nil
+}
+
+// resolveAccount picks the account a command acts in.
+func (a *App) resolveAccount(ctx context.Context) (string, error) {
+	if a.account != "" {
+		return a.account, nil
+	}
+	set := first(a.flags.account, a.Getenv("DATADACK_ACCOUNT_ID"))
+	if set == "" && (a.Getenv("DATADACK_ACCESS_KEY") == "" || a.profileSet) {
+		// The profile's account goes with the profile's key, not with a key
+		// from the environment.
+		set = a.current().AccountID
+	}
+	if set == "" {
+		t, err := a.session.Token(ctx, false)
+		if err != nil {
+			return "", signInError(err)
+		}
+		set = t.BoundAccount()
+	}
+	if set == "" {
+		rows, err := a.myAccounts(ctx)
+		if err != nil {
+			return "", err
+		}
+		switch len(rows) {
+		case 0:
+			return "", fail(ExitForbidden, errors.New("you are not a member of any DataDack account"))
+		case 1:
+			set = rows[0].ID
+		default:
+			msg := "you belong to several accounts; pass --account-id, or save one with: " + brand.Binary + " configure --account-id ID"
+			for _, r := range rows {
+				msg += "\n  " + r.ID + "  " + r.Name
+			}
+			return "", usage(errors.New(msg))
+		}
+	}
+	a.account = set
+	return set, nil
+}
+
+// print writes a result to stdout.
+func (a *App) print(v any, money func(string) catalog.Unit) error {
+	if a.flags.query != "" {
+		var err error
+		if v, err = output.Query(v, a.flags.query); err != nil {
+			return usage(err)
+		}
+	}
+	if a.flags.output == "table" {
+		rows, ok := v.([]any)
+		if m, isMap := v.(map[string]any); isMap && !ok {
+			rows, ok = output.Items(m)
+		}
+		if ok && len(rows) == 0 {
+			a.say("Nothing found.")
+		}
+	}
+	return fail(ExitError, output.Render(a.Out, v, output.Options{Format: a.flags.output, Columns: a.flags.columns, Money: money}))
+}
+
+func (a *App) ask(prompt string) (string, error) {
+	_, _ = fmt.Fprint(a.Err, output.Clean(prompt)+" ")
+	line, err := a.reader.ReadString('\n')
+	if err != nil && line == "" {
+		return "", fail(ExitConfirm, errors.New("no answer"))
+	}
+	return strings.TrimSpace(line), nil
+}
+
+// readSecret reads one secret: a hidden prompt for a person, else stdin.
+func (a *App) readSecret(what, flag string) (string, error) {
+	var s string
+	if a.Interactive {
+		_, _ = fmt.Fprint(a.Err, what+": ")
+		line, err := a.ReadHidden()
+		_, _ = fmt.Fprintln(a.Err)
+		if err != nil {
+			return "", fail(ExitError, errors.New("could not read the "+what))
+		}
+		s = line
+	} else {
+		if err := a.takeStdin(flag); err != nil {
+			return "", err
+		}
+		raw, err := io.ReadAll(io.LimitReader(a.reader, 1<<20))
+		if err != nil {
+			return "", fail(ExitError, errors.New("could not read the "+what+" from stdin"))
+		}
+		s = string(raw)
+	}
+	s = strings.TrimRight(s, "\r\n")
+	if s == "" {
+		return "", usage(errors.New("no " + what + " given"))
+	}
+	a.hide(s)
+	return s, nil
+}
+
+func (a *App) takeStdin(flag string) error {
+	if a.stdin != "" {
+		return usage(fmt.Errorf("%s and %s both read stdin; use one of them", a.stdin, flag))
+	}
+	a.stdin = flag
+	return nil
+}

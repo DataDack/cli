@@ -1,0 +1,266 @@
+package cli
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"runtime"
+
+	"github.com/spf13/cobra"
+
+	"github.com/DataDack/ddack-cli/internal/auth"
+	"github.com/DataDack/ddack-cli/internal/brand"
+)
+
+const storeHelp = "where to keep the key: keychain or file (default: the OS keychain when there is one)"
+
+func (a *App) saveProfile(p *auth.Profile) error {
+	a.cfg.Profiles[a.profile] = p
+	return fail(ExitError, a.cfg.Save(a.dir))
+}
+
+func (a *App) configureCmd() *cobra.Command {
+	var store string
+	c := &cobra.Command{
+		Use: "configure", GroupID: "setup", Args: cobra.NoArgs,
+		Short: "Save an endpoint, account, output format and key for a profile",
+		Long: `Save settings for a profile.
+
+With no flags it asks for each setting. With --endpoint, --account-id or
+--output it saves just those and asks nothing, which suits a script.`,
+		RunE: func(c *cobra.Command, _ []string) error {
+			p := *a.current()
+			set := false
+			if c.Flags().Changed("endpoint") {
+				e, err := auth.CheckEndpoint(a.flags.endpoint)
+				if err != nil {
+					return usage(err)
+				}
+				p.Endpoint, set = e, true
+			}
+			if c.Flags().Changed("account-id") {
+				p.AccountID, set = a.flags.account, true
+			}
+			if c.Flags().Changed("output") {
+				p.Output, set = a.flags.output, true
+			}
+			if set {
+				if err := a.saveProfile(&p); err != nil {
+					return err
+				}
+				a.say("Saved profile %s.", a.profile)
+				return nil
+			}
+			if !a.Interactive {
+				return usage(errors.New("nothing to save: pass --endpoint, --account-id or --output"))
+			}
+			ans, err := a.ask(fmt.Sprintf("API endpoint [%s]:", first(p.Endpoint, auth.DefaultEndpoint)))
+			if err != nil {
+				return err
+			}
+			if p.Endpoint, err = auth.CheckEndpoint(first(ans, p.Endpoint, auth.DefaultEndpoint)); err != nil {
+				return usage(err)
+			}
+			if ans, err = a.ask(fmt.Sprintf("Output, table or json [%s]:", first(p.Output, "table"))); err != nil {
+				return err
+			}
+			if p.Output = first(ans, p.Output, "table"); p.Output != "table" && p.Output != "json" {
+				return usage(errors.New("output is table or json"))
+			}
+			if ans, err = a.ask(fmt.Sprintf("Account id [%s]:", first(p.AccountID, "from the key"))); err != nil {
+				return err
+			}
+			p.AccountID = first(ans, p.AccountID)
+			if err := a.saveProfile(&p); err != nil {
+				return err
+			}
+			a.say("Saved profile %s.", a.profile)
+			if ans, err = a.ask("Sign in with an access key now? [y/N]"); err != nil || !yes(ans) {
+				return nil
+			}
+			key, err := a.readSecret("Access key", "")
+			if err != nil {
+				return err
+			}
+			cred, err := auth.NewAccessKey(key)
+			if err != nil {
+				return usage(err)
+			}
+			return a.signIn(c, cred, p.Endpoint, store)
+		},
+	}
+	c.Flags().StringVar(&store, "credential-store", "", storeHelp)
+	return c
+}
+
+func (a *App) loginCmd() *cobra.Command {
+	var key bool
+	var signingFile, store string
+	c := &cobra.Command{
+		Use: "login", GroupID: "setup", Args: cobra.NoArgs,
+		Short: "Sign in with an access key or a signing key",
+		Long: named(`Sign in and save the key for this profile.
+
+  {cmd} login --key                        asks for an sk_ access key
+  {cmd} login --key < key.txt              reads it from stdin
+  {cmd} login --signing-key-file key.pem   uses an Ed25519 signing key
+
+The key is never taken as a flag value, because that would leave it in your
+shell history. In CI, set DATADACK_ACCESS_KEY instead of signing in.`),
+		RunE: func(c *cobra.Command, _ []string) error {
+			if key == (signingFile != "") {
+				return usage(errors.New("choose one: --key for an access key, or --signing-key-file FILE. Browser sign-in is not available yet"))
+			}
+			endpoint, err := a.endpoint()
+			if err != nil {
+				return err
+			}
+			var cred auth.Credential
+			if key {
+				s, err := a.readSecret("Access key", "--key")
+				if err != nil {
+					return err
+				}
+				if cred, err = auth.NewAccessKey(s); err != nil {
+					return usage(err)
+				}
+			} else {
+				if err := privateKeyFile(signingFile); err != nil {
+					return usage(err)
+				}
+				raw, err := os.ReadFile(signingFile)
+				if err != nil {
+					return usage(err)
+				}
+				if cred, err = auth.NewSigningKey(raw); err != nil {
+					return usage(err)
+				}
+			}
+			return a.signIn(c, cred, endpoint, store)
+		},
+	}
+	c.Flags().BoolVar(&key, "key", false, "sign in with an sk_ access key, read from a prompt or stdin")
+	c.Flags().StringVar(&signingFile, "signing-key-file", "", "sign in with the Ed25519 private key in this file")
+	c.Flags().StringVar(&store, "credential-store", "", storeHelp)
+	return c
+}
+
+func privateKeyFile(p string) error {
+	st, err := os.Stat(p)
+	if err != nil {
+		return err
+	}
+	if runtime.GOOS != "windows" && st.Mode().Perm()&0o077 != 0 {
+		return fmt.Errorf("%s can be read by other users; run: chmod 600 %q", p, p)
+	}
+	return nil
+}
+
+// signIn proves the key works before anything is saved.
+func (a *App) signIn(c *cobra.Command, cred auth.Credential, endpoint, store string) error {
+	ctx := c.Context()
+	a.use(endpoint, cred, nil)
+	t, err := a.session.Token(ctx, false)
+	if err != nil {
+		return signInError(err)
+	}
+	p := *a.current()
+	p.Endpoint = endpoint
+	accounts := []accountRow(nil)
+	if bound := t.BoundAccount(); bound != "" {
+		if want := a.flags.account; want != "" && want != bound {
+			return usage(fmt.Errorf("this key belongs to account %s, not %s", bound, want))
+		}
+		p.AccountID = bound
+	} else if a.flags.account != "" {
+		p.AccountID = a.flags.account
+	} else {
+		if accounts, err = a.myAccounts(ctx); err != nil {
+			return err
+		}
+		known := false
+		for _, r := range accounts {
+			known = known || r.ID == p.AccountID
+		}
+		if !known {
+			p.AccountID = ""
+		}
+		if len(accounts) == 1 {
+			p.AccountID = accounts[0].ID
+		}
+	}
+	if err := auth.SaveCredential(store, a.dir, a.profile, &p, endpoint, cred); err != nil {
+		return fail(ExitError, err)
+	}
+	if err := a.saveProfile(&p); err != nil {
+		return err
+	}
+	where := "the OS keychain"
+	if p.CredentialStore == "file" {
+		where = "a private file under " + a.dir
+	}
+	a.say("Signed in as profile %s with key %s. The key is in %s.", a.profile, p.CredentialID, where)
+	if p.AccountID != "" {
+		a.say("Account: %s", p.AccountID)
+		return nil
+	}
+	a.say("You belong to several accounts. Pass --account-id, or save one with: %s configure --account-id ID", brand.Binary)
+	for _, r := range accounts {
+		a.say("  %s  %s", r.ID, r.Name)
+	}
+	return nil
+}
+
+func (a *App) logoutCmd() *cobra.Command {
+	return &cobra.Command{
+		Use: "logout", GroupID: "setup", Args: cobra.NoArgs,
+		Short: "Remove a profile's saved key from this computer",
+		Long:  "Remove a profile's saved key from this computer. The key itself stays valid: delete it in the console to revoke it.",
+		RunE: func(*cobra.Command, []string) error {
+			p := *a.current()
+			if p.CredentialStore == "" {
+				a.say("Profile %s is not signed in.", a.profile)
+				return nil
+			}
+			endpoint, err := auth.CheckEndpoint(first(p.Endpoint, auth.DefaultEndpoint))
+			if err != nil {
+				return usage(err)
+			}
+			if err := auth.RemoveCredential(a.dir, a.profile, &p, endpoint); err != nil {
+				return fail(ExitError, err)
+			}
+			if err := a.saveProfile(&p); err != nil {
+				return err
+			}
+			a.say("Signed out of profile %s. The key is still valid; delete it in the console to revoke it.", a.profile)
+			return nil
+		},
+	}
+}
+
+func (a *App) whoamiCmd() *cobra.Command {
+	return &cobra.Command{
+		Use: "whoami", GroupID: "setup", Args: cobra.NoArgs,
+		Short: "Show the key, account and endpoint in use",
+		RunE: func(c *cobra.Command, _ []string) error {
+			if err := a.connect(); err != nil {
+				return err
+			}
+			if _, err := a.session.Token(c.Context(), true); err != nil {
+				return signInError(err)
+			}
+			account, err := a.resolveAccount(c.Context())
+			if err != nil {
+				return err
+			}
+			profile := a.profile
+			if a.Getenv("DATADACK_ACCESS_KEY") != "" && !a.profileSet {
+				profile = "(DATADACK_ACCESS_KEY)"
+			}
+			return a.print(map[string]any{
+				"profile": profile, "endpoint": a.client.Endpoint, "account_id": account,
+				"key_kind": a.session.Credential.Kind(), "key_id": a.session.Credential.ID(),
+			}, nil)
+		},
+	}
+}
