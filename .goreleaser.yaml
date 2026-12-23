@@ -1,0 +1,33 @@
+# Nothing is published from here yet: `release.disable` stays true until a
+# release is decided. Try it locally with: make snapshot
+version: 2
+project_name: ddack-cli
+env:
+  # Same as internal/brand/brand.go; a test fails when they differ.
+  - BINARY=datadack
+before:
+  hooks:
+    - go mod verify
+    - go test ./...
+builds:
+  - id: cli
+    main: ./cmd/cli
+    binary: "{{ .Env.BINARY }}"
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Version }}"]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+archives:
+  - name_template: "{{ .Env.BINARY }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files: [README.md]
+checksum:
+  name_template: checksums.txt
+changelog:
+  disable: true
+release:
+  disable: true
