@@ -1,0 +1,1016 @@
+{
+ "section": "storage",
+ "title": "Disks and snapshots",
+ "description": "Block storage disks (create, attach, resize, clone), VM snapshots, archive and revert, and snapshot schedules.",
+ "tools": [
+  {
+   "name": "list-snapshot-schedules",
+   "description": "List the account's snapshot schedules: frequency (hourly every interval_hours, daily at time_of_day, weekly on days_of_week), time zone, retention (newest retention_count and/or retention_days), status (active or paused) and how many VMs use each. IAM: vm:snapshotschedules:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/snapshots/schedules",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-snapshot-schedule",
+   "description": "Create snapshot schedule. This costs money from the account's wallet: confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "days_of_week": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": {
+      "type": "string"
+     },
+     "frequency": {
+      "type": "string",
+      "enum": [
+       "hourly",
+       "daily",
+       "weekly"
+      ]
+     },
+     "interval_hours": {
+      "type": "integer",
+      "maximum": 24,
+      "minimum": 1
+     },
+     "name": {
+      "type": "string"
+     },
+     "retention_count": {
+      "type": "integer",
+      "maximum": 10,
+      "minimum": 0
+     },
+     "retention_days": {
+      "type": "integer",
+      "maximum": 3650,
+      "minimum": 0
+     },
+     "time_of_day": {
+      "type": "string"
+     },
+     "timezone": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "frequency",
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/snapshots/schedules",
+    "body": {
+     "days_of_week": "{days_of_week}",
+     "description": "{description}",
+     "frequency": "{frequency}",
+     "interval_hours": "{interval_hours}",
+     "name": "{name}",
+     "retention_count": "{retention_count}",
+     "retention_days": "{retention_days}",
+     "time_of_day": "{time_of_day}",
+     "timezone": "{timezone}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-snapshot-schedule",
+   "description": "Get one snapshot schedule by id (from list-snapshot-schedules) with its frequency, time of day, days, time zone, retention, status and the number of VMs using it. IAM: vm:snapshotschedules:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/snapshots/schedules/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-snapshot-schedule",
+   "description": "Update snapshot schedule. Changes the clock, retention or status (active | paused). Attached instances move to the new clock from now. IAM: vm:snapshotschedules:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "days_of_week": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": {
+      "type": "string"
+     },
+     "frequency": {
+      "type": "string",
+      "enum": [
+       "hourly",
+       "daily",
+       "weekly"
+      ]
+     },
+     "interval_hours": {
+      "type": "integer",
+      "maximum": 24,
+      "minimum": 1
+     },
+     "name": {
+      "type": "string"
+     },
+     "retention_count": {
+      "type": "integer",
+      "maximum": 10,
+      "minimum": 0
+     },
+     "retention_days": {
+      "type": "integer",
+      "maximum": 3650,
+      "minimum": 0
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "active",
+       "paused"
+      ]
+     },
+     "time_of_day": {
+      "type": "string"
+     },
+     "timezone": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/snapshots/schedules/{id}",
+    "body": {
+     "days_of_week": "{days_of_week}",
+     "description": "{description}",
+     "frequency": "{frequency}",
+     "interval_hours": "{interval_hours}",
+     "name": "{name}",
+     "retention_count": "{retention_count}",
+     "retention_days": "{retention_days}",
+     "status": "{status}",
+     "time_of_day": "{time_of_day}",
+     "timezone": "{timezone}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-snapshot-schedule",
+   "description": "Delete snapshot schedule. Only a schedule no instance uses. The snapshots it took are kept. Confirm with the person first. IAM: vm:snapshotschedules:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/snapshots/schedules/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-snapshot-schedule-vms",
+   "description": "List the VMs attached to a snapshot schedule (id from list-snapshot-schedules). Attach or detach with attach-snapshot-schedule / detach-vm-snapshot-schedule. IAM: vm:snapshotschedules:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/snapshots/schedules/{id}/instances",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "attach-snapshot-schedule",
+   "description": "Attach a snapshot schedule to an instance. An instance has at most one schedule. IAM: vm:snapshotschedules:attach.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "instance_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "instance_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/snapshots/schedules/{id}/instances",
+    "body": {
+     "instance_id": "{instance_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-vm-snapshot-schedule",
+   "description": "An instance's snapshot schedule. data is null when the instance has none. IAM: vm:instances:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "instance_id": {
+      "type": "string",
+      "description": "instanceId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "instance_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/snapshots/instances/{instance_id}/schedule",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "detach-vm-snapshot-schedule",
+   "description": "Detach the snapshot schedule from an instance. Confirm with the person first. IAM: vm:instances:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "instance_id": {
+      "type": "string",
+      "description": "instanceId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "instance_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/snapshots/instances/{instance_id}/schedule",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-snapshots",
+   "description": "List the account's snapshots, paged, filtered by instance_id, disk_id, schedule_id, kind or status, with size, status (creating, available, reverting, ...), archive state and billing. IAM: vm:snapshots:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "instance_id": {
+      "type": "string",
+      "description": "Only snapshots of this instance"
+     },
+     "disk_id": {
+      "type": "string",
+      "description": "Only snapshots covering this disk"
+     },
+     "schedule_id": {
+      "type": "string",
+      "description": "Only snapshots taken by this schedule"
+     },
+     "kind": {
+      "type": "string",
+      "description": "manual | scheduled"
+     },
+     "status": {
+      "type": "string",
+      "description": "creating | available | reverting | deleting | error"
+     },
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/snapshots",
+    "query": {
+     "instance_id": "{instance_id}",
+     "disk_id": "{disk_id}",
+     "schedule_id": "{schedule_id}",
+     "kind": "{kind}",
+     "status": "{status}",
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-snapshot",
+   "description": "Create snapshot. Snapshots every disk of a running or stopped instance. Returns 202 with the snapshot in \"creating\"; poll it until \"available\". Billed hourly on the size of the disks covered. This costs money from the account's wallet: confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "description": {
+      "type": "string"
+     },
+     "instance_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "instance_id",
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/snapshots",
+    "body": {
+     "description": "{description}",
+     "instance_id": "{instance_id}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-snapshot",
+   "description": "Get one snapshot by id (from list-snapshots): source VM or disk, size, status, schedule and archive location. Poll it after create-snapshot or revert-vm-to-snapshot. IAM: vm:snapshots:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/snapshots/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-snapshot",
+   "description": "Rename a snapshot or change its description. IAM: vm:snapshots:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/snapshots/{id}",
+    "body": {
+     "description": "{description}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-snapshot",
+   "description": "Delete snapshot. Returns 202 with the snapshot in \"deleting\"; it disappears from the listing once removed from the host. Confirm with the person first. IAM: vm:snapshots:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/snapshots/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "revert-vm-to-snapshot",
+   "description": "Revert instance to snapshot. Puts every disk of the STOPPED instance back to the snapshot. The instance keeps its current machine type and network. Refused if disks were attached, detached or replaced since the snapshot. Newer snapshots are kept. Confirm with the person first. IAM: vm:snapshots:revert.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/snapshots/{id}/revert",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "archive-snapshot",
+   "description": "Copy a snapshot to object storage. IAM: vm:snapshots:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/snapshots/{id}/archive",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-disks",
+   "description": "List the account's block storage disks, paged, optionally for one VM (instance_id), with size, type, storage class, attachment, boot flag and billing. IAM: vm:disks:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "Only disks attached to this instance"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/diskstorage",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}",
+     "instance_id": "{instance_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-disk",
+   "description": "Create disk. This costs money from the account's wallet: confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "billing_cycle": {
+      "description": "BillingCycle selects how the disk is billed against the credit wallet: hourly — pay-as-you-go; usage is metered and debited each hour (default) monthly — the full month is charged upfront at create and re-charged monthly",
+      "type": "string",
+      "enum": [
+       "hourly",
+       "monthly"
+      ]
+     },
+     "delete_on_termination": {
+      "type": "boolean"
+     },
+     "description": {
+      "type": "string"
+     },
+     "disk_type": {
+      "type": "string",
+      "enum": [
+       "ssd",
+       "hdd",
+       "nvme"
+      ]
+     },
+     "kms_key_id": {
+      "type": "string"
+     },
+     "multi_attach": {
+      "type": "boolean"
+     },
+     "name": {
+      "type": "string"
+     },
+     "region": {
+      "type": "string"
+     },
+     "size_gb": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "volume_class": {
+      "description": "VolumeClass names a storage SKU in the platform catalog (for example dd.storage.ssd). It is resolved against that catalog at create: the class must exist, be active, be offered in the requested zone, agree with disk_type when both are sent, and accept the requested size. Left empty the disk is price…",
+      "type": "string"
+     },
+     "zone": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "region",
+     "size_gb"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/diskstorage",
+    "body": {
+     "billing_cycle": "{billing_cycle}",
+     "delete_on_termination": "{delete_on_termination}",
+     "description": "{description}",
+     "disk_type": "{disk_type}",
+     "kms_key_id": "{kms_key_id}",
+     "multi_attach": "{multi_attach}",
+     "name": "{name}",
+     "region": "{region}",
+     "size_gb": "{size_gb}",
+     "volume_class": "{volume_class}",
+     "zone": "{zone}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-disk",
+   "description": "Get one disk by id (from list-disks): size, type, class, attached VM and device, delete_on_termination, status and billing. IAM: vm:disks:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/diskstorage/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-disk",
+   "description": "Rename a disk or change its description, multi_attach or delete_on_termination. Size cannot change here - use resize-disk. IAM: vm:disks:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "delete_on_termination": {
+      "type": "boolean"
+     },
+     "description": {
+      "type": "string"
+     },
+     "multi_attach": {
+      "type": "boolean"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/diskstorage/{id}",
+    "body": {
+     "delete_on_termination": "{delete_on_termination}",
+     "description": "{description}",
+     "multi_attach": "{multi_attach}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "clone-disk",
+   "description": "Clone a disk. Copies a disk into a new detached disk on the same host, holding the same data. The source must be attached to a stopped instance (the boot disk qualifies). The clone is billed as a new disk. This costs money from the account's wallet: confirm with the person first. IAM: vm:disks:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "billing_cycle": {
+      "type": "string",
+      "enum": [
+       "hourly",
+       "monthly"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/diskstorage/{id}/clone",
+    "body": {
+     "billing_cycle": "{billing_cycle}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "resize-disk",
+   "description": "Resize (grow) a disk. Grows a disk. A disk attached to an instance — the boot disk always is — is resized only while that instance is stopped. Billing moves to the new size now. This costs money from the account's wallet: confirm with the person first. IAM: vm:disks:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "size_gb": {
+      "type": "integer",
+      "maximum": 65536,
+      "minimum": 1
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "size_gb"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/diskstorage/{id}/resize",
+    "body": {
+     "size_gb": "{size_gb}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-disk",
+   "description": "Delete a detached disk and its data permanently; billing ends. Refused while attached and for a VM's boot disk. Confirm with the person first. IAM: vm:disks:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "force": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/diskstorage/{id}",
+    "query": {
+     "force": "{force}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "attach-disk",
+   "description": "Attach a detached disk to a VM (instance_id from list-vms) running on the same host as the disk's data, optionally at device_name (/dev/...). Applied asynchronously. IAM: vm:disks:attach.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "device_name": {
+      "type": "string"
+     },
+     "instance_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "instance_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/diskstorage/{id}/attach",
+    "body": {
+     "device_name": "{device_name}",
+     "instance_id": "{instance_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "detach-disk",
+   "description": "Detach a data disk from its VM; the guest loses the device (unmount it first to avoid data loss). The disk and its billing are kept for re-attaching. A VM's boot disk cannot be detached. Confirm with the person first. IAM: vm:disks:detach.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/diskstorage/{id}/detach",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  }
+ ]
+}

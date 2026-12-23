@@ -1,0 +1,1974 @@
+{
+ "section": "iam",
+ "title": "IAM",
+ "description": "Users, groups, roles, policies, permissions, role and policy assignment, access keys and credentials, and invitations.",
+ "tools": [
+  {
+   "name": "update-my-profile",
+   "description": "Update the current user's own profile (name).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "date_of_birth": {
+      "description": "DateOfBirth is YYYY-MM-DD; \"\" clears it, nil leaves it unchanged. Refused (with Name) once the user is fully verified.",
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "secondary_email": {
+      "description": "SecondaryEmail is a contact-only address; send \"\" to clear it. It may be shared with other users but may not be any other user's login address.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/auth/users/me",
+    "body": {
+     "date_of_birth": "{date_of_birth}",
+     "name": "{name}",
+     "secondary_email": "{secondary_email}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "list-users",
+   "description": "List the users who are members of the active account, with their profile and member details. The id is what get-user, list-user-roles, get-effective-permissions and the other per-user IAM tools take. IAM: iam:users:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/users",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-user",
+   "description": "Get one user of the active account by id with their profile, verification and KYC state. Get the id from list-users. IAM: iam:users:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/users/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-roles",
+   "description": "List the IAM roles visible in the active account - platform-managed roles and the account's own - paged. A role bundles policies; assign one with assign-role. IAM: iam:roles:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/roles",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-role",
+   "description": "Get one IAM role by id with its name and description. Get the id from list-roles; list-role-members shows who holds it. IAM: iam:roles:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/roles/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-role",
+   "description": "Create a custom IAM role in the active account (name 2-50 characters, optional description up to 255). It grants nothing until policies are attached with attach-policy (principal_type role) and users are given it with assign-role. IAM: iam:roles:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/auth/roles",
+    "body": {
+     "description": "{description}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-role",
+   "description": "Rename a custom IAM role or change its description; only the fields given change. Platform-managed roles cannot be edited. Get the id from list-roles. IAM: iam:roles:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/auth/roles/{id}",
+    "body": {
+     "description": "{description}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-role",
+   "description": "Delete role (admin). Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/roles/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-policies",
+   "description": "List the IAM policies visible in the active account - platform-managed and the account's own - paged. Each policy's document is a JSON list of statements (Effect, Action, Resource, Condition). IAM: iam:policies:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/policies",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-policy",
+   "description": "Get one IAM policy by id with its current document (a JSON list of Effect/Action/Resource/Condition statements). Get the id from list-policies; list-policy-principals shows where it is attached. IAM: iam:policies:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/policies/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-policy",
+   "description": "Create a custom IAM policy in the active account. document is the policy JSON - a list of statements with Effect (Allow/Deny), Action (e.g. compute:instances:*), Resource (URN patterns) and optional Condition. It applies to nobody until attached with attach-policy. IAM: iam:policies:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "description": {
+      "type": "string"
+     },
+     "document": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "document",
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/auth/policies",
+    "body": {
+     "description": "{description}",
+     "document": "{document}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-policy",
+   "description": "Change a custom policy's name, description or document; only the fields given change, and a new document takes effect for every principal it is attached to. Platform-managed policies cannot be edited. Get the id from list-policies. IAM: iam:policies:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "description": {
+      "type": "string"
+     },
+     "document": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/auth/policies/{id}",
+    "body": {
+     "description": "{description}",
+     "document": "{document}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-policy",
+   "description": "Delete policy (admin). Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/policies/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-permissions",
+   "description": "List the platform's permission catalogue - every IAM action (service:resource:verb) a policy can grant, paged (limit may go above 100 to fetch the whole catalogue). Use it to write a policy document.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/permissions",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-permission",
+   "description": "Get one permission from the catalogue by its action name (service:resource:verb), with its description. Names come from list-permissions.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/permissions/{name}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-access-keys",
+   "description": "List the signed-in user's own API access keys in the active account: id, name, prefix, active flag, expiry and last use - never the secret, which is shown only once at creation. Paged. IAM: iam:keys:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/keys",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-access-key",
+   "description": "Activate or deactivate one of your access keys. IAM: iam:keys:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "is_active": {
+      "type": "boolean"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/api/v1/auth/keys/{id}",
+    "body": {
+     "is_active": "{is_active}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-access-key",
+   "description": "Permanently delete one of the signed-in user's own API access keys in the active account; anything using it stops authenticating at once and it cannot be restored. Get the id from list-access-keys. Confirm with the person first. IAM: iam:keys:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/keys/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-account-access-keys",
+   "description": "List every access key in the account.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/keys/account",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-user-access-keys",
+   "description": "List another account member's API access keys (name, prefix, active flag, expiry, last use; never the secret). For account owners and admins. Get user_id from list-users. IAM: iam:keys:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "userId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/keys/users/{user_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-user-credentials",
+   "description": "List a user's signing keys (Ed25519 credentials).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "userId (path)"
+     },
+     "status": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/keys/users/{user_id}/credentials",
+    "query": {
+     "status": "{status}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "revoke-user-credential",
+   "description": "Revoke a user's signing key. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "userId (path)"
+     },
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id",
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/keys/users/{user_id}/credentials/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "delete-user-credential",
+   "description": "Permanently delete a revoked Ed25519 signing key (asymmetric credential) belonging to an account member; revoke it first with revoke-user-credential. Cannot be undone. Get user_id from list-users and the id from list-user-credentials. Confirm with the person first. IAM: iam:keys:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "userId (path)"
+     },
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id",
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/keys/users/{user_id}/credentials/{id}/permanent",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "update-user-access-key",
+   "description": "Activate or deactivate a user's access key.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "userId (path)"
+     },
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "is_active": {
+      "type": "boolean"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id",
+     "id"
+    ]
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/api/v1/auth/keys/users/{user_id}/{id}",
+    "body": {
+     "is_active": "{is_active}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-user-access-key",
+   "description": "Delete a user's access key. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "userId (path)"
+     },
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id",
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/keys/users/{user_id}/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-credentials",
+   "description": "List the signed-in user's asymmetric API credentials (Ed25519 signing keys) in the active account: name, fingerprint, scopes, expiry and status. status filters them and defaults to active. Paged. IAM: iam:keys:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/keys/credentials",
+    "query": {
+     "status": "{status}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "revoke-credential",
+   "description": "Revoke one of the signed-in user's Ed25519 signing keys: it stops minting tokens immediately, and tokens it already issued expire within 15 minutes. The revoked key stays listed until delete-credential removes it. Get the id from list-credentials. Confirm with the person first. IAM: iam:keys:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/keys/credentials/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "delete-credential",
+   "description": "Permanently delete one of the signed-in user's signing keys after it has been revoked with revoke-credential. Cannot be undone. Get the id from list-credentials. Confirm with the person first. IAM: iam:keys:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/keys/credentials/{id}/permanent",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "invite-user",
+   "description": "Invite someone by email to join the active account, optionally with a member_role (owner, admin, member, billing, viewer), an IAM role, groups, policies, a message and an expiry (1-720 hours). An invitation email is sent; the response carries the invitation, whether the email went out and the accept_url, which is a one-time sign-up link - do not share it in a transcript. IAM: iam:invitations:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "body": {
+      "properties": {
+       "account_id": {
+        "type": "string"
+       },
+       "email": {
+        "type": "string"
+       },
+       "expires_in_hours": {
+        "type": "integer"
+       },
+       "group_ids": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "member_role": {
+        "enum": [
+         "owner",
+         "admin",
+         "member",
+         "billing",
+         "viewer"
+        ],
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       },
+       "policy_ids": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "role_id": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "email"
+      ],
+      "type": "object",
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "body"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/auth/invitations",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true,
+   "sensitive": true
+  },
+  {
+   "name": "list-invitations",
+   "description": "List the active account's invitations, newest first, with email, member role, status and expiry; status filters them. Paged. IAM: iam:invitations:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/invitations",
+    "query": {
+     "status": "{status}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "resend-invitation",
+   "description": "Send an invitation email again. The response carries the new accept_url, a one-time sign-up link. Get the id from list-invitations. IAM: iam:invitations:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/auth/invitations/{id}/resend",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true,
+   "sensitive": true
+  },
+  {
+   "name": "revoke-invitation",
+   "description": "Cancel a pending invitation so its link stops working. Get the id from list-invitations. Confirm with the person first. IAM: iam:invitations:revoke.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/invitations/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "assign-role",
+   "description": "Give a user an IAM role in the active account; the role's policies apply to them at once. Get user_id from list-users and role_id from list-roles; revoke-role takes it away. IAM: iam:users:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "role_id": {
+      "type": "string"
+     },
+     "user_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "role_id",
+     "user_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/auth/iam/roles/assign",
+    "body": {
+     "role_id": "{role_id}",
+     "user_id": "{user_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "revoke-role",
+   "description": "Revoke role from user (admin). Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "userId (path)"
+     },
+     "role_id": {
+      "type": "string",
+      "description": "roleId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id",
+     "role_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/iam/users/{user_id}/roles/{role_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-user-roles",
+   "description": "List the IAM roles a user holds in the active account. Get user_id from list-users. IAM: iam:users:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "userId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/iam/users/{user_id}/roles",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-effective-policies",
+   "description": "List effective policies for a user in the active account.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "userId (path)"
+     },
+     "page": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/iam/users/{user_id}/effective-policies",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-user-iam-summary",
+   "description": "A user's IAM summary in the active account: account role, whether they are the owner, active and TOTP flags, last sign-in, and counts of their groups, IAM roles and effective policies. Get user_id from list-users; for the compiled statements use get-effective-permissions. IAM: iam:users:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "userId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/iam/users/{user_id}/summary",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-group",
+   "description": "Create an IAM group in the active account (name 2-100 characters, optional description and path). Add users with add-group-member and give the group policies with attach-policy (principal_type group). IAM: iam:groups:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "body": {
+      "properties": {
+       "account_id": {
+        "description": "AccountID is accepted for API symmetry but ignored by the service, which always takes the account from the active X-Account-Id header. It is a UUID string, so the old `numeric` validator would reject every valid value.",
+        "type": "string"
+       },
+       "description": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "path": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "name"
+      ],
+      "type": "object",
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "body"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/auth/iam/groups",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-groups",
+   "description": "List the IAM groups in the active account with name, description and path. The id is what get-group, list-group-members and add-group-member take. IAM: iam:groups:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/iam/groups",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-group",
+   "description": "Get one IAM group by id. Get the id from list-groups. IAM: iam:groups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "group_id": {
+      "type": "string",
+      "description": "groupId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "group_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/iam/groups/{group_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-group",
+   "description": "Rename an IAM group or change its description; only the fields given change. Get group_id from list-groups. IAM: iam:groups:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "group_id": {
+      "type": "string",
+      "description": "groupId (path)"
+     },
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "group_id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/auth/iam/groups/{group_id}",
+    "body": {
+     "description": "{description}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-group",
+   "description": "Delete IAM group (admin). Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "group_id": {
+      "type": "string",
+      "description": "groupId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "group_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/iam/groups/{group_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "add-group-member",
+   "description": "Add a member to a group (admin).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "group_id": {
+      "type": "string",
+      "description": "groupId (path)"
+     },
+     "user_id": {
+      "description": "User IDs are UUIDs (v7), not numeric — the service parses this with uuid.Parse and stores it as IAMGroupMember.UserID (a uuid.UUID).",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "group_id",
+     "user_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/auth/iam/groups/{group_id}/members",
+    "body": {
+     "user_id": "{user_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "remove-group-member",
+   "description": "Remove a member from a group (admin). Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "group_id": {
+      "type": "string",
+      "description": "groupId (path)"
+     },
+     "user_id": {
+      "type": "string",
+      "description": "userId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "group_id",
+     "user_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/iam/groups/{group_id}/members/{user_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-group-members",
+   "description": "List the users in one IAM group. Get group_id from list-groups. IAM: iam:groups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "group_id": {
+      "type": "string",
+      "description": "groupId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "group_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/iam/groups/{group_id}/members",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-group-memberships",
+   "description": "List every group membership in the account (admin).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/iam/group-memberships",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-user-groups",
+   "description": "List the groups a user belongs to (admin).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "userId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/iam/users/{user_id}/groups",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-role-members",
+   "description": "List the users assigned a role (admin).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "role_id": {
+      "type": "string",
+      "description": "roleId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "role_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/iam/roles/{role_id}/members",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-policy-principals",
+   "description": "List the principals a policy is attached to (admin).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "policy_id": {
+      "type": "string",
+      "description": "policyId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "policy_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/iam/policies/{policy_id}/principals",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "attach-policy",
+   "description": "Attach an IAM policy to a user, role or group in the active account (principal_type user, role or group); its statements apply at once. Get policy_id from list-policies and principal_id from list-users, list-roles or list-groups; detach-policy removes it. IAM: iam:policies:attach.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "body": {
+      "type": "object",
+      "required": [
+       "policy_id",
+       "principal_id",
+       "principal_type"
+      ],
+      "properties": {
+       "account_id": {
+        "type": "string"
+       },
+       "policy_id": {
+        "type": "string"
+       },
+       "principal_id": {
+        "type": "string"
+       },
+       "principal_type": {
+        "type": "string",
+        "enum": [
+         "user",
+         "role",
+         "group"
+        ]
+       }
+      },
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "body"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/auth/iam/policies/attach",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "detach-policy",
+   "description": "Detach policy from a principal (admin). Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "principal_type": {
+      "type": "string",
+      "description": "principalType (path)"
+     },
+     "principal_id": {
+      "type": "string",
+      "description": "principalId (path)"
+     },
+     "policy_id": {
+      "type": "string",
+      "description": "policyId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "principal_type",
+     "principal_id",
+     "policy_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/iam/{principal_type}/{principal_id}/policies/{policy_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-principal-policies",
+   "description": "List policies attached to a principal (admin).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "principal_type": {
+      "type": "string",
+      "description": "principalType (path)"
+     },
+     "principal_id": {
+      "type": "string",
+      "description": "principalId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "principal_type",
+     "principal_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/iam/{principal_type}/{principal_id}/policies",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-mcp-oauth-grants",
+   "description": "List the apps (MCP clients such as Claude or another AI app) the signed-in user has connected to their DataDack login, newest first: grant id, client name and URI, whether the client is verified, scope, when it was connected and last used, and whether it is a connection to the staff admin server. Grants belong to the person, not to an account. Paged by an offset cursor (next_cursor).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "limit": {
+      "type": "integer",
+      "description": "Grants per page, 1-100 (default 20).",
+      "minimum": 1,
+      "maximum": 100
+     },
+     "cursor": {
+      "type": "string",
+      "description": "next_cursor from the previous page."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/oauth/grants",
+    "query": {
+     "limit": "{limit}",
+     "cursor": "{cursor}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "revoke-mcp-oauth-grant",
+   "description": "Disconnect an app from the signed-in user's login by revoking its grant; the app's tokens stop working at once and it must be authorised again to reconnect. Revoking the grant this conversation runs on ends this session. Not allowed from an impersonated session. Confirm with the person first. Get grant_id from list-mcp-oauth-grants.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "grant_id": {
+      "type": "string",
+      "description": "Grant id from list-mcp-oauth-grants."
+     }
+    },
+    "required": [
+     "grant_id"
+    ],
+    "additionalProperties": false
+   },
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/auth/oauth/grants/{grant_id}",
+    "pick": "data"
+   },
+   "method": "DELETE",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "get-effective-permissions",
+   "description": "The compiled set of IAM policy statements that apply to one user in the active account - the union of their direct, group and role policies - exactly what the authorizer evaluates. Use it to explain why a user can or cannot do something; to test one action use simulate-iam-policy. Get user_id from list-users. IAM: iam:users:get (or account owner/admin).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "User UUID from list-users."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/authz/effective/{user_id}",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "simulate-iam-policy",
+   "description": "Dry-run an authorization decision: would this user be allowed this action on this resource in the active account? Returns allow, decision (Allow or Deny), the Sid of the deciding statement and how many statements were evaluated. Changes nothing. Get user_id from list-users. IAM: iam:users:get (or account owner/admin).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "User UUID from list-users; must be a member of the active account.",
+      "format": "uuid"
+     },
+     "action": {
+      "type": "string",
+      "description": "IAM action to test, service:resource:verb, e.g. compute:instances:create."
+     },
+     "resource": {
+      "type": "string",
+      "description": "Resource URN to test against (urn:datadack:...); leave out for a collection-level action."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id",
+     "action"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/auth/authz/simulate",
+    "body": {
+     "user_id": "{user_id}",
+     "action": "{action}",
+     "resource": "{resource}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-my-passkeys",
+   "description": "List the passkeys registered to the signed-in user's own login: id, name, credential id, authenticator AAGUID, sign count, transports and when each was last used. No key material is returned.",
+   "input": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/users/security/passkeys",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-my-security-summary",
+   "description": "The signed-in user's own sign-in security posture: whether MFA is on, whether an authenticator app (TOTP) is enrolled and how many, how many passkeys are registered, and whether recovery codes exist. Use it before advising someone to turn on MFA.",
+   "input": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/users/security/summary",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-my-totp-authenticators",
+   "description": "List the authenticator apps (TOTP) enrolled on the signed-in user's own login, with each one's id, name and when it was last used. Secrets are never returned.",
+   "input": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/users/security/totp",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "update-user",
+   "description": "Update a user's profile: name, secondary (contact-only) email and date of birth. Only fields given change; an empty string clears secondary_email or date_of_birth. A user may update only themselves here (anyone else is refused unless the caller is a platform super admin); for your own profile update-my-profile is the simpler tool. Get user_id from list-users. IAM: iam:users:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "user_id": {
+      "type": "string",
+      "description": "User UUID from list-users (your own id for a self-update)."
+     },
+     "name": {
+      "type": "string",
+      "description": "Display name, 2-100 characters.",
+      "minLength": 2,
+      "maxLength": 100
+     },
+     "secondary_email": {
+      "type": "string",
+      "description": "Contact-only email address; \"\" clears it. It may not be another user's login address."
+     },
+     "date_of_birth": {
+      "type": "string",
+      "description": "Date of birth, YYYY-MM-DD; \"\" clears it."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "user_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/auth/users/{user_id}",
+    "body": {
+     "name": "{name}",
+     "secondary_email": "{secondary_email}",
+     "date_of_birth": "{date_of_birth}"
+    },
+    "pick": "data"
+   },
+   "method": "PUT",
+   "read_only": false,
+   "destructive": false
+  }
+ ]
+}

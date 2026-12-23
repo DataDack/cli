@@ -1,0 +1,270 @@
+account cancel-account-transfer --id
+account confirm-account-transfer --id --otp-stdin
+account convert-account-to-business --address-line1 --address-line2 --billing-email --cin --city --country --date-of-birth --gstin --id --legal-name --national-id --org-name --pan --pincode --registration-number --state --tax-id
+account create-inventory-resource --name --region --resource-group-id --service --tags --type
+account create-resource-group --description --name --tags
+account delete-inventory-resource --resource-id
+account delete-resource-group --id
+account find-resources-by-tag --cursor --limit --resource-type --tag-key --tag-values
+account get-account --id
+account get-account-profile --id
+account get-compute-status
+account get-dashboard-summary
+account get-kyc-progress
+account get-naming-policy
+account get-onboarding-address
+account get-onboarding-status
+account get-organization --id
+account get-pending-account-transfer --id
+account get-quota-usage
+account get-resource --id
+account get-resource-group --id
+account list-account-members --id
+account list-accounts
+account list-current-account-members
+account list-my-accounts
+account list-my-organizations
+account list-organization-accounts
+account list-organizations
+account list-quota-requests
+account list-quotas
+account list-recent-compute-activity
+account list-resource-group-resources --id
+account list-resource-groups --limit --page
+account list-resources --limit --page
+account list-tag-keys --resource-type
+account list-tag-values --key --resource-type
+account list-taggable-resource-types
+account request-quota-increase --justification --quota-code --requested-limit
+account search-resources --limit --q
+account search-tagged-resources --cursor --limit --name --resource-type --tag-keys --untagged
+account set-default-account --id
+account start-account-transfer --id --target-email
+account tag-resources --resources --tags
+account untag-resources --keys --resources
+account update-account --id --name --status
+account update-account-address --city --country --id --legal-name --line1 --line2 --pincode --state
+account update-inventory-resource --name --resource-id --status --tags
+account update-naming-policy --naming-convention
+account update-onboarding-address --city --country --line1 --line2 --postal-code --state
+account update-organization --billing-address --billing-email --id --name --status
+account update-resource-group --description --id --name --tags
+billing apply-referral-code --code
+billing create-tax-registration --body
+billing delete-tax-registration --id
+billing get-invoice --id
+billing get-ledger-balance
+billing get-my-referral
+billing get-promo-wallet
+billing get-tax-registration --id
+billing get-usage-report --month
+billing get-usage-totals --period --service
+billing get-wallet-balance
+billing get-wallet-funding
+billing get-wallet-top-up --id
+billing get-welcome-credit
+billing list-free-tier-limits
+billing list-invoices --limit --page
+billing list-ledger-entries
+billing list-meters --parent-id --period --resource-id --resource-type
+billing list-my-promo-codes
+billing list-payments
+billing list-promo-grants
+billing list-referees
+billing list-referral-earnings
+billing list-statements
+billing list-subscriptions --cycle --resource-id --resource-kind --status
+billing list-tax-registrations --q --status
+billing list-usage --resource-id
+billing list-wallet-funding-by-resource --limit --page --resource-urn
+billing list-wallet-funding-receipts --funding --limit --page
+billing list-wallet-top-ups
+billing preview-promo-code --code
+billing preview-referral-code --code
+billing redeem-promo-code --code
+billing start-wallet-top-up --amount --redirect-url
+billing update-tax-registration --body --id
+billing verify-wallet-top-up --id --razorpay-payment-id
+catalog list-availability-zones
+catalog list-bandwidth-prices
+catalog list-countries
+catalog list-images
+catalog list-load-balancer-prices
+catalog list-machine-types
+catalog list-nat-gateway-prices
+catalog list-regions
+catalog list-service-modules
+catalog list-services-catalog
+catalog list-static-ip-prices
+catalog list-storage-prices
+catalog list-vm-images
+catalog list-vm-prices
+catalog list-vpn-prices
+catalog list-zones
+compute assign-vm-public-ip --id --replace --static-ip-id --type
+compute attach-vm-security-group --instance-id --security-group-id
+compute cancel-operation --id
+compute change-vm-billing-cycle --billing-cycle --instance-id
+compute create-placement-group --name --partition-count --region --strategy --tags
+compute create-ssh-key --name --public-key
+compute create-vm --acknowledge-hourly-policy --admin-password-stdin --billing-cycle --delete-on-termination --description --disk-size-gb --disk-type --image-id --machine-type-id --name --private-ip --public-ip-type --region --resource-group-id --security-group-ids --ssh-key-id --subnet-id --termination-protection --user-data --volume-class --vpc-id --zone
+compute delete-placement-group --id
+compute delete-ssh-key --id
+compute delete-vm --instance-id
+compute detach-vm-security-group --instance-id --security-group-id
+compute estimate-vm-cost --billing-cycle --machine-type-id
+compute get-operation --id
+compute get-placement-group --id
+compute get-ssh-key --id
+compute get-vm --instance-id
+compute get-vm-dns-servers --id
+compute get-vm-metrics --id --range
+compute list-operations --limit --page --resource-urn --state --type
+compute list-placement-group-members --id
+compute list-placement-groups --limit --page
+compute list-resource-changes --since
+compute list-ssh-keys
+compute list-vm-events --id
+compute list-vm-network-interfaces --id
+compute list-vm-security-groups --instance-id
+compute list-vms
+compute release-vm-public-ip --id --keep-reservation
+compute reset-vm-password --id --password-stdin
+compute resize-vm --instance-id --machine-type-id
+compute retry-operation --operation-id
+compute retry-vm-provisioning --id
+compute set-vm-dns-servers --id --servers
+compute set-vm-public-ip-type --id --type
+compute update-placement-group --id --name --revision
+compute update-vm --description --instance-id --name --termination-protection
+compute vm-power --action --instance-id
+firewall add-ip-set-entries --entries --id
+firewall add-network-acl-rule --action --cidr --direction --id --port-from --port-to --protocol --rule-number
+firewall add-security-group-rule --action --description --direction --port-from --port-to --protocol --security-group-id --source-cidr --source-ip-set-id --source-sg-id --source-type
+firewall apply-security-group-import --acknowledged-skips --id --preview-token
+firewall associate-network-acl --id --subnet-id
+firewall batch-security-group-rules --add --id --remove-ids
+firewall copy-security-group --acknowledged-skips --id --preview-token
+firewall create-default-security-group --vpc-id
+firewall create-ip-set --description --ip-version --name
+firewall create-network-acl --name --vpc-id
+firewall create-security-group --description --name --vpc-id
+firewall delete-ip-set --id
+firewall delete-ip-set-entry --entry-id --id
+firewall delete-network-acl --id
+firewall delete-network-acl-rule --id --rule-id
+firewall delete-security-group --security-group-id
+firewall delete-security-group-rule --rule-id --security-group-id
+firewall disassociate-network-acl --id --subnet-id
+firewall export-security-group --allow-lossy --format --security-group-id
+firewall get-ip-set --id
+firewall get-managed-ip-set --id
+firewall get-network-acl --id
+firewall get-security-group --security-group-id
+firewall get-security-group-limits --id
+firewall list-ip-sets --limit --page
+firewall list-managed-ip-set-providers --ip-version --q
+firewall list-managed-ip-sets --ip-version --provider --q
+firewall list-network-acl-associations --id
+firewall list-network-acl-rules --id
+firewall list-network-acls
+firewall list-security-group-associations --id --type
+firewall list-security-group-references --direction --id
+firewall list-security-group-rules --direction --id
+firewall list-security-groups
+firewall list-stale-security-group-references --id
+firewall preview-security-group-copy --description --group-mappings --id --name --target-vpc-id
+firewall preview-security-group-import --directions --document --format --group-mappings --id --mode --prefix-list-mappings --source-group-id
+firewall replace-inbound-rules --id --rules
+firewall replace-outbound-rules --id --rules
+firewall update-ip-set --description --id --name
+firewall update-network-acl --id --name
+firewall update-security-group --description --id --name
+firewall update-security-group-rule --action --description --direction --port-from --port-to --protocol --rule-id --security-group-id --source-cidr --source-ip-set-id --source-sg-id --source-type
+networking accept-vpc-peering --id
+networking accept-vpc-peering-by-code --code
+networking allocate-static-ip --billing-cycle --name --region
+networking analyze-reachability --dest-address --port --protocol --source-address
+networking assign-static-ip --id --instance-id
+networking attach-nat-gateway-subnets --id --subnet-ids
+networking attach-network-interface --id --instance-id
+networking create-default-vpc --availability-zone-id --region
+networking create-nat-gateway --connectivity --name --public-ip-mode --static-ip-id --subnet-id --subnet-ids
+networking create-network-interface --description --name --private-ip --security-group-ids --subnet-id
+networking create-route --destination-cidr --table-id --target-id --target-type
+networking create-route-table --name --vpc-id
+networking create-router --enable-snat --name --region --vpc-id
+networking create-subnet --availability-zone-id --cidr --is-public --name --region --vpc-id
+networking create-vpc --cidr --edge-mode --name --nat-realization --region --resource-group-id --subnets
+networking create-vpc-peering --accepter-vpc-id --name --requester-vpc-id
+networking delete-nat-gateway --id
+networking delete-network-interface --id
+networking delete-route --route-id --table-id
+networking delete-route-table --force --table-id
+networking delete-router --force --id
+networking delete-subnet --id --instances
+networking delete-vpc --force --id --instances
+networking delete-vpc-peering --id
+networking detach-nat-gateway-subnet --id --subnet-id
+networking detach-network-interface --id
+networking get-nat-gateway --id
+networking get-network-interface --id
+networking get-route-table --table-id
+networking get-router --id
+networking get-static-ip --id
+networking get-subnet --id
+networking get-subnet-delete-impact --subnet-id
+networking get-vpc --id
+networking get-vpc-delete-impact --vpc-id
+networking get-vpc-firewall-mode --vpc-id
+networking get-vpc-peering --id
+networking get-vpc-security-group-scoping --vpc-id
+networking get-vpc-subnet-vnet-mode --vpc-id
+networking list-nat-gateways --limit --page --vpc-id
+networking list-network-interfaces --instance-id --limit --page --vpc-id
+networking list-route-tables --vpc-id
+networking list-routers --limit --page --vpc-id
+networking list-routes --table-id
+networking list-static-ips --limit --page
+networking list-subnets --vpc-id
+networking list-vpc-peerings --vpc-id
+networking list-vpcs
+networking reject-vpc-peering --id
+networking reject-vpc-peering-by-code --code
+networking release-static-ip --id
+networking set-route-table-associations --subnet-ids --table-id
+networking set-vpc-firewall-mode --acknowledge --enabled --vpc-id
+networking set-vpc-security-group-scoping --acknowledge --enabled --vpc-id
+networking set-vpc-subnet-vnet-mode --enabled --vpc-id
+networking unassign-static-ip --id
+networking update-nat-gateway --enabled --id --name
+networking update-network-interface --description --id --name
+networking update-route --destination-cidr --route-id --table-id --target-id --target-type
+networking update-router --enable-snat --id --name
+networking update-subnet --id --name
+networking update-vpc --cidr --edge-mode --enable-dns --id --name --nat-realization --resource-group-id --tags
+storage archive-snapshot --id
+storage attach-disk --device-name --id --instance-id
+storage attach-snapshot-schedule --id --instance-id
+storage clone-disk --billing-cycle --id --name
+storage create-disk --billing-cycle --delete-on-termination --description --disk-type --kms-key-id --multi-attach --name --region --size-gb --volume-class --zone
+storage create-snapshot --description --instance-id --name
+storage create-snapshot-schedule --days-of-week --description --frequency --interval-hours --name --retention-count --retention-days --time-of-day --timezone
+storage delete-disk --force --id
+storage delete-snapshot --id
+storage delete-snapshot-schedule --id
+storage detach-disk --id
+storage detach-vm-snapshot-schedule --instance-id
+storage get-disk --id
+storage get-snapshot --id
+storage get-snapshot-schedule --id
+storage get-vm-snapshot-schedule --instance-id
+storage list-disks --instance-id --limit --page
+storage list-snapshot-schedule-vms --id
+storage list-snapshot-schedules
+storage list-snapshots --disk-id --instance-id --kind --limit --page --schedule-id --status
+storage resize-disk --id --size-gb
+storage revert-vm-to-snapshot --id
+storage update-disk --delete-on-termination --description --id --multi-attach --name
+storage update-snapshot --description --id --name
+storage update-snapshot-schedule --days-of-week --description --frequency --id --interval-hours --name --retention-count --retention-days --status --time-of-day --timezone

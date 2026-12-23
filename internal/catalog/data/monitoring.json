@@ -1,0 +1,1454 @@
+{
+ "section": "monitoring",
+ "title": "Monitoring",
+ "description": "Metrics, alarms and their history, alert channels (email, Slack, Jira, webhooks) and the IAM audit trail.",
+ "tools": [
+  {
+   "name": "put-metric-data",
+   "description": "Publish custom metric datapoints for the account (like CloudWatch PutMetricData): each datapoint names a namespace, metric, dimensions, value and optional timestamp. Returns how many were accepted; query them back with query-metrics and alarm on them with create-alarm. IAM: monitoring:metrics:put.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "datapoints": {
+      "items": {
+       "properties": {
+        "dimensions": {
+         "type": "object"
+        },
+        "metric_name": {
+         "type": "string"
+        },
+        "namespace": {
+         "type": "string"
+        },
+        "ts": {
+         "description": "TS defaults to now when zero. Rejected when older than the retention window or in the future beyond clock skew.",
+         "format": "date-time",
+         "type": "string"
+        },
+        "value": {
+         "type": "number"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/monitoring/metrics/ingest",
+    "body": {
+     "datapoints": "{datapoints}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "query-metrics",
+   "description": "Per-period aggregated buckets for one metric series (hot window). IAM: monitoring:metrics:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "from": {
+      "type": "string"
+     },
+     "to": {
+      "type": "string"
+     },
+     "namespace": {
+      "type": "string"
+     },
+     "metric": {
+      "type": "string"
+     },
+     "statistic": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "namespace",
+     "metric"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/monitoring/metrics/query",
+    "query": {
+     "from": "{from}",
+     "to": "{to}",
+     "namespace": "{namespace}",
+     "metric": "{metric}",
+     "statistic": "{statistic}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-alert-channels",
+   "description": "List the account's notification channels (config masked). IAM: monitoring:channels:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/monitoring/alerts/channels",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-alert-channel",
+   "description": "Create a notification channel (validates, encrypts, test-delivers). IAM: monitoring:channels:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "discord": {
+      "properties": {
+       "webhook_url": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "jira": {
+      "properties": {
+       "api_token": {
+        "type": "string"
+       },
+       "auth_mode": {
+        "description": "AuthMode is \"oauth\" (Continue with Jira) or \"token\" (email + API token). Empty defaults to \"token\" for backward compatibility.",
+        "type": "string"
+       },
+       "base_url": {
+        "description": "Token-mode fields.",
+        "type": "string"
+       },
+       "cloud_id": {
+        "description": "CloudID selects which connected Atlassian site this channel targets in oauth mode. Optional when the account has exactly one connection.",
+        "type": "string"
+       },
+       "email": {
+        "type": "string"
+       },
+       "issue_type": {
+        "type": "string"
+       },
+       "labels": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "project_key": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "min_severity": {
+      "description": "default warning",
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "webhook": {
+      "properties": {
+       "secret": {
+        "description": "Secret enables HMAC signing (X-DataDack-Signature/-Timestamp headers); empty sends unsigned.",
+        "type": "string"
+       },
+       "url": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/monitoring/alerts/channels",
+    "body": {
+     "discord": "{discord}",
+     "jira": "{jira}",
+     "min_severity": "{min_severity}",
+     "name": "{name}",
+     "type": "{type}",
+     "webhook": "{webhook}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "test-alert-channel-settings",
+   "description": "Send a test notification to a channel configuration. Delivers a sample alert to the Discord webhook, Jira project or generic webhook in the request body and reports the outcome synchronously. The configuration is not persisted — this backs \"test before save\". Delivery failures return 200 with delivered=false; only an invalid request is a 400. IAM: monitoring:channels:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "discord": {
+      "type": "object",
+      "properties": {
+       "webhook_url": {
+        "type": "string"
+       }
+      }
+     },
+     "jira": {
+      "type": "object",
+      "properties": {
+       "api_token": {
+        "type": "string"
+       },
+       "auth_mode": {
+        "description": "AuthMode is \"oauth\" (Continue with Jira) or \"token\" (email + API token). Empty defaults to \"token\" for backward compatibility.",
+        "type": "string"
+       },
+       "base_url": {
+        "description": "Token-mode fields.",
+        "type": "string"
+       },
+       "cloud_id": {
+        "description": "CloudID selects which connected Atlassian site this channel targets in oauth mode. Optional when the account has exactly one connection.",
+        "type": "string"
+       },
+       "email": {
+        "type": "string"
+       },
+       "issue_type": {
+        "type": "string"
+       },
+       "labels": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "project_key": {
+        "type": "string"
+       }
+      }
+     },
+     "severity": {
+      "description": "Severity of the sample alert: \"info\", \"warning\" or \"critical\" (default warning). Test sends bypass per-channel severity floors.",
+      "type": "string"
+     },
+     "type": {
+      "description": "Type selects the channel backend: \"discord\", \"jira\" or \"webhook\".",
+      "type": "string"
+     },
+     "webhook": {
+      "type": "object",
+      "properties": {
+       "secret": {
+        "description": "Secret enables HMAC signing (X-DataDack-Signature/-Timestamp headers); empty sends unsigned.",
+        "type": "string"
+       },
+       "url": {
+        "type": "string"
+       }
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/monitoring/alerts/channels/test",
+    "body": {
+     "discord": "{discord}",
+     "jira": "{jira}",
+     "severity": "{severity}",
+     "type": "{type}",
+     "webhook": "{webhook}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-jira-projects",
+   "description": "List Jira projects for a connected site (create-channel dropdown). IAM: monitoring:channels:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "cloud_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/monitoring/alerts/channels/jira/projects",
+    "query": {
+     "cloud_id": "{cloud_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-jira-issue-types",
+   "description": "List Jira issue types for a connected site/project. IAM: monitoring:channels:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "cloud_id": {
+      "type": "string"
+     },
+     "project_key": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "project_key"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/monitoring/alerts/channels/jira/issue-types",
+    "query": {
+     "cloud_id": "{cloud_id}",
+     "project_key": "{project_key}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-jira-labels",
+   "description": "List Jira labels for a connected site. IAM: monitoring:channels:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "cloud_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/monitoring/alerts/channels/jira/labels",
+    "query": {
+     "cloud_id": "{cloud_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-alert-channel",
+   "description": "Update a channel (nil config blocks keep the stored config). IAM: monitoring:channels:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "discord": {
+      "properties": {
+       "webhook_url": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "jira": {
+      "properties": {
+       "api_token": {
+        "type": "string"
+       },
+       "auth_mode": {
+        "description": "AuthMode is \"oauth\" (Continue with Jira) or \"token\" (email + API token). Empty defaults to \"token\" for backward compatibility.",
+        "type": "string"
+       },
+       "base_url": {
+        "description": "Token-mode fields.",
+        "type": "string"
+       },
+       "cloud_id": {
+        "description": "CloudID selects which connected Atlassian site this channel targets in oauth mode. Optional when the account has exactly one connection.",
+        "type": "string"
+       },
+       "email": {
+        "type": "string"
+       },
+       "issue_type": {
+        "type": "string"
+       },
+       "labels": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "project_key": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "min_severity": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "webhook": {
+      "properties": {
+       "secret": {
+        "description": "Secret enables HMAC signing (X-DataDack-Signature/-Timestamp headers); empty sends unsigned.",
+        "type": "string"
+       },
+       "url": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/monitoring/alerts/channels/{id}",
+    "body": {
+     "discord": "{discord}",
+     "enabled": "{enabled}",
+     "jira": "{jira}",
+     "min_severity": "{min_severity}",
+     "name": "{name}",
+     "webhook": "{webhook}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-alert-channel",
+   "description": "Delete a channel (alarm bindings are removed). Confirm with the person first. IAM: monitoring:channels:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/monitoring/alerts/channels/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "test-alert-channel",
+   "description": "Send a test notification to a saved channel. IAM: monitoring:channels:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "severity": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/monitoring/alerts/channels/{id}/test",
+    "body": {
+     "severity": "{severity}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-alarms",
+   "description": "List the account's metric alarms with metric, threshold and comparison, evaluation periods, current state (OK, ALARM, INSUFFICIENT_DATA), enabled flag and notification channels. IAM: monitoring:alarms:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/monitoring/alerts/alarms",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-alarm",
+   "description": "Create an alarm (CloudWatch-style M-of-N over one metric). IAM: monitoring:alarms:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "channels": {
+      "items": {
+       "properties": {
+        "channel_id": {
+         "format": "uuid",
+         "type": "string"
+        },
+        "on_transition_to": {
+         "type": "string"
+        },
+        "on_transitions": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "comparison_operator": {
+      "description": "gt|gte|lt|lte",
+      "type": "string"
+     },
+     "datapoints_to_alarm": {
+      "description": "M <= N",
+      "type": "integer"
+     },
+     "description": {
+      "type": "string"
+     },
+     "dimensions": {
+      "type": "object"
+     },
+     "evaluation_periods": {
+      "description": "N",
+      "type": "integer"
+     },
+     "metric_name": {
+      "type": "string"
+     },
+     "metric_namespace": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "period_seconds": {
+      "description": ">=60, multiple of 60",
+      "type": "integer"
+     },
+     "severity": {
+      "description": "info|warning|critical",
+      "type": "string"
+     },
+     "statistic": {
+      "description": "avg|sum|min|max|p95|p99",
+      "type": "string"
+     },
+     "threshold": {
+      "type": "number"
+     },
+     "treat_missing_data": {
+      "description": "missing|ignore|breaching|not_breaching",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/monitoring/alerts/alarms",
+    "body": {
+     "channels": "{channels}",
+     "comparison_operator": "{comparison_operator}",
+     "datapoints_to_alarm": "{datapoints_to_alarm}",
+     "description": "{description}",
+     "dimensions": "{dimensions}",
+     "evaluation_periods": "{evaluation_periods}",
+     "metric_name": "{metric_name}",
+     "metric_namespace": "{metric_namespace}",
+     "name": "{name}",
+     "period_seconds": "{period_seconds}",
+     "severity": "{severity}",
+     "statistic": "{statistic}",
+     "threshold": "{threshold}",
+     "treat_missing_data": "{treat_missing_data}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-alarm",
+   "description": "Get one alarm by id (from list-alarms) with its full definition, current state and bound notification channels. History is in get-alarm-history. IAM: monitoring:alarms:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/monitoring/alerts/alarms/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-alarm",
+   "description": "Replace an alarm definition (state resets to INSUFFICIENT_DATA). IAM: monitoring:alarms:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "channels": {
+      "items": {
+       "properties": {
+        "channel_id": {
+         "format": "uuid",
+         "type": "string"
+        },
+        "on_transition_to": {
+         "type": "string"
+        },
+        "on_transitions": {
+         "items": {},
+         "type": "array"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "comparison_operator": {
+      "description": "gt|gte|lt|lte",
+      "type": "string"
+     },
+     "datapoints_to_alarm": {
+      "description": "M <= N",
+      "type": "integer"
+     },
+     "description": {
+      "type": "string"
+     },
+     "dimensions": {
+      "type": "object"
+     },
+     "evaluation_periods": {
+      "description": "N",
+      "type": "integer"
+     },
+     "metric_name": {
+      "type": "string"
+     },
+     "metric_namespace": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "period_seconds": {
+      "description": ">=60, multiple of 60",
+      "type": "integer"
+     },
+     "severity": {
+      "description": "info|warning|critical",
+      "type": "string"
+     },
+     "statistic": {
+      "description": "avg|sum|min|max|p95|p99",
+      "type": "string"
+     },
+     "threshold": {
+      "type": "number"
+     },
+     "treat_missing_data": {
+      "description": "missing|ignore|breaching|not_breaching",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/monitoring/alerts/alarms/{id}",
+    "body": {
+     "channels": "{channels}",
+     "comparison_operator": "{comparison_operator}",
+     "datapoints_to_alarm": "{datapoints_to_alarm}",
+     "description": "{description}",
+     "dimensions": "{dimensions}",
+     "evaluation_periods": "{evaluation_periods}",
+     "metric_name": "{metric_name}",
+     "metric_namespace": "{metric_namespace}",
+     "name": "{name}",
+     "period_seconds": "{period_seconds}",
+     "severity": "{severity}",
+     "statistic": "{statistic}",
+     "threshold": "{threshold}",
+     "treat_missing_data": "{treat_missing_data}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-alarm",
+   "description": "Delete an alarm and its channel bindings; it stops evaluating and notifying. Confirm with the person first. IAM: monitoring:alarms:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/monitoring/alerts/alarms/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "enable-alarm",
+   "description": "Turn a disabled alarm (id from list-alarms) back on so it evaluates and notifies again. No request body is read. IAM: monitoring:alarms:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/monitoring/alerts/alarms/{id}/enable",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "disable-alarm",
+   "description": "Turn an alarm off without deleting it: it stops evaluating and sending notifications until enable-alarm. No request body is read. IAM: monitoring:alarms:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/monitoring/alerts/alarms/{id}/disable",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-alarm-history",
+   "description": "State transition history for one alarm (newest first). IAM: monitoring:alarms:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "limit": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/monitoring/alerts/alarms/{id}/history",
+    "query": {
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-alarm-history",
+   "description": "Recent state transitions across all the account's alarms. IAM: monitoring:history:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "limit": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/monitoring/alerts/history",
+    "query": {
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-alert-notifications",
+   "description": "Recent notification deliveries for the account. IAM: monitoring:history:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "limit": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/monitoring/alerts/notifications",
+    "query": {
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-audit-events",
+   "description": "List IAM audit logs (admin).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "resource_id": {
+      "type": "string",
+      "description": "Only entries about this resource"
+     },
+     "action": {
+      "type": "string"
+     },
+     "service": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/iam/audit-logs",
+    "query": {
+     "resource_id": "{resource_id}",
+     "action": "{action}",
+     "service": "{service}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-cloudtrail-events",
+   "description": "Page through the account's audit trail (CloudTrail), newest first: who did what to which resource, from where, with what result. Filters combine. When a page is full, next_before_ts and next_before_id are returned - pass them as before_ts and before_id for the next page. Read one event's full request and before/after record with get-cloudtrail-event. Kept 400 days.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "name": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 10,
+      "description": "Event names to match (any of them, up to 10). Distinct values from list-cloudtrail-filter-values with attribute=name."
+     },
+     "actor_id": {
+      "type": "string",
+      "description": "Only events by this user or principal id."
+     },
+     "actor_email": {
+      "type": "string",
+      "description": "Only events by this user email."
+     },
+     "actor_type": {
+      "type": "string",
+      "description": "Only events by this kind of actor."
+     },
+     "resource_type": {
+      "type": "string",
+      "description": "Only events on this resource type."
+     },
+     "resource_id": {
+      "type": "string",
+      "description": "Only events on this resource id."
+     },
+     "platform": {
+      "type": "string",
+      "description": "Only events from this source platform (the event source)."
+     },
+     "client_kind": {
+      "type": "string",
+      "description": "Only events from this kind of client."
+     },
+     "outcome": {
+      "type": "string",
+      "description": "Only events with this result, e.g. failure."
+     },
+     "error_code": {
+      "type": "string",
+      "description": "Only events that failed with this error code."
+     },
+     "source_ip": {
+      "type": "string",
+      "description": "Only events from this source IP address."
+     },
+     "trace_id": {
+      "type": "string",
+      "description": "Only events carrying this trace id."
+     },
+     "request_id": {
+      "type": "string",
+      "description": "Only events for this request id."
+     },
+     "operation_id": {
+      "type": "string",
+      "description": "Only events for this operation id."
+     },
+     "device_id": {
+      "type": "string",
+      "description": "Only events from this console device id."
+     },
+     "event_type": {
+      "type": "string",
+      "description": "Only events of this event type."
+     },
+     "category": {
+      "type": "string",
+      "description": "Only events in this category."
+     },
+     "auth_method": {
+      "type": "string",
+      "description": "Only events authenticated this way."
+     },
+     "client_os": {
+      "type": "string",
+      "description": "Only events from this client operating system."
+     },
+     "range": {
+      "type": "string",
+      "description": "How far back to read, ending now: a number with h or d, e.g. 1h, 6h, 24h, 7d, 30d. Default 24h; capped at 400d."
+     },
+     "start": {
+      "type": "string",
+      "description": "Absolute window start, RFC 3339 (e.g. 2026-12-01T00:00:00Z). Overrides range."
+     },
+     "end": {
+      "type": "string",
+      "description": "Absolute window end, RFC 3339. Only read with start; defaults to now."
+     },
+     "project": {
+      "type": "string",
+      "description": "Only events for this managed app (project) id from list-managed-apps."
+     },
+     "after_ts": {
+      "type": "string",
+      "description": "Live-tail cursor: only events newer than this RFC 3339 timestamp. Do not combine with before_ts."
+     },
+     "before_ts": {
+      "type": "string",
+      "description": "Paging cursor: next_before_ts from the previous page."
+     },
+     "before_id": {
+      "type": "string",
+      "description": "Paging cursor: next_before_id from the previous page; pass with before_ts."
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Events per page, 1-500. Default 100.",
+      "minimum": 1,
+      "maximum": 500
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/cloudtrail",
+    "query": {
+     "name": "{name}",
+     "actor_id": "{actor_id}",
+     "actor_email": "{actor_email}",
+     "actor_type": "{actor_type}",
+     "resource_type": "{resource_type}",
+     "resource_id": "{resource_id}",
+     "platform": "{platform}",
+     "client_kind": "{client_kind}",
+     "outcome": "{outcome}",
+     "error_code": "{error_code}",
+     "source_ip": "{source_ip}",
+     "trace_id": "{trace_id}",
+     "request_id": "{request_id}",
+     "operation_id": "{operation_id}",
+     "device_id": "{device_id}",
+     "event_type": "{event_type}",
+     "category": "{category}",
+     "auth_method": "{auth_method}",
+     "client_os": "{client_os}",
+     "range": "{range}",
+     "start": "{start}",
+     "end": "{end}",
+     "project": "{project}",
+     "after_ts": "{after_ts}",
+     "before_ts": "{before_ts}",
+     "before_id": "{before_id}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-cloudtrail-event",
+   "description": "Get one audit-trail event by id, including its details (the request and the before/after record) that list results leave out. event_id comes from list-cloudtrail-events or get-cloudtrail-summary.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "event_id": {
+      "type": "string",
+      "description": "Audit event id (event_id) from list-cloudtrail-events."
+     }
+    },
+    "required": [
+     "event_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/cloudtrail/events/{event_id}",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-cloudtrail-event-chain",
+   "description": "Everything causally tied to one audit event: the action that started it, what the platform did underneath, and what outside parties answered in between, each with its layer, step and outcome. Use it to explain why an operation failed. event_id comes from list-cloudtrail-events.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "event_id": {
+      "type": "string",
+      "description": "Audit event id (event_id) from list-cloudtrail-events."
+     }
+    },
+    "required": [
+     "event_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/cloudtrail/events/{event_id}/chain",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-cloudtrail-summary",
+   "description": "Summary of the account's audit trail over a window: event, failure, user and resource counts, an event series, the top events, users, resources and sources, and the 10 most recent failures. Start here, then drill in with list-cloudtrail-events.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "range": {
+      "type": "string",
+      "description": "How far back to read, ending now: a number with h or d, e.g. 1h, 6h, 24h, 7d, 30d. Default 24h; capped at 400d."
+     },
+     "start": {
+      "type": "string",
+      "description": "Absolute window start, RFC 3339 (e.g. 2026-12-01T00:00:00Z). Overrides range."
+     },
+     "end": {
+      "type": "string",
+      "description": "Absolute window end, RFC 3339. Only read with start; defaults to now."
+     },
+     "project": {
+      "type": "string",
+      "description": "Only events for this managed app (project) id from list-managed-apps."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/cloudtrail/summary",
+    "query": {
+     "range": "{range}",
+     "start": "{start}",
+     "end": "{end}",
+     "project": "{project}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-cloudtrail-filter-values",
+   "description": "The distinct values one audit-trail attribute takes in the window, most frequent first (up to 50), each with its count - the values to pass as filters to list-cloudtrail-events.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "attribute": {
+      "type": "string",
+      "description": "Attribute to list.",
+      "enum": [
+       "name",
+       "actor_id",
+       "actor_email",
+       "actor_type",
+       "resource_type",
+       "resource_id",
+       "platform",
+       "client_kind",
+       "error_code",
+       "source_ip",
+       "event_type",
+       "category",
+       "auth_method",
+       "client_os",
+       "device_id",
+       "geo_country"
+      ]
+     },
+     "prefix": {
+      "type": "string",
+      "description": "Only values containing this text (case-insensitive)."
+     },
+     "project": {
+      "type": "string",
+      "description": "Only events for this managed app (project) id from list-managed-apps."
+     },
+     "range": {
+      "type": "string",
+      "description": "How far back to read, ending now: a number with h or d, e.g. 1h, 6h, 24h, 7d, 30d. Default 24h; capped at 400d."
+     },
+     "start": {
+      "type": "string",
+      "description": "Absolute window start, RFC 3339 (e.g. 2026-12-01T00:00:00Z). Overrides range."
+     },
+     "end": {
+      "type": "string",
+      "description": "Absolute window end, RFC 3339. Only read with start; defaults to now."
+     }
+    },
+    "required": [
+     "attribute"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/cloudtrail/values",
+    "query": {
+     "range": "{range}",
+     "start": "{start}",
+     "end": "{end}",
+     "attribute": "{attribute}",
+     "prefix": "{prefix}",
+     "project": "{project}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-jira-connections",
+   "description": "List the Atlassian (Jira Cloud) sites connected to the account for alert channels: each site's cloud_id, site_url and when its access token expires (it refreshes itself on use). The cloud_id is what list-jira-projects, list-jira-issue-types, list-jira-labels and disconnect-jira take. IAM: monitoring:channels:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/monitoring/alerts/channels/jira/connections",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "disconnect-jira",
+   "description": "Remove one connected Atlassian site from the account, deleting its stored OAuth tokens. Jira alert channels that post to that site stop delivering until the site is connected again in the console. Answers success even when no such site was connected. Confirm with the person first. IAM: monitoring:channels:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "cloud_id": {
+      "type": "string",
+      "description": "Atlassian site id (cloud_id) from list-jira-connections."
+     }
+    },
+    "required": [
+     "cloud_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/monitoring/alerts/channels/jira/connections/{cloud_id}",
+    "pick": "data"
+   },
+   "method": "DELETE",
+   "read_only": false,
+   "destructive": true
+  }
+ ]
+}

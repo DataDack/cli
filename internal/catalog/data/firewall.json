@@ -1,0 +1,1887 @@
+{
+ "section": "firewall",
+ "title": "Security groups and firewalls",
+ "description": "Security groups and their rules (add, replace, import, copy), network ACLs and IP sets.",
+ "tools": [
+  {
+   "name": "add-security-group-rule",
+   "description": "Add one rule to a DataDack security group, e.g. allow inbound TCP 4317 from 11.0.0.0/8. It takes effect on every VM that has the group attached. Give the narrowest source that works - a /32 or the private range - and avoid 0.0.0.0/0, which opens the port to the whole internet. For a single port set port_from and port_to to the same number; for protocol all or icmp leave the ports out. The source is a CIDR (source_cidr), another security group (source_type security_group + source_sg_id) or an IP set (source_type ip_set + source_ip_set_id).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "security_group_id": {
+      "type": "string",
+      "description": "Security group id from datadack-list-security-groups."
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "inbound",
+       "outbound"
+      ]
+     },
+     "protocol": {
+      "type": "string",
+      "enum": [
+       "tcp",
+       "udp",
+       "icmp",
+       "all"
+      ]
+     },
+     "port_from": {
+      "type": "integer",
+      "description": "First port of the range (tcp/udp).",
+      "minimum": 0,
+      "maximum": 65535
+     },
+     "port_to": {
+      "type": "integer",
+      "description": "Last port of the range, at least port_from.",
+      "minimum": 0,
+      "maximum": 65535
+     },
+     "source_type": {
+      "type": "string",
+      "description": "Defaults to cidr.",
+      "enum": [
+       "cidr",
+       "security_group",
+       "ip_set"
+      ]
+     },
+     "source_cidr": {
+      "type": "string",
+      "description": "IPv4 CIDR such as 11.0.0.0/8 or 203.0.113.7/32. Required unless source_sg_id or source_ip_set_id is set."
+     },
+     "source_sg_id": {
+      "type": "string",
+      "description": "Allow traffic from VMs in this security group."
+     },
+     "source_ip_set_id": {
+      "type": "string"
+     },
+     "action": {
+      "type": "string",
+      "description": "Defaults to allow.",
+      "enum": [
+       "allow",
+       "deny"
+      ]
+     },
+     "description": {
+      "type": "string",
+      "description": "Why the rule exists - shown in the console."
+     }
+    },
+    "required": [
+     "security_group_id",
+     "direction",
+     "protocol"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/securitygroups/{security_group_id}/rules",
+    "body": {
+     "direction": "{direction}",
+     "protocol": "{protocol}",
+     "port_from": "{port_from}",
+     "port_to": "{port_to}",
+     "source_type": "{source_type}",
+     "source_cidr": "{source_cidr}",
+     "source_sg_id": "{source_sg_id}",
+     "source_ip_set_id": "{source_ip_set_id}",
+     "action": "{action}",
+     "description": "{description}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "create-security-group",
+   "description": "Create a DataDack security group (firewall). It starts with only an allow-all OUTBOUND rule, so it blocks all inbound traffic until you add rules with datadack-add-security-group-rule. Attach it to a VM with datadack-attach-vm-security-group or pass its id in security_group_ids to datadack-create-vm.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "name": {
+      "type": "string",
+      "description": "Group name, 2-100 characters."
+     },
+     "description": {
+      "type": "string"
+     },
+     "vpc_id": {
+      "type": "string",
+      "description": "Scope the group to one VPC (id from datadack-list-vpcs); account-wide when left out."
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/securitygroups",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "delete-security-group",
+   "description": "Delete a DataDack security group and all its rules. Detach it from every VM first (datadack-detach-vm-security-group); a default group can't be deleted. This cannot be undone.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "security_group_id": {
+      "type": "string",
+      "description": "Security group id from datadack-list-security-groups."
+     }
+    },
+    "required": [
+     "security_group_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/securitygroups/{security_group_id}",
+    "pick": "data"
+   },
+   "method": "DELETE",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "delete-security-group-rule",
+   "description": "Remove one rule from a DataDack security group. Traffic that only that rule allowed is blocked right away on every VM with the group attached - check you are not removing the rule your own SSH session depends on.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "security_group_id": {
+      "type": "string",
+      "description": "Security group id from datadack-list-security-groups."
+     },
+     "rule_id": {
+      "type": "string",
+      "description": "Rule id from datadack-get-security-group."
+     }
+    },
+    "required": [
+     "security_group_id",
+     "rule_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/securitygroups/{security_group_id}/rules/{rule_id}",
+    "pick": "data"
+   },
+   "method": "DELETE",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "get-security-group",
+   "description": "Get one DataDack security group (firewall) by id, with all its inbound and outbound rules - each rule's id, direction, protocol, port range, source and action. Rule ids are what datadack-update-security-group-rule and datadack-delete-security-group-rule take.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "security_group_id": {
+      "type": "string",
+      "description": "Security group id from datadack-list-security-groups."
+     }
+    },
+    "required": [
+     "security_group_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/securitygroups/{security_group_id}",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-security-groups",
+   "description": "List the security groups (firewalls) in a DataDack account. Their ids go in security_group_ids for datadack-create-vm.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/securitygroups",
+    "query": {
+     "page": 1,
+     "limit": 100
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "update-security-group-rule",
+   "description": "Replace one rule in a DataDack security group - for example narrow a 0.0.0.0/0 source to 11.0.0.0/8. This is a full replace, not a patch - send every field the rule should keep (read the current rule with datadack-get-security-group first). It applies to every VM with the group attached.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "security_group_id": {
+      "type": "string",
+      "description": "Security group id from datadack-list-security-groups."
+     },
+     "rule_id": {
+      "type": "string",
+      "description": "Rule id from datadack-get-security-group."
+     },
+     "direction": {
+      "type": "string",
+      "enum": [
+       "inbound",
+       "outbound"
+      ]
+     },
+     "protocol": {
+      "type": "string",
+      "enum": [
+       "tcp",
+       "udp",
+       "icmp",
+       "all"
+      ]
+     },
+     "port_from": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535
+     },
+     "port_to": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535
+     },
+     "source_type": {
+      "type": "string",
+      "enum": [
+       "cidr",
+       "security_group",
+       "ip_set"
+      ]
+     },
+     "source_cidr": {
+      "type": "string"
+     },
+     "source_sg_id": {
+      "type": "string"
+     },
+     "source_ip_set_id": {
+      "type": "string"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "allow",
+       "deny"
+      ]
+     },
+     "description": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "security_group_id",
+     "rule_id",
+     "direction",
+     "protocol"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/securitygroups/{security_group_id}/rules/{rule_id}",
+    "body": {
+     "direction": "{direction}",
+     "protocol": "{protocol}",
+     "port_from": "{port_from}",
+     "port_to": "{port_to}",
+     "source_type": "{source_type}",
+     "source_cidr": "{source_cidr}",
+     "source_sg_id": "{source_sg_id}",
+     "source_ip_set_id": "{source_ip_set_id}",
+     "action": "{action}",
+     "description": "{description}"
+    },
+    "pick": "data"
+   },
+   "method": "PUT",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "create-default-security-group",
+   "description": "Ensure the default security group (SSH/HTTP/HTTPS open). IAM: vpc:securitygroups:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "vpc_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/securitygroups/default",
+    "body": {
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-security-group",
+   "description": "Rename a security group or change its description (name 2-100 characters). Rules are changed with the rule tools, not here. IAM: vpc:securitygroups:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/securitygroups/{id}",
+    "body": {
+     "description": "{description}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "preview-security-group-import",
+   "description": "Preview an AWS, native or CSV document without changing policy. IAM: vpc:securitygroups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "directions": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "document": {
+      "type": "string"
+     },
+     "format": {
+      "type": "string"
+     },
+     "group_mappings": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "mode": {
+      "type": "string"
+     },
+     "prefix_list_mappings": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "source_group_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/securitygroups/{id}/imports/preview",
+    "body": {
+     "directions": "{directions}",
+     "document": "{document}",
+     "format": "{format}",
+     "group_mappings": "{group_mappings}",
+     "mode": "{mode}",
+     "prefix_list_mappings": "{prefix_list_mappings}",
+     "source_group_id": "{source_group_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "apply-security-group-import",
+   "description": "Apply an import preview against its base revision. Confirm with the person first. IAM: vpc:securitygroups:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "acknowledged_skips": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "preview_token": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/securitygroups/{id}/imports/apply",
+    "body": {
+     "acknowledged_skips": "{acknowledged_skips}",
+     "preview_token": "{preview_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "preview-security-group-copy",
+   "description": "Preview a copy with target-VPC reference mappings. IAM: vpc:securitygroups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "description": {
+      "type": "string"
+     },
+     "group_mappings": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "name": {
+      "type": "string"
+     },
+     "target_vpc_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/securitygroups/{id}/copies/preview",
+    "body": {
+     "description": "{description}",
+     "group_mappings": "{group_mappings}",
+     "name": "{name}",
+     "target_vpc_id": "{target_vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "copy-security-group",
+   "description": "Create a group with exactly the previewed rules and no attachments. IAM: vpc:securitygroups:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "acknowledged_skips": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "preview_token": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/securitygroups/{id}/copies",
+    "body": {
+     "acknowledged_skips": "{acknowledged_skips}",
+     "preview_token": "{preview_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-security-group-associations",
+   "description": "List what a security group is attached to right now - VMs, game servers, network interfaces and load balancers - paged, optionally filtered by type (instance, gameserver, network_interface, load_balancer). id from list-security-groups. IAM: vpc:securitygroups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "type": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/securitygroups/{id}/associations",
+    "query": {
+     "type": "{type}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-security-group-references",
+   "description": "List rules in other groups referencing this group. IAM: vpc:securitygroups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "direction": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/securitygroups/{id}/references",
+    "query": {
+     "direction": "{direction}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-stale-security-group-references",
+   "description": "List stale SG and IP-set references. IAM: vpc:securitygroups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/securitygroups/{id}/stale-references",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-security-group-rules",
+   "description": "List rules of a security group. IAM: vpc:securitygroups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "direction": {
+      "type": "string",
+      "description": "inbound or outbound"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/securitygroups/{id}/rules",
+    "query": {
+     "direction": "{direction}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-security-group-limits",
+   "description": "Get directional security group usage and limits. IAM: vpc:securitygroups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/securitygroups/{id}/limits",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "replace-inbound-rules",
+   "description": "Atomically replace inbound rules (empty rules removes all inbound). Confirm with the person first. IAM: vpc:securitygroups:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "rules": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "action": {
+         "type": "string"
+        },
+        "description": {
+         "type": "string"
+        },
+        "direction": {
+         "type": "string"
+        },
+        "icmp_code": {
+         "type": "integer"
+        },
+        "icmp_type": {
+         "type": "integer"
+        },
+        "id": {
+         "type": "string"
+        },
+        "peer": {
+         "type": "object",
+         "properties": {
+          "cidr": {},
+          "ip_set_id": {},
+          "security_group_id": {},
+          "type": {}
+         }
+        },
+        "port_from": {
+         "type": "integer"
+        },
+        "port_to": {
+         "type": "integer"
+        },
+        "ports": {
+         "type": "object",
+         "properties": {
+          "from": {},
+          "to": {}
+         }
+        },
+        "protocol": {
+         "type": "string"
+        },
+        "source_cidr": {
+         "type": "string"
+        },
+        "source_ip_set_id": {
+         "type": "string"
+        },
+        "source_sg_id": {
+         "type": "string"
+        },
+        "source_type": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/securitygroups/{id}/rules/inbound",
+    "body": {
+     "rules": "{rules}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "replace-outbound-rules",
+   "description": "Atomically replace outbound rules (empty rules removes all egress). Confirm with the person first. IAM: vpc:securitygroups:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "rules": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "action": {
+         "type": "string"
+        },
+        "description": {
+         "type": "string"
+        },
+        "direction": {
+         "type": "string"
+        },
+        "icmp_code": {
+         "type": "integer"
+        },
+        "icmp_type": {
+         "type": "integer"
+        },
+        "id": {
+         "type": "string"
+        },
+        "peer": {
+         "type": "object",
+         "properties": {
+          "cidr": {},
+          "ip_set_id": {},
+          "security_group_id": {},
+          "type": {}
+         }
+        },
+        "port_from": {
+         "type": "integer"
+        },
+        "port_to": {
+         "type": "integer"
+        },
+        "ports": {
+         "type": "object",
+         "properties": {
+          "from": {},
+          "to": {}
+         }
+        },
+        "protocol": {
+         "type": "string"
+        },
+        "source_cidr": {
+         "type": "string"
+        },
+        "source_ip_set_id": {
+         "type": "string"
+        },
+        "source_sg_id": {
+         "type": "string"
+        },
+        "source_type": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/securitygroups/{id}/rules/outbound",
+    "body": {
+     "rules": "{rules}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "batch-security-group-rules",
+   "description": "Add and remove security group rules in one atomic change: add takes rule objects shaped like add-security-group-rule's input, remove_ids takes rule ids from get-security-group. Either all apply or none; the group's revision is bumped and the change reaches guests asynchronously. IAM: vpc:securitygroups:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "add": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "action": {
+         "type": "string"
+        },
+        "description": {
+         "type": "string"
+        },
+        "direction": {
+         "type": "string"
+        },
+        "icmp_code": {
+         "type": "integer"
+        },
+        "icmp_type": {
+         "type": "integer"
+        },
+        "id": {
+         "type": "string"
+        },
+        "peer": {
+         "type": "object",
+         "properties": {
+          "cidr": {},
+          "ip_set_id": {},
+          "security_group_id": {},
+          "type": {}
+         }
+        },
+        "port_from": {
+         "type": "integer"
+        },
+        "port_to": {
+         "type": "integer"
+        },
+        "ports": {
+         "type": "object",
+         "properties": {
+          "from": {},
+          "to": {}
+         }
+        },
+        "protocol": {
+         "type": "string"
+        },
+        "source_cidr": {
+         "type": "string"
+        },
+        "source_ip_set_id": {
+         "type": "string"
+        },
+        "source_sg_id": {
+         "type": "string"
+        },
+        "source_type": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "remove_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/securitygroups/{id}/rules/batch",
+    "body": {
+     "add": "{add}",
+     "remove_ids": "{remove_ids}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-network-acls",
+   "description": "List the account's network ACLs (subnet-level stateless firewalls) with their VPC, whether each is the VPC's default, and rule and association counts. IAM: vpc:nacls:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/nacls",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-network-acl",
+   "description": "Create a network ACL. Creates an EMPTY ACL, which denies everything once associated — the same as a custom ACL in AWS. Requires two-chain firewall enforcement on the VPC before it reaches the wire. IAM: vpc:nacls:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "vpc_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "vpc_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/nacls",
+    "body": {
+     "name": "{name}",
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-network-acl",
+   "description": "Get one network ACL by id (from list-network-acls) with its numbered inbound and outbound allow/deny rules and the subnets it is associated with. IAM: vpc:nacls:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/nacls/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-network-acl",
+   "description": "Rename a network ACL. Rules and associations are changed with add-network-acl-rule, delete-network-acl-rule, associate-network-acl and disassociate-network-acl. IAM: vpc:nacls:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/nacls/{id}",
+    "body": {
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-network-acl",
+   "description": "Delete a network ACL and its subnet associations; those subnets fall back to no ACL (allow all) at once. The VPC's default ACL cannot be deleted. Confirm with the person first. IAM: vpc:nacls:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/nacls/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-network-acl-rules",
+   "description": "List a network ACL's rules. Returned in evaluation order: ascending rule number within each direction, first match wins. IAM: vpc:nacls:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/nacls/{id}/rules",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "add-network-acl-rule",
+   "description": "Add a rule to a network ACL. IAM: vpc:nacls:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "action": {
+      "type": "string"
+     },
+     "cidr": {
+      "type": "string"
+     },
+     "direction": {
+      "type": "string"
+     },
+     "port_from": {
+      "type": "integer"
+     },
+     "port_to": {
+      "type": "integer"
+     },
+     "protocol": {
+      "type": "string"
+     },
+     "rule_number": {
+      "type": "integer"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "action",
+     "cidr",
+     "direction",
+     "rule_number"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/nacls/{id}/rules",
+    "body": {
+     "action": "{action}",
+     "cidr": "{cidr}",
+     "direction": "{direction}",
+     "port_from": "{port_from}",
+     "port_to": "{port_to}",
+     "protocol": "{protocol}",
+     "rule_number": "{rule_number}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-network-acl-rule",
+   "description": "Delete one numbered rule (rule_id from get-network-acl or list-network-acl-rules) from a network ACL; traffic it matched falls to the next rule. Applied to subnets asynchronously. Confirm with the person first. IAM: vpc:nacls:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "rule_id": {
+      "type": "string",
+      "description": "ruleId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "rule_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/nacls/{id}/rules/{rule_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-network-acl-associations",
+   "description": "List subnets associated with a network ACL. IAM: vpc:nacls:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/nacls/{id}/associations",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "associate-network-acl",
+   "description": "Associate a subnet with a network ACL. A subnet has exactly one ACL, as in AWS; associating a second is refused because evaluation order between them would be undefined. IAM: vpc:nacls:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "subnet_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "subnet_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/nacls/{id}/associations",
+    "body": {
+     "subnet_id": "{subnet_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "disassociate-network-acl",
+   "description": "Disassociate a subnet from a network ACL. Confirm with the person first. IAM: vpc:nacls:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "subnet_id": {
+      "type": "string",
+      "description": "subnetId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "subnet_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/nacls/{id}/associations/{subnet_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-managed-ip-sets",
+   "description": "List platform-managed IP sets. Read-only CIDR lists the platform maintains (GitHub Actions, AWS, Google, Cloudflare, …). Entries are omitted; fetch one by id for them. IAM: vpc:ipsets:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "ip_version": {
+      "type": "string",
+      "description": "ipv4 | ipv6"
+     },
+     "provider": {
+      "type": "string",
+      "description": "Provider slug: one provider's sets"
+     },
+     "q": {
+      "type": "string",
+      "description": "Search provider, set name, slug or description"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/ipsets/managed",
+    "query": {
+     "ip_version": "{ip_version}",
+     "provider": "{provider}",
+     "q": "{q}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-managed-ip-set-providers",
+   "description": "List managed IP set providers. The managed catalog's providers (AWS, GitHub, …) with set and range counts. Sets are omitted; list them with GET /managed?provider=<slug>. IAM: vpc:ipsets:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "ip_version": {
+      "type": "string",
+      "description": "ipv4 | ipv6"
+     },
+     "q": {
+      "type": "string",
+      "description": "Search provider, set name, slug or description"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/ipsets/managed/providers",
+    "query": {
+     "ip_version": "{ip_version}",
+     "q": "{q}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-managed-ip-set",
+   "description": "Get one platform-maintained IP set (id from list-managed-ip-sets) with all its CIDR entries - e.g. a cloud provider's or GitHub Actions' published ranges. Read-only; security group rules can reference it. IAM: vpc:ipsets:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/ipsets/managed/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-ip-sets",
+   "description": "List the account's own IP sets (named CIDR lists that security group rules can reference), paged, with IP version and entry counts. IAM: vpc:ipsets:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/ipsets",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-ip-set",
+   "description": "Create an empty IP set of ip_version ipv4 or ipv6 (name required); add CIDRs with add-ip-set-entries and reference it from security group rules. IAM: vpc:ipsets:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "description": {
+      "type": "string"
+     },
+     "ip_version": {
+      "type": "string",
+      "enum": [
+       "ipv4",
+       "ipv6"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "ip_version",
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/ipsets",
+    "body": {
+     "description": "{description}",
+     "ip_version": "{ip_version}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-ip-set",
+   "description": "Get one IP set by id (from list-ip-sets) with its CIDR entries and their ids (what delete-ip-set-entry takes). IAM: vpc:ipsets:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/ipsets/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-ip-set",
+   "description": "Rename an IP set or change its description. Entries are changed with add-ip-set-entries and delete-ip-set-entry. IAM: vpc:ipsets:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/ipsets/{id}",
+    "body": {
+     "description": "{description}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-ip-set",
+   "description": "Delete an IP set. Refused while any security group rule references it - remove those rules first. Confirm with the person first. IAM: vpc:ipsets:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/ipsets/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "add-ip-set-entries",
+   "description": "Add entries to an IP set. IAM: vpc:ipsets:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "entries": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "cidr"
+       ],
+       "properties": {
+        "cidr": {
+         "type": "string"
+        },
+        "comment": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "entries"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/ipsets/{id}/entries",
+    "body": {
+     "entries": "{entries}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-ip-set-entry",
+   "description": "Remove an entry from an IP set. Confirm with the person first. IAM: vpc:ipsets:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "entry_id": {
+      "type": "string",
+      "description": "entryId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "entry_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/ipsets/{id}/entries/{entry_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "export-security-group",
+   "description": "Export a consistent snapshot of a security group's rules. format native (default) returns a JSON document with the group's name, description, revision, rules and the names of referenced groups - the shape apply-security-group-import takes; aws returns AWS-style IpPermissions; csv returns the rules as CSV text. Rules AWS cannot express make an aws export fail unless allow_lossy is true, in which case they are left out and listed in omitted. IAM: vpc:securitygroups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "security_group_id": {
+      "type": "string",
+      "description": "Security group id from list-security-groups."
+     },
+     "format": {
+      "type": "string",
+      "description": "Export format; native when left out.",
+      "enum": [
+       "native",
+       "aws",
+       "csv"
+      ]
+     },
+     "allow_lossy": {
+      "type": "boolean",
+      "description": "For format aws: leave out rules AWS cannot express (reported in omitted) instead of failing."
+     }
+    },
+    "required": [
+     "security_group_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/securitygroups/{security_group_id}/export",
+    "query": {
+     "format": "{format}",
+     "allow_lossy": "{allow_lossy}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  }
+ ]
+}

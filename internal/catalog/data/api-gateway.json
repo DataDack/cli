@@ -1,0 +1,3670 @@
+{
+ "section": "api-gateway",
+ "title": "API gateway",
+ "description": "HTTP APIs: routes, integrations, authorizers, stages, deployments, models, custom domain names and mappings, API keys, usage plans and WAF.",
+ "tools": [
+  {
+   "name": "list-api-keys",
+   "description": "List the account's API Gateway API keys (id, name, enabled, customerId, masked value). The secret value is never listed - reveal one with get-api-key-value. Page with next_token.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apikeys",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-api-key",
+   "description": "Create an API key for usage plans: name is required; value imports an existing key, otherwise one is generated. The response is the only place besides get-api-key-value that carries the full value. Attach it to a plan with create-api-usage-plan-key.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "Key name."
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "value": {
+      "type": "string",
+      "description": "Import this existing key value; omit to generate one."
+     },
+     "enabled": {
+      "type": "boolean",
+      "description": "Whether the key is accepted. Default true."
+     },
+     "customerId": {
+      "type": "string",
+      "description": "Your own customer reference."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/apikeys",
+    "pick": "data",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "value": "{value}",
+     "enabled": "{enabled}",
+     "customerId": "{customerId}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-api-key",
+   "description": "Delete an API key; requests presenting it are refused from then on. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_key_id": {
+      "type": "string",
+      "description": "apiKeyId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_key_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/apikeys/{api_key_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-api-key",
+   "description": "Get one API key's metadata (name, enabled, customerId, masked value, tags). api_key_id comes from list-api-keys; the full value is only returned by get-api-key-value.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_key_id": {
+      "type": "string",
+      "description": "apiKeyId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_key_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apikeys/{api_key_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-api-key",
+   "description": "Change an API key's name, description, enabled flag or customerId. Disabling a key makes requests presenting it fail. The value itself cannot be changed - create a new key instead.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_key_id": {
+      "type": "string",
+      "description": "apiKeyId (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "New name."
+     },
+     "description": {
+      "type": "string",
+      "description": "New description."
+     },
+     "enabled": {
+      "type": "boolean",
+      "description": "Enable or disable the key."
+     },
+     "customerId": {
+      "type": "string",
+      "description": "Customer reference."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_key_id"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/v2/apikeys/{api_key_id}",
+    "pick": "data",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "enabled": "{enabled}",
+     "customerId": "{customerId}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-api-key-value",
+   "sensitive": true,
+   "description": "Reveal the full secret value of an API key. A deliberate, separately logged call; only use it when the person needs the key. api_key_id comes from list-api-keys.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_key_id": {
+      "type": "string",
+      "description": "apiKeyId (path)"
+     },
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_key_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apikeys/{api_key_id}/value",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-http-apis",
+   "description": "List the account's API Gateway APIs (HTTP, REST or WebSocket): apiId, name, protocol, endpoint URL, CORS and endpoint settings. Page with next_token. Children (routes, integrations, stages...) are read with the list-api-* tools using the apiId.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-http-api",
+   "description": "Create an API Gateway API (apigatewayv2 CreateApi). name is required; protocolType defaults to HTTP. Pass target (+ routeKey) for quick-create, or routes and stages to build the whole API in one transaction. Then add integrations, routes and a stage, and deploy with create-api-deployment.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "API name."
+     },
+     "protocolType": {
+      "type": "string",
+      "description": "Default HTTP.",
+      "enum": [
+       "HTTP",
+       "WEBSOCKET",
+       "REST"
+      ]
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "version": {
+      "type": "string",
+      "description": "Your version label."
+     },
+     "routeSelectionExpression": {
+      "type": "string",
+      "description": "Route selection expression (WebSocket)."
+     },
+     "apiKeySelectionExpression": {
+      "type": "string",
+      "description": "API key selection expression."
+     },
+     "disableExecuteApiEndpoint": {
+      "type": "boolean",
+      "description": "Disable the default endpoint."
+     },
+     "corsConfiguration": {
+      "type": "object",
+      "description": "CORS policy; sending it enables CORS.",
+      "additionalProperties": false,
+      "properties": {
+       "allowOrigins": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "allowMethods": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "allowHeaders": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "exposeHeaders": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "maxAge": {
+        "type": "integer"
+       },
+       "allowCredentials": {
+        "type": "boolean"
+       }
+      }
+     },
+     "target": {
+      "type": "string",
+      "description": "Quick-create: integration URI for a single route."
+     },
+     "routeKey": {
+      "type": "string",
+      "description": "Quick-create route key, default $default."
+     },
+     "region": {
+      "type": "string",
+      "description": "Region code; defaults to the platform default."
+     },
+     "routes": {
+      "type": "array",
+      "description": "Routes to create with the API.",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "routeKey": {
+         "type": "string"
+        },
+        "method": {
+         "type": "string"
+        },
+        "path": {
+         "type": "string"
+        },
+        "target": {
+         "type": "string"
+        },
+        "integrationType": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "stages": {
+      "type": "array",
+      "description": "Stages to create with the API.",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "stageName"
+       ],
+       "properties": {
+        "stageName": {
+         "type": "string"
+        },
+        "autoDeploy": {
+         "type": "boolean"
+        }
+       }
+      }
+     },
+     "endpointType": {
+      "type": "string",
+      "description": "Endpoint type.",
+      "enum": [
+       "REGIONAL",
+       "EDGE",
+       "PRIVATE"
+      ]
+     },
+     "ipAddressType": {
+      "type": "string",
+      "description": "IP address type.",
+      "enum": [
+       "ipv4",
+       "dualstack"
+      ]
+     },
+     "securityPolicy": {
+      "type": "string",
+      "description": "Minimum TLS version.",
+      "enum": [
+       "TLS_1_0",
+       "TLS_1_2"
+      ]
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/apis",
+    "pick": "data",
+    "body": {
+     "name": "{name}",
+     "protocolType": "{protocolType}",
+     "description": "{description}",
+     "version": "{version}",
+     "routeSelectionExpression": "{routeSelectionExpression}",
+     "apiKeySelectionExpression": "{apiKeySelectionExpression}",
+     "disableExecuteApiEndpoint": "{disableExecuteApiEndpoint}",
+     "corsConfiguration": "{corsConfiguration}",
+     "target": "{target}",
+     "routeKey": "{routeKey}",
+     "region": "{region}",
+     "routes": "{routes}",
+     "stages": "{stages}",
+     "endpointType": "{endpointType}",
+     "ipAddressType": "{ipAddressType}",
+     "securityPolicy": "{securityPolicy}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "import-http-api",
+   "description": "Create an API from an OpenAPI document (body, as a string). protocolType HTTP or REST; WEBSOCKET is refused. Operations that could not be mapped come back as warnings; set failOnWarnings to refuse the import instead. Export an existing one with export-http-api.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "body": {
+      "type": "string",
+      "description": "The OpenAPI document, as a JSON or YAML string."
+     },
+     "name": {
+      "type": "string",
+      "description": "API name; defaults to the document's title."
+     },
+     "region": {
+      "type": "string",
+      "description": "Region code."
+     },
+     "failOnWarnings": {
+      "type": "boolean",
+      "description": "Refuse the import if any operation cannot be mapped."
+     },
+     "protocolType": {
+      "type": "string",
+      "description": "HTTP (default) or REST.",
+      "enum": [
+       "HTTP",
+       "REST"
+      ]
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "endpointType": {
+      "type": "string",
+      "description": "Endpoint type.",
+      "enum": [
+       "REGIONAL",
+       "EDGE",
+       "PRIVATE"
+      ]
+     },
+     "ipAddressType": {
+      "type": "string",
+      "description": "IP address type.",
+      "enum": [
+       "ipv4",
+       "dualstack"
+      ]
+     },
+     "securityPolicy": {
+      "type": "string",
+      "description": "Minimum TLS version.",
+      "enum": [
+       "TLS_1_0",
+       "TLS_1_2"
+      ]
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "body"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/apis/import",
+    "pick": "data",
+    "body": {
+     "body": "{body}",
+     "name": "{name}",
+     "region": "{region}",
+     "failOnWarnings": "{failOnWarnings}",
+     "protocolType": "{protocolType}",
+     "description": "{description}",
+     "endpointType": "{endpointType}",
+     "ipAddressType": "{ipAddressType}",
+     "securityPolicy": "{securityPolicy}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-http-api",
+   "description": "Delete an API and its configuration; its endpoint stops serving. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/apis/{api_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-http-api",
+   "description": "Get one API's settings: name, protocol, endpoint URL, CORS, route/API-key selection expressions and endpoint type. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-http-api",
+   "description": "Change an API's name, description, version, CORS configuration, selection expressions, execute-api endpoint flag or endpoint settings (endpointType REGIONAL/EDGE/PRIVATE, ipAddressType ipv4/dualstack, securityPolicy TLS_1_0/TLS_1_2). Omitted fields are unchanged; a corsConfiguration object replaces CORS and enables it. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "New name."
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "version": {
+      "type": "string",
+      "description": "Version label."
+     },
+     "routeSelectionExpression": {
+      "type": "string",
+      "description": "Route selection expression."
+     },
+     "apiKeySelectionExpression": {
+      "type": "string",
+      "description": "API key selection expression."
+     },
+     "disableExecuteApiEndpoint": {
+      "type": "boolean",
+      "description": "Disable the default endpoint."
+     },
+     "corsConfiguration": {
+      "type": "object",
+      "description": "CORS policy; sending it enables CORS.",
+      "additionalProperties": false,
+      "properties": {
+       "allowOrigins": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "allowMethods": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "allowHeaders": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "exposeHeaders": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "maxAge": {
+        "type": "integer"
+       },
+       "allowCredentials": {
+        "type": "boolean"
+       }
+      }
+     },
+     "endpointType": {
+      "type": "string",
+      "description": "Endpoint type.",
+      "enum": [
+       "REGIONAL",
+       "EDGE",
+       "PRIVATE"
+      ]
+     },
+     "ipAddressType": {
+      "type": "string",
+      "description": "IP address type.",
+      "enum": [
+       "ipv4",
+       "dualstack"
+      ]
+     },
+     "securityPolicy": {
+      "type": "string",
+      "description": "Minimum TLS version.",
+      "enum": [
+       "TLS_1_0",
+       "TLS_1_2"
+      ]
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/v2/apis/{api_id}",
+    "pick": "data",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "version": "{version}",
+     "routeSelectionExpression": "{routeSelectionExpression}",
+     "apiKeySelectionExpression": "{apiKeySelectionExpression}",
+     "disableExecuteApiEndpoint": "{disableExecuteApiEndpoint}",
+     "corsConfiguration": "{corsConfiguration}",
+     "endpointType": "{endpointType}",
+     "ipAddressType": "{ipAddressType}",
+     "securityPolicy": "{securityPolicy}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-api-authorizers",
+   "description": "List an API's authorizers (JWT, REQUEST or TOKEN) with identity sources and JWT issuer/audience. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/authorizers",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-api-authorizer",
+   "description": "Create an authorizer on an API: name and authorizerType (JWT, REQUEST or TOKEN) are required; JWT needs jwtConfiguration {issuer, audience} and identitySource, REQUEST/TOKEN need authorizerUri. Attach it to routes with create-api-route / update-api-route (authorizationType + authorizerId). api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "Authorizer name."
+     },
+     "authorizerType": {
+      "type": "string",
+      "description": "Authorizer type.",
+      "enum": [
+       "JWT",
+       "REQUEST",
+       "TOKEN"
+      ]
+     },
+     "identitySource": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Where the identity is read, e.g. $request.header.Authorization."
+     },
+     "jwtConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "JWT issuer and audience.",
+      "properties": {
+       "issuer": {
+        "type": "string"
+       },
+       "audience": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "authorizerUri": {
+      "type": "string",
+      "description": "Function or URL that decides, for REQUEST/TOKEN."
+     },
+     "authorizerPayloadFormatVersion": {
+      "type": "string",
+      "description": "Payload format, e.g. 2.0."
+     },
+     "enableSimpleResponses": {
+      "type": "boolean",
+      "description": "Authorizer returns {isAuthorized} instead of a policy."
+     },
+     "authorizerResultTtlInSeconds": {
+      "type": "integer",
+      "description": "Cache lifetime of a decision."
+     },
+     "authorizerCredentialsArn": {
+      "type": "string",
+      "description": "Credentials ARN for invoking the authorizer."
+     },
+     "identityValidationExpression": {
+      "type": "string",
+      "description": "Regex the identity must match."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "name",
+     "authorizerType"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/apis/{api_id}/authorizers",
+    "pick": "data",
+    "body": {
+     "name": "{name}",
+     "authorizerType": "{authorizerType}",
+     "identitySource": "{identitySource}",
+     "jwtConfiguration": "{jwtConfiguration}",
+     "authorizerUri": "{authorizerUri}",
+     "authorizerPayloadFormatVersion": "{authorizerPayloadFormatVersion}",
+     "enableSimpleResponses": "{enableSimpleResponses}",
+     "authorizerResultTtlInSeconds": "{authorizerResultTtlInSeconds}",
+     "authorizerCredentialsArn": "{authorizerCredentialsArn}",
+     "identityValidationExpression": "{identityValidationExpression}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-api-authorizer",
+   "description": "Delete an authorizer from an API. Routes using it must be updated with update-api-route. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "authorizer_id": {
+      "type": "string",
+      "description": "authorizerId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "authorizer_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/apis/{api_id}/authorizers/{authorizer_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-api-authorizer",
+   "description": "Get one authorizer of an API. authorizer_id comes from list-api-authorizers; api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "authorizer_id": {
+      "type": "string",
+      "description": "authorizerId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "authorizer_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/authorizers/{authorizer_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-api-authorizer",
+   "description": "Change an authorizer's settings; omitted fields are unchanged.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "authorizer_id": {
+      "type": "string",
+      "description": "authorizerId (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "Authorizer name."
+     },
+     "authorizerType": {
+      "type": "string",
+      "description": "Authorizer type.",
+      "enum": [
+       "JWT",
+       "REQUEST",
+       "TOKEN"
+      ]
+     },
+     "identitySource": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Where the identity is read, e.g. $request.header.Authorization."
+     },
+     "jwtConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "JWT issuer and audience.",
+      "properties": {
+       "issuer": {
+        "type": "string"
+       },
+       "audience": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "authorizerUri": {
+      "type": "string",
+      "description": "Function or URL that decides, for REQUEST/TOKEN."
+     },
+     "authorizerPayloadFormatVersion": {
+      "type": "string",
+      "description": "Payload format, e.g. 2.0."
+     },
+     "enableSimpleResponses": {
+      "type": "boolean",
+      "description": "Authorizer returns {isAuthorized} instead of a policy."
+     },
+     "authorizerResultTtlInSeconds": {
+      "type": "integer",
+      "description": "Cache lifetime of a decision."
+     },
+     "authorizerCredentialsArn": {
+      "type": "string",
+      "description": "Credentials ARN for invoking the authorizer."
+     },
+     "identityValidationExpression": {
+      "type": "string",
+      "description": "Regex the identity must match."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "authorizer_id"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/v2/apis/{api_id}/authorizers/{authorizer_id}",
+    "pick": "data",
+    "body": {
+     "name": "{name}",
+     "authorizerType": "{authorizerType}",
+     "identitySource": "{identitySource}",
+     "jwtConfiguration": "{jwtConfiguration}",
+     "authorizerUri": "{authorizerUri}",
+     "authorizerPayloadFormatVersion": "{authorizerPayloadFormatVersion}",
+     "enableSimpleResponses": "{enableSimpleResponses}",
+     "authorizerResultTtlInSeconds": "{authorizerResultTtlInSeconds}",
+     "authorizerCredentialsArn": "{authorizerCredentialsArn}",
+     "identityValidationExpression": "{identityValidationExpression}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-api-deployments",
+   "description": "List an API's deployments (snapshots of its configuration) with status, status message and whether each was auto-deployed. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/deployments",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-api-deployment",
+   "description": "Deploy an API: snapshot its current routes, integrations and authorizers. Pass stageName to point that stage at the new deployment in the same call (deploy to stage). Check the result with get-api-deployment. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "stageName": {
+      "type": "string",
+      "description": "Point this stage (from list-api-stages) at the new deployment."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/apis/{api_id}/deployments",
+    "pick": "data",
+    "body": {
+     "description": "{description}",
+     "stageName": "{stageName}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-api-deployment",
+   "description": "Delete a deployment of an API. Repoint any stage using it first with update-api-stage. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "deployment_id": {
+      "type": "string",
+      "description": "deploymentId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "deployment_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/apis/{api_id}/deployments/{deployment_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-api-deployment",
+   "description": "Get one deployment of an API: deploymentStatus, status message and whether it was auto-deployed. deployment_id comes from list-api-deployments.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "deployment_id": {
+      "type": "string",
+      "description": "deploymentId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "deployment_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/deployments/{deployment_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "export-http-api",
+   "description": "Export an API's current configuration as an OpenAPI document - the reverse of import-http-api. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/export",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-api-integrations",
+   "description": "List an API's integrations - the backends routes send requests to (function, HTTP URL, load balancer or mock). api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/integrations",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-api-integration",
+   "description": "Create an integration (backend) on an API: integrationType is required (AWS_PROXY for a function, HTTP_PROXY for a URL or load balancer, MOCK); integrationUri names the target. VPC_LINK connections are refused. Point routes at it with target integrations/<integrationId>. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "integrationType": {
+      "type": "string",
+      "description": "Backend kind.",
+      "enum": [
+       "AWS_PROXY",
+       "AWS",
+       "HTTP_PROXY",
+       "HTTP",
+       "MOCK"
+      ]
+     },
+     "integrationUri": {
+      "type": "string",
+      "description": "Target: function ARN/name, URL or load balancer."
+     },
+     "integrationMethod": {
+      "type": "string",
+      "description": "HTTP method used to call the backend."
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "connectionType": {
+      "type": "string",
+      "description": "INTERNET (VPC_LINK is refused)."
+     },
+     "payloadFormatVersion": {
+      "type": "string",
+      "description": "1.0 or 2.0."
+     },
+     "timeoutInMillis": {
+      "type": "integer",
+      "description": "Backend timeout in ms."
+     },
+     "requestParameters": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Request parameter mappings."
+     },
+     "responseParameters": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Response parameter mappings."
+     },
+     "requestTemplates": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Request templates by content type."
+     },
+     "passthroughBehavior": {
+      "type": "string",
+      "description": "Passthrough behaviour."
+     },
+     "credentialsArn": {
+      "type": "string",
+      "description": "Credentials ARN."
+     },
+     "name": {
+      "type": "string",
+      "description": "Display name; derived when omitted."
+     },
+     "integrationSubtype": {
+      "type": "string",
+      "description": "Integration subtype."
+     },
+     "connectionId": {
+      "type": "string",
+      "description": "Connection id."
+     },
+     "templateSelectionExpression": {
+      "type": "string",
+      "description": "Template selection expression."
+     },
+     "contentHandlingStrategy": {
+      "type": "string",
+      "description": "Content handling strategy."
+     },
+     "tlsConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "serverNameToVerify": {
+        "type": "string"
+       }
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "integrationType"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/apis/{api_id}/integrations",
+    "pick": "data",
+    "body": {
+     "integrationType": "{integrationType}",
+     "integrationUri": "{integrationUri}",
+     "integrationMethod": "{integrationMethod}",
+     "description": "{description}",
+     "connectionType": "{connectionType}",
+     "payloadFormatVersion": "{payloadFormatVersion}",
+     "timeoutInMillis": "{timeoutInMillis}",
+     "requestParameters": "{requestParameters}",
+     "responseParameters": "{responseParameters}",
+     "requestTemplates": "{requestTemplates}",
+     "passthroughBehavior": "{passthroughBehavior}",
+     "credentialsArn": "{credentialsArn}",
+     "name": "{name}",
+     "integrationSubtype": "{integrationSubtype}",
+     "connectionId": "{connectionId}",
+     "templateSelectionExpression": "{templateSelectionExpression}",
+     "contentHandlingStrategy": "{contentHandlingStrategy}",
+     "tlsConfig": "{tlsConfig}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-api-integration",
+   "description": "Delete an integration from an API. Routes targeting it stop being served until repointed with update-api-route. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "integration_id": {
+      "type": "string",
+      "description": "integrationId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "integration_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/apis/{api_id}/integrations/{integration_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-api-integration",
+   "description": "Get one integration of an API: type, URI, method, payload format, timeout and parameter mappings. integration_id comes from list-api-integrations.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "integration_id": {
+      "type": "string",
+      "description": "integrationId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "integration_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/integrations/{integration_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-api-integration",
+   "description": "Change an integration's type, URI, method, payload format version, timeout or parameter/template mappings; omitted fields are unchanged.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "integration_id": {
+      "type": "string",
+      "description": "integrationId (path)"
+     },
+     "integrationType": {
+      "type": "string",
+      "description": "Backend kind.",
+      "enum": [
+       "AWS_PROXY",
+       "AWS",
+       "HTTP_PROXY",
+       "HTTP",
+       "MOCK"
+      ]
+     },
+     "integrationUri": {
+      "type": "string",
+      "description": "Target: function ARN/name, URL or load balancer."
+     },
+     "integrationMethod": {
+      "type": "string",
+      "description": "HTTP method used to call the backend."
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "connectionType": {
+      "type": "string",
+      "description": "INTERNET (VPC_LINK is refused)."
+     },
+     "payloadFormatVersion": {
+      "type": "string",
+      "description": "1.0 or 2.0."
+     },
+     "timeoutInMillis": {
+      "type": "integer",
+      "description": "Backend timeout in ms."
+     },
+     "requestParameters": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Request parameter mappings."
+     },
+     "responseParameters": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Response parameter mappings."
+     },
+     "requestTemplates": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Request templates by content type."
+     },
+     "passthroughBehavior": {
+      "type": "string",
+      "description": "Passthrough behaviour."
+     },
+     "credentialsArn": {
+      "type": "string",
+      "description": "Credentials ARN."
+     },
+     "name": {
+      "type": "string",
+      "description": "Display name; derived when omitted."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "integration_id"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/v2/apis/{api_id}/integrations/{integration_id}",
+    "pick": "data",
+    "body": {
+     "integrationType": "{integrationType}",
+     "integrationUri": "{integrationUri}",
+     "integrationMethod": "{integrationMethod}",
+     "description": "{description}",
+     "connectionType": "{connectionType}",
+     "payloadFormatVersion": "{payloadFormatVersion}",
+     "timeoutInMillis": "{timeoutInMillis}",
+     "requestParameters": "{requestParameters}",
+     "responseParameters": "{responseParameters}",
+     "requestTemplates": "{requestTemplates}",
+     "passthroughBehavior": "{passthroughBehavior}",
+     "credentialsArn": "{credentialsArn}",
+     "name": "{name}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-api-models",
+   "description": "List an API's models - JSON Schemas routes can validate request bodies against (a platform extension to apigatewayv2). api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/models",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-api-model",
+   "description": "Create a model (a JSON Schema, passed as a string) on an API for request validation; name and schema are required. Reference it from a route's requestModels. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "Model name."
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "contentType": {
+      "type": "string",
+      "description": "Content type, e.g. application/json."
+     },
+     "schema": {
+      "type": "string",
+      "description": "The JSON Schema, as a string."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "name",
+     "schema"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/apis/{api_id}/models",
+    "pick": "data",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "contentType": "{contentType}",
+     "schema": "{schema}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-api-model",
+   "description": "Delete a model from an API. Routes that reference it in requestModels must be updated. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "model_id": {
+      "type": "string",
+      "description": "modelId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "model_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/apis/{api_id}/models/{model_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-api-model",
+   "description": "Get one model of an API, including its schema. model_id comes from list-api-models.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "model_id": {
+      "type": "string",
+      "description": "modelId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "model_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/models/{model_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-api-model",
+   "description": "Change a model's name, description, content type or schema.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "model_id": {
+      "type": "string",
+      "description": "modelId (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "Model name."
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "contentType": {
+      "type": "string",
+      "description": "Content type, e.g. application/json."
+     },
+     "schema": {
+      "type": "string",
+      "description": "The JSON Schema, as a string."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "model_id"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/v2/apis/{api_id}/models/{model_id}",
+    "pick": "data",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "contentType": "{contentType}",
+     "schema": "{schema}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-api-routes",
+   "description": "List an API's routes: routeKey (e.g. 'GET /items' or $default), target integration, authorization type and authorizer, API-key requirement. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/routes",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-api-route",
+   "description": "Create a route on an API: routeKey is required ('METHOD /path', 'ANY /path' or $default). target is integrations/<integrationId> from list-api-integrations; an unknown target is a 404. Set authorizationType (NONE, JWT, AWS_IAM, CUSTOM) + authorizerId to protect it. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "routeKey": {
+      "type": "string",
+      "description": "'METHOD /path', 'ANY /path' or $default."
+     },
+     "target": {
+      "type": "string",
+      "description": "integrations/<integrationId> from list-api-integrations; empty detaches."
+     },
+     "operationName": {
+      "type": "string",
+      "description": "Operation name."
+     },
+     "authorizationType": {
+      "type": "string",
+      "description": "Authorization.",
+      "enum": [
+       "NONE",
+       "JWT",
+       "AWS_IAM",
+       "CUSTOM"
+      ]
+     },
+     "authorizerId": {
+      "type": "string",
+      "description": "Authorizer id from list-api-authorizers."
+     },
+     "authorizationScopes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Required JWT scopes."
+     },
+     "apiKeyRequired": {
+      "type": "boolean",
+      "description": "Require an API key."
+     },
+     "requestParameters": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "description": "Request parameters and whether each is required."
+     },
+     "requestModels": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Model name by content type."
+     },
+     "modelSelectionExpression": {
+      "type": "string",
+      "description": "Model selection expression."
+     },
+     "routeResponseSelectionExpression": {
+      "type": "string",
+      "description": "Route response selection expression."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "routeKey"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/apis/{api_id}/routes",
+    "pick": "data",
+    "body": {
+     "routeKey": "{routeKey}",
+     "target": "{target}",
+     "operationName": "{operationName}",
+     "authorizationType": "{authorizationType}",
+     "authorizerId": "{authorizerId}",
+     "authorizationScopes": "{authorizationScopes}",
+     "apiKeyRequired": "{apiKeyRequired}",
+     "requestParameters": "{requestParameters}",
+     "requestModels": "{requestModels}",
+     "modelSelectionExpression": "{modelSelectionExpression}",
+     "routeResponseSelectionExpression": "{routeResponseSelectionExpression}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-api-route",
+   "description": "Delete a route from an API. Routes the gateway created itself (apiGatewayManaged) cannot be deleted. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "route_id": {
+      "type": "string",
+      "description": "routeId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "route_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/apis/{api_id}/routes/{route_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-api-route",
+   "description": "Get one route of an API. route_id comes from list-api-routes.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "route_id": {
+      "type": "string",
+      "description": "routeId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "route_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/routes/{route_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-api-route",
+   "description": "Change a route's key, target, authorization, API-key requirement, request parameters or models; omitted fields are unchanged and an empty target detaches the integration.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "route_id": {
+      "type": "string",
+      "description": "routeId (path)"
+     },
+     "routeKey": {
+      "type": "string",
+      "description": "'METHOD /path', 'ANY /path' or $default."
+     },
+     "target": {
+      "type": "string",
+      "description": "integrations/<integrationId> from list-api-integrations; empty detaches."
+     },
+     "operationName": {
+      "type": "string",
+      "description": "Operation name."
+     },
+     "authorizationType": {
+      "type": "string",
+      "description": "Authorization.",
+      "enum": [
+       "NONE",
+       "JWT",
+       "AWS_IAM",
+       "CUSTOM"
+      ]
+     },
+     "authorizerId": {
+      "type": "string",
+      "description": "Authorizer id from list-api-authorizers."
+     },
+     "authorizationScopes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Required JWT scopes."
+     },
+     "apiKeyRequired": {
+      "type": "boolean",
+      "description": "Require an API key."
+     },
+     "requestParameters": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "boolean"
+      },
+      "description": "Request parameters and whether each is required."
+     },
+     "requestModels": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Model name by content type."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "route_id"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/v2/apis/{api_id}/routes/{route_id}",
+    "pick": "data",
+    "body": {
+     "routeKey": "{routeKey}",
+     "target": "{target}",
+     "operationName": "{operationName}",
+     "authorizationType": "{authorizationType}",
+     "authorizerId": "{authorizerId}",
+     "authorizationScopes": "{authorizationScopes}",
+     "apiKeyRequired": "{apiKeyRequired}",
+     "requestParameters": "{requestParameters}",
+     "requestModels": "{requestModels}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-api-stages",
+   "description": "List an API's stages (e.g. prod, $default): deployment served, auto-deploy, stage variables, throttling and access-log settings. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/stages",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-api-stage",
+   "description": "Create a stage on an API: stageName is required. Point it at a deploymentId from list-api-deployments, or set autoDeploy so every change deploys itself. Stage variables, default/per-route throttling and access logging are optional. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "stageName": {
+      "type": "string",
+      "description": "Stage name, e.g. prod or $default."
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "deploymentId": {
+      "type": "string",
+      "description": "Deployment to serve, from list-api-deployments."
+     },
+     "autoDeploy": {
+      "type": "boolean",
+      "description": "Deploy every change automatically."
+     },
+     "stageVariables": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Stage variables."
+     },
+     "defaultRouteSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "throttlingRateLimit": {
+        "type": "number"
+       },
+       "throttlingBurstLimit": {
+        "type": "integer"
+       },
+       "detailedMetricsEnabled": {
+        "type": "boolean"
+       },
+       "loggingLevel": {
+        "type": "string"
+       },
+       "dataTraceEnabled": {
+        "type": "boolean"
+       }
+      },
+      "description": "Throttling and logging for every route."
+     },
+     "routeSettings": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "throttlingRateLimit": {
+         "type": "number"
+        },
+        "throttlingBurstLimit": {
+         "type": "integer"
+        },
+        "detailedMetricsEnabled": {
+         "type": "boolean"
+        },
+        "loggingLevel": {
+         "type": "string"
+        },
+        "dataTraceEnabled": {
+         "type": "boolean"
+        }
+       }
+      },
+      "description": "Per-route overrides keyed by route key."
+     },
+     "accessLogSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "destinationArn": {
+        "type": "string"
+       },
+       "format": {
+        "type": "string"
+       }
+      }
+     },
+     "clientCertificateId": {
+      "type": "string",
+      "description": "Client certificate id."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "stageName"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/apis/{api_id}/stages",
+    "pick": "data",
+    "body": {
+     "stageName": "{stageName}",
+     "description": "{description}",
+     "deploymentId": "{deploymentId}",
+     "autoDeploy": "{autoDeploy}",
+     "stageVariables": "{stageVariables}",
+     "defaultRouteSettings": "{defaultRouteSettings}",
+     "routeSettings": "{routeSettings}",
+     "accessLogSettings": "{accessLogSettings}",
+     "clientCertificateId": "{clientCertificateId}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-api-stage",
+   "description": "Delete a stage from an API; its URL stops serving. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "stage_name": {
+      "type": "string",
+      "description": "stageName (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "stage_name"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/apis/{api_id}/stages/{stage_name}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-api-stage",
+   "description": "Get one stage of an API by name (from list-api-stages): its deployment, auto-deploy, variables, route settings and last deployment status.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "stage_name": {
+      "type": "string",
+      "description": "stageName (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "stage_name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/stages/{stage_name}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-api-stage",
+   "description": "Change a stage: repoint it at another deploymentId (how a rollback is done), toggle autoDeploy, or change variables, throttling and access-log settings. Omitted fields are unchanged.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "stage_name": {
+      "type": "string",
+      "description": "stageName (path)"
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "deploymentId": {
+      "type": "string",
+      "description": "Deployment to serve, from list-api-deployments."
+     },
+     "autoDeploy": {
+      "type": "boolean",
+      "description": "Deploy every change automatically."
+     },
+     "stageVariables": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Stage variables."
+     },
+     "defaultRouteSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "throttlingRateLimit": {
+        "type": "number"
+       },
+       "throttlingBurstLimit": {
+        "type": "integer"
+       },
+       "detailedMetricsEnabled": {
+        "type": "boolean"
+       },
+       "loggingLevel": {
+        "type": "string"
+       },
+       "dataTraceEnabled": {
+        "type": "boolean"
+       }
+      },
+      "description": "Throttling and logging for every route."
+     },
+     "routeSettings": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "throttlingRateLimit": {
+         "type": "number"
+        },
+        "throttlingBurstLimit": {
+         "type": "integer"
+        },
+        "detailedMetricsEnabled": {
+         "type": "boolean"
+        },
+        "loggingLevel": {
+         "type": "string"
+        },
+        "dataTraceEnabled": {
+         "type": "boolean"
+        }
+       }
+      },
+      "description": "Per-route overrides keyed by route key."
+     },
+     "accessLogSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "destinationArn": {
+        "type": "string"
+       },
+       "format": {
+        "type": "string"
+       }
+      }
+     },
+     "clientCertificateId": {
+      "type": "string",
+      "description": "Client certificate id."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id",
+     "stage_name"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/v2/apis/{api_id}/stages/{stage_name}",
+    "pick": "data",
+    "body": {
+     "description": "{description}",
+     "deploymentId": "{deploymentId}",
+     "autoDeploy": "{autoDeploy}",
+     "stageVariables": "{stageVariables}",
+     "defaultRouteSettings": "{defaultRouteSettings}",
+     "routeSettings": "{routeSettings}",
+     "accessLogSettings": "{accessLogSettings}",
+     "clientCertificateId": "{clientCertificateId}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-http-api-waf",
+   "description": "Get an API's web application firewall policy: defaultMode (log or block), blockThreshold, per-rule overrides and IP rules. An empty object means no policy is set. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/apis/{api_id}/waf",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "put-http-api-waf",
+   "description": "Replace an API's firewall policy: defaultMode log or block, blockThreshold, rules keyed by built-in rule id ({enabled, mode, score}) and ipRules ({cidr, action allow/log/block, mode}). The whole policy is overwritten; read it first with get-http-api-waf. Invalid rules are refused. api_id from list-http-apis.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "api_id": {
+      "type": "string",
+      "description": "apiId (path)"
+     },
+     "defaultMode": {
+      "type": "string",
+      "description": "What a match does by default.",
+      "enum": [
+       "log",
+       "block"
+      ]
+     },
+     "blockThreshold": {
+      "type": "integer",
+      "description": "Anomaly score at which a request is blocked.",
+      "minimum": 0
+     },
+     "rules": {
+      "type": "object",
+      "description": "Overrides keyed by built-in rule id.",
+      "additionalProperties": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "enabled": {
+         "type": "boolean"
+        },
+        "mode": {
+         "type": "string",
+         "enum": [
+          "log",
+          "block"
+         ]
+        },
+        "score": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      }
+     },
+     "ipRules": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "cidr",
+        "action"
+       ],
+       "properties": {
+        "cidr": {
+         "type": "string"
+        },
+        "action": {
+         "type": "string",
+         "enum": [
+          "allow",
+          "log",
+          "block"
+         ]
+        },
+        "mode": {
+         "type": "string",
+         "enum": [
+          "log",
+          "block"
+         ]
+        }
+       }
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "api_id"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/v2/apis/{api_id}/waf",
+    "pick": "data",
+    "body": {
+     "defaultMode": "{defaultMode}",
+     "blockThreshold": "{blockThreshold}",
+     "rules": "{rules}",
+     "ipRules": "{ipRules}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-api-domain-names",
+   "description": "List the account's custom domain names for API Gateway, with certificate, endpoint type and status.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/domainnames",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-api-domain-name",
+   "description": "Register a custom domain name for APIs: domainName plus exactly one domainNameConfigurations entry (certificateArn, endpointType, securityPolicy). Map APIs onto it with create-api-mapping.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "domainName": {
+      "type": "string",
+      "description": "The hostname."
+     },
+     "domainNameConfigurations": {
+      "type": "array",
+      "maxItems": 1,
+      "description": "Exactly one configuration.",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "certificateArn": {
+         "type": "string"
+        },
+        "endpointType": {
+         "type": "string"
+        },
+        "securityPolicy": {
+         "type": "string"
+        },
+        "ipAddressType": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "region": {
+      "type": "string",
+      "description": "Region code."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "domainName"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/domainnames",
+    "pick": "data",
+    "body": {
+     "domainName": "{domainName}",
+     "domainNameConfigurations": "{domainNameConfigurations}",
+     "region": "{region}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-api-domain-name",
+   "description": "Delete a custom domain name; requests to the hostname stop being routed to its APIs. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "domain_name": {
+      "type": "string",
+      "description": "domainName (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "domain_name"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/domainnames/{domain_name}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-api-domain-name",
+   "description": "Get one custom domain name (the hostname itself, from list-api-domain-names): its configuration, target apiGatewayDomainName and status.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "domain_name": {
+      "type": "string",
+      "description": "domainName (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "domain_name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/domainnames/{domain_name}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-api-domain-name",
+   "description": "Change a custom domain name's single configuration (certificate, endpoint type, security policy). Only one configuration is stored.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "domain_name": {
+      "type": "string",
+      "description": "domainName (path)"
+     },
+     "domainNameConfigurations": {
+      "type": "array",
+      "maxItems": 1,
+      "description": "Exactly one configuration.",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "certificateArn": {
+         "type": "string"
+        },
+        "endpointType": {
+         "type": "string"
+        },
+        "securityPolicy": {
+         "type": "string"
+        },
+        "ipAddressType": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "domain_name"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/v2/domainnames/{domain_name}",
+    "pick": "data",
+    "body": {
+     "domainNameConfigurations": "{domainNameConfigurations}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-api-mappings",
+   "description": "List the API mappings on a custom domain: which API and stage serve each base path (apiMappingKey).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "domain_name": {
+      "type": "string",
+      "description": "domainName (path)"
+     },
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "domain_name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/domainnames/{domain_name}/apimappings",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-api-mapping",
+   "description": "Map an API stage onto a custom domain: apiId (from list-http-apis) and stage (name, from list-api-stages) are required; apiMappingKey is the base path, empty for the root.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "domain_name": {
+      "type": "string",
+      "description": "domainName (path)"
+     },
+     "apiId": {
+      "type": "string",
+      "description": "API id from list-http-apis."
+     },
+     "stage": {
+      "type": "string",
+      "description": "Stage name from list-api-stages."
+     },
+     "apiMappingKey": {
+      "type": "string",
+      "description": "Base path; empty for the root."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "domain_name",
+     "apiId",
+     "stage"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/domainnames/{domain_name}/apimappings",
+    "pick": "data",
+    "body": {
+     "apiId": "{apiId}",
+     "stage": "{stage}",
+     "apiMappingKey": "{apiMappingKey}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-api-mapping",
+   "description": "Remove an API mapping from a custom domain; that base path stops serving. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "domain_name": {
+      "type": "string",
+      "description": "domainName (path)"
+     },
+     "api_mapping_id": {
+      "type": "string",
+      "description": "apiMappingId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "domain_name",
+     "api_mapping_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/domainnames/{domain_name}/apimappings/{api_mapping_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-api-mapping",
+   "description": "Get one API mapping on a custom domain. api_mapping_id comes from list-api-mappings.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "domain_name": {
+      "type": "string",
+      "description": "domainName (path)"
+     },
+     "api_mapping_id": {
+      "type": "string",
+      "description": "apiMappingId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "domain_name",
+     "api_mapping_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/domainnames/{domain_name}/apimappings/{api_mapping_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-api-mapping",
+   "description": "Change which API, stage or base path an API mapping uses. A changed API needs its stage named again.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "domain_name": {
+      "type": "string",
+      "description": "domainName (path)"
+     },
+     "api_mapping_id": {
+      "type": "string",
+      "description": "apiMappingId (path)"
+     },
+     "apiId": {
+      "type": "string",
+      "description": "API id from list-http-apis."
+     },
+     "stage": {
+      "type": "string",
+      "description": "Stage name from list-api-stages."
+     },
+     "apiMappingKey": {
+      "type": "string",
+      "description": "Base path; empty for the root."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "domain_name",
+     "api_mapping_id"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/v2/domainnames/{domain_name}/apimappings/{api_mapping_id}",
+    "pick": "data",
+    "body": {
+     "apiId": "{apiId}",
+     "stage": "{stage}",
+     "apiMappingKey": "{apiMappingKey}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "untag-api-resource",
+   "description": "Remove tag keys from an API Gateway resource (an API, stage or domain name addressed by ARN or resource path such as /apis/<apiId>). Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "resource_arn": {
+      "type": "string",
+      "description": "resourceArn (path)"
+     },
+     "tagKeys": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Tag keys to remove.",
+      "minItems": 1
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "resource_arn",
+     "tagKeys"
+    ],
+    "additionalProperties": false
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/tags/{resource_arn}",
+    "pick": "data",
+    "query": {
+     "tagKeys": "{tagKeys}"
+    }
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-api-tags",
+   "description": "List the tags on an API Gateway resource, addressed by ARN (arn:aws:apigateway:<region>::/apis/<apiId>, .../stages/<stage>, /domainnames/<domain>) or by the resource path alone (/apis/<apiId>).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "resource_arn": {
+      "type": "string",
+      "description": "resourceArn (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "resource_arn"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/tags/{resource_arn}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "tag-api-resource",
+   "description": "Add or overwrite tags on an API Gateway resource (addressed by ARN or resource path such as /apis/<apiId>); keys not named are left alone.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "resource_arn": {
+      "type": "string",
+      "description": "resourceArn (path)"
+     },
+     "tags": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Tags to add or overwrite."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "resource_arn",
+     "tags"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/tags/{resource_arn}",
+    "pick": "data",
+    "body": {
+     "tags": "{tags}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-api-usage-plans",
+   "description": "List the account's usage plans - throttle (rate and burst) and quota (limit per DAY, WEEK or MONTH) applied to the API keys attached to them.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/usageplans",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-api-usage-plan",
+   "description": "Create a usage plan: name is required; throttle {rateLimit, burstLimit} and quota {limit, period DAY/WEEK/MONTH, offset} are optional and absent means unlimited. Then attach API stages with create-api-usage-plan-api and keys with create-api-usage-plan-key.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "Plan name."
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "throttle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "rateLimit": {
+        "type": "number"
+       },
+       "burstLimit": {
+        "type": "integer"
+       }
+      }
+     },
+     "quota": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "limit": {
+        "type": "integer"
+       },
+       "period": {
+        "type": "string",
+        "enum": [
+         "DAY",
+         "WEEK",
+         "MONTH"
+        ]
+       },
+       "offset": {
+        "type": "integer"
+       }
+      }
+     },
+     "productCode": {
+      "type": "string",
+      "description": "Product code."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/usageplans",
+    "pick": "data",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "throttle": "{throttle}",
+     "quota": "{quota}",
+     "productCode": "{productCode}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-api-usage-plan",
+   "description": "Delete a usage plan; keys that relied on it lose its limits. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "usage_plan_id": {
+      "type": "string",
+      "description": "usagePlanId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "usage_plan_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/usageplans/{usage_plan_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-api-usage-plan",
+   "description": "Get one usage plan's throttle and quota. usage_plan_id comes from list-api-usage-plans.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "usage_plan_id": {
+      "type": "string",
+      "description": "usagePlanId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "usage_plan_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/usageplans/{usage_plan_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-api-usage-plan",
+   "description": "Change a usage plan's name, description, throttle or quota. A throttle or quota object replaces both of its fields.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "usage_plan_id": {
+      "type": "string",
+      "description": "usagePlanId (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "Plan name."
+     },
+     "description": {
+      "type": "string",
+      "description": "Description."
+     },
+     "throttle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "rateLimit": {
+        "type": "number"
+       },
+       "burstLimit": {
+        "type": "integer"
+       }
+      }
+     },
+     "quota": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "limit": {
+        "type": "integer"
+       },
+       "period": {
+        "type": "string",
+        "enum": [
+         "DAY",
+         "WEEK",
+         "MONTH"
+        ]
+       },
+       "offset": {
+        "type": "integer"
+       }
+      }
+     },
+     "productCode": {
+      "type": "string",
+      "description": "Product code."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "usage_plan_id"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/v2/usageplans/{usage_plan_id}",
+    "pick": "data",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "throttle": "{throttle}",
+     "quota": "{quota}",
+     "productCode": "{productCode}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-api-usage-plan-apis",
+   "description": "List the API stages a usage plan covers (apiId and stage name).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "usage_plan_id": {
+      "type": "string",
+      "description": "usagePlanId (path)"
+     },
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "usage_plan_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/usageplans/{usage_plan_id}/apis",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-api-usage-plan-api",
+   "description": "Add an API stage to a usage plan: apiId from list-http-apis and stage name from list-api-stages.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "usage_plan_id": {
+      "type": "string",
+      "description": "usagePlanId (path)"
+     },
+     "apiId": {
+      "type": "string",
+      "description": "API id from list-http-apis."
+     },
+     "stage": {
+      "type": "string",
+      "description": "Stage name from list-api-stages."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "usage_plan_id",
+     "apiId",
+     "stage"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/usageplans/{usage_plan_id}/apis",
+    "pick": "data",
+    "body": {
+     "apiId": "{apiId}",
+     "stage": "{stage}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-api-usage-plan-api",
+   "description": "Remove an API stage from a usage plan; entry_id comes from list-api-usage-plan-apis. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "usage_plan_id": {
+      "type": "string",
+      "description": "usagePlanId (path)"
+     },
+     "entry_id": {
+      "type": "string",
+      "description": "entryId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "usage_plan_id",
+     "entry_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/usageplans/{usage_plan_id}/apis/{entry_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-api-usage-plan-keys",
+   "description": "List the API keys attached to a usage plan.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "usage_plan_id": {
+      "type": "string",
+      "description": "usagePlanId (path)"
+     },
+     "max_results": {
+      "type": "string"
+     },
+     "next_token": {
+      "type": "string",
+      "description": "From the previous page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "usage_plan_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v2/usageplans/{usage_plan_id}/keys",
+    "query": {
+     "maxResults": "{max_results}",
+     "nextToken": "{next_token}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-api-usage-plan-key",
+   "description": "Attach an API key (apiKeyId from list-api-keys) to a usage plan so the plan's throttle and quota apply to requests presenting it.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "usage_plan_id": {
+      "type": "string",
+      "description": "usagePlanId (path)"
+     },
+     "apiKeyId": {
+      "type": "string",
+      "description": "API key id from list-api-keys."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "usage_plan_id",
+     "apiKeyId"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v2/usageplans/{usage_plan_id}/keys",
+    "pick": "data",
+    "body": {
+     "apiKeyId": "{apiKeyId}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-api-usage-plan-key",
+   "description": "Detach an API key from a usage plan; plan_key_id comes from list-api-usage-plan-keys. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "usage_plan_id": {
+      "type": "string",
+      "description": "usagePlanId (path)"
+     },
+     "plan_key_id": {
+      "type": "string",
+      "description": "planKeyId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "usage_plan_id",
+     "plan_key_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v2/usageplans/{usage_plan_id}/keys/{plan_key_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  }
+ ]
+}

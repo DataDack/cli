@@ -1,0 +1,1771 @@
+{
+ "section": "account",
+ "title": "Accounts and organization",
+ "description": "Your accounts, organizations, members, account transfer, resource groups, the resource inventory and search, quotas and the dashboard summary.",
+ "tools": [
+  {
+   "name": "list-my-accounts",
+   "description": "List the DataDack accounts the access token can act in, with id, account number, name, status, ownership and role. Call this first to get the account_id that every managed-app tool needs.",
+   "input": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/accounts/me",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-compute-status",
+   "description": "Compute fleet status (aggregate counts for the overview). One call returning instance/disk/load-balancer/ASG counts and per-zone capacity for the active account, so the overview need not fetch every list to count them. IAM: vm:instances:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/status",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-recent-compute-activity",
+   "description": "Recently launched instances (overview table). The account's five newest instances, trimmed to the columns the compute overview renders. IAM: vm:instances:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/status/recent",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-quota-usage",
+   "description": "Regional quota usage for the active account. The live count behind every regional quota code (instances, VPCs, static IPs, …) — the same count the quota gate enforces against. The limits are cloud_platform's (GET /api/v1/quotas/quotas); it cannot count these rows, so the console overlays this map. IAM: vm:instances:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/status/quota-usage",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "search-resources",
+   "description": "Global resource search. Fan-out search across every domain (VMs, disks, networks, invoices, …) scoped to the caller. IAM: resources:search:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "q": {
+      "type": "string",
+      "description": "Search term (matched against resource names)"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Max merged results (default 50, max 100)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "q"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/resources/search",
+    "query": {
+     "q": "{q}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-resources",
+   "description": "List the active account's resource inventory records (custom catalogue entries with URNs), paged. Create one with create-inventory-resource. IAM: resources:inventory:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/resources/resources",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-resource",
+   "description": "Get one resource inventory record by id, with its canonical URN, type, service, region, status and tags. Get the id from list-resources. IAM: resources:inventory:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/resources/resources/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-resource-groups",
+   "description": "List the active account's resource groups (folders that organise resources and scope IAM), paged. The default group is created with the account. IAM: resourcegroup:groups:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/resource-group/groups",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-resource-group",
+   "description": "Create a resource group in the active account (name 2-100 characters, optional description and tags). Resources can then be filed under it via resource_group_id when they are created. IAM: resourcegroup:groups:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/resource-group/groups",
+    "body": {
+     "description": "{description}",
+     "name": "{name}",
+     "tags": "{tags}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-resource-group",
+   "description": "Get one resource group with its name, description and tags. Get the id from list-resource-groups. IAM: resourcegroup:groups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/resource-group/groups/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-resource-group-resources",
+   "description": "List the resources filed under one resource group. Get the id from list-resource-groups. IAM: resourcegroup:groups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/resource-group/groups/{id}/resources",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-resource-group",
+   "description": "Rename a resource group or change its description or tags; only the fields given change. Get the id from list-resource-groups. IAM: resourcegroup:groups:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/resource-group/groups/{id}",
+    "body": {
+     "description": "{description}",
+     "name": "{name}",
+     "tags": "{tags}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-resource-group",
+   "description": "Delete a resource group record. The resources in it are not deleted. Get the id from list-resource-groups. Confirm with the person first. IAM: resourcegroup:groups:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/resource-group/groups/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-quotas",
+   "description": "List effective quotas for the active account. IAM: quotas:quotas:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/quotas/quotas",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-quota-requests",
+   "description": "List the active account's quota increase requests with quota code, current, requested and granted limit, justification and status. IAM: quotas:requests:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/quotas/quotas/requests",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "request-quota-increase",
+   "description": "Ask for a higher limit on one quota: quota_code (from list-quotas), requested_limit (at least 1) and an optional justification. It opens a request support reviews; the limit changes only once approved. Track it with list-quota-requests. IAM: quotas:requests:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "justification": {
+      "type": "string"
+     },
+     "quota_code": {
+      "type": "string"
+     },
+     "requested_limit": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "quota_code",
+     "requested_limit"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/quotas/quotas/requests",
+    "body": {
+     "justification": "{justification}",
+     "quota_code": "{quota_code}",
+     "requested_limit": "{requested_limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-organizations",
+   "description": "List the organizations the caller can see, with name, billing email, billing address and status.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/organizations",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-my-organizations",
+   "description": "List the current user's organizations with their resolved active account.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/organizations/me",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-organization",
+   "description": "Get one organization with its name, billing email, billing address and status. Get the id from list-my-organizations or list-organizations.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/organizations/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-organization",
+   "description": "Change an organization's name (2-100 characters), billing email, billing address (line1, line2, city, state, postal_code, 2-letter country) or status (active, suspended, closed); only the fields given change. Get the id from list-my-organizations.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "billing_address": {
+      "properties": {
+       "city": {
+        "type": "string"
+       },
+       "country": {
+        "description": "ISO 3166-1 alpha-2 (e.g. \"IN\")",
+        "type": "string"
+       },
+       "line1": {
+        "type": "string"
+       },
+       "line2": {
+        "type": "string"
+       },
+       "postal_code": {
+        "type": "string"
+       },
+       "state": {
+        "type": "string"
+       }
+      },
+      "type": "object"
+     },
+     "billing_email": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "active",
+       "suspended",
+       "closed"
+      ],
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/org/organizations/{id}",
+    "body": {
+     "billing_address": "{billing_address}",
+     "billing_email": "{billing_email}",
+     "name": "{name}",
+     "status": "{status}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-naming-policy",
+   "description": "The active account's resource naming convention: one regular expression every new resource name must match. Empty means any name is allowed (the default; is_default true).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/naming-policy",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-naming-policy",
+   "description": "Set the active account's resource naming convention - one regular expression every new resource name must match. An empty value clears it and allows any name. Existing resources are not renamed.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "naming_convention": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/org/naming-policy",
+    "body": {
+     "naming_convention": "{naming_convention}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-accounts",
+   "description": "List the accounts the caller can see, with number, name, tier, status and organization.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/accounts",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-current-account-members",
+   "description": "List members of the caller's default account (with member_role).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/accounts/current/members",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-organization-accounts",
+   "description": "List accounts in the caller's current organization (for the account switcher).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/accounts/in-org",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-account",
+   "description": "Get one account by id: number, name, tier, status, organization and settings. Get the id from list-my-accounts.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/accounts/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-account",
+   "description": "Rename an account (2-100 characters) or change its lifecycle status (active, suspended, closed); only the fields given change. Get the id from list-my-accounts.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "active",
+       "suspended",
+       "closed"
+      ],
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/org/accounts/{id}",
+    "body": {
+     "name": "{name}",
+     "status": "{status}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-default-account",
+   "description": "Make an account the default one of its organization - the account used when a call names none. A closed account cannot be the default. Get the id from list-organization-accounts.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/org/accounts/{id}/default",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-account-profile",
+   "description": "Get an account's contact/verification profile (address + KYC status).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/accounts/{id}/profile",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-account-address",
+   "description": "Set an account's contact address (owner or admin): line1, city, state, pincode and a 2-letter country are required, line2 and legal_name (up to 200 characters) optional. Get the id from list-my-accounts.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "city": {
+      "type": "string"
+     },
+     "country": {
+      "type": "string"
+     },
+     "legal_name": {
+      "type": "string"
+     },
+     "line1": {
+      "type": "string"
+     },
+     "line2": {
+      "type": "string"
+     },
+     "pincode": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "line1",
+     "city",
+     "state",
+     "pincode",
+     "country"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/org/accounts/{id}/address",
+    "body": {
+     "city": "{city}",
+     "country": "{country}",
+     "legal_name": "{legal_name}",
+     "line1": "{line1}",
+     "line2": "{line2}",
+     "pincode": "{pincode}",
+     "state": "{state}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "convert-account-to-business",
+   "description": "Convert an individual account to a business account (owner/admin). Creates the 1:1 organization, records a business KYC snapshot and flags the account for re-verification.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "address_line1": {
+      "type": "string"
+     },
+     "address_line2": {
+      "type": "string"
+     },
+     "billing_email": {
+      "type": "string"
+     },
+     "cin": {
+      "type": "string"
+     },
+     "city": {
+      "type": "string"
+     },
+     "country": {
+      "type": "string"
+     },
+     "date_of_birth": {
+      "type": "string"
+     },
+     "gstin": {
+      "type": "string"
+     },
+     "legal_name": {
+      "type": "string"
+     },
+     "national_id": {
+      "type": "string"
+     },
+     "org_name": {
+      "type": "string"
+     },
+     "pan": {
+      "description": "India-specific.",
+      "type": "string"
+     },
+     "pincode": {
+      "type": "string"
+     },
+     "registration_number": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "tax_id": {
+      "description": "Generic (non-India).",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "org_name",
+     "country",
+     "legal_name",
+     "address_line1",
+     "city",
+     "state",
+     "pincode"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/org/accounts/{id}/convert-to-business",
+    "body": {
+     "address_line1": "{address_line1}",
+     "address_line2": "{address_line2}",
+     "billing_email": "{billing_email}",
+     "cin": "{cin}",
+     "city": "{city}",
+     "country": "{country}",
+     "date_of_birth": "{date_of_birth}",
+     "gstin": "{gstin}",
+     "legal_name": "{legal_name}",
+     "national_id": "{national_id}",
+     "org_name": "{org_name}",
+     "pan": "{pan}",
+     "pincode": "{pincode}",
+     "registration_number": "{registration_number}",
+     "state": "{state}",
+     "tax_id": "{tax_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "start-account-transfer",
+   "description": "Start an account ownership transfer (owner only; OTP to the owner's email).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "target_email": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "target_email"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/org/accounts/{id}/transfer/initiate",
+    "body": {
+     "target_email": "{target_email}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "confirm-account-transfer",
+   "description": "Confirm an account ownership transfer with the OTP (owner only).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "otp": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "otp"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/org/accounts/{id}/transfer/confirm",
+    "body": {
+     "otp": "{otp}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-pending-account-transfer",
+   "description": "Report an in-flight ownership transfer so the code step can resume (owner only).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/accounts/{id}/transfer/pending",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "cancel-account-transfer",
+   "description": "Cancel an in-flight ownership transfer, clearing the pending code (owner only). Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/org/accounts/{id}/transfer",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-account-members",
+   "description": "List the members of one account with their member role (owner, admin, member, billing, viewer). Get the id from list-my-accounts.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/accounts/{id}/members",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-dashboard-summary",
+   "description": "The console dashboard's counts for the active account: instances, load balancers, networks and invoices. IAM: dashboard:overview:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/dashboard/overview/summary",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-taggable-resource-types",
+   "description": "List the resource types that carry tags: each type's name (what the tag tools' resource_type filters take), label, typed-id prefix (i-, vpc-, subnet-, ...), API path and IAM service. Typed ids with these prefixes are what tag-resources and untag-resources take.",
+   "input": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/tags/types",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "find-resources-by-tag",
+   "description": "Find resources in the account whose tag tag_key has one of the given values, across every resource type (VMs, volumes, VPCs, subnets, security groups, load balancers, ...), newest first, 20 per page by default. Each result carries its type, typed id, name and tags. For other searches (tag present with any value, untagged, by name) use search-tagged-resources. Pass next_cursor from the response meta as cursor for the next page. Values containing & or = cannot be matched through this tool. IAM: each type's list action (types you may not list are left out).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "tag_key": {
+      "type": "string",
+      "description": "Tag key to match, e.g. env."
+     },
+     "tag_values": {
+      "type": "string",
+      "description": "Accepted value, or several separated by commas (OR), e.g. dev,prod."
+     },
+     "resource_type": {
+      "type": "string",
+      "description": "Comma-separated taggable resource types to limit to (from list-taggable-resource-types), e.g. instance,network; every type you may list when left out."
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Page size, default 20."
+     },
+     "cursor": {
+      "type": "string",
+      "description": "next_cursor from the previous page."
+     }
+    },
+    "required": [
+     "tag_key",
+     "tag_values"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/tags/resources?tag:{tag_key}={tag_values}",
+    "query": {
+     "resource_type": "{resource_type}",
+     "limit": "{limit}",
+     "cursor": "{cursor}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "search-tagged-resources",
+   "description": "Search resources across every taggable type in the account by tag presence, lack of tags, or name: tag_keys requires each key to be present (any value), untagged true returns only resources with no user tags, name matches a case-insensitive substring. Newest first, 20 per page by default; pass next_cursor from the response meta as cursor. To match tag values use find-resources-by-tag. IAM: each type's list action (types you may not list are left out).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "tag_keys": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Tag keys that must all be present, with any value."
+     },
+     "untagged": {
+      "type": "boolean",
+      "description": "Only resources with no user tags."
+     },
+     "name": {
+      "type": "string",
+      "description": "Case-insensitive substring of the resource name."
+     },
+     "resource_type": {
+      "type": "string",
+      "description": "Comma-separated taggable resource types to limit to (from list-taggable-resource-types), e.g. instance,network; every type you may list when left out."
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "Page size, default 20."
+     },
+     "cursor": {
+      "type": "string",
+      "description": "next_cursor from the previous page."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/tags/resources",
+    "query": {
+     "tag-key": "{tag_keys}",
+     "untagged": "{untagged}",
+     "name": "{name}",
+     "resource_type": "{resource_type}",
+     "limit": "{limit}",
+     "cursor": "{cursor}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-tag-keys",
+   "description": "List the tag keys in use across the account's resources (optionally limited to some resource types), each with how many resources carry it and whether it is a system key (resource-group, resource-group-id, datadack:*), up to 1000 keys. Use it to discover the vocabulary before find-resources-by-tag or list-tag-values. IAM: each type's list action.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "resource_type": {
+      "type": "string",
+      "description": "Comma-separated taggable resource types to limit to (from list-taggable-resource-types), e.g. instance,network; every type you may list when left out."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/tags/keys",
+    "query": {
+     "resource_type": "{resource_type}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-tag-values",
+   "description": "List the values one tag key takes across the account's resources (optionally limited to some resource types), each with how many resources carry it, up to 1000 values. IAM: each type's list action.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "key": {
+      "type": "string",
+      "description": "Tag key from list-tag-keys."
+     },
+     "resource_type": {
+      "type": "string",
+      "description": "Comma-separated taggable resource types to limit to (from list-taggable-resource-types), e.g. instance,network; every type you may list when left out."
+     }
+    },
+    "required": [
+     "key"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/tags/values",
+    "query": {
+     "key": "{key}",
+     "resource_type": "{resource_type}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "tag-resources",
+   "description": "Add tags to up to 50 resources of any taggable types in one call, overwriting the value of a key a resource already has. Not atomic: each resource is permission-checked and written on its own, and the response gives succeeded, failed and a per-resource result with its tags or error. Keys up to 128 characters, values up to 256, at most 50 user tags per resource; resource-group, resource-group-id and datadack:* keys are reserved. IAM: each resource's update action.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "resources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+       "type": "string"
+      },
+      "description": "Typed resource ids (i-..., vpc-..., subnet-...; the typed_id field in list results), or <type>:<uuid> for a bare UUID."
+     },
+     "tags": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Tags to set, key to value, e.g. {\"env\": \"prod\"}."
+     }
+    },
+    "required": [
+     "resources",
+     "tags"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/tags/resources/tag",
+    "body": {
+     "resources": "{resources}",
+     "tags": "{tags}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "untag-resources",
+   "description": "Remove tag keys from up to 50 resources of any taggable types in one call; a key a resource does not have is ignored. Not atomic: the response gives succeeded, failed and a per-resource result with its remaining tags or error. System keys (resource-group, resource-group-id, datadack:*) cannot be removed. Confirm with the person first. IAM: each resource's update action.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "resources": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+       "type": "string"
+      },
+      "description": "Typed resource ids (i-..., vpc-..., subnet-...; the typed_id field in list results), or <type>:<uuid> for a bare UUID."
+     },
+     "keys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string"
+      },
+      "description": "Tag keys to remove."
+     }
+    },
+    "required": [
+     "resources",
+     "keys"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/tags/resources/untag",
+    "body": {
+     "resources": "{resources}",
+     "keys": "{keys}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "get-onboarding-status",
+   "description": "The signed-in user's onboarding state: onboarding_status (registered, email_verified, type_selected, completed), user type and tier, whether email and phone are verified, whether phone verification is required, whether the privacy policy is accepted, the KYC state and the tenancy context (their account and organization). Use it to tell a user what is left before they can create resources.",
+   "input": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/onboarding/status",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-kyc-progress",
+   "description": "Whether the signed-in user has an unfinished identity verification (KYC) they can resume - in_progress, its status, the step it stopped at (TERMS, DIGILOCKER or FACE) and when it started - plus last_failure (a coarse reason such as identity_already_used, demographic_mismatch, mobile_not_linked_to_aadhaar or expired) when the latest attempt failed. Verification itself happens in the console; this only reports on it.",
+   "input": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/onboarding/kyc/progress",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-onboarding-address",
+   "description": "The postal address on the account the signed-in user owns (on_file and address), plus suggested - the address read from their verified identity documents, present only once KYC has completed - to pre-fill it. Read this before update-onboarding-address.",
+   "input": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/auth/onboarding/address",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "update-onboarding-address",
+   "description": "Save the postal address on the account the signed-in user owns, and on its organization's billing address when that has none yet. Every field except line2 must be filled, and an Indian address needs a 6-digit PIN; the server refuses an incomplete one. Fails when the user owns no account. Returns the saved address.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "line1": {
+      "type": "string",
+      "description": "Address line 1, at most 200 characters. Required by the server.",
+      "maxLength": 200
+     },
+     "line2": {
+      "type": "string",
+      "description": "Address line 2 (optional), at most 200 characters.",
+      "maxLength": 200
+     },
+     "city": {
+      "type": "string",
+      "description": "City, at most 100 characters. Required by the server.",
+      "maxLength": 100
+     },
+     "state": {
+      "type": "string",
+      "description": "State or province, at most 100 characters. Required by the server.",
+      "maxLength": 100
+     },
+     "postal_code": {
+      "type": "string",
+      "description": "Postal code, at most 20 characters; a 6-digit PIN when country is IN. Required by the server.",
+      "maxLength": 20
+     },
+     "country": {
+      "type": "string",
+      "description": "ISO 3166-1 alpha-2 country code, e.g. IN (see list-countries). Required by the server.",
+      "maxLength": 2
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/auth/onboarding/address",
+    "body": {
+     "line1": "{line1}",
+     "line2": "{line2}",
+     "city": "{city}",
+     "state": "{state}",
+     "postal_code": "{postal_code}",
+     "country": "{country}"
+    },
+    "pick": "data"
+   },
+   "method": "PUT",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "create-inventory-resource",
+   "description": "Register a custom record in the account's resource inventory (a catalogue entry with a URN, for tracking something DataDack does not run itself). It creates no infrastructure and costs nothing. Returns the record with its id and URN (urn:datadack:<service>:<region>:<account number>:<type>/<id>). IAM: resources:inventory:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "Display name, 2-100 characters.",
+      "minLength": 2,
+      "maxLength": 100
+     },
+     "type": {
+      "type": "string",
+      "description": "Resource type label, used in the URN (e.g. server, database)."
+     },
+     "service": {
+      "type": "string",
+      "description": "Service name used in the URN, 2-50 characters; 'custom' when left out.",
+      "minLength": 2,
+      "maxLength": 50
+     },
+     "region": {
+      "type": "string",
+      "description": "Region code for the URN, from list-regions."
+     },
+     "resource_group_id": {
+      "type": "string",
+      "description": "Resource group UUID to file it under, from list-resource-groups."
+     },
+     "tags": {
+      "type": "object",
+      "description": "Free-form key/value tags, e.g. {\"env\": \"prod\"}."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "type"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/resources/resources",
+    "body": {
+     "name": "{name}",
+     "type": "{type}",
+     "service": "{service}",
+     "region": "{region}",
+     "resource_group_id": "{resource_group_id}",
+     "tags": "{tags}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "update-inventory-resource",
+   "description": "Change a record in the account's resource inventory: rename it, set its status (active, inactive, deleted) or replace its tags. Only the fields given change. This edits the inventory record only, never a real VM or other resource. Get resource_id from list-resources. IAM: resources:inventory:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "resource_id": {
+      "type": "string",
+      "description": "Inventory record id from list-resources."
+     },
+     "name": {
+      "type": "string",
+      "description": "New display name, 2-100 characters.",
+      "minLength": 2,
+      "maxLength": 100
+     },
+     "status": {
+      "type": "string",
+      "description": "Record status.",
+      "enum": [
+       "active",
+       "inactive",
+       "deleted"
+      ]
+     },
+     "tags": {
+      "type": "object",
+      "description": "Replacement key/value tags."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "resource_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/resources/resources/{resource_id}",
+    "body": {
+     "name": "{name}",
+     "status": "{status}",
+     "tags": "{tags}"
+    },
+    "pick": "data"
+   },
+   "method": "PUT",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "delete-inventory-resource",
+   "description": "Permanently delete a record from the account's resource inventory. It removes the catalogue entry only - the infrastructure it describes, if any, is untouched - and cannot be undone. Confirm with the person first. Get resource_id from list-resources. IAM: resources:inventory:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "resource_id": {
+      "type": "string",
+      "description": "Inventory record id from list-resources."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "resource_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/resources/resources/{resource_id}",
+    "pick": "data"
+   },
+   "method": "DELETE",
+   "read_only": false,
+   "destructive": true
+  }
+ ]
+}

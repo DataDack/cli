@@ -1,0 +1,2360 @@
+{
+ "section": "networking",
+ "title": "VPC networking",
+ "description": "VPCs, subnets, routers and route tables, NAT gateways, VPC peering, network interfaces, static IPs and reachability analysis.",
+ "tools": [
+  {
+   "name": "list-subnets",
+   "description": "List the subnets in a DataDack account, optionally only those in one VPC. A subnet's id is the subnet_id for datadack-create-vm.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "vpc_id": {
+      "type": "string",
+      "description": "Only subnets in this VPC."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/subnets",
+    "query": {
+     "page": 1,
+     "limit": 100,
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-vpcs",
+   "description": "List the VPCs (private networks) in a DataDack account. A VPC's id is the vpc_id for datadack-create-vm.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/networks",
+    "query": {
+     "page": 1,
+     "limit": 100
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "create-subnet",
+   "description": "Create a subnet in a VPC (vpc_id from list-vpcs) with a CIDR inside the VPC's range, in an availability zone of the VPC's region. Realized on the cluster asynchronously - poll get-subnet until available. Its internet egress comes from its route table, not is_public. IAM: vpc:subnets:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "availability_zone_id": {
+      "type": "string"
+     },
+     "cidr": {
+      "type": "string"
+     },
+     "is_public": {
+      "type": "boolean"
+     },
+     "name": {
+      "description": "Name is optional — when omitted the service auto-generates \"subnet-<id>\" after insert. When provided it must satisfy the length bounds.",
+      "type": "string"
+     },
+     "region": {
+      "type": "string"
+     },
+     "vpc_id": {
+      "description": "VPC IDs are integers (uint) across this service, so the parent VPC is referenced by its numeric id — not a UUID. Matches entity.Subnet.VPCID.",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "availability_zone_id",
+     "cidr",
+     "region",
+     "vpc_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/subnets",
+    "body": {
+     "availability_zone_id": "{availability_zone_id}",
+     "cidr": "{cidr}",
+     "is_public": "{is_public}",
+     "name": "{name}",
+     "region": "{region}",
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-subnet",
+   "description": "Get one subnet by id (from list-subnets): CIDR, VPC, zone, status, route table and network ACL, available addresses and revision. IAM: vpc:subnets:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/subnets/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-subnet",
+   "description": "Rename a subnet. CIDR and zone cannot change. IAM: vpc:subnets:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/subnets/{id}",
+    "body": {
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-subnet",
+   "description": "Delete a subnet. Read get-subnet-delete-impact first: every VM on it needs a terminate or detach decision in instances, or the delete is refused (409); load balancers, managed apps and NAT gateways on it block the delete. Teardown is asynchronous. Confirm with the person first. IAM: vpc:subnets:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "instances": {
+      "type": "array",
+      "description": "One decision per VM whose primary network is on what is deleted (see the delete-impact tool). Undecided VMs make the delete fail with 409.",
+      "items": {
+       "type": "object",
+       "properties": {
+        "instance_id": {
+         "type": "string",
+         "description": "VM id from the delete-impact instances list."
+        },
+        "action": {
+         "type": "string",
+         "enum": [
+          "terminate",
+          "detach"
+         ],
+         "description": "terminate deletes the VM (billing ends); detach keeps it and drops this network."
+        },
+        "restart": {
+         "type": "string",
+         "enum": [
+          "now",
+          "later"
+         ],
+         "description": "detach only: restart the VM now to unplug the card (default) or at its next stop."
+        }
+       },
+       "required": [
+        "instance_id",
+        "action"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/subnets/{id}",
+    "pick": "data",
+    "body": {
+     "instances": "{instances}"
+    }
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-static-ips",
+   "description": "List the account's static (elastic) public IPv4 addresses, paged, with the address, region, the VM it is assigned to and billing. Static IPs are billed while allocated, assigned or not. IAM: vpc:staticips:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/staticips",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "allocate-static-ip",
+   "description": "Allocate static IP. This costs money from the account's wallet: confirm with the person first. IAM: vpc:staticips:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "billing_cycle": {
+      "description": "BillingCycle selects how the static IP is billed against the credit wallet: hourly — pay-as-you-go; usage is metered and debited each hour (default) monthly — the full month is charged upfront at create and re-charged monthly",
+      "type": "string",
+      "enum": [
+       "hourly",
+       "monthly"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "region": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "region"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/staticips",
+    "body": {
+     "billing_cycle": "{billing_cycle}",
+     "name": "{name}",
+     "region": "{region}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-static-ip",
+   "description": "Get one static IP by id (from list-static-ips): address, region, host, assignment and billing. IAM: vpc:staticips:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/staticips/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "release-static-ip",
+   "description": "Release a static IP back to the pool; the address is lost for good and its billing ends. Unassign it first if a VM uses it. Confirm with the person first. IAM: vpc:staticips:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/staticips/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "assign-static-ip",
+   "description": "Assign a static IP to a VM (instance_id from list-vms) as its public address. The VM must be placed on a host and have a public network interface, and the address must be available on that host. Applied asynchronously. IAM: vpc:staticips:assign.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "instance_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "instance_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/staticips/{id}/assign",
+    "body": {
+     "instance_id": "{instance_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "unassign-static-ip",
+   "description": "Take a static IP off the VM using it; the VM loses that public address (the IP stays allocated and billed). Confirm with the person first. IAM: vpc:staticips:unassign.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/staticips/{id}/unassign",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-route-tables",
+   "description": "List route tables, optionally for one VPC (vpc_id from list-vpcs), with whether each is the VPC's main table, its routes and its subnet associations. A subnet's internet egress is its table's 0.0.0.0/0 route to a NAT gateway. IAM: vpc:routers:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "vpc_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/routers/tables",
+    "query": {
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-route-table",
+   "description": "Create an empty route table in a VPC (it gets the VPC's local route). Add routes with create-route and attach subnets with set-route-table-associations; subnets without one use the main table. IAM: vpc:routers:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "vpc_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "vpc_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/routers/tables",
+    "body": {
+     "name": "{name}",
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-route-table",
+   "description": "Get one route table (table_id from list-route-tables) with its routes, their status, and associated subnets. IAM: vpc:routers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "table_id": {
+      "type": "string",
+      "description": "tableID (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "table_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/routers/tables/{table_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-route-table-associations",
+   "description": "Replace the set of subnets (subnet_ids from list-subnets) that use a route table; subnets dropped from it fall back to the VPC's main table. Changes their egress, applied asynchronously. IAM: vpc:routers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "table_id": {
+      "type": "string",
+      "description": "tableID (path)"
+     },
+     "subnet_ids": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "table_id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/routers/tables/{table_id}/associations",
+    "body": {
+     "subnet_ids": "{subnet_ids}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-route-table",
+   "description": "Delete a route table. The main table cannot be deleted; one with associated subnets is refused unless force is true (they fall back to the main table). Confirm with the person first. IAM: vpc:routers:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "table_id": {
+      "type": "string",
+      "description": "tableID (path)"
+     },
+     "force": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "table_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/routers/tables/{table_id}",
+    "query": {
+     "force": "{force}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-routes",
+   "description": "List a route table's routes: destination CIDR, target type (local, nat_gateway, vpc_peering, instance, vpn_gateway), target id and status. IAM: vpc:routers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "table_id": {
+      "type": "string",
+      "description": "tableID (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "table_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/routers/tables/{table_id}/routes",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-route",
+   "description": "Add a route to a route table: destination_cidr and target_type nat_gateway (only for 0.0.0.0/0, gives the table's subnets internet egress), vpc_peering, instance or vpn_gateway with its target_id. Targets the VPC cannot realize (instance or VPN gateway on a native VPC) are refused. Applied asynchronously. IAM: vpc:routers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "table_id": {
+      "type": "string",
+      "description": "tableID (path)"
+     },
+     "destination_cidr": {
+      "type": "string"
+     },
+     "target_id": {
+      "type": "string"
+     },
+     "target_type": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "table_id",
+     "destination_cidr",
+     "target_type"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/routers/tables/{table_id}/routes",
+    "body": {
+     "destination_cidr": "{destination_cidr}",
+     "target_id": "{target_id}",
+     "target_type": "{target_type}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-route",
+   "description": "Change a route's destination CIDR or target (same rules as create-route). The VPC's local route cannot be changed. Applied asynchronously. IAM: vpc:routers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "table_id": {
+      "type": "string",
+      "description": "tableID (path)"
+     },
+     "route_id": {
+      "type": "string",
+      "description": "routeID (path)"
+     },
+     "destination_cidr": {
+      "description": "DestinationCIDR is optional on update: a caller retargeting a route sends only target_type/target_id.",
+      "type": "string"
+     },
+     "target_id": {
+      "type": "string"
+     },
+     "target_type": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "table_id",
+     "route_id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/routers/tables/{table_id}/routes/{route_id}",
+    "body": {
+     "destination_cidr": "{destination_cidr}",
+     "target_id": "{target_id}",
+     "target_type": "{target_type}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-route",
+   "description": "Delete a route (route_id from list-routes); removing a 0.0.0.0/0 route cuts the table's subnets off from the internet. The local route cannot be deleted. Confirm with the person first. IAM: vpc:routers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "table_id": {
+      "type": "string",
+      "description": "tableID (path)"
+     },
+     "route_id": {
+      "type": "string",
+      "description": "routeID (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "table_id",
+     "route_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/routers/tables/{table_id}/routes/{route_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-routers",
+   "description": "List VPC routers (the appliance that carries NAT, VPN and routing for appliance-realized VPCs), paged and optionally for one VPC, with status and addresses. IAM: vpc:routers:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "vpc_id": {
+      "type": "string",
+      "description": "Narrow to one VPC"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/routers",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}",
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-router",
+   "description": "Create the router for a VPC in a region. Most VPCs get one automatically when NAT or VPN needs it. enable_snat is stored but no longer decides egress - route tables do. IAM: vpc:routers:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "enable_snat": {
+      "type": "boolean"
+     },
+     "name": {
+      "type": "string"
+     },
+     "region": {
+      "type": "string"
+     },
+     "vpc_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "region",
+     "vpc_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/routers",
+    "body": {
+     "enable_snat": "{enable_snat}",
+     "name": "{name}",
+     "region": "{region}",
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-router",
+   "description": "Get one VPC router by id (from list-routers): VPC, status, interfaces and WAN address. IAM: vpc:routers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/routers/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-router",
+   "description": "Rename a VPC router. enable_snat is accepted but no longer decides egress - route tables do. IAM: vpc:routers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "enable_snat": {
+      "type": "boolean"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/routers/{id}",
+    "body": {
+     "enable_snat": "{enable_snat}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-router",
+   "description": "Delete a VPC router. Refused while the VPC has NAT gateways unless force is true, which deletes them too (subnets lose internet egress). Confirm with the person first. IAM: vpc:routers:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "force": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/routers/{id}",
+    "query": {
+     "force": "{force}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-vpc-peerings",
+   "description": "List VPC peerings the account is party to (as requester or accepter), optionally for one VPC, with both VPCs, status (pending_acceptance, active, rejected, ...) and whether it is cross-account. An invitation from another account is not listed until accepted with accept-vpc-peering-by-code. IAM: vpc:peerings:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "vpc_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/peerings",
+    "query": {
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-vpc-peering",
+   "description": "Request a VPC peering. Creates the peering in pending_acceptance. It has no effect on traffic until accepted. IAM: vpc:peerings:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "accepter_vpc_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "requester_vpc_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "accepter_vpc_id",
+     "requester_vpc_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/peerings",
+    "body": {
+     "accepter_vpc_id": "{accepter_vpc_id}",
+     "name": "{name}",
+     "requester_vpc_id": "{requester_vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-vpc-peering",
+   "description": "Get one VPC peering by id (from list-vpc-peerings): requester and accepter VPCs and accounts, CIDRs, status and when it was accepted or declined. IAM: vpc:peerings:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/peerings/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-vpc-peering",
+   "description": "Delete a VPC peering; traffic between the two VPCs stops once both are reconfigured (asynchronously) and routes targeting it stop working. Confirm with the person first. IAM: vpc:peerings:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/peerings/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "accept-vpc-peering",
+   "description": "Accept a VPC peering. Activates the mutual route-target import and reconciles both VPCs. IAM: vpc:peerings:accept.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/peerings/{id}/accept",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "reject-vpc-peering",
+   "description": "Reject a pending same-account VPC peering by id (from list-vpc-peerings). For a cross-account invitation use reject-vpc-peering-by-code. Confirm with the person first. IAM: vpc:peerings:reject.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/peerings/{id}/reject",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "create-vpc",
+   "description": "Create a VPC network in a region with an IPv4 CIDR, optionally with subnets, a resource group, NAT realization (native or appliance) and edge mode (direct or nat) - the last two cannot be changed later. Realized asynchronously - poll get-vpc until available. IAM: vpc:networks:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "cidr": {
+      "type": "string"
+     },
+     "edge_mode": {
+      "type": "string",
+      "enum": [
+       "direct",
+       "nat"
+      ]
+     },
+     "name": {
+      "description": "Name is optional — when omitted the service auto-generates \"vpc-<id>\" after insert. When provided it must satisfy the length bounds.",
+      "type": "string"
+     },
+     "nat_realization": {
+      "description": "NATRealization and EdgeMode are selectable HERE AND ONLY HERE. Both describe how packets physically leave (and enter) the VPC, and changing either on a live VPC is a data-plane cutover — guests lose their routed public addresses, masquerade moves between the shared exit node and a per-tenant applian…",
+      "type": "string",
+      "enum": [
+       "native",
+       "appliance"
+      ]
+     },
+     "region": {
+      "type": "string"
+     },
+     "resource_group_id": {
+      "description": "ResourceGroupID places the VPC in a resource group (required by the console; optional at the API for backward compatibility).",
+      "type": "string"
+     },
+     "subnets": {
+      "description": "Subnets are carved alongside the VPC in the same request. The whole graph is persisted atomically and the subnets are realized on the VPC's VNet once it is provisioned. Optional — omit for a bare VPC.",
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "availability_zone_id",
+        "cidr"
+       ],
+       "properties": {
+        "availability_zone_id": {
+         "type": "string"
+        },
+        "cidr": {
+         "type": "string"
+        },
+        "is_public": {
+         "type": "boolean"
+        },
+        "name": {
+         "description": "Name is optional — when omitted the service auto-generates \"subnet-<id>\".",
+         "type": "string"
+        }
+       }
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "cidr",
+     "region"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/networks",
+    "body": {
+     "cidr": "{cidr}",
+     "edge_mode": "{edge_mode}",
+     "name": "{name}",
+     "nat_realization": "{nat_realization}",
+     "region": "{region}",
+     "resource_group_id": "{resource_group_id}",
+     "subnets": "{subnets}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-default-vpc",
+   "description": "Ensure default VPC network. Returns the account's default VPC + subnet for a region, creating them if absent. Idempotent. IAM: vpc:networks:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "availability_zone_id": {
+      "type": "string"
+     },
+     "region": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "region"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/networks/default",
+    "body": {
+     "availability_zone_id": "{availability_zone_id}",
+     "region": "{region}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-vpc",
+   "description": "Get one VPC by id (from list-vpcs): CIDR, region, status, realization and edge mode, DNS setting, tags, resource group and default security group. IAM: vpc:networks:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/networks/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-vpc",
+   "description": "Rename a VPC, toggle its DNS (enable_dns), replace its tags or move it to another resource group. CIDR, nat_realization and edge_mode cannot be changed - a different value is refused. IAM: vpc:networks:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "cidr": {
+      "description": "CIDR is accepted only to be REFUSED. The field used to be absent, so a client asking to re-range its VPC got 200 and an unchanged network — it then had to discover from a later traffic failure that the address plan it believed in was never applied. Binding it here lets the service say no.",
+      "type": "string"
+     },
+     "edge_mode": {
+      "type": "string",
+      "enum": [
+       "direct",
+       "nat"
+      ]
+     },
+     "enable_dns": {
+      "type": "boolean"
+     },
+     "name": {
+      "type": "string"
+     },
+     "nat_realization": {
+      "description": "NATRealization and EdgeMode are accepted only to be REFUSED, for exactly the reason CIDR above is: a client that PUTs a changed value would otherwise get 200 and an unchanged VPC, and would discover from a later traffic failure that the egress model it believed in was never applied. A no-op (the sam…",
+      "type": "string",
+      "enum": [
+       "native",
+       "appliance"
+      ]
+     },
+     "resource_group_id": {
+      "description": "ResourceGroupID moves the VPC to another resource group; send \"\" or null inside the field (\"resource_group_id\": \"\") to detach it.",
+      "type": "string"
+     },
+     "tags": {
+      "description": "Tags replaces the whole tag object when provided; send {} to clear.",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/networks/{id}",
+    "body": {
+     "cidr": "{cidr}",
+     "edge_mode": "{edge_mode}",
+     "enable_dns": "{enable_dns}",
+     "name": "{name}",
+     "nat_realization": "{nat_realization}",
+     "resource_group_id": "{resource_group_id}",
+     "tags": "{tags}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-vpc",
+   "description": "Delete a VPC with its subnets, security groups, route tables, ACLs, NAT gateways, routers, VPN gateways and peerings. Read get-vpc-delete-impact first: every VM on it needs a terminate or detach decision in instances (force terminates any left out, otherwise 409); load balancers and managed apps always block. Teardown is asynchronous. Confirm with the person first. IAM: vpc:networks:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "force": {
+      "type": "boolean",
+      "description": "Terminate every VM the instances plan leaves out."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "instances": {
+      "type": "array",
+      "description": "One decision per VM whose primary network is on what is deleted (see the delete-impact tool). Undecided VMs make the delete fail with 409.",
+      "items": {
+       "type": "object",
+       "properties": {
+        "instance_id": {
+         "type": "string",
+         "description": "VM id from the delete-impact instances list."
+        },
+        "action": {
+         "type": "string",
+         "enum": [
+          "terminate",
+          "detach"
+         ],
+         "description": "terminate deletes the VM (billing ends); detach keeps it and drops this network."
+        },
+        "restart": {
+         "type": "string",
+         "enum": [
+          "now",
+          "later"
+         ],
+         "description": "detach only: restart the VM now to unplug the card (default) or at its next stop."
+        }
+       },
+       "required": [
+        "instance_id",
+        "action"
+       ],
+       "additionalProperties": false
+      }
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/networks/{id}",
+    "query": {
+     "force": "{force}"
+    },
+    "pick": "data",
+    "body": {
+     "instances": "{instances}"
+    }
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "analyze-reachability",
+   "description": "Analyze reachability between two addresses. Answers whether one private address can reach another on a port, and names the rule or the missing piece that decides it. IAM: vpc:networks:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "dest_address": {
+      "type": "string"
+     },
+     "port": {
+      "type": "integer"
+     },
+     "protocol": {
+      "type": "string"
+     },
+     "source_address": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/networks/reachability",
+    "body": {
+     "dest_address": "{dest_address}",
+     "port": "{port}",
+     "protocol": "{protocol}",
+     "source_address": "{source_address}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-network-interfaces",
+   "description": "List network interfaces (ENIs), paged, optionally for one VPC or VM, with subnet, private IP, MAC, security groups and attachment. IAM: vpc:networkinterfaces:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "vpc_id": {
+      "type": "string",
+      "description": "Narrow to one VPC"
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "Narrow to the interfaces on one instance"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/networkinterfaces",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}",
+     "vpc_id": "{vpc_id}",
+     "instance_id": "{instance_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-network-interface",
+   "description": "Create network interface. This costs money from the account's wallet: confirm with the person first. IAM: vpc:networkinterfaces:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "private_ip": {
+      "type": "string"
+     },
+     "security_group_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "subnet_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "subnet_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/networkinterfaces",
+    "body": {
+     "description": "{description}",
+     "name": "{name}",
+     "private_ip": "{private_ip}",
+     "security_group_ids": "{security_group_ids}",
+     "subnet_id": "{subnet_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-network-interface",
+   "description": "Get one network interface by id (from list-network-interfaces): subnet, addresses, security groups, attached VM and status. IAM: vpc:networkinterfaces:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/networkinterfaces/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-network-interface",
+   "description": "Rename a network interface or change its description. Interfaces managed by another resource (a load balancer's, a VM's primary) cannot be changed directly. IAM: vpc:networkinterfaces:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/networkinterfaces/{id}",
+    "body": {
+     "description": "{description}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-network-interface",
+   "description": "Delete a detached network interface and release its private IP. Managed interfaces cannot be deleted directly. Confirm with the person first. IAM: vpc:networkinterfaces:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/networkinterfaces/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "attach-network-interface",
+   "description": "Attach a network interface to a VM (instance_id from list-vms) in the same, realized VPC as a secondary card. Refused if it is attached elsewhere. Applied to the guest asynchronously. IAM: vpc:networkinterfaces:attach.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "instance_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "instance_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/networkinterfaces/{id}/attach",
+    "body": {
+     "instance_id": "{instance_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "detach-network-interface",
+   "description": "Detach a network interface from its VM; the VM loses that card and its addresses. The interface is kept for re-attaching. Confirm with the person first. IAM: vpc:networkinterfaces:detach.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/networkinterfaces/{id}/detach",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-nat-gateways",
+   "description": "List NAT gateways, paged and optionally for one VPC, with public address, status, enabled flag and billing. A subnet uses one through a 0.0.0.0/0 route in its route table. IAM: vpc:natgateways:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "vpc_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/natgateway",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}",
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-nat-gateway",
+   "description": "Create NAT gateway. This costs money from the account's wallet: confirm with the person first. IAM: vpc:natgateways:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "connectivity": {
+      "type": "string",
+      "enum": [
+       "public",
+       "private"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "public_ip_mode": {
+      "description": "PublicIPMode picks the address an appliance VPC's gateway egresses on: \"router\" shares the router's WAN address (the default), \"new\" draws a dedicated static IP, \"existing\" uses StaticIPID — one of the tenant's own unattached static IPs on the router's node. Native VPCs ignore it.",
+      "type": "string",
+      "enum": [
+       "router",
+       "new",
+       "existing"
+      ]
+     },
+     "static_ip_id": {
+      "type": "string"
+     },
+     "subnet_id": {
+      "type": "string"
+     },
+     "subnet_ids": {
+      "description": "SubnetIDs are further subnets of the same VPC that egress through the gateway. SubnetID (where the gateway lives) is always served, listed here or not.",
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "subnet_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/natgateway",
+    "body": {
+     "connectivity": "{connectivity}",
+     "name": "{name}",
+     "public_ip_mode": "{public_ip_mode}",
+     "static_ip_id": "{static_ip_id}",
+     "subnet_id": "{subnet_id}",
+     "subnet_ids": "{subnet_ids}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-nat-gateway",
+   "description": "Get one NAT gateway by id (from list-nat-gateways): VPC, public IP, status, enabled flag and the route tables routing through it. IAM: vpc:natgateways:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/natgateway/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-nat-gateway",
+   "description": "Rename a NAT gateway or switch it off/on (enabled); while disabled, subnets routed through it have no internet egress. Applied asynchronously. IAM: vpc:natgateways:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "enabled": {
+      "description": "Enabled turns outbound translation off without deleting the gateway, the way a tenant expects to stop egress while keeping the resource. It is a POINTER on purpose: a PATCH that only renames must not be read as a request to disable, which a plain bool's zero value would be indistinguishable from.",
+      "type": "boolean"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/natgateway/{id}",
+    "body": {
+     "enabled": "{enabled}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-nat-gateway",
+   "description": "Delete a NAT gateway: subnets whose route tables send 0.0.0.0/0 through it lose internet egress, its public IP is released and billing ends. Confirm with the person first. IAM: vpc:natgateways:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/natgateway/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "attach-nat-gateway-subnets",
+   "description": "Attach subnets to a NAT gateway. Makes more subnets of the gateway's network egress through it. IAM: vpc:natgateways:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "subnet_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "subnet_ids"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/natgateway/{id}/subnets",
+    "body": {
+     "subnet_ids": "{subnet_ids}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "detach-nat-gateway-subnet",
+   "description": "Detach a subnet from a NAT gateway. Confirm with the person first. IAM: vpc:natgateways:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "subnet_id": {
+      "type": "string",
+      "description": "subnetId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "subnet_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/natgateway/{id}/subnets/{subnet_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-vpc-delete-impact",
+   "description": "Preview what deleting a VPC would do, without changing anything: the subnets, security groups, route tables, network ACLs, NAT gateways, routers, VPN gateways, peerings and interfaces removed with it, the VMs on it (each needs a terminate or detach decision when the VPC is deleted), interfaces unplugged from VMs that stay, and blockers (load balancers, managed apps) that refuse the delete whatever is decided. Call it before delete-vpc. IAM: vpc:networks:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "vpc_id": {
+      "type": "string",
+      "description": "VPC id from list-vpcs."
+     }
+    },
+    "required": [
+     "vpc_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/networks/{vpc_id}/delete-impact",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-subnet-delete-impact",
+   "description": "Preview what deleting a subnet would do, without changing anything: the VMs on it (each needs a terminate or detach decision when the subnet is deleted), interfaces of other VMs it unplugs, detached interfaces it deletes, and blockers (load balancers, managed apps, NAT gateways) that refuse the delete. Call it before delete-subnet. IAM: vpc:subnets:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "subnet_id": {
+      "type": "string",
+      "description": "Subnet id from list-subnets."
+     }
+    },
+    "required": [
+     "subnet_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/subnets/{subnet_id}/delete-impact",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-vpc-security-group-scoping",
+   "description": "Read whether a VPC holds each security group's rules to the group's own members (member-scoped) instead of the whole VPC, plus the impact report: exactly which guest addresses would lose access they have today if scoping were enabled, and how many orphan guests have no group. IAM: vpc:networks:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "vpc_id": {
+      "type": "string",
+      "description": "VPC id from list-vpcs."
+     }
+    },
+    "required": [
+     "vpc_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/networks/{vpc_id}/sg-scoping",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "set-vpc-security-group-scoping",
+   "description": "Turn member-scoped security groups on or off for a VPC. Enabling can cut traffic guests receive today: read get-vpc-security-group-scoping first, and pass acknowledge true when its impact list is non-empty (it is refused otherwise). The change is applied to the cluster asynchronously; re-read get-vpc-security-group-scoping. Member scoping is required before set-vpc-firewall-mode can enable two-chain. Confirm with the person first. IAM: vpc:networks:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "vpc_id": {
+      "type": "string",
+      "description": "VPC id from list-vpcs."
+     },
+     "enabled": {
+      "type": "boolean",
+      "description": "true to scope each group's rules to its members, false to go back to VPC-wide."
+     },
+     "acknowledge": {
+      "type": "boolean",
+      "description": "Required true to enable while the impact report lists affected guests."
+     }
+    },
+    "required": [
+     "vpc_id",
+     "enabled"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/networks/{vpc_id}/sg-scoping",
+    "body": {
+     "enabled": "{enabled}",
+     "acknowledge": "{acknowledge}"
+    },
+    "pick": "data"
+   },
+   "method": "PUT",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "get-vpc-firewall-mode",
+   "description": "Read a VPC's firewall enforcement mode (two-chain): whether the shared VNet chain carries network ACLs instead of security groups, whether the switch is possible, and which guests (those with no security group) would be left unfiltered if it were enabled. IAM: vpc:networks:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "vpc_id": {
+      "type": "string",
+      "description": "VPC id from list-vpcs."
+     }
+    },
+    "required": [
+     "vpc_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/networks/{vpc_id}/two-chain",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "set-vpc-firewall-mode",
+   "description": "Switch a VPC's firewall enforcement to two-chain (enabled true) or back. Enabling moves security groups off the shared VNet chain onto each guest, which is what lets network ACLs take effect; it requires member-scoped security groups (set-vpc-security-group-scoping) and acknowledge true when get-vpc-firewall-mode lists guests that would be unfiltered. Applied to the cluster asynchronously. Confirm with the person first. IAM: vpc:networks:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "vpc_id": {
+      "type": "string",
+      "description": "VPC id from list-vpcs."
+     },
+     "enabled": {
+      "type": "boolean",
+      "description": "true for two-chain enforcement, false for the shared chain."
+     },
+     "acknowledge": {
+      "type": "boolean",
+      "description": "Required true to enable while the impact report lists guests that would be unfiltered."
+     }
+    },
+    "required": [
+     "vpc_id",
+     "enabled"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/networks/{vpc_id}/two-chain",
+    "body": {
+     "enabled": "{enabled}",
+     "acknowledge": "{acknowledge}"
+    },
+    "pick": "data"
+   },
+   "method": "PUT",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "get-vpc-subnet-vnet-mode",
+   "description": "Read whether each subnet of a VPC has its own SDN VNet (vnet-per-subnet), whether the mode can be changed now (eligible), how many guests are attached and how many subnets there are. Separate VNets make network ACLs evaluate between subnets the way AWS does. IAM: vpc:networks:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "vpc_id": {
+      "type": "string",
+      "description": "VPC id from list-vpcs."
+     }
+    },
+    "required": [
+     "vpc_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/networks/{vpc_id}/vnet-per-subnet",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "set-vpc-subnet-vnet-mode",
+   "description": "Turn one-VNet-per-subnet on or off for a VPC. Refused (409) while any network interface is attached in the VPC, in either direction, because the switch would move every guest NIC to a different bridge; check eligible with get-vpc-subnet-vnet-mode first. Applied to the cluster asynchronously. IAM: vpc:networks:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "vpc_id": {
+      "type": "string",
+      "description": "VPC id from list-vpcs."
+     },
+     "enabled": {
+      "type": "boolean",
+      "description": "true to give each subnet its own VNet, false to share one VNet across the VPC."
+     }
+    },
+    "required": [
+     "vpc_id",
+     "enabled"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/networks/{vpc_id}/vnet-per-subnet",
+    "body": {
+     "enabled": "{enabled}"
+    },
+    "pick": "data"
+   },
+   "method": "PUT",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "accept-vpc-peering-by-code",
+   "description": "Accept a cross-account VPC peering invitation using the one-time approval code the other account received from create-vpc-peering. The code names the peering; you must own the VPC it names in this account. Region, CIDR overlap and readiness are checked now, the peering becomes active and both VPCs are reconfigured asynchronously - poll get-vpc-peering. Uses a peering quota slot in this account. Every bad, expired or spent code gets the same refusal. IAM: vpc:peerings:accept.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "code": {
+      "type": "string",
+      "description": "The approval code shared by the requesting account."
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/peerings/accept",
+    "body": {
+     "code": "{code}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "reject-vpc-peering-by-code",
+   "description": "Decline a cross-account VPC peering invitation using its one-time approval code, before accepting it (the invited account cannot see the offer by id). Records who declined and spends the code, so the requester sees a refusal rather than a lapse. Confirm with the person first. IAM: vpc:peerings:reject.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "code": {
+      "type": "string",
+      "description": "The approval code shared by the requesting account."
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/peerings/reject",
+    "body": {
+     "code": "{code}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": true
+  }
+ ]
+}

@@ -1,0 +1,280 @@
+{
+ "section": "hosting",
+ "title": "Web hosting",
+ "description": "Shared web-hosting accounts: plans, orders, plan changes, panel login and cancellation.",
+ "tools": [
+  {
+   "name": "list-hosting-plans",
+   "description": "The shared-hosting pricing catalog (public, served from S3).",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/hosting/plans",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-hosting-accounts",
+   "description": "The caller's hosting accounts. Terminated accounts are left out unless ?status=terminated asks for them. IAM: hosting:accounts:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "terminated to list terminated accounts"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/hosting/accounts",
+    "query": {
+     "status": "{status}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "order-hosting-account",
+   "description": "Buy a hosting account. This costs money from the account's wallet: confirm with the person first. IAM: hosting:accounts:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "cycle": {
+      "type": "string"
+     },
+     "domain": {
+      "description": "Domain is OPTIONAL. A customer often buys hosting before they own a domain, and refusing the order until they do is the platform inventing a prerequisite the panel does not have — WHM's own Create Account form offers \"choose a domain late…",
+      "type": "string"
+     },
+     "idempotency_key": {
+      "type": "string"
+     },
+     "password": {
+      "description": "Password is optional. Blank means \"generate one\", which is the better default — the customer never has to invent or remember it, and a generated password always passes cPanel's strength check. A supplied one is validated here rather than …",
+      "type": "string"
+     },
+     "plan_sku": {
+      "type": "string"
+     },
+     "username": {
+      "description": "Username is optional; derived from the domain when blank, and from a random base when there is no domain either.",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/hosting/accounts",
+    "body": {
+     "cycle": "{cycle}",
+     "domain": "{domain}",
+     "idempotency_key": "{idempotency_key}",
+     "password": "{password}",
+     "plan_sku": "{plan_sku}",
+     "username": "{username}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-hosting-account",
+   "description": "One hosting account with usage and nameservers. IAM: hosting:accounts:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/hosting/accounts/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-hosting-panel-login",
+   "description": "Get a one-time sign-in URL to a shared-hosting account's control panel (id from list-hosting-accounts). The URL signs the holder in without a password; give it only to the person who asked. IAM: hosting:accounts:login.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/hosting/accounts/{id}/login",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true,
+   "sensitive": true
+  },
+  {
+   "name": "change-hosting-plan",
+   "description": "Upgrade or downgrade a hosting account. IAM: hosting:accounts:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "idempotency_key": {
+      "type": "string"
+     },
+     "plan_sku": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/api/v1/hosting/accounts/{id}/plan",
+    "body": {
+     "idempotency_key": "{idempotency_key}",
+     "plan_sku": "{plan_sku}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "change-hosting-password",
+   "description": "Set a shared-hosting account's control-panel password, or leave password empty to have one generated. The new password is returned once; the change is queued and takes about a minute to apply. Pass an idempotency_key to make a retry safe. Confirm with the person first. IAM: hosting:accounts:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "idempotency_key": {
+      "type": "string"
+     },
+     "password": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/hosting/accounts/{id}/password",
+    "body": {
+     "idempotency_key": "{idempotency_key}",
+     "password": "{password}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true,
+   "sensitive": true
+  },
+  {
+   "name": "cancel-hosting-account",
+   "description": "Cancel a shared-hosting account: the site, mailboxes and databases are terminated asynchronously and billing stops. Optional reason; pass an idempotency_key to make a retry safe. Confirm with the person first. IAM: hosting:accounts:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "idempotency_key": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/hosting/accounts/{id}/cancel",
+    "body": {
+     "idempotency_key": "{idempotency_key}",
+     "reason": "{reason}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  }
+ ]
+}

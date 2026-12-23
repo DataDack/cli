@@ -1,0 +1,634 @@
+{
+ "section": "domains",
+ "title": "Domains and certificates",
+ "description": "Hostnames (custom domains, verification, redirects) and TLS certificates (request, import, renew).",
+ "tools": [
+  {
+   "name": "list-hostnames",
+   "description": "List the hostnames the account owns: platform-minted names of VMs, load balancers, functions and apps, and custom domains it brought. Filter by type (func, vm, lb, app), managed (true platform-minted, false custom), status (pending, active, suspended, released), owning resource_type/resource_id, or q (hostname substring). IAM: domains:hostnames:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string",
+      "description": "Filter by type (func, vm, lb, app)"
+     },
+     "managed": {
+      "type": "boolean",
+      "description": "true = platform-minted, false = customer-brought; absent = both"
+     },
+     "status": {
+      "type": "string",
+      "description": "Filter by status (pending, active, suspended, released)"
+     },
+     "resource_type": {
+      "type": "string",
+      "description": "Filter by owning resource type"
+     },
+     "resource_id": {
+      "type": "string",
+      "description": "Filter by owning resource id"
+     },
+     "q": {
+      "type": "string",
+      "description": "Case-insensitive hostname substring"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/domains/registry",
+    "query": {
+     "type": "{type}",
+     "managed": "{managed}",
+     "status": "{status}",
+     "resource_type": "{resource_type}",
+     "resource_id": "{resource_id}",
+     "q": "{q}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "add-hostname",
+   "description": "Point another hostname at a resource: kind external (default) claims a domain the account owns and returns the TXT and CNAME records to create, verified asynchronously (poll get-hostname or verify-hostname); kind internal takes another name under the platform's own zone. resource_type and resource_id name the resource it should serve (e.g. a managed-app project from list-managed-apps). IAM: domains:hostnames:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "hostname": {
+      "description": "Hostname is a domain the tenant owns when Kind is external, and a name under the resource's own platform zone when it is internal. An internal claim may send the bare label (\"checkout\") or the whole hostname; see service.ClaimInternal.",
+      "type": "string"
+     },
+     "kind": {
+      "description": "Kind is \"internal\" (another platform hostname) or \"external\" (a domain the tenant owns and must prove). EMPTY MEANS EXTERNAL. This field arrived after the endpoint did, and every caller that predates it is claiming a customer domain — defaulting the other way would turn an old client's claim into a …",
+      "type": "string"
+     },
+     "resource_id": {
+      "type": "string"
+     },
+     "resource_type": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "hostname",
+     "resource_id",
+     "resource_type"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/domains/registry",
+    "body": {
+     "hostname": "{hostname}",
+     "kind": "{kind}",
+     "resource_id": "{resource_id}",
+     "resource_type": "{resource_type}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-hostname",
+   "description": "Get one hostname the account owns: its type, status, owning resource, redirect, and for a custom domain its verification progress and the DNS records to create. A name owned by another account answers not found. IAM: domains:hostnames:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "hostname": {
+      "type": "string",
+      "description": "hostname (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "hostname"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/domains/registry/{hostname}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "verify-hostname",
+   "description": "Check a custom domain's verification now. IAM: domains:hostnames:verify.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "hostname": {
+      "type": "string",
+      "description": "hostname (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "hostname"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/domains/registry/{hostname}/verify",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-hostname-redirect",
+   "description": "Redirect a hostname to another one. IAM: domains:hostnames:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "hostname": {
+      "type": "string",
+      "description": "hostname (path)"
+     },
+     "drop_path": {
+      "description": "DropPath sends every request to the destination's root. Off by default: the common redirect is www → apex, where dropping the path turns every deep link into a landing on the home page.",
+      "type": "boolean"
+     },
+     "status": {
+      "description": "Status is 301, 302, 307 or 308. Omitted takes the platform default (308), which preserves the request method where 301 and 302 do not.",
+      "type": "integer"
+     },
+     "to": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "hostname",
+     "to"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/domains/registry/{hostname}/redirect",
+    "body": {
+     "drop_path": "{drop_path}",
+     "status": "{status}",
+     "to": "{to}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "clear-hostname-redirect",
+   "description": "Stop a hostname redirecting (set with set-hostname-redirect) so it serves its own resource again. Confirm with the person first. IAM: domains:hostnames:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "hostname": {
+      "type": "string",
+      "description": "hostname (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "hostname"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/domains/registry/{hostname}/redirect",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "remove-hostname",
+   "description": "Release a custom domain from the account; it stops serving its resource at once and can be claimed again immediately. Platform-managed hostnames cannot be removed here - they go with their resource. Confirm with the person first. IAM: domains:hostnames:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "hostname": {
+      "type": "string",
+      "description": "hostname (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "hostname"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/domains/registry/{hostname}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-certificates-summary",
+   "description": "Counts for the active account's certificates page header: total, issued, expiring, expired, pending and imported. IAM: domains:certificates:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/domains/certificates/summary",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-selectable-certificates",
+   "description": "The certificates that can be attached to a hostname - the account's own plus the platform's - optionally only those covering hostname (all true includes non-covering ones). IAM: domains:certificates:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "hostname": {
+      "type": "string",
+      "description": "Restrict to certificates covering this hostname"
+     },
+     "all": {
+      "type": "boolean",
+      "description": "Keep non-covering certificates, marked covers=false"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/domains/certificates/selectable",
+    "query": {
+     "hostname": "{hostname}",
+     "all": "{all}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-certificate-coverage",
+   "description": "Which certificate covers each of the given hostnames (comma-separated or repeated), if any. Use it before adding a hostname to see whether it will be served over HTTPS. IAM: domains:certificates:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "hostname": {
+      "type": "string",
+      "description": "Hostnames to check, repeated"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "hostname"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/domains/certificates/coverage",
+    "query": {
+     "hostname": "{hostname}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-certificate-renewals",
+   "description": "The active account's certificates whose automatic renewal is failing, with the reason, so they can be fixed before they expire. IAM: domains:certificates:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/domains/certificates/renewals",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "refresh-certificates",
+   "description": "Re-read the active account's certificates from the certificate store now, instead of waiting for the background sync, so the list reflects what is actually issued. IAM: domains:certificates:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/domains/certificates/refresh",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "request-certificate",
+   "description": "Request a managed (auto-renewing) certificate for a hostname you own; it starts pending_validation and is issued once DNS validation passes. Not for DataDack hostnames, which the platform already covers. IAM: domains:certificates:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "hostname": {
+      "type": "string",
+      "description": "Hostname to issue a managed certificate for, e.g. www.example.com (not a DataDack hostname)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "hostname"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/domains/certificates/request",
+    "body": {
+     "hostname": "{hostname}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-certificates",
+   "description": "List the active account's TLS certificates with subject, hostnames, source (managed, imported, platform), status and expiry, filterable by source, status and q. IAM: domains:certificates:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "source": {
+      "type": "string",
+      "description": "platform | managed | imported"
+     },
+     "status": {
+      "type": "string",
+      "description": "issued | pending_validation | expiring | expired | failed | expiring_soon"
+     },
+     "q": {
+      "type": "string",
+      "description": "Case-insensitive substring of the subject or any name"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/domains/certificates",
+    "query": {
+     "source": "{source}",
+     "status": "{status}",
+     "q": "{q}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "import-certificate",
+   "description": "Import a certificate you obtained elsewhere: the leaf and its private key in PEM (plus intermediates in chain). The key goes to the certificate store only. Imported certificates are not auto-renewed. IAM: domains:certificates:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "certificate": {
+      "type": "string",
+      "description": "The leaf certificate, PEM."
+     },
+     "chain": {
+      "type": "string",
+      "description": "The intermediate certificates, PEM. Optional; a bundle without one is accepted with a warning."
+     },
+     "private_key": {
+      "type": "string",
+      "description": "The leaf's private key, PEM, unencrypted. Written to the certificate store and never echoed or stored in the database."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "certificate",
+     "private_key"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/domains/certificates",
+    "body": {
+     "certificate": "{certificate}",
+     "chain": "{chain}",
+     "private_key": "{private_key}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-certificate",
+   "description": "Get one certificate with its hostnames, where it is in use, status, expiry and auto-renewal health. Get the id from list-certificates. IAM: domains:certificates:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/domains/certificates/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "renew-certificate",
+   "description": "Start renewal of a managed certificate now rather than waiting for automatic renewal; runs asynchronously. Imported and platform certificates cannot be renewed. Get the id from list-certificates. IAM: domains:certificates:renew.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/domains/certificates/{id}/renew",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-certificate",
+   "description": "Delete an imported certificate; the platform issues its own certificate for those hostnames within about a minute. Get the id from list-certificates. Confirm with the person first. IAM: domains:certificates:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/domains/certificates/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-certificate-chain",
+   "description": "Download one certificate's public certificate chain as PEM text (leaf first, then intermediates). This is the public chain every browser already sees - no private key is ever returned. Get certificate_id from list-certificates. IAM: domains:certificates:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "certificate_id": {
+      "type": "string",
+      "description": "Certificate UUID from list-certificates."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "certificate_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/domains/certificates/{certificate_id}/chain"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  }
+ ]
+}

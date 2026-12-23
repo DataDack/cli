@@ -1,0 +1,2408 @@
+{
+ "section": "autoscaling",
+ "title": "Auto scaling",
+ "description": "Auto scaling groups, launch templates and versions, scaling policies, scheduled actions, lifecycle hooks, warm pools and instance refreshes.",
+ "tools": [
+  {
+   "name": "list-launch-templates",
+   "description": "List the account's launch templates, one row per template version (sorted by name, newest version first), each with its machine type, image, network settings, ECS Anywhere section and default version. The id is what get-launch-template, create-auto-scaling-group and the version tools take. IAM: vm:launchtemplates:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/launchtemplates",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-launch-template",
+   "description": "Create launch template. This costs money from the account's wallet: confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "acknowledge_hourly_policy": {
+      "type": "boolean"
+     },
+     "billing_cycle": {
+      "type": "string"
+     },
+     "delete_on_termination": {
+      "description": "Omitted means true, as on AWS: the boot disk goes with the instance.",
+      "type": "boolean"
+     },
+     "disk_size_gb": {
+      "type": "integer"
+     },
+     "disk_type": {
+      "type": "string"
+     },
+     "hostname": {
+      "type": "string"
+     },
+     "iam_profile_id": {
+      "type": "string"
+     },
+     "image_id": {
+      "type": "string"
+     },
+     "machine_type_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "private_ip": {
+      "type": "string"
+     },
+     "public_ip_type": {
+      "type": "string"
+     },
+     "region": {
+      "type": "string"
+     },
+     "security_group_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "source_snapshot_id": {
+      "type": "string"
+     },
+     "ssh_key_id": {
+      "type": "string"
+     },
+     "subnet_id": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "string"
+     },
+     "termination_protection": {
+      "type": "boolean"
+     },
+     "user_data": {
+      "type": "string"
+     },
+     "volume_class": {
+      "type": "string"
+     },
+     "vpc_id": {
+      "type": "string"
+     },
+     "zone": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "ecs_anywhere": {
+      "type": "object",
+      "description": "ECS Anywhere: register members launched from this version into an ECS cluster. A version is the WHOLE template, so leaving this out turns ECS Anywhere OFF for the new version. To keep it, send the source version's settings again; leave secret_access_key empty to keep the stored secret for the same access_key_id.",
+      "properties": {
+       "enabled": {
+        "type": "boolean"
+       },
+       "region": {
+        "type": "string"
+       },
+       "cluster": {
+        "type": "string"
+       },
+       "create_cluster": {
+        "type": "boolean"
+       },
+       "iam_role": {
+        "type": "string"
+       },
+       "access_key_id": {
+        "type": "string"
+       },
+       "secret_access_key": {
+        "type": "string",
+        "description": "Write-only. Empty keeps the source version's secret for the same access key."
+       }
+      }
+     },
+     "version_description": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "machine_type_id",
+     "image_id",
+     "region"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/launchtemplates",
+    "body": {
+     "acknowledge_hourly_policy": "{acknowledge_hourly_policy}",
+     "billing_cycle": "{billing_cycle}",
+     "delete_on_termination": "{delete_on_termination}",
+     "disk_size_gb": "{disk_size_gb}",
+     "disk_type": "{disk_type}",
+     "hostname": "{hostname}",
+     "iam_profile_id": "{iam_profile_id}",
+     "image_id": "{image_id}",
+     "machine_type_id": "{machine_type_id}",
+     "name": "{name}",
+     "private_ip": "{private_ip}",
+     "public_ip_type": "{public_ip_type}",
+     "region": "{region}",
+     "security_group_ids": "{security_group_ids}",
+     "source_snapshot_id": "{source_snapshot_id}",
+     "ssh_key_id": "{ssh_key_id}",
+     "subnet_id": "{subnet_id}",
+     "tags": "{tags}",
+     "termination_protection": "{termination_protection}",
+     "user_data": "{user_data}",
+     "volume_class": "{volume_class}",
+     "vpc_id": "{vpc_id}",
+     "zone": "{zone}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-launch-template",
+   "description": "Get one launch template version by id (from list-launch-templates): machine type, image, disk, network, user data, billing cycle, ECS Anywhere settings (secret never returned), its version number and the template's default version. IAM: vm:launchtemplates:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/launchtemplates/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-launch-template",
+   "description": "Delete a launch template and all its versions. Refused while any auto scaling group (not already deleting) launches from it - move or delete those groups first. Running VMs are not affected. Confirm with the person first. IAM: vm:launchtemplates:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/autoscaling/launchtemplates/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "create-launch-template-version",
+   "description": "Create launch template version. This costs money from the account's wallet: confirm with the person first. IAM: vm:launchtemplates:update. The template object is the WHOLE new version: any field left out (user_data, tags, ecs_anywhere) is cleared, not inherited from source_version.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "source_version": {
+      "type": "integer"
+     },
+     "template": {
+      "properties": {
+       "acknowledge_hourly_policy": {
+        "type": "boolean"
+       },
+       "billing_cycle": {
+        "type": "string"
+       },
+       "delete_on_termination": {
+        "description": "Omitted means true, as on AWS: the boot disk goes with the instance.",
+        "type": "boolean"
+       },
+       "disk_size_gb": {
+        "type": "integer"
+       },
+       "disk_type": {
+        "type": "string"
+       },
+       "hostname": {
+        "type": "string"
+       },
+       "iam_profile_id": {
+        "type": "string"
+       },
+       "image_id": {
+        "type": "string"
+       },
+       "machine_type_id": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "private_ip": {
+        "type": "string"
+       },
+       "public_ip_type": {
+        "type": "string"
+       },
+       "region": {
+        "type": "string"
+       },
+       "security_group_ids": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "source_snapshot_id": {
+        "type": "string"
+       },
+       "ssh_key_id": {
+        "type": "string"
+       },
+       "subnet_id": {
+        "type": "string"
+       },
+       "tags": {
+        "type": "string"
+       },
+       "termination_protection": {
+        "type": "boolean"
+       },
+       "user_data": {
+        "type": "string"
+       },
+       "volume_class": {
+        "type": "string"
+       },
+       "vpc_id": {
+        "type": "string"
+       },
+       "zone": {
+        "type": "string"
+       },
+       "ecs_anywhere": {
+        "type": "object",
+        "description": "ECS Anywhere: register members launched from this version into an ECS cluster. A version is the WHOLE template, so leaving this out turns ECS Anywhere OFF for the new version. To keep it, send the source version's settings again; leave secret_access_key empty to keep the stored secret for the same access_key_id.",
+        "properties": {
+         "enabled": {
+          "type": "boolean"
+         },
+         "region": {
+          "type": "string"
+         },
+         "cluster": {
+          "type": "string"
+         },
+         "create_cluster": {
+          "type": "boolean"
+         },
+         "iam_role": {
+          "type": "string"
+         },
+         "access_key_id": {
+          "type": "string"
+         },
+         "secret_access_key": {
+          "type": "string",
+          "description": "Write-only. Empty keeps the source version's secret for the same access key."
+         }
+        }
+       },
+       "version_description": {
+        "type": "string"
+       },
+       "description": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "name",
+       "machine_type_id",
+       "image_id",
+       "region"
+      ],
+      "type": "object"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "template"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/launchtemplates/{id}/versions",
+    "body": {
+     "source_version": "{source_version}",
+     "template": "{template}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-launch-template-default-version",
+   "description": "Make one version (version, from get-launch-template) the default of a launch template (id from list-launch-templates). Groups that follow the default launch new members from it; running members are unchanged - use start-instance-refresh to replace them. IAM: vm:launchtemplates:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "version": {
+      "type": "string",
+      "description": "version (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "version"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/autoscaling/launchtemplates/{id}/default-version/{version}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-auto-scaling-groups",
+   "description": "List the account's auto scaling groups (paged: page, limit) with status, min/desired/max size, launch template and version, health check settings, revision and member counts. The id is what every other auto scaling tool takes. IAM: vm:autoscaling:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-auto-scaling-group",
+   "description": "Create auto scaling group. This costs money from the account's wallet: confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "capacity_rebalance": {
+      "type": "boolean"
+     },
+     "cooldown_seconds": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "description": {
+      "type": "string"
+     },
+     "desired_capacity": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "health_check_grace_period": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "health_check_type": {
+      "type": "string",
+      "enum": [
+       "instance",
+       "elb",
+       "load_balancer"
+      ]
+     },
+     "launch_template_id": {
+      "type": "string"
+     },
+     "max_instance_lifetime": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "max_size": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "min_size": {
+      "description": "\"required\" on an int rejects 0, which would forbid the legitimate min_size=0 / desired_capacity=0 group. Range is checked in the service.",
+      "type": "integer",
+      "minimum": 0
+     },
+     "name": {
+      "type": "string"
+     },
+     "region": {
+      "type": "string"
+     },
+     "subnet_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "target_group_id": {
+      "type": "string"
+     },
+     "termination_policies": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "termination_policy": {
+      "type": "string",
+      "enum": [
+       "Default",
+       "OldestInstance",
+       "NewestInstance",
+       "OldestLaunchTemplate",
+       "ClosestToNextInstanceHour",
+       "AZRebalance"
+      ]
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "launch_template_id",
+     "max_size",
+     "name",
+     "region"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling",
+    "body": {
+     "capacity_rebalance": "{capacity_rebalance}",
+     "cooldown_seconds": "{cooldown_seconds}",
+     "description": "{description}",
+     "desired_capacity": "{desired_capacity}",
+     "health_check_grace_period": "{health_check_grace_period}",
+     "health_check_type": "{health_check_type}",
+     "launch_template_id": "{launch_template_id}",
+     "max_instance_lifetime": "{max_instance_lifetime}",
+     "max_size": "{max_size}",
+     "min_size": "{min_size}",
+     "name": "{name}",
+     "region": "{region}",
+     "subnet_ids": "{subnet_ids}",
+     "target_group_id": "{target_group_id}",
+     "termination_policies": "{termination_policies}",
+     "termination_policy": "{termination_policy}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-auto-scaling-group",
+   "description": "Get auto scaling group by ID. IAM: vm:autoscaling:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-auto-scaling-group",
+   "description": "Change an auto scaling group's sizes (min_size, desired_capacity, max_size), cooldown, health check type and grace period, instance lifetime, capacity rebalance or description. Pass the group's current revision from get-auto-scaling-group; a stale one is refused. A capacity change launches or terminates VMs (and billing) asynchronously - follow list-auto-scaling-activities. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "capacity_rebalance": {
+      "type": "boolean"
+     },
+     "cooldown_seconds": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "description": {
+      "type": "string"
+     },
+     "desired_capacity": {
+      "type": "integer"
+     },
+     "health_check_grace_period": {
+      "type": "integer"
+     },
+     "health_check_type": {
+      "type": "string",
+      "enum": [
+       "instance",
+       "elb",
+       "load_balancer"
+      ]
+     },
+     "max_instance_lifetime": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "max_size": {
+      "type": "integer"
+     },
+     "min_size": {
+      "type": "integer"
+     },
+     "revision": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "target_group_id": {
+      "type": "string"
+     },
+     "termination_policies": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "termination_policy": {
+      "type": "string",
+      "enum": [
+       "Default",
+       "OldestInstance",
+       "NewestInstance",
+       "OldestLaunchTemplate",
+       "ClosestToNextInstanceHour",
+       "AZRebalance"
+      ]
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "revision"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/autoscaling/{id}",
+    "body": {
+     "capacity_rebalance": "{capacity_rebalance}",
+     "cooldown_seconds": "{cooldown_seconds}",
+     "description": "{description}",
+     "desired_capacity": "{desired_capacity}",
+     "health_check_grace_period": "{health_check_grace_period}",
+     "health_check_type": "{health_check_type}",
+     "max_instance_lifetime": "{max_instance_lifetime}",
+     "max_size": "{max_size}",
+     "min_size": "{min_size}",
+     "revision": "{revision}",
+     "target_group_id": "{target_group_id}",
+     "termination_policies": "{termination_policies}",
+     "termination_policy": "{termination_policy}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-auto-scaling-group",
+   "description": "Delete an auto scaling group: desired capacity drops to 0, every member VM is terminated (their billing ends), and the group disappears once empty. Asynchronous - the group shows status deleting meanwhile; asking again re-drives a stalled teardown. Confirm with the person first. IAM: vm:autoscaling:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/autoscaling/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "set-auto-scaling-desired-capacity",
+   "description": "Set auto scaling desired capacity. This costs money from the account's wallet: confirm with the person first. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "desired_capacity": {
+      "type": "integer"
+     },
+     "revision": {
+      "type": "integer"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "revision"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{id}/actions/set-desired-capacity",
+    "body": {
+     "desired_capacity": "{desired_capacity}",
+     "revision": "{revision}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-lifecycle-hook",
+   "description": "Create lifecycle hook. This costs money from the account's wallet: confirm with the person first. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "default_result": {
+      "enum": [
+       "CONTINUE",
+       "ABANDON"
+      ],
+      "type": "string"
+     },
+     "heartbeat_timeout": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "transition": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "transition"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{id}/lifecycle-hooks",
+    "body": {
+     "default_result": "{default_result}",
+     "heartbeat_timeout": "{heartbeat_timeout}",
+     "name": "{name}",
+     "transition": "{transition}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-lifecycle-hooks",
+   "description": "List an auto scaling group's lifecycle hooks (id from list-auto-scaling-groups): each hook's transition (launch or terminate), heartbeat timeout, default result, last heartbeat and completion. Hook ids are what record-lifecycle-action-heartbeat, complete-lifecycle-action and delete-lifecycle-hook take. IAM: vm:autoscaling:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/{id}/lifecycle-hooks",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-lifecycle-hook",
+   "description": "Delete a lifecycle hook (hook_id from list-lifecycle-hooks) from an auto scaling group; instances stop pausing at that transition. Confirm with the person first. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "hook_id": {
+      "type": "string",
+      "description": "hookId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "hook_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/autoscaling/{id}/lifecycle-hooks/{hook_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "start-instance-refresh",
+   "description": "Start an instance refresh: replace the group's members with ones launched from target_template_version of its launch template, keeping at least min_healthy_percentage in service, optionally skipping members already on that version, pausing at checkpoint percentages and rolling back on failure. Terminates and launches VMs asynchronously - follow list-instance-refreshes and list-auto-scaling-activities; stop with cancel-instance-refresh. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "auto_rollback": {
+      "type": "boolean"
+     },
+     "checkpoint_delay": {
+      "type": "integer"
+     },
+     "checkpoint_percentages": {
+      "description": "CheckpointPercentages pause the refresh at each completion point, in ascending order, for CheckpointDelay seconds. A delay of 0 makes them markers on the activity log rather than pauses.",
+      "items": {
+       "type": "integer"
+      },
+      "type": "array"
+     },
+     "instance_warmup": {
+      "type": "integer"
+     },
+     "max_healthy_percentage": {
+      "type": "integer"
+     },
+     "min_healthy_percentage": {
+      "type": "integer"
+     },
+     "skip_matching": {
+      "type": "boolean"
+     },
+     "target_template_version": {
+      "type": "integer"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "target_template_version"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{id}/instance-refreshes",
+    "body": {
+     "auto_rollback": "{auto_rollback}",
+     "checkpoint_delay": "{checkpoint_delay}",
+     "checkpoint_percentages": "{checkpoint_percentages}",
+     "instance_warmup": "{instance_warmup}",
+     "max_healthy_percentage": "{max_healthy_percentage}",
+     "min_healthy_percentage": "{min_healthy_percentage}",
+     "skip_matching": "{skip_matching}",
+     "target_template_version": "{target_template_version}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-instance-refreshes",
+   "description": "List an auto scaling group's instance refreshes, newest first, with status (Pending, InProgress, Cancelling, Successful, Failed, ...), percentage complete, target version and reason. Refresh ids are what cancel-instance-refresh takes. IAM: vm:autoscaling:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/{id}/instance-refreshes",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "cancel-instance-refresh",
+   "description": "Cancel a Pending or InProgress instance refresh (refresh_id from list-instance-refreshes); it moves to Cancelling and stops replacing members. Members already replaced stay replaced. Confirm with the person first. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "refresh_id": {
+      "type": "string",
+      "description": "refreshId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "refresh_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{id}/instance-refreshes/{refresh_id}/cancel",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "set-mixed-instances-policy",
+   "description": "Set the mixed instances policy. Machine types this group may draw from, in preference order. The first type that can actually be placed wins, so a group is not blocked by one type being unavailable on every node with capacity. An empty overrides list restores launching the template's own type only. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "overrides": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "machine_type_id"
+       ],
+       "properties": {
+        "machine_type_id": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/autoscaling/{id}/mixed-instances",
+    "body": {
+     "overrides": "{overrides}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-auto-scaling-instances",
+   "description": "List the group's instances. Every instance the group manages, with its lifecycle state, health, protection and the VM's own name, status and addresses. The lifecycle state is NOT the guest's status: a running guest can be held at a launch hook, and a member can be InService while its guest restarts. IAM: vm:autoscaling:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/{id}/instances",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-warm-pool",
+   "description": "Get the warm pool. The warm pool's configuration and how many instances are parked in it. IAM: vm:autoscaling:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/{id}/warm-pool",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-warm-pool",
+   "description": "Configure an auto scaling group's warm pool: min_size pre-provisioned stopped instances, max_group_prepared_capacity, and instance_reuse_policy (REUSE_ON_SCALE_IN returns scaled-in members to the pool, RETAIN keeps them). Warm instances are launched (and billed) ahead of need; read it back with get-warm-pool. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "instance_reuse_policy": {
+      "enum": [
+       "REUSE_ON_SCALE_IN",
+       "RETAIN"
+      ],
+      "type": "string"
+     },
+     "max_group_prepared_capacity": {
+      "type": "integer"
+     },
+     "min_size": {
+      "type": "integer"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/autoscaling/{id}/warm-pool",
+    "body": {
+     "instance_reuse_policy": "{instance_reuse_policy}",
+     "max_group_prepared_capacity": "{max_group_prepared_capacity}",
+     "min_size": "{min_size}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-scaling-policies",
+   "description": "List an auto scaling group's scaling policies: name, type (target_tracking, step_scaling, simple_scaling), metric, target value or adjustment, and cooldown. Policy ids are what execute-scaling-policy and delete-scaling-policy take. IAM: vm:autoscaling:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/{id}/policies",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-scaling-policy",
+   "description": "Create scaling policy. This costs money from the account's wallet: confirm with the person first. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "adjustment": {
+      "type": "integer"
+     },
+     "alarm_id": {
+      "type": "string"
+     },
+     "estimated_instance_warmup": {
+      "type": "integer"
+     },
+     "metric": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "policy_type": {
+      "enum": [
+       "target_tracking",
+       "step_scaling",
+       "simple_scaling"
+      ],
+      "type": "string"
+     },
+     "scale_in_cooldown_s": {
+      "type": "integer"
+     },
+     "scale_out_cooldown_s": {
+      "type": "integer"
+     },
+     "target_value": {
+      "type": "number"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{id}/policies",
+    "body": {
+     "adjustment": "{adjustment}",
+     "alarm_id": "{alarm_id}",
+     "estimated_instance_warmup": "{estimated_instance_warmup}",
+     "metric": "{metric}",
+     "name": "{name}",
+     "policy_type": "{policy_type}",
+     "scale_in_cooldown_s": "{scale_in_cooldown_s}",
+     "scale_out_cooldown_s": "{scale_out_cooldown_s}",
+     "target_value": "{target_value}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-scaling-policy",
+   "description": "Delete a scaling policy (policy_id from list-scaling-policies) from an auto scaling group; it stops scaling the group. Confirm with the person first. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "policy_id": {
+      "type": "string",
+      "description": "policyId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "policy_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/autoscaling/{id}/policies/{policy_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "execute-scaling-policy",
+   "description": "Apply a scaling policy's adjustment once, now: the group's desired capacity moves by the policy's adjustment, clamped to min and max size. VMs are launched or terminated asynchronously (billing follows) - follow list-auto-scaling-activities. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "policy_id": {
+      "type": "string",
+      "description": "policyId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "policy_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{id}/policies/{policy_id}/execute",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-auto-scaling-activities",
+   "description": "List an auto scaling group's activity log: launches, terminations, refresh steps, ECS service actions and integration syncs, each with status, desired capacity at the time, the instance and details. Use it to follow any capacity change. IAM: vm:autoscaling:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/{id}/activities",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "auto-scaling-instance-action",
+   "description": "Act on members of an auto scaling group: action attach (adopt existing VMs as InService members), detach, standby, exit-standby (each with instance_ids, VM UUIDs from list-auto-scaling-instances or list-vms), or suspend-processes / resume-processes (with a process name) to pause or resume a group process. Detach and standby take members out of service; the group may launch replacements. Confirm with the person first. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "action": {
+      "type": "string",
+      "enum": [
+       "attach",
+       "detach",
+       "standby",
+       "exit-standby",
+       "suspend-processes",
+       "resume-processes"
+      ],
+      "description": "attach/detach/standby/exit-standby act on instance_ids; suspend-processes/resume-processes act on process."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "instance_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "description": "VM UUIDs (from list-auto-scaling-instances or list-vms); required for attach, detach, standby, exit-standby."
+     },
+     "process": {
+      "type": "string",
+      "description": "Group process name to suspend or resume; required for suspend-processes and resume-processes."
+     }
+    },
+    "required": [
+     "id",
+     "action"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{id}/actions/{action}",
+    "body": {
+     "instance_ids": "{instance_ids}",
+     "process": "{process}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-scheduled-actions",
+   "description": "List an auto scaling group's scheduled actions: name, cron expression, time zone and the min/max/desired sizes each sets. Ids are what delete-scheduled-action takes. IAM: vm:autoscaling:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/{id}/scheduled-actions",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-scheduled-action",
+   "description": "Create scheduled action. This costs money from the account's wallet: confirm with the person first. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "cron": {
+      "type": "string"
+     },
+     "desired_capacity": {
+      "type": "integer"
+     },
+     "max_size": {
+      "type": "integer"
+     },
+     "min_size": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     },
+     "timezone": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "cron"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{id}/scheduled-actions",
+    "body": {
+     "cron": "{cron}",
+     "desired_capacity": "{desired_capacity}",
+     "max_size": "{max_size}",
+     "min_size": "{min_size}",
+     "name": "{name}",
+     "timezone": "{timezone}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-scheduled-action",
+   "description": "Delete a scheduled action (action_id from list-scheduled-actions); the group stops resizing on that schedule. Confirm with the person first. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "action_id": {
+      "type": "string",
+      "description": "actionId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "action_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/autoscaling/{id}/scheduled-actions/{action_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "set-auto-scaling-instance-protection",
+   "description": "Turn scale-in protection on or off for one member (instance_id, a VM id from list-auto-scaling-instances): a protected member is never chosen for termination when the group scales in. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "instanceId (path)"
+     },
+     "protected": {
+      "type": "boolean"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "instance_id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/autoscaling/{id}/instance-protection/{instance_id}",
+    "body": {
+     "protected": "{protected}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "test-launch-template-ecs",
+   "description": "Check an ECS Anywhere configuration before saving it on a launch template: do the AWS keys work, does the cluster exist (and which clusters the account has in the region), does the instance role exist, plus problems that would stop a save or launch and notes on what would be created. Creates nothing. To reuse the secret stored on an existing template, pass template_id and leave secret_access_key out. IAM: vm:launchtemplates:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "region": {
+      "type": "string",
+      "description": "AWS region, e.g. us-east-1."
+     },
+     "cluster": {
+      "type": "string",
+      "description": "ECS cluster name: 1-255 letters, digits, hyphens or underscores."
+     },
+     "create_cluster": {
+      "type": "boolean",
+      "description": "Whether a save would create the cluster when it is missing."
+     },
+     "iam_role": {
+      "type": "string",
+      "description": "Instance IAM role name (not an ARN); the platform default when left out."
+     },
+     "access_key_id": {
+      "type": "string",
+      "description": "AWS access key id (AKIA...)."
+     },
+     "secret_access_key": {
+      "type": "string",
+      "description": "AWS secret access key. Leave out only with template_id, to use that template's stored secret for the same key id."
+     },
+     "template_id": {
+      "type": "string",
+      "description": "Launch template id from list-launch-templates whose stored secret to reuse."
+     }
+    },
+    "required": [
+     "region",
+     "cluster",
+     "access_key_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/launchtemplates/ecs-test",
+    "body": {
+     "region": "{region}",
+     "cluster": "{cluster}",
+     "create_cluster": "{create_cluster}",
+     "iam_role": "{iam_role}",
+     "access_key_id": "{access_key_id}",
+     "secret_access_key": "{secret_access_key}",
+     "template_id": "{template_id}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "delete-launch-template-version",
+   "description": "Delete one version of a launch template. Refused for the template's default version (set another with set-launch-template-default-version first) and for its only version (delete the template instead). Confirm with the person first. IAM: vm:launchtemplates:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "launch_template_id": {
+      "type": "string",
+      "description": "Launch template id from list-launch-templates."
+     },
+     "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Version number from get-launch-template."
+     }
+    },
+    "required": [
+     "launch_template_id",
+     "version"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/autoscaling/launchtemplates/{launch_template_id}/versions/{version}",
+    "pick": "data"
+   },
+   "method": "DELETE",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "change-auto-scaling-billing-cycle",
+   "description": "Move an auto scaling group to hourly or monthly billing. A new launch template version is cut with the new cycle and the group is pinned to it; with apply_to_running true each running member is switched too - to monthly charges the rest of the calendar month now, to hourly credits the unused prepaid part back - one by one, and a member that fails does not undo the others. Pass the group's current revision from get-auto-scaling-group. The response lists each member's result, charged and credited amounts. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     },
+     "billing_cycle": {
+      "type": "string",
+      "description": "hourly = metered; monthly = full month charged upfront per member.",
+      "enum": [
+       "hourly",
+       "monthly"
+      ]
+     },
+     "acknowledge_hourly_policy": {
+      "type": "boolean",
+      "description": "Must be true when moving to hourly: the user accepts that an hourly VM can't be terminated until its billing month ends."
+     },
+     "apply_to_running": {
+      "type": "boolean",
+      "description": "Also switch the members already running (charges or credits now); otherwise only new members use the cycle."
+     },
+     "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The group's current revision from get-auto-scaling-group; a stale value is refused."
+     }
+    },
+    "required": [
+     "auto_scaling_group_id",
+     "billing_cycle",
+     "revision"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/actions/change-billing-cycle",
+    "body": {
+     "billing_cycle": "{billing_cycle}",
+     "acknowledge_hourly_policy": "{acknowledge_hourly_policy}",
+     "apply_to_running": "{apply_to_running}",
+     "revision": "{revision}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "record-lifecycle-action-heartbeat",
+   "description": "Record a heartbeat on a lifecycle hook, telling the group that work on a launching or terminating instance is still in progress so the hook does not time out. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     },
+     "hook_id": {
+      "type": "string",
+      "description": "Lifecycle hook id from list-lifecycle-hooks."
+     }
+    },
+    "required": [
+     "auto_scaling_group_id",
+     "hook_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/lifecycle-hooks/{hook_id}/heartbeat",
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "complete-lifecycle-action",
+   "description": "Mark a lifecycle hook's pending action complete so the instance continues its launch or termination. The hook's own default result (CONTINUE or ABANDON) is recorded; there is no way to choose another here. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     },
+     "hook_id": {
+      "type": "string",
+      "description": "Lifecycle hook id from list-lifecycle-hooks."
+     }
+    },
+    "required": [
+     "auto_scaling_group_id",
+     "hook_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/lifecycle-hooks/{hook_id}/complete",
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "get-auto-scaling-ecs-context",
+   "description": "Show the ECS Anywhere context of an auto scaling group: the cluster and region its launch template registers instances into, how many members are registered, the cluster's services with their containers' port mappings, and problems (such as a missing AWS permission) that would stop an ECS integration. Service names here are what the ECS service tools and create-auto-scaling-integration take. IAM: vm:autoscaling:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     }
+    },
+    "required": [
+     "auto_scaling_group_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/ecs/context",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-auto-scaling-ecs-service",
+   "description": "Describe one ECS service in the group's cluster: status, desired and running counts, current task definition with its containers, recent revisions, deployments and events, and which actions (scale, redeploy, change revision) are allowed with the reason when not - a Terraform-managed service takes only scale and redeploy, a daemon service has no count. IAM: vm:autoscaling:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     },
+     "service_name": {
+      "type": "string",
+      "description": "ECS service name from get-auto-scaling-ecs-context."
+     }
+    },
+    "required": [
+     "auto_scaling_group_id",
+     "service_name"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/ecs/services/{service_name}",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "scale-auto-scaling-ecs-service",
+   "description": "Set an ECS service's desired task count in the group's cluster (0-1000). Changes the tenant's AWS ECS service and is recorded in the group's activity; scaling to 0 stops every task. Returns the service detail; follow progress with get-auto-scaling-ecs-service. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     },
+     "service_name": {
+      "type": "string",
+      "description": "ECS service name from get-auto-scaling-ecs-context."
+     },
+     "desired_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "description": "New desired task count."
+     }
+    },
+    "required": [
+     "auto_scaling_group_id",
+     "service_name",
+     "desired_count"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/ecs/services/{service_name}/scale",
+    "body": {
+     "desired_count": "{desired_count}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "redeploy-auto-scaling-ecs-service",
+   "description": "Start a new ECS deployment of a service's current task definition revision (replaces running tasks, e.g. to pick up a re-pushed image tag). Recorded in the group's activity; follow the rollout with get-auto-scaling-ecs-service. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     },
+     "service_name": {
+      "type": "string",
+      "description": "ECS service name from get-auto-scaling-ecs-context."
+     }
+    },
+    "required": [
+     "auto_scaling_group_id",
+     "service_name"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/ecs/services/{service_name}/redeploy",
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "deploy-auto-scaling-ecs-service",
+   "description": "Roll an ECS service to another task definition revision of its family (revision), or register a new revision with one container's image replaced (container and image) and roll to it - give exactly one of the two. The previous revision stays registered, so rolling back is a deploy of it. Refused for Terraform-managed services. Follow the rollout with get-auto-scaling-ecs-service. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     },
+     "service_name": {
+      "type": "string",
+      "description": "ECS service name from get-auto-scaling-ecs-context."
+     },
+     "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Revision number of the service's task definition family (see revisions in get-auto-scaling-ecs-service)."
+     },
+     "container": {
+      "type": "string",
+      "description": "Container name whose image to replace; needs image.",
+      "maxLength": 255
+     },
+     "image": {
+      "type": "string",
+      "description": "New image reference for that container; needs container.",
+      "maxLength": 1024
+     }
+    },
+    "required": [
+     "auto_scaling_group_id",
+     "service_name"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/ecs/services/{service_name}/deploy",
+    "body": {
+     "revision": "{revision}",
+     "container": "{container}",
+     "image": "{image}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "list-auto-scaling-integrations",
+   "description": "List an auto scaling group's integrations: ECS services routed into target groups (with the targets the last sync registered) and custom webhooks, each with enabled, status, status_message and last_synced_at. A webhook's signing secret is never returned here. IAM: vm:autoscaling:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     }
+    },
+    "required": [
+     "auto_scaling_group_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/integrations",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "create-auto-scaling-integration",
+   "description": "Add an integration to an auto scaling group (at most 10). type ecs keeps target groups in step with an ECS service's tasks on the group's instances (needs ECS Anywhere on the launch template; see get-auto-scaling-ecs-context); type custom posts signed events to a webhook and returns custom.signing_secret once - store it, it cannot be read again. kubernetes and database are not available yet. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     },
+     "type": {
+      "type": "string",
+      "description": "Integration type.",
+      "enum": [
+       "ecs",
+       "custom"
+      ]
+     },
+     "name": {
+      "type": "string",
+      "description": "Display name, 1-64 characters.",
+      "minLength": 1,
+      "maxLength": 64
+     },
+     "enabled": {
+      "type": "boolean",
+      "description": "true when left out."
+     },
+     "ecs": {
+      "type": "object",
+      "description": "For type ecs: the ECS service to route and its port mappings.",
+      "properties": {
+       "service_name": {
+        "type": "string",
+        "description": "ECS service name from get-auto-scaling-ecs-context."
+       },
+       "port_mappings": {
+        "type": "array",
+        "description": "Container ports to route, 1-20 entries; each task's host port for it is registered into the target group.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "container_name": {
+           "type": "string",
+           "description": "Container name from the service's task definition (get-auto-scaling-ecs-context)."
+          },
+          "container_port": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 65535
+          },
+          "protocol": {
+           "type": "string",
+           "description": "tcp when left out.",
+           "enum": [
+            "tcp",
+            "udp"
+           ]
+          },
+          "target_group_id": {
+           "type": "string",
+           "description": "Target group id from list-target-groups, in the same VPC as the group's instances."
+          }
+         },
+         "required": [
+          "container_name",
+          "container_port",
+          "target_group_id"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "service_name",
+       "port_mappings"
+      ],
+      "additionalProperties": false
+     },
+     "custom": {
+      "type": "object",
+      "description": "For type custom: where to post signed events and which ones.",
+      "properties": {
+       "webhook_url": {
+        "type": "string",
+        "description": "Public https URL, at most 2048 characters, no credentials in it."
+       },
+       "events": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "enum": [
+          "launch",
+          "terminate",
+          "ecs_registered",
+          "ecs_deregistered"
+         ]
+        }
+       }
+      },
+      "required": [
+       "webhook_url",
+       "events"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "required": [
+     "auto_scaling_group_id",
+     "type",
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/integrations",
+    "body": {
+     "type": "{type}",
+     "name": "{name}",
+     "enabled": "{enabled}",
+     "ecs": "{ecs}",
+     "custom": "{custom}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false,
+   "sensitive": true
+  },
+  {
+   "name": "update-auto-scaling-integration",
+   "description": "Replace an integration's name, enabled flag and its type's settings (a settings section left out is kept; the type cannot change). rotate_secret true issues a new signing secret for a custom integration, returned once in custom.signing_secret and invalidating the old one. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     },
+     "integration_id": {
+      "type": "string",
+      "description": "Integration id from list-auto-scaling-integrations."
+     },
+     "name": {
+      "type": "string",
+      "description": "Display name, 1-64 characters.",
+      "minLength": 1,
+      "maxLength": 64
+     },
+     "enabled": {
+      "type": "boolean"
+     },
+     "ecs": {
+      "type": "object",
+      "description": "For type ecs: the ECS service to route and its port mappings.",
+      "properties": {
+       "service_name": {
+        "type": "string",
+        "description": "ECS service name from get-auto-scaling-ecs-context."
+       },
+       "port_mappings": {
+        "type": "array",
+        "description": "Container ports to route, 1-20 entries; each task's host port for it is registered into the target group.",
+        "items": {
+         "type": "object",
+         "properties": {
+          "container_name": {
+           "type": "string",
+           "description": "Container name from the service's task definition (get-auto-scaling-ecs-context)."
+          },
+          "container_port": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 65535
+          },
+          "protocol": {
+           "type": "string",
+           "description": "tcp when left out.",
+           "enum": [
+            "tcp",
+            "udp"
+           ]
+          },
+          "target_group_id": {
+           "type": "string",
+           "description": "Target group id from list-target-groups, in the same VPC as the group's instances."
+          }
+         },
+         "required": [
+          "container_name",
+          "container_port",
+          "target_group_id"
+         ],
+         "additionalProperties": false
+        }
+       }
+      },
+      "required": [
+       "service_name",
+       "port_mappings"
+      ],
+      "additionalProperties": false
+     },
+     "custom": {
+      "type": "object",
+      "description": "For type custom: where to post signed events and which ones.",
+      "properties": {
+       "webhook_url": {
+        "type": "string",
+        "description": "Public https URL, at most 2048 characters, no credentials in it."
+       },
+       "events": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "enum": [
+          "launch",
+          "terminate",
+          "ecs_registered",
+          "ecs_deregistered"
+         ]
+        }
+       }
+      },
+      "required": [
+       "webhook_url",
+       "events"
+      ],
+      "additionalProperties": false
+     },
+     "rotate_secret": {
+      "type": "boolean",
+      "description": "Custom only: issue a new signing secret."
+     }
+    },
+    "required": [
+     "auto_scaling_group_id",
+     "integration_id",
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/integrations/{integration_id}",
+    "body": {
+     "name": "{name}",
+     "enabled": "{enabled}",
+     "ecs": "{ecs}",
+     "custom": "{custom}",
+     "rotate_secret": "{rotate_secret}"
+    },
+    "pick": "data"
+   },
+   "method": "PUT",
+   "read_only": false,
+   "destructive": false,
+   "sensitive": true
+  },
+  {
+   "name": "delete-auto-scaling-integration",
+   "description": "Delete an integration from an auto scaling group. An ECS integration first deregisters every target it registered from its target groups (a failure there is logged in the group's activity and does not stop the delete); a custom webhook stops receiving events. Confirm with the person first. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     },
+     "integration_id": {
+      "type": "string",
+      "description": "Integration id from list-auto-scaling-integrations."
+     }
+    },
+    "required": [
+     "auto_scaling_group_id",
+     "integration_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/integrations/{integration_id}"
+   },
+   "method": "DELETE",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "sync-auto-scaling-integration",
+   "description": "Run an integration now: for ECS, sync the target groups with the service's running tasks; for custom, send a ping event to the webhook. The outcome is in the returned status and status_message. IAM: vm:autoscaling:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "auto_scaling_group_id": {
+      "type": "string",
+      "description": "Auto scaling group id from list-auto-scaling-groups."
+     },
+     "integration_id": {
+      "type": "string",
+      "description": "Integration id from list-auto-scaling-integrations."
+     }
+    },
+    "required": [
+     "auto_scaling_group_id",
+     "integration_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/autoscaling/{auto_scaling_group_id}/integrations/{integration_id}/sync",
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  }
+ ]
+}

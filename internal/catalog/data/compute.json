@@ -1,0 +1,1419 @@
+{
+ "section": "compute",
+ "title": "Virtual machines",
+ "description": "Virtual machines (create, resize, power, billing cycle, public IP, DNS, password, metrics, events), SSH keys, placement groups and long-running operations.",
+ "tools": [
+  {
+   "name": "attach-vm-security-group",
+   "description": "Attach a security group to a DataDack VM. Its allow rules are added to the VM's firewall right away - check the group's rules first with datadack-get-security-group, because a group with an allow-all 0.0.0.0/0 rule opens every port on the VM to the internet.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "VM instance id from datadack-list-vms."
+     },
+     "security_group_id": {
+      "type": "string",
+      "description": "Security group id from datadack-list-security-groups."
+     }
+    },
+    "required": [
+     "instance_id",
+     "security_group_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/instances/{instance_id}/securitygroups",
+    "body": {
+     "security_group_id": "{security_group_id}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "change-vm-billing-cycle",
+   "description": "Switch a DataDack VM between hourly and monthly billing, effective now. Switching to monthly debits the wallet for the month upfront; switching to hourly refunds unused prepaid time. An invoice is raised and emailed.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "VM instance id from datadack-list-vms."
+     },
+     "billing_cycle": {
+      "type": "string",
+      "enum": [
+       "hourly",
+       "monthly"
+      ]
+     }
+    },
+    "required": [
+     "instance_id",
+     "billing_cycle"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/instances/{instance_id}/billing-cycle",
+    "body": {
+     "billing_cycle": "{billing_cycle}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "create-ssh-key",
+   "description": "Save an SSH public key in a DataDack account. The returned id is the ssh_key_id for datadack-create-vm, which installs the key for the default user (ubuntu, debian, ...) at first boot. Send only the PUBLIC key (e.g. the contents of id_ed25519.pub), never the private key.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "name": {
+      "type": "string",
+      "description": "Key name, 2-100 characters."
+     },
+     "public_key": {
+      "type": "string",
+      "description": "OpenSSH public key line, e.g. ssh-ed25519 AAAA... comment."
+     }
+    },
+    "required": [
+     "name",
+     "public_key"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/sshkeys",
+    "body": {
+     "name": "{name}",
+     "public_key": "{public_key}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "create-vm",
+   "description": "Launch a DataDack VM. This charges the account's wallet - monthly billing debits the full month upfront; hourly billing meters each hour and needs acknowledge_hourly_policy true (an hourly VM can't be terminated before its billing month ends). Quote it first with datadack-estimate-vm-cost. Get machine_type_id from datadack-list-vm-prices (in the same zone), image_id from datadack-list-vm-images, and network ids from datadack-list-vpcs / -subnets / -security-groups. Always pass disk_size_gb - left out, the boot disk is only the image minimum (about 4 GB). For SSH access pass ssh_key_id (datadack-create-ssh-key) rather than putting keys in user_data; user_data currently fails provisioning outside ap-south-3a. The platform names the VM's host itself (vm- plus 12 characters, also its public DNS name). The VM starts provisioning; poll datadack-get-vm for its status.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "name": {
+      "type": "string",
+      "description": "Instance name, 2-100 characters. A display label only; it does not set the hostname."
+     },
+     "region": {
+      "type": "string",
+      "description": "Region code from datadack-list-regions."
+     },
+     "zone": {
+      "type": "string",
+      "description": "Availability zone code; must match the machine type's zone."
+     },
+     "machine_type_id": {
+      "type": "string",
+      "description": "Price row id from datadack-list-vm-prices."
+     },
+     "image_id": {
+      "type": "string",
+      "description": "Image version id from datadack-list-vm-images."
+     },
+     "billing_cycle": {
+      "type": "string",
+      "description": "hourly = metered pay-as-you-go; monthly = full month charged upfront.",
+      "enum": [
+       "hourly",
+       "monthly"
+      ]
+     },
+     "acknowledge_hourly_policy": {
+      "type": "boolean",
+      "description": "Must be true for hourly billing: the user accepts that an hourly VM can't be terminated until its billing month ends."
+     },
+     "resource_group_id": {
+      "type": "string",
+      "description": "Resource group UUID; the default group is used when left out."
+     },
+     "vpc_id": {
+      "type": "string"
+     },
+     "subnet_id": {
+      "type": "string"
+     },
+     "security_group_ids": {
+      "type": "array",
+      "description": "Security group UUIDs to attach at launch.",
+      "items": {
+       "type": "string"
+      }
+     },
+     "ssh_key_id": {
+      "type": "string",
+      "description": "SSH key id from datadack-list-ssh-keys or datadack-create-ssh-key (Linux images)."
+     },
+     "admin_password": {
+      "type": "string",
+      "description": "Windows images only, and required there: the Administrator password."
+     },
+     "public_ip_type": {
+      "type": "string",
+      "description": "none, ephemeral (free, released on stop) or static (reserved, billed).",
+      "enum": [
+       "none",
+       "ephemeral",
+       "static"
+      ]
+     },
+     "disk_size_gb": {
+      "type": "integer",
+      "description": "Boot disk size in GB, at least 10. Always set it; the fallback is the tiny image minimum."
+     },
+     "disk_type": {
+      "type": "string",
+      "enum": [
+       "ssd",
+       "hdd",
+       "nvme"
+      ]
+     },
+     "volume_class": {
+      "type": "string",
+      "description": "Storage sku from datadack-list-storage-prices; zone default when left out."
+     },
+     "private_ip": {
+      "type": "string",
+      "description": "Fixed private IPv4 in the subnet; auto-assigned when left out."
+     },
+     "description": {
+      "type": "string"
+     },
+     "user_data": {
+      "type": "string",
+      "description": "cloud-init user data run at first boot (Linux). Currently fails provisioning outside ap-south-3a."
+     },
+     "termination_protection": {
+      "type": "boolean"
+     },
+     "delete_on_termination": {
+      "type": "boolean",
+      "description": "Delete the boot disk when the VM is terminated."
+     }
+    },
+    "required": [
+     "name",
+     "region",
+     "machine_type_id",
+     "image_id",
+     "billing_cycle"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/instances",
+    "body": {
+     "name": "{name}",
+     "region": "{region}",
+     "zone": "{zone}",
+     "machine_type_id": "{machine_type_id}",
+     "image_id": "{image_id}",
+     "billing_cycle": "{billing_cycle}",
+     "acknowledge_hourly_policy": "{acknowledge_hourly_policy}",
+     "resource_group_id": "{resource_group_id}",
+     "vpc_id": "{vpc_id}",
+     "subnet_id": "{subnet_id}",
+     "security_group_ids": "{security_group_ids}",
+     "ssh_key_id": "{ssh_key_id}",
+     "admin_password": "{admin_password}",
+     "public_ip_type": "{public_ip_type}",
+     "disk_size_gb": "{disk_size_gb}",
+     "disk_type": "{disk_type}",
+     "volume_class": "{volume_class}",
+     "private_ip": "{private_ip}",
+     "description": "{description}",
+     "user_data": "{user_data}",
+     "termination_protection": "{termination_protection}",
+     "delete_on_termination": "{delete_on_termination}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "delete-vm",
+   "description": "Terminate (delete) a DataDack VM. This cannot be undone; the boot disk goes too if the VM was created with delete_on_termination. A VM with termination protection on is refused - turn it off with datadack-update-vm first. Hourly VMs can't be terminated before their billing month ends.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "VM instance id from datadack-list-vms."
+     }
+    },
+    "required": [
+     "instance_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/instances/{instance_id}",
+    "pick": "data"
+   },
+   "method": "DELETE",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "detach-vm-security-group",
+   "description": "Detach a security group from a DataDack VM. Traffic that only that group allowed is blocked right away - make sure another attached group still allows your SSH or management access.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "VM instance id from datadack-list-vms."
+     },
+     "security_group_id": {
+      "type": "string",
+      "description": "Security group id from datadack-list-vm-security-groups."
+     }
+    },
+    "required": [
+     "instance_id",
+     "security_group_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/instances/{instance_id}/securitygroups/{security_group_id}",
+    "pick": "data"
+   },
+   "method": "DELETE",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "estimate-vm-cost",
+   "description": "Quote what launching a VM of one machine type would cost in INR, before tax and with GST, for hourly or monthly billing. Creates nothing.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "machine_type_id": {
+      "type": "string",
+      "description": "Price row id from datadack-list-vm-prices."
+     },
+     "billing_cycle": {
+      "type": "string",
+      "description": "Defaults to hourly.",
+      "enum": [
+       "hourly",
+       "monthly"
+      ]
+     }
+    },
+    "required": [
+     "machine_type_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/instances/estimate",
+    "query": {
+     "machine_type_id": "{machine_type_id}",
+     "billing_cycle": "{billing_cycle}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-vm",
+   "description": "Get one DataDack VM instance by id, with its status, size, image, network addresses, disks and settings. Poll this after a create or power action until the status settles.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "VM instance id from datadack-list-vms."
+     }
+    },
+    "required": [
+     "instance_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/instances/{instance_id}",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-ssh-keys",
+   "description": "List the SSH keys saved in a DataDack account. A key's id is the ssh_key_id for datadack-create-vm.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/sshkeys",
+    "query": {
+     "page": 1,
+     "limit": 100
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-vm-security-groups",
+   "description": "List the security groups attached to one DataDack VM, with their rules. A VM's effective firewall is the union of the allow rules of all its groups.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "VM instance id from datadack-list-vms."
+     }
+    },
+    "required": [
+     "instance_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/instances/{instance_id}/securitygroups",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-vms",
+   "description": "List the VM instances in one DataDack account (first 100), with id, name, status, machine_type_id, image_id, zone, private and public IPs, and billing cycle.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/instances",
+    "query": {
+     "page": 1,
+     "limit": 100
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "resize-vm",
+   "description": "Change a DataDack VM to another machine type (vCPU/RAM size). The VM must be stopped first (datadack-vm-power with stopped). Billing moves to the new size's price; quote it with datadack-estimate-vm-cost.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "VM instance id from datadack-list-vms."
+     },
+     "machine_type_id": {
+      "type": "string",
+      "description": "New price row id from datadack-list-vm-prices, in the VM's zone."
+     }
+    },
+    "required": [
+     "instance_id",
+     "machine_type_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/instances/{instance_id}/machine-type",
+    "body": {
+     "machine_type_id": "{machine_type_id}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "update-vm",
+   "description": "Change a DataDack VM's settings - name, description or termination protection. Only the fields you pass change. To start/stop use datadack-vm-power; to change size use datadack-resize-vm.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "VM instance id from datadack-list-vms."
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "termination_protection": {
+      "type": "boolean",
+      "description": "true blocks the VM from being deleted."
+     }
+    },
+    "required": [
+     "instance_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/instances/{instance_id}",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "termination_protection": "{termination_protection}"
+    },
+    "pick": "data"
+   },
+   "method": "PUT",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "vm-power",
+   "description": "Start, stop or reboot a DataDack VM. action start boots a stopped VM, stop shuts a running one down, reboot restarts a running one. The VM moves to a transitional state (starting/stopping/rebooting); poll datadack-get-vm until it settles.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "VM instance id from datadack-list-vms."
+     },
+     "action": {
+      "type": "string",
+      "description": "What to do with the VM.",
+      "enum": [
+       "start",
+       "stop",
+       "reboot"
+      ]
+     }
+    },
+    "required": [
+     "instance_id",
+     "action"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/instances/{instance_id}/actions/{action}",
+    "body": {},
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "get-ssh-key",
+   "description": "Get one SSH key by id (from list-ssh-keys): its name, public key, fingerprint and creation time. The private key is never stored. IAM: vm:sshkeys:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/sshkeys/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-ssh-key",
+   "description": "Delete an SSH key from the account. VMs already launched with it keep it in authorized_keys; it can no longer be chosen for new VMs. Confirm with the person first. IAM: vm:sshkeys:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/sshkeys/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-placement-groups",
+   "description": "List placement groups. Placement groups control how a set of instances shares hypervisors: spread (every member on a distinct host), partition (members divided into N partitions sharing no host) or cluster (packed onto as few hosts as possible).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/placementgroups",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-placement-group",
+   "description": "Create a placement group in a region: strategy spread (no two members on one host), partition (members split across 2-7 partition_count partitions on disjoint hosts) or cluster (pack members onto the same hosts). Name 2-100 characters. Members are placed by it when VMs are launched into it. IAM: vm:placementgroups:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "partition_count": {
+      "type": "integer",
+      "maximum": 7,
+      "minimum": 2
+     },
+     "region": {
+      "type": "string"
+     },
+     "strategy": {
+      "type": "string",
+      "enum": [
+       "spread",
+       "partition",
+       "cluster"
+      ]
+     },
+     "tags": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "region"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/placementgroups",
+    "body": {
+     "name": "{name}",
+     "partition_count": "{partition_count}",
+     "region": "{region}",
+     "strategy": "{strategy}",
+     "tags": "{tags}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-placement-group",
+   "description": "Get one placement group by id (from list-placement-groups): strategy, partition count, region, revision and tags. List its VMs with list-placement-group-members. IAM: vm:placementgroups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/placementgroups/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-placement-group",
+   "description": "Rename a placement group. Strategy and partition count are immutable: members are already placed under the original rule. IAM: vm:placementgroups:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string"
+     },
+     "revision": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "revision"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/placementgroups/{id}",
+    "body": {
+     "name": "{name}",
+     "revision": "{revision}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-placement-group",
+   "description": "Delete a placement group. Refused while the group still has members. Confirm with the person first. IAM: vm:placementgroups:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/placementgroups/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-placement-group-members",
+   "description": "List placement group members. Shows which hypervisor each member actually sits on, which is how a tenant verifies the separation they asked for. IAM: vm:placementgroups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/placementgroups/{id}/members",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-operations",
+   "description": "List operations. Durable operations for this account. A mutation that cannot complete on the request returns one of these; poll it instead of inferring progress from a status column. Filter by resource_urn to see everything in flight for one resource.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "state": {
+      "type": "string",
+      "description": "Filter by state"
+     },
+     "type": {
+      "type": "string",
+      "description": "Filter by operation type"
+     },
+     "resource_urn": {
+      "type": "string",
+      "description": "Filter by the resource acted on"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/operations",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}",
+     "state": "{state}",
+     "type": "{type}",
+     "resource_urn": "{resource_urn}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-operation",
+   "description": "Get an operation. State, attempt count and tenant-safe error detail for one durable operation. IAM: vm:operations:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/operations/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "cancel-operation",
+   "description": "Cancel an operation. Cancels a pending or running operation. A running handler observes the cancellation between steps, so work already in flight may finish. Confirm with the person first. IAM: vm:operations:cancel.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/operations/{id}/cancel",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-vm-metrics",
+   "description": "Get a VM's usage time series (CPU, memory, network, disk I/O) from its hypervisor for range hour, day (default), week, month or year, plus in-guest memory and root filesystem usage when the guest agent answers. id from list-vms. IAM: vm:instances:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "range": {
+      "type": "string",
+      "description": "Time window: hour, day, week, month, year (default day)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/instances/{id}/metrics",
+    "query": {
+     "range": "{range}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-vm-events",
+   "description": "List a VM's activity feed: its hypervisor task history (start, stop, resize, snapshot, ...) with status and times, or lifecycle events when the guest is not yet realized. id from list-vms. IAM: vm:instances:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/instances/{id}/events",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "reset-vm-password",
+   "description": "Reset the Administrator password of a Windows instance. IAM: vm:instances:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "password": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "password"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/instances/{id}/password",
+    "body": {
+     "password": "{password}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-vm-dns-servers",
+   "description": "Read the DNS resolvers a VM is configured with, whether it uses the platform defaults (and what they are), and whether a change made while stopped is pending its next start. Change them with set-vm-dns-servers. IAM: vm:instances:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/instances/{id}/dns",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-vm-dns-servers",
+   "description": "Change a running instance's DNS servers. Applied live through the guest agent. An empty list restores the platform default. IAM: vm:instances:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "servers": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/instances/{id}/dns",
+    "body": {
+     "servers": "{servers}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-vm-network-interfaces",
+   "description": "An instance's network interfaces. One entry per NIC slot on the guest: its MAC, the network it is plugged into, and the addresses attached to it (configured, and as the guest agent reports). IAM: vm:instances:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/instances/{id}/interfaces",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "assign-vm-public-ip",
+   "description": "Give an instance a public IP, or change its static one. type=dynamic (free, drawn at each start), static (billed with the VM, kept until released) or reserved (attach a Static IPs reservation by static_ip_id). replace=true swaps the current static address for a new one. The instance must be stopped. This costs money from the account's wallet: confirm with the person first. IAM: vm:instances:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "replace": {
+      "type": "boolean"
+     },
+     "static_ip_id": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "dynamic",
+       "static",
+       "reserved"
+      ]
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "type"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/instances/{id}/public-ip",
+    "body": {
+     "replace": "{replace}",
+     "static_ip_id": "{static_ip_id}",
+     "type": "{type}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-vm-public-ip-type",
+   "description": "Switch an instance's public IP between dynamic and static. Keeps the address. Static is billed with the VM and kept across stops; dynamic is free and returns to the pool at the next stop. Allowed while running. A reserved static IP must be detached instead. IAM: vm:instances:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "dynamic",
+       "static"
+      ]
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "type"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/instances/{id}/public-ip/type",
+    "body": {
+     "type": "{type}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "release-vm-public-ip",
+   "description": "Release an instance's public IP. Leaves the instance without a public IP. A dynamic or static address returns to the pool; a reserved static IP is detached and, unless keep_reservation, released. The instance must be stopped. Confirm with the person first. IAM: vm:instances:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "keep_reservation": {
+      "type": "boolean"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/instances/{id}/public-ip/release",
+    "body": {
+     "keep_reservation": "{keep_reservation}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "retry-vm-provisioning",
+   "description": "Recreate a failed instance. Rebuilds the guest of an instance whose provisioning failed, in place: its address, disks, security groups and billing are kept. Only allowed while status is \"failed\". IAM: vm:instances:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/instances/{id}/retry",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "retry-operation",
+   "description": "Re-run a failed long-running operation (a VM create, resize, snapshot, VPC converge, ...) from where it stopped. Only an operation in state failed whose error is retryable can be retried; a permanent failure, or another operation already open on the same resource, is refused. The work runs asynchronously - poll get-operation for its state. IAM: vm:operations:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "operation_id": {
+      "type": "string",
+      "description": "Operation id from list-operations or get-operation."
+     }
+    },
+    "required": [
+     "operation_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/operations/{operation_id}/retry",
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "list-resource-changes",
+   "description": "What changed in the account since a cursor: one entry per settled operation with the resource kind, id, URN and its new state, plus the next cursor. Call it with no since to get the current tip cursor, then pass that cursor back to see later changes; reset true means the feed cannot vouch for the gap (cursor older than 24 hours or trimmed) and everything should be re-read with the list- tools, and more true means ask again at once. IAM: vm:operations:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "since": {
+      "type": "string",
+      "description": "Cursor returned by the previous call; leave out to get the current tip."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/changes",
+    "query": {
+     "since": "{since}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  }
+ ]
+}

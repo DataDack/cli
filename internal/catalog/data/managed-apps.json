@@ -1,0 +1,2194 @@
+{
+ "section": "managed-apps",
+ "title": "Managed apps",
+ "description": "Managed apps (deploy from GitHub): projects, builds and logs, environments and variables, domains, access restrictions, metrics and the managed-apps plan.",
+ "tools": [
+  {
+   "name": "create-managed-app",
+   "description": "Create a DataDack managed app (project) in an account. For a GitHub-backed app, pass installation_id, repo_owner, repo_name and branch. Leave out plan to get the free tier, and leave out build settings to use the framework defaults.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "name": {
+      "type": "string",
+      "description": "Display name of the app."
+     },
+     "project_type": {
+      "type": "string",
+      "enum": [
+       "opennext",
+       "react",
+       "n8n"
+      ]
+     },
+     "framework": {
+      "type": "string",
+      "description": "Catalogue framework id, e.g. nextjs, vite, sveltekit."
+     },
+     "plan": {
+      "type": "string",
+      "description": "Tier code such as starter or developer_pro."
+     },
+     "installation_id": {
+      "type": "integer",
+      "description": "GitHub App installation id."
+     },
+     "repo_owner": {
+      "type": "string"
+     },
+     "repo_name": {
+      "type": "string"
+     },
+     "branch": {
+      "type": "string"
+     },
+     "root_dir": {
+      "type": "string"
+     },
+     "install_command": {
+      "type": "string"
+     },
+     "build_command": {
+      "type": "string"
+     },
+     "output_dir": {
+      "type": "string"
+     },
+     "node_version": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "project_type"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/managedapps/projects",
+    "body": {
+     "name": "{name}",
+     "project_type": "{project_type}",
+     "framework": "{framework}",
+     "plan": "{plan}",
+     "installation_id": "{installation_id}",
+     "repo_owner": "{repo_owner}",
+     "repo_name": "{repo_name}",
+     "branch": "{branch}",
+     "root_dir": "{root_dir}",
+     "install_command": "{install_command}",
+     "build_command": "{build_command}",
+     "output_dir": "{output_dir}",
+     "node_version": "{node_version}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "list-managed-apps",
+   "description": "List the DataDack managed apps (projects) in one account, with id, name, type, hostname and status. You can filter by project type. account_id is required; get it from datadack-list-my-accounts. Without it the server returns an empty list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "project_type": {
+      "type": "string",
+      "description": "Only list apps of this type.",
+      "enum": [
+       "opennext",
+       "react",
+       "n8n"
+      ]
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects",
+    "query": {
+     "page": 1,
+     "limit": 100,
+     "project_type": "{project_type}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "rename-managed-app",
+   "description": "Rename a DataDack managed app. This changes only the display name. The app's hostname and domain stay the same; use datadack-update-managed-app-domain to change those.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "project_id": {
+      "type": "string",
+      "description": "Managed app (project) id from datadack-list-managed-apps."
+     },
+     "name": {
+      "type": "string",
+      "description": "New display name."
+     }
+    },
+    "required": [
+     "project_id",
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/managedapps/projects/{project_id}",
+    "body": {
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "method": "PUT",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "update-managed-app-domain",
+   "description": "Move a DataDack managed app to a different platform-provided address by setting the subdomain label that goes before the platform app zone. A full hostname also works, because the server trims the zone. The old address stops answering right away. If the name is taken or reserved, the call fails with 409.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "project_id": {
+      "type": "string",
+      "description": "Managed app (project) id from datadack-list-managed-apps."
+     },
+     "label": {
+      "type": "string",
+      "description": "New subdomain label, e.g. my-shop."
+     }
+    },
+    "required": [
+     "project_id",
+     "label"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/managedapps/projects/{project_id}/hostname",
+    "body": {
+     "label": "{label}"
+    },
+    "pick": "data"
+   },
+   "method": "PUT",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "get-managed-app-defaults",
+   "description": "Per-type build command defaults (what an empty field inherits).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "project_type": {
+      "type": "string"
+     },
+     "node_version": {
+      "type": "string"
+     },
+     "framework": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/defaults",
+    "query": {
+     "project_type": "{project_type}",
+     "node_version": "{node_version}",
+     "framework": "{framework}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-managed-app-frameworks",
+   "description": "The framework catalogue (what a create form offers).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": []
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/frameworks",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-managed-app",
+   "description": "Get one managed-app project by id (from list-managed-apps): type and framework, repository and branch, build settings, domains, current deployment and status. IAM: managedapps:projects:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-managed-app",
+   "description": "Delete a project (cancels its queued builds). Confirm with the person first. IAM: managedapps:projects:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/managedapps/projects/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-managed-app-setup",
+   "description": "The onboarding pull request that adds the build workflow, and the file it adds. IAM: managedapps:projects:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}/setup",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "retry-managed-app-setup",
+   "description": "Open the setup pull request again — retry a failed attempt, or refresh an outdated workflow. IAM: managedapps:projects:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/managedapps/projects/{id}/setup/retry",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "disconnect-managed-app-source",
+   "description": "Disconnect the project from its GitHub repository and remove our webhooks from it. Confirm with the person first. IAM: managedapps:projects:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/managedapps/projects/{id}/source/disconnect",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "reconnect-managed-app-source",
+   "description": "Reconnect a disconnected project to a repository and re-run setup. IAM: managedapps:projects:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "branch": {
+      "type": "string"
+     },
+     "installation_id": {
+      "type": "integer"
+     },
+     "repo_name": {
+      "type": "string"
+     },
+     "repo_owner": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/managedapps/projects/{id}/source/reconnect",
+    "body": {
+     "branch": "{branch}",
+     "installation_id": "{installation_id}",
+     "repo_name": "{repo_name}",
+     "repo_owner": "{repo_owner}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "deploy-managed-app",
+   "description": "Deploy the project's built artifact — 409 until the runtime fleet ships. IAM: managedapps:projects:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "build_id": {
+      "type": "string"
+     },
+     "mode": {
+      "description": "Mode picks what \"redeploy\" means, because the two things a customer means by it have very different costs: cache (default) release the artifact already built for this project. Seconds, and it re-releases exactly the bytes that were tested. …",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/managedapps/projects/{id}/deploy",
+    "body": {
+     "build_id": "{build_id}",
+     "mode": "{mode}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-managed-app-source-tree",
+   "description": "List the repository's files at a commit (?ref= a build's commit sha; defaults to the tracked branch). IAM: managedapps:projects:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "ref": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}/source/tree",
+    "query": {
+     "ref": "{ref}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "read-managed-app-source-file",
+   "description": "Read one repository file at a commit (?path= required, ?ref= a build's commit sha). IAM: managedapps:projects:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "ref": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}/source/file",
+    "query": {
+     "ref": "{ref}",
+     "path": "{path}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-managed-app-metrics",
+   "description": "The project container's resource series (?range= hour|day|week|month|year). IAM: managedapps:projects:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "range": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}/metrics",
+    "query": {
+     "range": "{range}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-managed-app-analytics",
+   "description": "The project's edge traffic (?range= 24h|7d|30d). IAM: managedapps:projects:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "range": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}/analytics",
+    "query": {
+     "range": "{range}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-managed-app-logs",
+   "description": "Per-request runtime logs for one project. IAM: managedapps:projects:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "range": {
+      "type": "string",
+      "enum": [
+       "1h",
+       "6h",
+       "24h",
+       "7d",
+       "30d"
+      ],
+      "description": "Time window back from now; 24h when left out."
+     },
+     "status_class": {
+      "type": "string",
+      "enum": [
+       "2xx",
+       "3xx",
+       "4xx",
+       "5xx"
+      ],
+      "description": "Only requests answered with this status class."
+     },
+     "method": {
+      "type": "string",
+      "description": "Only this HTTP method, e.g. GET."
+     },
+     "search": {
+      "type": "string",
+      "description": "Case-insensitive substring of the request path."
+     },
+     "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Entries per page; 100 when left out."
+     },
+     "before": {
+      "type": "string",
+      "description": "Page cursor: an RFC 3339 timestamp from the previous page; entries older than it."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}/logs",
+    "query": {
+     "range": "{range}",
+     "status_class": "{status_class}",
+     "method": "{method}",
+     "search": "{search}",
+     "limit": "{limit}",
+     "before": "{before}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-managed-app-env-names",
+   "description": "List the project's env-var names (values are write-only). IAM: managedapps:projects:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}/env",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-managed-app-env",
+   "description": "Replace the project's env vars (sealed at rest; takes effect next build). IAM: managedapps:projects:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "env": {
+      "type": "object"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/managedapps/projects/{id}/env",
+    "body": {
+     "env": "{env}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-managed-app-restrictions",
+   "description": "Read the project's edge access control — IP rules, firewall signatures, rate limit — with its plan's ceilings and the rule catalog. IAM: managedapps:projects:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}/restrictions",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-managed-app-restrictions",
+   "description": "Replace the project's edge access control (applies at the gateway within seconds). IAM: managedapps:projects:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "block_threshold": {
+      "type": "integer"
+     },
+     "default_mode": {
+      "type": "string"
+     },
+     "ip_rules": {
+      "items": {
+       "properties": {
+        "action": {
+         "type": "string"
+        },
+        "cidr": {
+         "type": "string"
+        },
+        "mode": {
+         "type": "string"
+        },
+        "note": {
+         "type": "string"
+        }
+       },
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "rate_limit": {
+      "properties": {
+       "burst": {
+        "type": "integer"
+       },
+       "rps": {
+        "type": "integer"
+       }
+      },
+      "type": "object"
+     },
+     "signatures": {
+      "type": "object"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/managedapps/projects/{id}/restrictions",
+    "body": {
+     "block_threshold": "{block_threshold}",
+     "default_mode": "{default_mode}",
+     "ip_rules": "{ip_rules}",
+     "rate_limit": "{rate_limit}",
+     "signatures": "{signatures}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-managed-app-environments",
+   "description": "List a managed-app project's environments (production and any others) with each one's branch rule, description, domain and number of variables. Environment names are what the per-environment tools take. IAM: managedapps:projects:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}/environments",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-managed-app-environment",
+   "description": "Add an environment to a project. IAM: managedapps:projects:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "Environment name, e.g. staging."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "description": {
+      "type": "string"
+     },
+     "branch_mode": {
+      "type": "string",
+      "enum": [
+       "none",
+       "exact",
+       "prefix",
+       "unassigned"
+      ],
+      "description": "Which branches build into it: none (variables only, the default), exact (branch_value), prefix (branches starting with branch_value) or unassigned (branches no other environment claims)."
+     },
+     "branch_value": {
+      "type": "string",
+      "description": "Branch name or prefix for branch_mode exact or prefix."
+     },
+     "import_from": {
+      "type": "string",
+      "description": "Name of another environment of this project whose variables are copied in."
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/managedapps/projects/{id}/environments",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "branch_mode": "{branch_mode}",
+     "branch_value": "{branch_value}",
+     "import_from": "{import_from}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-managed-app-environment",
+   "description": "Change an environment's description or branch rule. IAM: managedapps:projects:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "body": {
+      "properties": {
+       "branch": {
+        "type": "string"
+       },
+       "build_command": {
+        "type": "string"
+       },
+       "environments": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "install_command": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       },
+       "node_version": {
+        "description": "NodeVersion is baked into the workflow file the repository already carries, so a change here reaches a build only once that file is updated — the same as the commands above it.",
+        "type": "string"
+       },
+       "output_dir": {
+        "type": "string"
+       },
+       "plan": {
+        "type": "string"
+       },
+       "project_type": {
+        "type": "string"
+       },
+       "root_dir": {
+        "type": "string"
+       },
+       "runtime_target": {
+        "description": "RuntimeTarget moves a project between runtimes. The change takes effect on the NEXT release, not immediately: the app keeps serving from wherever it currently runs until a build is deployed onto the new target, which is what makes the move …",
+        "type": "string"
+       },
+       "subnet_id": {
+        "type": "string"
+       },
+       "vpc_id": {
+        "type": "string"
+       }
+      },
+      "type": "object",
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ]
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/api/v1/managedapps/projects/{id}/environments/{name}",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-managed-app-environment",
+   "description": "Delete an environment and its configuration. Confirm with the person first. IAM: managedapps:projects:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/managedapps/projects/{id}/environments/{name}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-managed-app-environment-env-names",
+   "description": "List the variable names set on one environment of a managed-app project (name from list-managed-app-environments). Values are never returned. IAM: managedapps:projects:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}/environments/{name}/env",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-managed-app-environment-env",
+   "description": "Replace ALL variables of one environment of a managed-app project with env (name to value) - a variable left out is deleted. Production's variables are the project's own. Takes effect on the next build or deploy (start-managed-app-build). Confirm with the person first. IAM: managedapps:projects:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "env": {
+      "type": "object"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/managedapps/projects/{id}/environments/{name}/env",
+    "body": {
+     "env": "{env}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-managed-app-environment-restrictions",
+   "description": "Read one environment's edge access control: whether it is password-protected or limited to IP ranges. Change it with set-managed-app-environment-restrictions. IAM: managedapps:projects:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}/environments/{name}/restrictions",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-managed-app-environment-restrictions",
+   "description": "Replace one environment's edge access control. IAM: managedapps:projects:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "restrictions": {
+      "properties": {
+       "block_threshold": {
+        "description": "BlockThreshold is the anomaly score at which this project refuses a request. Zero means the edge's default (wafcatalog.DefaultThreshold). Rules carry WEIGHTS rather than each being a verdict, and a request is refused when the weights of the…",
+        "type": "integer"
+       },
+       "default_mode": {
+        "description": "DefaultMode applies to an enabled rule that names no mode of its own. Empty means log, and that is the zero value on purpose — see WAFMode. It exists so a whole ruleset can be promoted after a tuning window without editing every rule, whi…",
+        "type": "string"
+       },
+       "ip_rules": {
+        "description": "IPRules are allow and deny by client address, in the order the operator wrote them. FIRST MATCH WINS at the edge, which is why the order is preserved rather than the list being sorted or de-duplicated for them: a deny of a range with an all…",
+        "items": {
+         "properties": {
+          "action": {},
+          "cidr": {
+           "description": "CIDR is the prefix, as 203.0.113.0/24 or 2001:db8::/32. A bare address is accepted and stored as written; it is read as a full-length prefix."
+          },
+          "mode": {},
+          "note": {
+           "description": "Note is why this rule exists, carried so whoever finds it in six months does not have to guess. Never sent to a visitor."
+          }
+         },
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "rate_limit": {
+        "description": "RateLimit is this project's own per-second ceiling. Nil leaves the platform default in force, which is NOT the same as a zero ceiling — zero throttles the project to a standstill and is a thing an operator can legitimately want. See RateL…",
+        "properties": {
+         "burst": {
+          "description": "Burst is how many requests may arrive at once. One page load of a React application IS a burst — the document and then every hashed asset — so a burst equal to the sustained rate would break the page for a single visitor. Zero is filled…",
+          "type": "integer"
+         },
+         "rps": {
+          "description": "RPS is the sustained per-second ceiling for the whole hostname.",
+          "type": "integer"
+         }
+        },
+        "type": "object"
+       },
+       "signatures": {
+        "description": "Signatures is which managed rules run for this project, by rule id, and what each is permitted to do. A map rather than a list because every operation is per rule — enable this one, promote that one — and a list would make \"is rule X on…",
+        "type": "object"
+       }
+      },
+      "type": "object"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/managedapps/projects/{id}/environments/{name}/restrictions",
+    "body": {
+     "restrictions": "{restrictions}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "start-managed-app-build",
+   "description": "Trigger a build — the tracked branch head, or a given commit_sha.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "commit_sha": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/managedapps/projects/{id}/builds",
+    "body": {
+     "commit_sha": "{commit_sha}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-managed-app-builds",
+   "description": "List a project's builds (deployment history), newest first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/projects/{id}/builds",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-managed-apps-plans",
+   "description": "Managed Apps plan catalog: the tiers and their quotas (-1 = unlimited, 0 = none).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/plans",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-managed-apps-plan-catalog",
+   "description": "The pricing page in one payload: every tier and the feature rows to compare them on.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/plans/catalog",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-managed-apps-plan-features",
+   "description": "The comparison table's rows: label, grouping and the phrase each tier answers with.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/plans/features",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-managed-apps-plan",
+   "description": "The active account's Managed Apps tier and what it is using. IAM: managedapps:plans:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/plans/account",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "estimate-managed-apps-plan",
+   "description": "What moving to a tier will actually cost this account (list price, discount, GST, total). IAM: managedapps:plans:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "code"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/plans/account/estimate",
+    "query": {
+     "code": "{code}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "change-managed-apps-plan",
+   "description": "Move the active account onto another Managed Apps tier (charges when paid). IAM: managedapps:plans:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/managedapps/plans/account",
+    "body": {
+     "code": "{code}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-managed-apps-overview",
+   "description": "Managed Apps landing-page overview: project counts by type, build health, recent builds.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/overview",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-managed-app-build",
+   "description": "Get one build (status, commit, timings — no log blob). IAM: managedapps:builds:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/builds/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-managed-app-build-logs",
+   "description": "Get a build's log text (poll while the build is in flight). IAM: managedapps:builds:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "offset": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/builds/{id}/logs",
+    "query": {
+     "offset": "{offset}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "cancel-managed-app-build",
+   "description": "Cancel a queued build (in-flight builds are not interruptible). Confirm with the person first. IAM: managedapps:builds:cancel.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/managedapps/builds/{id}/cancel",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-managed-app-usage",
+   "description": "Traffic summary for one managed app's edge requests over a window: totals (requests, errors, bytes in/out, cache hits, blocked, visitors), a bucketed request series and the top paths. Get project_id from list-managed-apps. Data is kept 30 days.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "project_id": {
+      "type": "string",
+      "description": "Managed app (project) id, the id field from list-managed-apps."
+     },
+     "range": {
+      "type": "string",
+      "description": "How far back to read, ending now: a number with h or d, e.g. 1h, 6h, 24h, 7d, 30d. Default 24h; capped at 30d."
+     },
+     "start": {
+      "type": "string",
+      "description": "Absolute window start, RFC 3339 (e.g. 2026-12-01T00:00:00Z). Overrides range."
+     },
+     "end": {
+      "type": "string",
+      "description": "Absolute window end, RFC 3339. Only read with start; defaults to now."
+     }
+    },
+    "required": [
+     "project_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/usage/managedapps/{project_id}",
+    "query": {
+     "range": "{range}",
+     "start": "{start}",
+     "end": "{end}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-managed-app-requests",
+   "description": "Page through one managed app's per-request edge log, newest first: time, host, method, path, status, cache, bytes, latency, client IP, firewall result and trace_id. To page, pass the ts of the last row you have as before. Get project_id from list-managed-apps.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "project_id": {
+      "type": "string",
+      "description": "Managed app (project) id, the id field from list-managed-apps."
+     },
+     "range": {
+      "type": "string",
+      "description": "How far back to read, ending now: a number with h or d, e.g. 1h, 6h, 24h, 7d, 30d. Default 24h; capped at 30d."
+     },
+     "start": {
+      "type": "string",
+      "description": "Absolute window start, RFC 3339 (e.g. 2026-12-01T00:00:00Z). Overrides range."
+     },
+     "end": {
+      "type": "string",
+      "description": "Absolute window end, RFC 3339. Only read with start; defaults to now."
+     },
+     "status_class": {
+      "type": "string",
+      "description": "Only responses of this status class.",
+      "enum": [
+       "2xx",
+       "3xx",
+       "4xx",
+       "5xx"
+      ]
+     },
+     "method": {
+      "type": "string",
+      "description": "Only this HTTP method, e.g. GET or POST."
+     },
+     "search": {
+      "type": "string",
+      "description": "Only requests whose path contains this text (case-insensitive)."
+     },
+     "before": {
+      "type": "string",
+      "description": "Paging cursor: the ts (RFC 3339) of the last row of the previous page; returns rows older than it."
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Rows per page, 1-500. Default 100.",
+      "minimum": 1,
+      "maximum": 500
+     }
+    },
+    "required": [
+     "project_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/usage/managedapps/{project_id}/requests",
+    "query": {
+     "range": "{range}",
+     "start": "{start}",
+     "end": "{end}",
+     "status_class": "{status_class}",
+     "method": "{method}",
+     "search": "{search}",
+     "before": "{before}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-managed-app-usage-series",
+   "description": "Bucketed time series of one slice of a managed app's edge requests (requests, bytes, errors, 5xx, allowed/denied/logged/rate-limited, cache hits/misses, p90 latency per bucket). Bucket size follows the window (1 minute for 1h up to 6 hours for 30d). Get project_id from list-managed-apps.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "project_id": {
+      "type": "string",
+      "description": "Managed app (project) id, the id field from list-managed-apps."
+     },
+     "slice": {
+      "type": "string",
+      "description": "Which requests to count: all (default), filtered (any firewall match), blocked/denied, logged, allowed, rate_limited, errors (4xx and 5xx), cache_hit, cache_miss, ai_bots, ai_crawlers, ai_assistants.",
+      "enum": [
+       "all",
+       "filtered",
+       "blocked",
+       "denied",
+       "logged",
+       "allowed",
+       "rate_limited",
+       "errors",
+       "cache_hit",
+       "cache_miss",
+       "ai_bots",
+       "ai_crawlers",
+       "ai_assistants"
+      ]
+     },
+     "range": {
+      "type": "string",
+      "description": "How far back to read, ending now: a number with h or d, e.g. 1h, 6h, 24h, 7d, 30d. Default 24h; capped at 30d."
+     },
+     "start": {
+      "type": "string",
+      "description": "Absolute window start, RFC 3339 (e.g. 2026-12-01T00:00:00Z). Overrides range."
+     },
+     "end": {
+      "type": "string",
+      "description": "Absolute window end, RFC 3339. Only read with start; defaults to now."
+     }
+    },
+    "required": [
+     "project_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/usage/managedapps/{project_id}/series",
+    "query": {
+     "range": "{range}",
+     "start": "{start}",
+     "end": "{end}",
+     "slice": "{slice}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-managed-app-usage-breakdown",
+   "description": "Top values of one dimension within a slice of a managed app's edge requests - e.g. top paths, client IPs, firewall rules or AI bots - each with requests, errors, bytes and p95 latency. Get project_id from list-managed-apps.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "project_id": {
+      "type": "string",
+      "description": "Managed app (project) id, the id field from list-managed-apps."
+     },
+     "by": {
+      "type": "string",
+      "description": "Dimension to group by.",
+      "enum": [
+       "region",
+       "node",
+       "path",
+       "host",
+       "method",
+       "status",
+       "code",
+       "cache",
+       "client_ip",
+       "waf_action",
+       "waf_rule",
+       "target_type",
+       "protocol",
+       "user_agent",
+       "referer",
+       "ai_bot",
+       "ai_bot_kind",
+       "outcome"
+      ]
+     },
+     "slice": {
+      "type": "string",
+      "description": "Which requests to count: all (default), filtered (any firewall match), blocked/denied, logged, allowed, rate_limited, errors (4xx and 5xx), cache_hit, cache_miss, ai_bots, ai_crawlers, ai_assistants.",
+      "enum": [
+       "all",
+       "filtered",
+       "blocked",
+       "denied",
+       "logged",
+       "allowed",
+       "rate_limited",
+       "errors",
+       "cache_hit",
+       "cache_miss",
+       "ai_bots",
+       "ai_crawlers",
+       "ai_assistants"
+      ]
+     },
+     "order": {
+      "type": "string",
+      "description": "Rank by request count (default) or by bytes sent.",
+      "enum": [
+       "requests",
+       "bytes"
+      ]
+     },
+     "range": {
+      "type": "string",
+      "description": "How far back to read, ending now: a number with h or d, e.g. 1h, 6h, 24h, 7d, 30d. Default 24h; capped at 30d."
+     },
+     "start": {
+      "type": "string",
+      "description": "Absolute window start, RFC 3339 (e.g. 2026-12-01T00:00:00Z). Overrides range."
+     },
+     "end": {
+      "type": "string",
+      "description": "Absolute window end, RFC 3339. Only read with start; defaults to now."
+     }
+    },
+    "required": [
+     "project_id",
+     "by"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/usage/managedapps/{project_id}/breakdown",
+    "query": {
+     "range": "{range}",
+     "start": "{start}",
+     "end": "{end}",
+     "by": "{by}",
+     "slice": "{slice}",
+     "order": "{order}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-managed-app-usage-split",
+   "description": "A slice of a managed app's edge requests bucketed over time with one line per top value of a dimension (e.g. one line per AI bot or per status). keys names the lines; each point's counts are in the same order. Get project_id from list-managed-apps.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "project_id": {
+      "type": "string",
+      "description": "Managed app (project) id, the id field from list-managed-apps."
+     },
+     "by": {
+      "type": "string",
+      "description": "Dimension to split by (waf_rule is not allowed here).",
+      "enum": [
+       "region",
+       "node",
+       "path",
+       "host",
+       "method",
+       "status",
+       "code",
+       "cache",
+       "client_ip",
+       "waf_action",
+       "target_type",
+       "protocol",
+       "user_agent",
+       "referer",
+       "ai_bot",
+       "ai_bot_kind",
+       "outcome"
+      ]
+     },
+     "slice": {
+      "type": "string",
+      "description": "Which requests to count: all (default), filtered (any firewall match), blocked/denied, logged, allowed, rate_limited, errors (4xx and 5xx), cache_hit, cache_miss, ai_bots, ai_crawlers, ai_assistants.",
+      "enum": [
+       "all",
+       "filtered",
+       "blocked",
+       "denied",
+       "logged",
+       "allowed",
+       "rate_limited",
+       "errors",
+       "cache_hit",
+       "cache_miss",
+       "ai_bots",
+       "ai_crawlers",
+       "ai_assistants"
+      ]
+     },
+     "top": {
+      "type": "integer",
+      "description": "How many top values get a line, 1-8. Default 4.",
+      "minimum": 1,
+      "maximum": 8
+     },
+     "range": {
+      "type": "string",
+      "description": "How far back to read, ending now: a number with h or d, e.g. 1h, 6h, 24h, 7d, 30d. Default 24h; capped at 30d."
+     },
+     "start": {
+      "type": "string",
+      "description": "Absolute window start, RFC 3339 (e.g. 2026-12-01T00:00:00Z). Overrides range."
+     },
+     "end": {
+      "type": "string",
+      "description": "Absolute window end, RFC 3339. Only read with start; defaults to now."
+     }
+    },
+    "required": [
+     "project_id",
+     "by"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/usage/managedapps/{project_id}/split",
+    "query": {
+     "range": "{range}",
+     "start": "{start}",
+     "end": "{end}",
+     "by": "{by}",
+     "slice": "{slice}",
+     "top": "{top}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-ai-crawler-bots",
+   "description": "The catalogue of AI crawlers and assistants the edge recognises: name, kind (crawler or assistant) and operator. Use it to interpret the ai_bot and ai_bot_kind values from get-managed-app-usage-breakdown and get-managed-app-usage-split. Holds no tenant data.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/usage/aibots",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-managed-app-cloudtrail-events",
+   "description": "Page through the audit trail for one managed app, newest first - builds, deploys, settings changes and who made them. Same filters and paging as list-cloudtrail-events (pass next_before_ts/next_before_id back as before_ts/before_id). Get project_id from list-managed-apps.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "project_id": {
+      "type": "string",
+      "description": "Managed app (project) id, the id field from list-managed-apps."
+     },
+     "name": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 10,
+      "description": "Event names to match (any of them, up to 10). Distinct values from list-cloudtrail-filter-values with attribute=name."
+     },
+     "actor_id": {
+      "type": "string",
+      "description": "Only events by this user or principal id."
+     },
+     "actor_email": {
+      "type": "string",
+      "description": "Only events by this user email."
+     },
+     "actor_type": {
+      "type": "string",
+      "description": "Only events by this kind of actor."
+     },
+     "resource_type": {
+      "type": "string",
+      "description": "Only events on this resource type."
+     },
+     "resource_id": {
+      "type": "string",
+      "description": "Only events on this resource id."
+     },
+     "platform": {
+      "type": "string",
+      "description": "Only events from this source platform (the event source)."
+     },
+     "client_kind": {
+      "type": "string",
+      "description": "Only events from this kind of client."
+     },
+     "outcome": {
+      "type": "string",
+      "description": "Only events with this result, e.g. failure."
+     },
+     "error_code": {
+      "type": "string",
+      "description": "Only events that failed with this error code."
+     },
+     "source_ip": {
+      "type": "string",
+      "description": "Only events from this source IP address."
+     },
+     "trace_id": {
+      "type": "string",
+      "description": "Only events carrying this trace id."
+     },
+     "request_id": {
+      "type": "string",
+      "description": "Only events for this request id."
+     },
+     "operation_id": {
+      "type": "string",
+      "description": "Only events for this operation id."
+     },
+     "device_id": {
+      "type": "string",
+      "description": "Only events from this console device id."
+     },
+     "event_type": {
+      "type": "string",
+      "description": "Only events of this event type."
+     },
+     "category": {
+      "type": "string",
+      "description": "Only events in this category."
+     },
+     "auth_method": {
+      "type": "string",
+      "description": "Only events authenticated this way."
+     },
+     "client_os": {
+      "type": "string",
+      "description": "Only events from this client operating system."
+     },
+     "range": {
+      "type": "string",
+      "description": "How far back to read, ending now: a number with h or d, e.g. 1h, 6h, 24h, 7d, 30d. Default 24h; capped at 400d."
+     },
+     "start": {
+      "type": "string",
+      "description": "Absolute window start, RFC 3339 (e.g. 2026-12-01T00:00:00Z). Overrides range."
+     },
+     "end": {
+      "type": "string",
+      "description": "Absolute window end, RFC 3339. Only read with start; defaults to now."
+     },
+     "after_ts": {
+      "type": "string",
+      "description": "Live-tail cursor: only events newer than this RFC 3339 timestamp. Do not combine with before_ts."
+     },
+     "before_ts": {
+      "type": "string",
+      "description": "Paging cursor: next_before_ts from the previous page."
+     },
+     "before_id": {
+      "type": "string",
+      "description": "Paging cursor: next_before_id from the previous page; pass with before_ts."
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Events per page, 1-500. Default 100.",
+      "minimum": 1,
+      "maximum": 500
+     }
+    },
+    "required": [
+     "project_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/cloudtrail/managedapps/{project_id}",
+    "query": {
+     "name": "{name}",
+     "actor_id": "{actor_id}",
+     "actor_email": "{actor_email}",
+     "actor_type": "{actor_type}",
+     "resource_type": "{resource_type}",
+     "resource_id": "{resource_id}",
+     "platform": "{platform}",
+     "client_kind": "{client_kind}",
+     "outcome": "{outcome}",
+     "error_code": "{error_code}",
+     "source_ip": "{source_ip}",
+     "trace_id": "{trace_id}",
+     "request_id": "{request_id}",
+     "operation_id": "{operation_id}",
+     "device_id": "{device_id}",
+     "event_type": "{event_type}",
+     "category": "{category}",
+     "auth_method": "{auth_method}",
+     "client_os": "{client_os}",
+     "range": "{range}",
+     "start": "{start}",
+     "end": "{end}",
+     "after_ts": "{after_ts}",
+     "before_ts": "{before_ts}",
+     "before_id": "{before_id}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  }
+ ]
+}

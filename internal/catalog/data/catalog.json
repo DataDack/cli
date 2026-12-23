@@ -1,0 +1,305 @@
+{
+ "section": "catalog",
+ "title": "Regions, images and prices",
+ "description": "Regions, availability zones, OS images, machine types, the service catalogue and every price list (VMs, storage, IPs, load balancers, NAT, VPN, bandwidth).",
+ "tools": [
+  {
+   "name": "list-regions",
+   "description": "List DataDack regions and their availability zones. Use the region and zone codes as region and zone in datadack-create-vm.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/infra/catalog/regions",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-storage-prices",
+   "description": "List the active DataDack block-storage (disk) classes and their per-GB prices in INR, per zone. The sku is what datadack-create-vm takes as volume_class.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/pricing/storage-prices",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-vm-images",
+   "description": "List the OS images a DataDack VM can boot from, grouped by family (Ubuntu, Debian, Windows Server, ...). Each family has versions; a version's id is the image_id for datadack-create-vm.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/infra/catalog/images",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-vm-prices",
+   "description": "List the active DataDack VM machine types (sizes) and their prices in INR, per availability zone. Each row has id (the machine_type_id for creating or resizing a VM), sku, display_name, family/tier, v_cpus, ram_gb, disk type, price_hourly, price_monthly and price_reserved_monthly (all INR, excluding GST), and availability_zone_id. The same size appears once per zone with a different id; pick the row whose zone matches where the VM will run.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/pricing/vm-prices",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-zones",
+   "description": "List the compute availability zones open for new VMs, with their ids and codes. A zone's id matches availability_zone_id on VM price rows.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/catalog/zones",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-availability-zones",
+   "description": "List the active availability zones in the platform catalog, with their code, region and status. Zone codes are what create-vm, create-subnet and the price lists take. Any signed-in user may read it.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/infra/availability-zones",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-images",
+   "description": "List active images (OS families with their embedded versions).",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/infra/images",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-machine-types",
+   "description": "List the active VM machine types (shapes) sorted by family and vCPU count, with vCPUs and memory. For prices per zone and the machine_type_id create-vm takes, use list-vm-prices.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/catalog/machine-types",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-static-ip-prices",
+   "description": "The active static (reserved) public IP prices per zone, hourly and monthly. Needs no account.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/pricing/static-ip-prices",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-nat-gateway-prices",
+   "description": "The active NAT gateway prices per zone, hourly and monthly. Needs no account.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/pricing/nat-gateway-prices",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-vpn-prices",
+   "description": "The active VPN prices per zone. Needs no account.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/pricing/vpn-prices",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-bandwidth-prices",
+   "description": "The active bandwidth (data transfer) prices per zone. Needs no account.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/pricing/bandwidth-prices",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-load-balancer-prices",
+   "description": "The active load balancer prices per zone. Needs no account.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/pricing/lb-prices",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-services-catalog",
+   "description": "The tenant service catalogue: every enabled and coming-soon service (disabled ones are never sent), each with live per-account metric counts.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/catalog/services",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-service-modules",
+   "description": "The console navigation items to show: enabled and coming-soon modules, grouped by service.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/platform/catalog/services/modules",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-countries",
+   "description": "The countries DataDack supports, as a static reference list: ISO2 code, name, currency code, phone dial code, flag, accepted national phone-number lengths and phone/postal validation patterns. Use it for the country field of an address (update-onboarding-address) or to check a phone number's format. Needs no account.",
+   "input": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/countries",
+    "pick": "data.countries"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  }
+ ]
+}

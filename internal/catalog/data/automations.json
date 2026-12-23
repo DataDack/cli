@@ -1,0 +1,1200 @@
+{
+ "section": "automations",
+ "title": "AI and automations",
+ "description": "Workflows (create, deploy, invoke, versions, executions), AI agents, workflow credentials and templates.",
+ "tools": [
+  {
+   "name": "list-agents",
+   "description": "List the account's AI agents (Agent Studio definitions) with name, status, current version and deploy state.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/agents",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-agent",
+   "description": "Create an AI agent. body is the agent's full definition document; name, description and status (default draft) are read from it. List supported models with list-agent-models.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "body": {
+      "type": "object",
+      "additionalProperties": {},
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/workflows/agents",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-agent",
+   "description": "Delete an AI agent definition. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v1/workflows/agents/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-agent",
+   "description": "Get one AI agent's full definition, version and deploy state. id comes from list-agents.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/agents/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-agent",
+   "description": "Replace an AI agent's definition with body (the whole document, not a patch). Each update records a new version; see list-agent-versions.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "body": {
+      "type": "object",
+      "additionalProperties": {},
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/v1/workflows/agents/{id}",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-agent-versions",
+   "description": "List an AI agent's saved versions, each with its full definition. id comes from list-agents.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/agents/{id}/versions",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-all-workflow-executions",
+   "description": "List the execution logs of every workflow in the account. For one workflow use list-workflow-executions.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/executions",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-agent-models",
+   "description": "List the LLM models agents and workflow AI nodes can use, grouped by provider channel id.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/models",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-workflow-credentials",
+   "description": "List the account's workflow credentials (name, type, timestamps) that workflow nodes use to reach outside services. Secret data is not listed.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflow-credentials",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-workflow-credential",
+   "description": "Store a credential for workflow nodes: name, type and data (JSON, kept as an encrypted account secret) are required. Pass its id in credential_ids when deploying with deploy-workflow.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "data": {
+      "type": "string",
+      "format": "byte"
+     },
+     "metadata": {
+      "type": "string",
+      "format": "byte"
+     },
+     "name": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "type",
+     "data",
+     "metadata"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/workflows/workflow-credentials",
+    "body": {
+     "data": "{data}",
+     "metadata": "{metadata}",
+     "name": "{name}",
+     "type": "{type}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-workflow-credential",
+   "description": "Delete a workflow credential. Workflows that reference it can no longer use it. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v1/workflows/workflow-credentials/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-workflow-credential",
+   "description": "Get one workflow credential including its decrypted data (the secret itself). Only use it when the person needs the value; list-workflow-credentials gives metadata without data. id comes from list-workflow-credentials.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflow-credentials/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true,
+   "sensitive": true
+  },
+  {
+   "name": "update-workflow-credential",
+   "description": "Replace a workflow credential's name, type and data (stored encrypted).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "data": {
+      "type": "string",
+      "format": "byte"
+     },
+     "metadata": {
+      "type": "string",
+      "format": "byte"
+     },
+     "name": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "type",
+     "data",
+     "metadata"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/v1/workflows/workflow-credentials/{id}",
+    "body": {
+     "data": "{data}",
+     "metadata": "{metadata}",
+     "name": "{name}",
+     "type": "{type}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-workflow-credential-models",
+   "description": "Placeholder: checks the credential exists and returns an empty list - provider model discovery is not implemented. Use list-agent-models instead.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflow-credentials/{id}/models",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-workflow-credential-resources",
+   "description": "Placeholder: checks the credential exists and returns an empty list - provider resource discovery is not implemented.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "resource": {
+      "type": "string",
+      "description": "resource (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "resource"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflow-credentials/{id}/resources/{resource}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-workflow-templates",
+   "description": "List the account's workflow templates (slug, name, description, category, tags, author). Start a workflow from one with create-workflow-from-template.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflow-templates",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-workflow-template",
+   "description": "Save a workflow template under a slug: content is the workflow document. An existing template with the same slug is overwritten.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "author": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     },
+     "content": {
+      "type": "string",
+      "format": "byte"
+     },
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "thumbnail_url": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "slug",
+     "name",
+     "description",
+     "category",
+     "tags",
+     "author",
+     "thumbnail_url",
+     "content"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/workflows/workflow-templates",
+    "body": {
+     "author": "{author}",
+     "category": "{category}",
+     "content": "{content}",
+     "description": "{description}",
+     "name": "{name}",
+     "slug": "{slug}",
+     "tags": "{tags}",
+     "thumbnail_url": "{thumbnail_url}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-workflow-template",
+   "description": "Delete a workflow template by slug. Workflows already created from it are not affected. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "description": "slug (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v1/workflows/workflow-templates/{slug}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-workflow-template",
+   "description": "Get one workflow template by slug (from list-workflow-templates), including its content.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "description": "slug (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflow-templates/{slug}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-workflow-from-template",
+   "description": "Create a new draft workflow from a template's content and name; returns workflow_id. Edit it with update-workflow and deploy with deploy-workflow.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "slug": {
+      "type": "string",
+      "description": "slug (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "slug"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/workflows/workflow-templates/{slug}/use",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-workflows",
+   "description": "List the account's automation workflows with name, status, current version and deploy status. Search with keyword; page with p and page_size (default 20).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "keyword": {
+      "type": "string",
+      "description": "Search text"
+     },
+     "p": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "page_size": {
+      "type": "integer"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflows",
+    "query": {
+     "keyword": "{keyword}",
+     "p": "{p}",
+     "page_size": "{page_size}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-workflow",
+   "description": "Create an automation workflow. body is the workflow document (name, description, n8n_json graph, canvas_data...); status defaults to draft. Deploy it with deploy-workflow.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "body": {
+      "type": "object",
+      "additionalProperties": {},
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/workflows/workflows",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-workflow",
+   "description": "Delete a workflow and its compiled serverless function. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v1/workflows/workflows/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-workflow",
+   "description": "Get one workflow's full document, current version and deploy status. id from list-workflows.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflows/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-workflow",
+   "description": "Replace a workflow's document with body (the whole document, not a patch). Each update records a new version; redeploy with redeploy-workflow for the change to run.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "body": {
+      "type": "object",
+      "additionalProperties": {},
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/v1/workflows/workflows/{id}",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "deploy-workflow",
+   "description": "Compile a workflow into a serverless function and deploy it. body is optional: send n8n_json (and name, canvas_data, credential_ids, wcu, timeout, version_tag...) to save that document first; send nothing to deploy what is stored. Returns the function name, warnings and version; check later with get-workflow-deploy-status, then run it with invoke-workflow.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "body": {
+      "type": "object",
+      "additionalProperties": {},
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/workflows/workflows/{id}/deploy",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-workflow-deploy-status",
+   "description": "Get a workflow's deployment state: deploy_status, function name, default version, deployed_at, deploy_error and the last compile's warnings. Poll after deploy-workflow or redeploy-workflow.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflows/{id}/deploy-status",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-workflow-executions",
+   "description": "List one workflow's execution logs. Read one in full with get-workflow-execution. id from list-workflows.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflows/{id}/executions",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-workflow-execution",
+   "description": "Get one execution log of a workflow; execution is the id from list-workflow-executions.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "execution": {
+      "type": "string",
+      "description": "execution (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "execution"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflows/{id}/executions/{execution}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "export-workflow-n8n",
+   "description": "Export a workflow's graph as n8n JSON, for use in n8n or to back it up.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflows/{id}/export-n8n",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "invoke-workflow",
+   "description": "Run a deployed workflow synchronously with body {payload: <JSON>}; returns request_id, status_code, the workflow's response body, duration_ms and cold_start. Fails if the workflow is not deployed (see get-workflow-deploy-status).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "body": {
+      "type": "object",
+      "additionalProperties": {},
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/workflows/workflows/{id}/invoke",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "promote-workflow-to-template",
+   "description": "Save a workflow as a reusable template under slug, with name, description, category and tags. An existing template with that slug is overwritten.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "author": {
+      "type": "string"
+     },
+     "category": {
+      "type": "string"
+     },
+     "content": {
+      "type": "string",
+      "format": "byte"
+     },
+     "description": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "thumbnail_url": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "slug",
+     "name",
+     "description",
+     "category",
+     "tags",
+     "author",
+     "thumbnail_url",
+     "content"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/workflows/workflows/{id}/promote-to-template",
+    "body": {
+     "author": "{author}",
+     "category": "{category}",
+     "content": "{content}",
+     "description": "{description}",
+     "name": "{name}",
+     "slug": "{slug}",
+     "tags": "{tags}",
+     "thumbnail_url": "{thumbnail_url}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "redeploy-workflow",
+   "description": "Recompile and redeploy a workflow. Same body as deploy-workflow; send nothing to redeploy what is stored. Check with get-workflow-deploy-status.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "body": {
+      "type": "object",
+      "additionalProperties": {},
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/workflows/workflows/{id}/redeploy",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-workflow-default-version",
+   "description": "Set which saved version of a workflow is its default: body {version: <number from list-workflow-versions>}.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "body": {
+      "type": "object",
+      "additionalProperties": {},
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/workflows/workflows/{id}/set-default-version",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "undeploy-workflow",
+   "description": "Undeploy a workflow: deletes its serverless function and marks it not_deployed. The workflow document is kept and can be deployed again. Confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/workflows/workflows/{id}/undeploy",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-workflow-versions",
+   "description": "List a workflow's saved versions, each with its full document. Make one the default with set-workflow-default-version.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/workflows/workflows/{id}/versions",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  }
+ ]
+}

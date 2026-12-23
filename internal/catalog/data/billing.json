@@ -1,0 +1,1139 @@
+{
+ "section": "billing",
+ "title": "Billing",
+ "description": "Wallet balance and top-ups, invoices and statements, usage and spend, subscriptions, the ledger, promo codes, referrals and tax registrations.",
+ "tools": [
+  {
+   "name": "list-tax-registrations",
+   "description": "List the organization's tax registrations (GSTIN and the business details printed on invoices), filterable by status and a search over the registration fields, paged. IAM: billing:taxregistrations:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string"
+     },
+     "q": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/tax-settings/registrations",
+    "query": {
+     "status": "{status}",
+     "q": "{q}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-tax-registration",
+   "description": "Get one tax registration with its country, state, GSTIN, business legal name and legal addresses. Get the id from list-tax-registrations. IAM: billing:taxregistrations:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/org/tax-settings/registrations/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-tax-registration",
+   "description": "Add a tax registration to an account so its invoices carry the business's tax details: country (2-letter), state_province, gstin and business_legal_name are required, legal_addresses optional (the first is the principal place of business). IAM: billing:taxregistrations:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "body": {
+      "properties": {
+       "account_id": {
+        "description": "AccountID is optional; when empty the caller's resolved account is used (X-Account-Id header, else the org's default account).",
+        "type": "string"
+       },
+       "business_legal_name": {
+        "type": "string"
+       },
+       "country": {
+        "type": "string"
+       },
+       "gstin": {
+        "type": "string"
+       },
+       "legal_addresses": {
+        "description": "LegalAddresses is the principal place of business (index 0, required) plus any additional places of business (optional).",
+        "items": {
+         "properties": {
+          "city": {
+           "type": "string"
+          },
+          "country": {
+           "type": "string"
+          },
+          "line1": {
+           "type": "string"
+          },
+          "line2": {
+           "type": "string"
+          },
+          "postal_code": {
+           "type": "string"
+          },
+          "state_province": {
+           "type": "string"
+          }
+         },
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "state_province": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "country",
+       "state_province",
+       "gstin",
+       "business_legal_name"
+      ],
+      "type": "object",
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "body"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/org/tax-settings/registrations",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-tax-registration",
+   "description": "Replace a tax registration's details (country, state, GSTIN, legal name, addresses); send every required field. Affects invoices issued from now on. Get the id from list-tax-registrations. IAM: billing:taxregistrations:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "body": {
+      "properties": {
+       "account_id": {
+        "description": "AccountID is optional; when empty the caller's resolved account is used (X-Account-Id header, else the org's default account).",
+        "type": "string"
+       },
+       "business_legal_name": {
+        "type": "string"
+       },
+       "country": {
+        "type": "string"
+       },
+       "gstin": {
+        "type": "string"
+       },
+       "legal_addresses": {
+        "description": "LegalAddresses is the principal place of business (index 0, required) plus any additional places of business (optional).",
+        "items": {
+         "properties": {
+          "city": {
+           "type": "string"
+          },
+          "country": {
+           "type": "string"
+          },
+          "line1": {
+           "type": "string"
+          },
+          "line2": {
+           "type": "string"
+          },
+          "postal_code": {
+           "type": "string"
+          },
+          "state_province": {
+           "type": "string"
+          }
+         },
+         "type": "object"
+        },
+        "type": "array"
+       },
+       "state_province": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "country",
+       "state_province",
+       "gstin",
+       "business_legal_name"
+      ],
+      "type": "object",
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "body"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/org/tax-settings/registrations/{id}",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-tax-registration",
+   "description": "Remove a tax registration; later invoices no longer carry it. Get the id from list-tax-registrations. Confirm with the person first. IAM: billing:taxregistrations:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/org/tax-settings/registrations/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-my-referral",
+   "description": "The active account's referral code and share link, with what a referral earns. Share the link; preview-referral-code shows what a code gives the person using it. IAM: billing:referrals:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/referral/me",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-referral-earnings",
+   "description": "The referral payouts the active account has earned, with amounts and status. IAM: billing:referrals:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/referral/earnings",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-referees",
+   "description": "The accounts that signed up with the active account's referral code, with each referral's status. IAM: billing:referrals:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/referral/referees",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "preview-referral-code",
+   "description": "Check a referral code (4-32 characters) without applying it: whether it is valid for this account and what it would give. Changes nothing. IAM: billing:referrals:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "code"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/billing/referral/preview",
+    "body": {
+     "code": "{code}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "apply-referral-code",
+   "description": "Attach a referral code (4-32 characters) to the active account, crediting the referrer under the programme's rules. Confirm with the person first. IAM: billing:referrals:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "code"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/billing/referral/attach",
+    "body": {
+     "code": "{code}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "preview-promo-code",
+   "description": "Check a promo code (3-32 characters) without redeeming it: whether it is valid for this account and how much credit it would grant. Changes nothing. IAM: billing:credits:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "code"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/billing/promo/preview",
+    "body": {
+     "code": "{code}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "redeem-promo-code",
+   "description": "Redeem a promo code (3-32 characters) for the active account; the credit lands in the wallet as granted (promotional) credit. Preview it first with preview-promo-code. IAM: billing:credits:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "code"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/billing/promo/redeem",
+    "body": {
+     "code": "{code}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-my-promo-codes",
+   "description": "The promo codes the active account has redeemed, with the credit each granted. IAM: billing:credits:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/promo/mine",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-promo-wallet",
+   "description": "The origin breakdown of the active account's wallet balance: how much was paid for versus granted as credit (promo codes, welcome credit, referrals, operator grants). IAM: billing:credits:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/promo/wallet",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-promo-credits",
+   "description": "The credit the active account was given - promo codes, welcome credit, referral payouts and operator grants - newest first, with amount, remaining and expiry. IAM: billing:credits:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/promo/credits",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-welcome-credit",
+   "description": "The active account's welcome credit: how much, how much is left and when it expires; a pending view when it was claimed but the user has not verified yet, or null when there is none. IAM: billing:credits:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/promo/welcome",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-meters",
+   "description": "List the account's usage meters for a month. IAM: billing:usage:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "period": {
+      "type": "string",
+      "description": "YYYY-MM, default the current month"
+     },
+     "resource_type": {
+      "type": "string",
+      "description": "vm, vpc, ..."
+     },
+     "resource_id": {
+      "type": "string",
+      "description": "one resource"
+     },
+     "parent_id": {
+      "type": "string",
+      "description": "meters under one parent (a VPC's VMs)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/metering/meters",
+    "query": {
+     "period": "{period}",
+     "resource_type": "{resource_type}",
+     "resource_id": "{resource_id}",
+     "parent_id": "{parent_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-free-tier-limits",
+   "description": "The free limits that apply to the account. IAM: billing:usage:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/metering/free-limits",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-usage-totals",
+   "description": "One service's usage for a month, added up per metric. IAM: billing:usage:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "period": {
+      "type": "string",
+      "description": "YYYY-MM, default the current month"
+     },
+     "service": {
+      "type": "string",
+      "description": "the ledger's service name, e.g. Serverless"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "service"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/metering/usage-totals",
+    "query": {
+     "period": "{period}",
+     "service": "{service}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-ledger-entries",
+   "description": "Every credit and debit on an account's wallet ledger (top-ups, charges, grants, refunds, adjustments) with a running balance. Pass the account's id; you must be able to read that account. IAM: staff:book_read+tenant.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/ledger/{account_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-ledger-balance",
+   "description": "An account's current wallet balance from its ledger, in INR. Pass the account's id; you must be able to read that account. IAM: staff:book_read+tenant.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/ledger/{account_id}/balance",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-wallet-funding",
+   "description": "An account's wallet split by where its money came from. Paid (top-ups, offline payments) and granted (welcome, promo, referral, bonus, goodwill) credit: received, spent, refunded, expired and remaining. Recorded per charge when it posts.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/ledger/{account_id}/funding",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-wallet-funding-by-resource",
+   "description": "What each resource's charges drew from paid money and from granted credit.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "resource_urn": {
+      "type": "string",
+      "description": "One resource"
+     },
+     "page": {
+      "type": "integer",
+      "description": "Page"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Page size (max 100)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/ledger/{account_id}/funding/resources",
+    "query": {
+     "resource_urn": "{resource_urn}",
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-wallet-funding-credits",
+   "description": "Each credit received (payment, grant, bonus) and how much of it is spent, refunded, expired or left.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "funding": {
+      "type": "string",
+      "description": "paid | granted | unattributed"
+     },
+     "page": {
+      "type": "integer",
+      "description": "Page"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Page size (max 100)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/ledger/{account_id}/funding/credits",
+    "query": {
+     "funding": "{funding}",
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-payments",
+   "description": "List one account's gateway payments (staff who look after it).",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/ledger/{account_id}/payments",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-invoices",
+   "description": "List the active account's invoices, paged, with number, period, amounts, tax and status. The id is what get-invoice takes. IAM: billing:invoices:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/invoices",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-invoice",
+   "description": "Get one invoice with its lines, amounts, tax and status. Get the id from list-invoices. IAM: billing:invoices:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/invoices/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "start-wallet-top-up",
+   "description": "Buy credits (initiates a GST-inclusive payment). Returns a payment link: the person pays it in their browser; nothing is charged until they do. IAM: billing:credits:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "credits": {
+      "type": "integer",
+      "maximum": 10000000,
+      "minimum": 100
+     },
+     "redirect_url": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "credits"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/billing/credits/purchase",
+    "body": {
+     "credits": "{credits}",
+     "redirect_url": "{redirect_url}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "verify-wallet-top-up",
+   "description": "Verify & settle a credit purchase after Razorpay Checkout. IAM: billing:credits:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "razorpay_payment_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "razorpay_payment_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/billing/credits/purchases/{id}/verify",
+    "body": {
+     "razorpay_payment_id": "{razorpay_payment_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-wallet-balance",
+   "description": "Get wallet credit balance for the current account. IAM: billing:credits:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/credits/balance",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-wallet-top-ups",
+   "description": "List the active account's wallet top-ups (credit purchases): credits, GST, total, status and when paid. A pending one can be settled with verify-wallet-top-up. IAM: billing:credits:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/credits/purchases",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-wallet-top-up",
+   "description": "Get one wallet top-up (credit purchase) with credits, tax, status and gateway references. Get the id from list-wallet-top-ups. IAM: billing:credits:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/credits/purchases/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-statements",
+   "description": "List the active account's monthly credit statements - the per-month summaries of credits added and charges, the same list the console's Billing page shows. IAM: billing:statements:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/charge/statements",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-usage",
+   "description": "List resource usage records for the account. IAM: billing:usage:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "resource_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/charge/usage",
+    "query": {
+     "resource_id": "{resource_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-usage-report",
+   "description": "The caller's own credit usage for one month. IAM: billing:usage:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "month": {
+      "type": "string",
+      "description": "Month, YYYY-MM (UTC); defaults to the current month"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/charge/usage-report",
+    "query": {
+     "month": "{month}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-subscriptions",
+   "description": "List the active account's billing subscriptions - one per billed resource - with cycle, rate, status and period. Filter by status (a group: current, attention, cancelled, all; or a comma list of active, paused, overdue, suspended, cancelled), cycle (monthly, hourly) and resource_kind, or pass resource_id for one resource. IAM: billing:subscriptions:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "resource_id": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "cycle": {
+      "type": "string"
+     },
+     "resource_kind": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/billing/charge/subscriptions",
+    "query": {
+     "resource_id": "{resource_id}",
+     "status": "{status}",
+     "cycle": "{cycle}",
+     "resource_kind": "{resource_kind}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  }
+ ]
+}

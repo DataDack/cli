@@ -1,0 +1,1037 @@
+{
+ "section": "vpn",
+ "title": "VPN",
+ "description": "Site-to-site VPN connections, customer gateways, client VPN gateways and their users.",
+ "tools": [
+  {
+   "name": "list-vpn-vendors",
+   "description": "List the device types a configuration can be downloaded for. IAM: vpc:vpn:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/vpn/vendors",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-vpn-gateway-types",
+   "description": "List the kinds of VPN gateway, with their form fields and defaults. IAM: vpc:vpn:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/vpn/types",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-client-vpn-gateways",
+   "description": "List client VPN gateways (remote-access VPN into a VPC), optionally for one VPC, with status, endpoint, networks reached and user counts. IAM: vpc:vpn:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "vpc_id": {
+      "type": "string",
+      "description": "Only this VPC's gateways"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/vpn/gateways",
+    "query": {
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-client-vpn-gateway",
+   "description": "Create a VPN gateway. type is site_to_site (IPsec to your network), wireguard or openvpn (client VPN for devices). One of each per VPC. This costs money from the account's wallet: confirm with the person first. IAM: vpc:vpn:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "bgp_asn": {
+      "description": "BGPASN is the gateway's AS number (site-to-site, BGP connections). Defaults to 64512.",
+      "type": "integer",
+      "maximum": 4294967294,
+      "minimum": 1
+     },
+     "client_cidr": {
+      "description": "ClientCIDR is the client pool (client VPN). Defaults to a 100.64.0.0/10 block that does not overlap the VPC.",
+      "type": "string"
+     },
+     "internet_routing": {
+      "description": "InternetRouting is the default for the gateway's users (client VPN only): send all their traffic through the VPN and out to the internet through the NAT gateway's own public address. Needs a public NAT gateway with a dedicated public IP.",
+      "type": "boolean"
+     },
+     "listen_port": {
+      "description": "ListenPort defaults to 51820 (WireGuard) or 1194 (OpenVPN).",
+      "type": "integer",
+      "maximum": 65535,
+      "minimum": 1
+     },
+     "name": {
+      "type": "string"
+     },
+     "nat_gateway_id": {
+      "description": "NATGatewayID is the NAT gateway the VPN is reached through; it listens on that gateway's public address. Empty uses the VPC's first NAT gateway, or creates one on NATSubnetID (default: the VPC's first subnet) with a new public IP when the VPC has none.",
+      "type": "string"
+     },
+     "nat_subnet_id": {
+      "type": "string"
+     },
+     "networks": {
+      "description": "Networks pins the VPN to chosen subnets. Deprecated: as in AWS, a VPN gateway attaches to its VPC and reaches all of it — subnets added later included — and security groups decide what each VM accepts. Empty (what the console sends) is that whole-VPC reach.",
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "subnet_ids",
+        "vpc_id"
+       ],
+       "properties": {
+        "subnet_ids": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "vpc_id": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "protocol": {
+      "description": "Protocol is the OpenVPN transport. Defaults to udp.",
+      "type": "string",
+      "enum": [
+       "udp",
+       "tcp"
+      ]
+     },
+     "public_access": {
+      "description": "PublicAccess is where the VPN listens: \"nat\" (default) on a NAT gateway's public address, or \"router\" on the VPC router's own WAN address — no NAT gateway, no extra charge, but an address the platform assigns and that changes if the router is rebuilt. Internet routing needs \"nat\".",
+      "type": "string",
+      "enum": [
+       "nat",
+       "router"
+      ]
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "site_to_site",
+       "wireguard",
+       "openvpn"
+      ]
+     },
+     "vpc_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "type",
+     "vpc_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/vpn/gateways",
+    "body": {
+     "bgp_asn": "{bgp_asn}",
+     "client_cidr": "{client_cidr}",
+     "internet_routing": "{internet_routing}",
+     "listen_port": "{listen_port}",
+     "name": "{name}",
+     "nat_gateway_id": "{nat_gateway_id}",
+     "nat_subnet_id": "{nat_subnet_id}",
+     "networks": "{networks}",
+     "protocol": "{protocol}",
+     "public_access": "{public_access}",
+     "type": "{type}",
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-client-vpn-gateway",
+   "description": "Get one client VPN gateway by id (from list-client-vpn-gateways): endpoint, NAT gateway it is reached through, subnets or whole-VPC reach, internet routing default and user counts. IAM: vpc:vpn:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/vpn/gateways/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-client-vpn-gateway",
+   "description": "Rename a client VPN gateway or change whether its users' internet traffic is routed through the VPC by default (internet_routing). Users may need to download their configuration again. IAM: vpc:vpn:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "internet_routing": {
+      "description": "InternetRouting changes the default for the gateway's users.",
+      "type": "boolean"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/vpn/gateways/{id}",
+    "body": {
+     "internet_routing": "{internet_routing}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-client-vpn-gateway",
+   "description": "Delete a VPN gateway, its connections and its users. Confirm with the person first. IAM: vpc:vpn:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/vpn/gateways/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "refresh-client-vpn-gateway",
+   "description": "Re-read tunnel and user status from the router now. IAM: vpc:vpn:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/vpn/gateways/{id}/refresh",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "retry-client-vpn-gateway",
+   "description": "Retry a failed VPN gateway. Puts a failed gateway back to pending and asks its router to apply it again. 409 unless the gateway is failed. IAM: vpc:vpn:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/vpn/gateways/{id}/retry",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-client-vpn-networks",
+   "description": "Replace the VPCs and subnets a VPN gateway gives access to. IAM: vpc:vpn:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "networks": {
+      "description": "Empty switches the gateway to reaching its whole VPC, as new gateways do.",
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "subnet_ids",
+        "vpc_id"
+       ],
+       "properties": {
+        "subnet_ids": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         }
+        },
+        "vpc_id": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/vpn/gateways/{id}/networks",
+    "body": {
+     "networks": "{networks}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-vpn-users",
+   "description": "List a client VPN gateway's users. IAM: vpc:vpn:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/vpn/gateways/{id}/clients",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-vpn-user",
+   "description": "Add a client VPN user. Returns the user's configuration file, which holds their private key. It is returned once and not stored. This costs money from the account's wallet: confirm with the person first. IAM: vpc:vpn:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "internet_routing": {
+      "description": "InternetRouting is on, off, or inherit (the gateway's default; the default when empty).",
+      "type": "string",
+      "enum": [
+       "on",
+       "off",
+       "inherit"
+      ]
+     },
+     "name": {
+      "type": "string"
+     },
+     "public_key": {
+      "description": "PublicKey is optional for WireGuard: a user who generated their own key pair registers the public half and keeps the private one. Ignored for OpenVPN.",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/vpn/gateways/{id}/clients",
+    "body": {
+     "internet_routing": "{internet_routing}",
+     "name": "{name}",
+     "public_key": "{public_key}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-vpn-user-configuration",
+   "description": "Download a WireGuard user's configuration again (without the private key). IAM: vpc:vpn:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "client_id": {
+      "type": "string",
+      "description": "clientId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "client_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/vpn/gateways/{id}/clients/{client_id}/configuration",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true,
+   "sensitive": true
+  },
+  {
+   "name": "update-vpn-user",
+   "description": "Change a client VPN user's internet routing. on, off, or inherit the gateway's default. The user downloads their configuration again afterwards. IAM: vpc:vpn:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "client_id": {
+      "type": "string",
+      "description": "clientId (path)"
+     },
+     "internet_routing": {
+      "type": "string",
+      "enum": [
+       "on",
+       "off",
+       "inherit"
+      ]
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "client_id",
+     "internet_routing"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/vpn/gateways/{id}/clients/{client_id}",
+    "body": {
+     "internet_routing": "{internet_routing}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-vpn-user",
+   "description": "Remove (WireGuard) or revoke (OpenVPN) a user. Confirm with the person first. IAM: vpc:vpn:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "client_id": {
+      "type": "string",
+      "description": "clientId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "client_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/vpn/gateways/{id}/clients/{client_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-client-vpn-usage",
+   "description": "A client VPN gateway's internet routing usage for a month. Per-user connected hours and bytes, with the account's pooled allowance and estimated charges at list price. IAM: vpc:vpn:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "month": {
+      "type": "string",
+      "description": "YYYY-MM (UTC); default the current month"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/vpn/gateways/{id}/usage",
+    "query": {
+     "month": "{month}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-customer-gateways",
+   "description": "List customer gateways - your on-premises VPN devices (public IP, BGP ASN, vendor) that site-to-site connections terminate on. IAM: vpc:vpn:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/vpn/customer-gateways",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-customer-gateway",
+   "description": "Register a customer gateway (your router's public address). This costs money from the account's wallet: confirm with the person first. IAM: vpc:vpn:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "bgp_asn": {
+      "type": "integer",
+      "maximum": 4294967294,
+      "minimum": 1
+     },
+     "name": {
+      "type": "string"
+     },
+     "public_ip": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "public_ip"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/vpn/customer-gateways",
+    "body": {
+     "bgp_asn": "{bgp_asn}",
+     "name": "{name}",
+     "public_ip": "{public_ip}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-customer-gateway",
+   "description": "Get one customer gateway by id (from list-customer-gateways) with its address, ASN, vendor and connections using it. IAM: vpc:vpn:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/vpn/customer-gateways/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-customer-gateway",
+   "description": "Rename a customer gateway. IAM: vpc:vpn:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/vpn/customer-gateways/{id}",
+    "body": {
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-customer-gateway",
+   "description": "Delete a customer gateway. Refused while a site-to-site VPN connection uses it. Confirm with the person first. IAM: vpc:vpn:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/vpn/customer-gateways/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-vpn-connections",
+   "description": "List site-to-site VPN connections, paged, with VPC, customer gateway, tunnel status and remote CIDRs. IAM: vpc:vpn:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/vpn",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-vpn-connection",
+   "description": "Create a site-to-site VPN connection. Opens one route-based IPsec tunnel from the VPC's router to a customer gateway. Leave shared_secret empty to have one generated; it is returned once. This costs money from the account's wallet: confirm with the person first. IAM: vpc:vpn:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "customer_gateway_id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "remote_cidrs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "routing_type": {
+      "type": "string",
+      "enum": [
+       "static",
+       "bgp"
+      ]
+     },
+     "shared_secret": {
+      "description": "SharedSecret is optional: left empty, a strong key is generated and returned once in the response.",
+      "type": "string"
+     },
+     "vpn_gateway_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "customer_gateway_id",
+     "name",
+     "vpn_gateway_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/vpc/vpn",
+    "body": {
+     "customer_gateway_id": "{customer_gateway_id}",
+     "name": "{name}",
+     "remote_cidrs": "{remote_cidrs}",
+     "routing_type": "{routing_type}",
+     "shared_secret": "{shared_secret}",
+     "vpn_gateway_id": "{vpn_gateway_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true,
+   "sensitive": true
+  },
+  {
+   "name": "get-vpn-connection",
+   "description": "Get one site-to-site VPN connection by id (from list-vpn-connections): tunnels and their status, routing, remote CIDRs. Device configuration is in get-vpn-connection-configuration. IAM: vpc:vpn:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/vpn/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-vpn-connection",
+   "description": "Rename a site-to-site VPN connection, replace its pre-shared key (shared_secret, 8-64 characters; the on-prem device must be updated too or the tunnel drops) or replace its static remote_cidrs. Applied asynchronously. IAM: vpc:vpn:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string"
+     },
+     "remote_cidrs": {
+      "description": "RemoteCIDRs replaces the on-prem networks of a static connection.",
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "shared_secret": {
+      "description": "SharedSecret replaces the key. It is also how a connection created before keys were stored usably is brought back up.",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/vpc/vpn/{id}",
+    "body": {
+     "name": "{name}",
+     "remote_cidrs": "{remote_cidrs}",
+     "shared_secret": "{shared_secret}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-vpn-connection",
+   "description": "Delete a site-to-site VPN connection; its tunnels go down and routes to the on-prem networks stop working. Confirm with the person first. IAM: vpc:vpn:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/vpc/vpn/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-vpn-connection-configuration",
+   "description": "Download the customer-side configuration of a connection. Returns {filename, content} for the chosen device type. Contains the pre-shared key. IAM: vpc:vpn:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "vendor": {
+      "type": "string",
+      "description": "generic | strongswan | vyos | cisco-ios | fortigate | mikrotik | pfsense"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/vpc/vpn/{id}/configuration",
+    "query": {
+     "vendor": "{vendor}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true,
+   "sensitive": true
+  }
+ ]
+}

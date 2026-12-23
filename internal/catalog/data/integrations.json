@@ -1,0 +1,828 @@
+{
+ "section": "integrations",
+ "title": "Integrations",
+ "description": "Connected third-party accounts, GitHub connections and repositories, WhatsApp (Meta) numbers and templates, and event triggers.",
+ "tools": [
+  {
+   "name": "list-integration-triggers",
+   "description": "List the active account's integration triggers - each binds a third-party platform's events (GitHub, WhatsApp, Slack, ...) to a workflow - with platform, workflow, connected account, config and active flag, paged. IAM: integrations:triggers:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/triggers",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-integration-trigger",
+   "description": "Bind a platform's events to a workflow: workflow_id and integration_name (the platform, from list-integration-platforms) are required, plus the connected account and platform config where the platform needs them. Then read get-integration-trigger-setup for the webhook URL to register with the provider. IAM: integrations:triggers:create.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "workflow_id": {
+      "type": "string",
+      "description": "Workflow (automation) id the trigger starts, from list-workflows."
+     },
+     "integration_name": {
+      "type": "string",
+      "description": "Trigger platform, from list-integration-platforms (e.g. github, whatsapp, slack)."
+     },
+     "connected_account_id": {
+      "type": "string",
+      "description": "Connected third-party account id from list-connected-accounts, for platforms that need an authorisation."
+     },
+     "config": {
+      "type": "object",
+      "description": "Platform-specific trigger settings (repository, events, phone_number_id, ...)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "workflow_id",
+     "integration_name"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/integrations/triggers",
+    "body": {
+     "workflow_id": "{workflow_id}",
+     "integration_name": "{integration_name}",
+     "account_id": "{connected_account_id}",
+     "config": "{config}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-integration-triggers-by-workflow",
+   "description": "Find the integration trigger bound to one workflow, optionally narrowed to one platform. Get workflow_id from list-workflows. IAM: integrations:triggers:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "workflow_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "workflow_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/triggers/by-workflow",
+    "query": {
+     "workflow_id": "{workflow_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-integration-trigger",
+   "description": "Get one integration trigger with its platform, workflow, connected account, config and active flag. Get the id from list-integration-triggers. IAM: integrations:triggers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/triggers/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-integration-trigger",
+   "description": "Change an integration trigger's workflow, connected account or config; config is merged into the existing settings and only fields given change. Get the id from list-integration-triggers. IAM: integrations:triggers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "body": {
+      "properties": {
+       "account_id": {
+        "type": "string"
+       },
+       "config": {},
+       "integration_name": {
+        "type": "string"
+       },
+       "workflow_id": {
+        "type": "string"
+       }
+      },
+      "type": "object",
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/integrations/triggers/{id}",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-integration-trigger",
+   "description": "Delete an integration trigger; the workflow stops receiving that platform's events. Get the id from list-integration-triggers. Confirm with the person first. IAM: integrations:triggers:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/integrations/triggers/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "set-integration-trigger-active",
+   "description": "Turn an integration trigger on or off (is_active, or its alias active); while off, incoming events are not delivered to the workflow. Get the id from list-integration-triggers. IAM: integrations:triggers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "active": {
+      "type": "boolean"
+     },
+     "is_active": {
+      "description": "Pointers so an absent field is distinguishable from false. A body of {} meaning \"turn it off\" would let a mis-serialised request silently disable a live trigger. Two spellings: the studio sends `active`, the stored field is `is_active`. Acc…",
+      "type": "boolean"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/integrations/triggers/{id}/activate",
+    "body": {
+     "active": "{active}",
+     "is_active": "{is_active}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-integration-trigger-setup",
+   "sensitive": true,
+   "description": "The webhook URL to register with the provider and, for platforms where the tenant has to paste it somewhere, the secret the provider must sign with. The response contains a signing secret. Get the id from list-integration-triggers. IAM: integrations:triggers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/triggers/{id}/setup",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-integration-trigger-events",
+   "description": "List the events an integration trigger has received, newest first. Get the id from list-integration-triggers. IAM: integrations:triggers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/triggers/{id}/events",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-integration-trigger-event",
+   "description": "Get one received event's stored body. Get the trigger id from list-integration-triggers and the event id from list-integration-trigger-events. IAM: integrations:triggers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "event": {
+      "type": "string",
+      "description": "event (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "event"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/triggers/{id}/events/{event}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-whatsapp-phone-numbers",
+   "description": "List the phone numbers on the WhatsApp Business account connected to a Meta integration, with their ids, so you can choose a phone_number_id. Get the id from list-integration-triggers (a whatsapp trigger). IAM: integrations:meta:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/meta/{id}/phone-numbers",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-whatsapp-templates",
+   "description": "List the approved WhatsApp message templates of a Meta integration's business account; outside a 24-hour customer window a template is the only thing WhatsApp lets a business send. Get the id from list-integration-triggers. IAM: integrations:meta:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/meta/{id}/templates",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-github-connections",
+   "description": "List the GitHub App installations connected to the active account, with the GitHub account or organization each covers. The installation id is what list-github-repos takes. IAM: managedapps:github:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/github/connections",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "disconnect-github",
+   "description": "Remove a GitHub connection from the active account; set uninstall to \"true\" to also uninstall the DataDack GitHub App from GitHub. Deployments and triggers using it stop receiving updates. Get installation_id from list-github-connections. Confirm with the person first. IAM: managedapps:github:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "installation_id": {
+      "type": "string",
+      "description": "GitHub App installation id, from list-github-connections."
+     },
+     "uninstall": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "installation_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/managedapps/github/connections/{installation_id}",
+    "query": {
+     "uninstall": "{uninstall}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-github-repos",
+   "description": "List the repositories a connected GitHub installation can access, optionally filtered by a search q. Get installation_id from list-github-connections. IAM: managedapps:github:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "installation_id": {
+      "type": "string"
+     },
+     "q": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "installation_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/github/repos",
+    "query": {
+     "installation_id": "{installation_id}",
+     "q": "{q}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-github-branches",
+   "description": "List one repository's branches through a connected GitHub installation. Get installation_id from list-github-connections and owner/repo from list-github-repos. IAM: managedapps:github:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "owner": {
+      "type": "string",
+      "description": "owner (path)"
+     },
+     "repo": {
+      "type": "string",
+      "description": "repo (path)"
+     },
+     "installation_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/github/repos/{owner}/{repo}/branches",
+    "query": {
+     "installation_id": "{installation_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "detect-github-repo-framework",
+   "description": "Inspect a repository (at an optional ref and root_dir) and report the framework it appears to use with a suggested build command and output directory, to prefill a deployment. Reads the repo only. Get installation_id from list-github-connections and owner/repo from list-github-repos. IAM: managedapps:github:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "owner": {
+      "type": "string",
+      "description": "owner (path)"
+     },
+     "repo": {
+      "type": "string",
+      "description": "repo (path)"
+     },
+     "installation_id": {
+      "type": "string"
+     },
+     "ref": {
+      "type": "string"
+     },
+     "root_dir": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/github/repos/{owner}/{repo}/detect",
+    "query": {
+     "installation_id": "{installation_id}",
+     "ref": "{ref}",
+     "root": "{root_dir}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-integrations-catalog",
+   "description": "The whole integrations catalogue in one answer: every platform's descriptor (triggers, actions, auth) resolved against what this deployment has configured.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/catalog",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-integration-providers",
+   "description": "The third-party providers this deployment can complete a connect (OAuth) flow for, e.g. github, google, microsoft, jira.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/catalog/providers",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-integration-provider-events",
+   "description": "The event types one platform can deliver to a trigger. Provider names come from list-integration-providers.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "provider": {
+      "type": "string",
+      "description": "provider (path)"
+     }
+    },
+    "required": [
+     "provider"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/catalog/providers/{provider}/events",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-integration-platforms",
+   "description": "The trigger sources this deployment can wire, so you do not configure a trigger that will never fire. The names are what create-integration-trigger's integration_name takes.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/catalog/platforms",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-connected-accounts",
+   "description": "List the third-party accounts (OAuth authorisations) connected to the active account, optionally for one provider, with provider, account label, capabilities and status. The id is what list-connected-account-resources and disconnect-account take. IAM: integrations:accounts:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "provider": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/accounts",
+    "query": {
+     "provider": "{provider}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "disconnect-account",
+   "description": "Remove a connected third-party account's authorisation, deactivating the integration triggers that used it first. Get the id from list-connected-accounts. Confirm with the person first. IAM: integrations:accounts:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/integrations/accounts/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-meta-product-bootstrap",
+   "description": "What this platform can offer for connecting a Meta product (whatsapp, instagram or threads): available, the Meta app id and config id, Graph API version, redirect URI, webhook URL and scopes, a consent_url for Threads, and a reason when the product is unavailable. Public values only; it always answers, even when Meta is not configured. IAM: integrations:meta:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "product": {
+      "type": "string",
+      "description": "Meta product.",
+      "enum": [
+       "whatsapp",
+       "instagram",
+       "threads"
+      ]
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "product"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/integrations/meta/products/{product}/bootstrap",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "register-whatsapp-phone-number",
+   "description": "Complete registration of a WhatsApp Business phone number with Meta using the tenant's six-digit two-step-verification PIN, so the integration can send and receive. The integration must already have a phone_number_id configured. Calls Meta's Graph API. Get integration_id from list-integration-triggers (a whatsapp trigger). IAM: integrations:meta:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "integration_id": {
+      "type": "string",
+      "description": "WhatsApp integration id from list-integration-triggers."
+     },
+     "pin": {
+      "type": "string",
+      "description": "The number's six-digit two-step verification PIN."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "integration_id",
+     "pin"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/integrations/meta/{integration_id}/register-phone",
+    "body": {
+     "pin": "{pin}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "send-whatsapp-test-message",
+   "description": "Send one real test message through a Meta integration to confirm it works: on WhatsApp a text to the number in to, on Instagram a direct message to the recipient id in to, on Threads a public post (to is ignored). message defaults to \"Test message from DataDack.\". It reaches a real person or publishes publicly - confirm the recipient with the person first. Returns Meta's response. Get integration_id from list-integration-triggers. IAM: integrations:meta:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "integration_id": {
+      "type": "string",
+      "description": "Meta integration id from list-integration-triggers."
+     },
+     "to": {
+      "type": "string",
+      "description": "WhatsApp: recipient phone number in international format; Instagram: recipient's Instagram-scoped id. Not used for Threads."
+     },
+     "message": {
+      "type": "string",
+      "description": "Text to send; a default test sentence when left out."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "integration_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/integrations/meta/{integration_id}/send-test",
+    "body": {
+     "to": "{to}",
+     "message": "{message}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  }
+ ]
+}

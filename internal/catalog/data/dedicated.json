@@ -1,0 +1,736 @@
+{
+ "section": "dedicated",
+ "title": "Dedicated servers",
+ "description": "Dedicated (bare-metal) servers: catalogue, quotes, requests, renewals, add-ons, part changes and termination.",
+ "tools": [
+  {
+   "name": "list-dedicated-servers",
+   "description": "List the dedicated (bare-metal) servers the account rents, optionally filtered by status and paged, with name, hostname, SKU, location, addresses, commitment term, renewal mode and status. These are physical machines, not VMs, and never join a VPC. IAM: dedicated:servers:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Filter by status"
+     },
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/dedicated/servers",
+    "query": {
+     "status": "{status}",
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-dedicated-server",
+   "description": "Get one rented dedicated server by id (from list-dedicated-servers): hardware, OS, operator-assigned addresses, billed line items, commitment end and renewal mode. Credentials are not included - use get-dedicated-server-credentials. IAM: dedicated:servers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/dedicated/servers/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-dedicated-server",
+   "description": "Rename a dedicated server or change its display hostname label. Nothing on the machine itself changes. IAM: dedicated:servers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "hostname": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/api/v1/dedicated/servers/{id}",
+    "body": {
+     "hostname": "{hostname}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-dedicated-server-credentials",
+   "description": "Reveal a dedicated server's root/Administrator password and out-of-band management secret. The reveal is recorded on the server; answers that credentials are not issued yet until the operator hands the machine over. Show them only to the person who asked. IAM: dedicated:servers:credentials.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/dedicated/servers/{id}/credentials",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true,
+   "sensitive": true
+  },
+  {
+   "name": "add-dedicated-server-addons",
+   "description": "Request additional services on a dedicated server. This costs money from the account's wallet: confirm with the person first. IAM: dedicated:servers:change.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "addons": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "catalog_id": {
+         "type": "string"
+        },
+        "quantity": {
+         "type": "integer"
+        }
+       }
+      }
+     },
+     "note": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "addons"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/dedicated/servers/{id}/addons",
+    "body": {
+     "addons": "{addons}",
+     "note": "{note}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "change-dedicated-server-parts",
+   "description": "Request a RAM or storage change on a dedicated server. This costs money from the account's wallet: confirm with the person first. IAM: dedicated:servers:change.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "note": {
+      "type": "string"
+     },
+     "parts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "catalog_id": {
+         "type": "string"
+        },
+        "quantity": {
+         "type": "integer"
+        },
+        "replaces_item_id": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "parts"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/dedicated/servers/{id}/parts",
+    "body": {
+     "note": "{note}",
+     "parts": "{parts}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "renew-dedicated-server",
+   "description": "Renew a dedicated server's commitment. This costs money from the account's wallet: confirm with the person first. IAM: dedicated:servers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "months": {
+      "type": "integer",
+      "maximum": 60,
+      "minimum": 0
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/dedicated/servers/{id}/renew",
+    "body": {
+     "months": "{months}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "set-dedicated-server-renewal",
+   "description": "Set a dedicated server's renewal mode. IAM: dedicated:servers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "auto",
+       "manual"
+      ]
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "mode"
+    ]
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/api/v1/dedicated/servers/{id}/renewal",
+    "body": {
+     "mode": "{mode}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "terminate-dedicated-server",
+   "description": "Request decommissioning of a dedicated server. Confirm with the person first. IAM: dedicated:servers:terminate.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "note": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/dedicated/servers/{id}/terminate",
+    "body": {
+     "note": "{note}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "quote-dedicated-server",
+   "description": "Price a dedicated server configuration without ordering: server_sku_id (from list-dedicated-server-models), optional os_id (list-dedicated-os), RAM/storage parts (list-dedicated-parts), add-ons (list-dedicated-addons), term_months (list-dedicated-terms) and renewal mode. Returns the monthly and upfront amounts with the term discount; nothing is charged. IAM: dedicated:requests:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "addons": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "catalog_id": {
+         "type": "string"
+        },
+        "quantity": {
+         "type": "integer"
+        }
+       }
+      }
+     },
+     "os_id": {
+      "type": "string"
+     },
+     "parts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "catalog_id": {
+         "type": "string"
+        },
+        "quantity": {
+         "type": "integer"
+        },
+        "replaces_item_id": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "renewal_mode": {
+      "type": "string",
+      "enum": [
+       "auto",
+       "manual"
+      ]
+     },
+     "server_sku_id": {
+      "type": "string"
+     },
+     "term_months": {
+      "type": "integer",
+      "maximum": 60,
+      "minimum": 0
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "server_sku_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/dedicated/requests/quote",
+    "body": {
+     "addons": "{addons}",
+     "os_id": "{os_id}",
+     "parts": "{parts}",
+     "renewal_mode": "{renewal_mode}",
+     "server_sku_id": "{server_sku_id}",
+     "term_months": "{term_months}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-dedicated-requests",
+   "description": "List the account's dedicated server requests (orders, add-on and part changes, decommissioning), optionally filtered by status and paged, with each request's status (pending_review, approved, fulfilling, delivered, rejected, cancelled) and frozen quote. IAM: dedicated:requests:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Filter by status"
+     },
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/dedicated/requests",
+    "query": {
+     "status": "{status}",
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "request-dedicated-server",
+   "description": "Request a dedicated server. This costs money from the account's wallet: confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "addons": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "catalog_id": {
+         "type": "string"
+        },
+        "quantity": {
+         "type": "integer"
+        }
+       }
+      }
+     },
+     "hostname": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "os_id": {
+      "type": "string"
+     },
+     "parts": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "catalog_id": {
+         "type": "string"
+        },
+        "quantity": {
+         "type": "integer"
+        },
+        "replaces_item_id": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "renewal_mode": {
+      "type": "string",
+      "enum": [
+       "auto",
+       "manual"
+      ]
+     },
+     "resource_group_id": {
+      "type": "string"
+     },
+     "server_sku_id": {
+      "type": "string"
+     },
+     "term_months": {
+      "type": "integer",
+      "maximum": 60,
+      "minimum": 0
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "server_sku_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/dedicated/requests",
+    "body": {
+     "addons": "{addons}",
+     "hostname": "{hostname}",
+     "name": "{name}",
+     "note": "{note}",
+     "os_id": "{os_id}",
+     "parts": "{parts}",
+     "renewal_mode": "{renewal_mode}",
+     "resource_group_id": "{resource_group_id}",
+     "server_sku_id": "{server_sku_id}",
+     "term_months": "{term_months}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-dedicated-request",
+   "description": "Get one dedicated server request by id (from list-dedicated-requests) with its configuration, frozen quote, status history and operator notes to the tenant. IAM: dedicated:requests:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/dedicated/requests/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "cancel-dedicated-request",
+   "description": "Withdraw a dedicated server request that is still pending_review or approved; once the operator is fulfilling it, it can no longer be withdrawn here. Nothing has been charged before hand-over. Confirm with the person first. IAM: dedicated:requests:cancel.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/dedicated/requests/{id}/cancel",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-dedicated-server-models",
+   "description": "List the dedicated server SKUs on offer: CPU, base RAM and storage, location, monthly price, stock and delivery turnaround. The id is quote-dedicated-server's and request-dedicated-server's server_sku_id. IAM: dedicated:catalog:list.",
+   "input": {
+    "type": "object",
+    "properties": {},
+    "required": []
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/dedicated/catalog/servers",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-dedicated-parts",
+   "description": "List the RAM and storage parts that can be added to a dedicated server SKU, with compatibility and monthly price - the parts quote-dedicated-server and change-dedicated-server-parts take.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/dedicated/catalog/parts",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-dedicated-addons",
+   "description": "List the add-ons offered on dedicated servers (extra IP addresses, licences, managed services, ...) with category and monthly price - what quote-dedicated-server and add-dedicated-server-addons take. IAM: dedicated:catalog:list.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/dedicated/catalog/addons",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-dedicated-os",
+   "description": "List operating systems offered on dedicated servers.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/dedicated/catalog/os",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-dedicated-terms",
+   "description": "List commitment terms and their discounts.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/dedicated/catalog/terms",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-dedicated-settings",
+   "description": "Read the dedicated product settings: delivery turnaround in days, IP addresses included by default, the cap on servers per account and on extra IPs per server (0 = uncapped). IAM: dedicated:catalog:get.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/dedicated/catalog/settings",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  }
+ ]
+}

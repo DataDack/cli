@@ -1,0 +1,609 @@
+{
+ "section": "support",
+ "title": "Support",
+ "description": "Support tickets: open, comment, reopen, rate, timelines and the support catalogue.",
+ "tools": [
+  {
+   "name": "get-support-catalog",
+   "description": "Support catalog. The services a case can be filed against and the first-response target for each severity, so the create form renders from the server's list rather than a hardcoded copy that drifts.",
+   "input": {
+    "type": "object",
+    "properties": {}
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/support/tickets/catalog",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-ticket-metrics",
+   "description": "Support metrics. Scoped to the caller's account, or platform-wide for a super admin.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "scope": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/support/tickets/metrics",
+    "query": {
+     "scope": "{scope}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-tickets",
+   "description": "List support cases. The caller's own cases, or every case in the account for staff.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Filter by status"
+     },
+     "q": {
+      "type": "string",
+      "description": "Search subject, description and case number"
+     },
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/support/tickets",
+    "query": {
+     "status": "{status}",
+     "q": "{q}",
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "open-ticket",
+   "description": "File a support case for the active account: subject (3-200 characters), description and category (outage, technical, billing, account, quota, general, consultant, feature) are required; priority, service_code (from get-support-catalog), resource_urn, up to 10 cc_emails and tags are optional. Support is notified and the first-response target depends on the support plan.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "category": {
+      "type": "string",
+      "enum": [
+       "outage",
+       "technical",
+       "billing",
+       "account",
+       "quota",
+       "general",
+       "consultant",
+       "feature"
+      ]
+     },
+     "cc_emails": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": {
+      "type": "string"
+     },
+     "priority": {
+      "type": "string",
+      "enum": [
+       "critical",
+       "high",
+       "medium",
+       "low",
+       "scheduled",
+       "backlog"
+      ]
+     },
+     "resource_urn": {
+      "type": "string"
+     },
+     "service_code": {
+      "type": "string"
+     },
+     "subject": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "category",
+     "description",
+     "subject"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/support/tickets",
+    "body": {
+     "category": "{category}",
+     "cc_emails": "{cc_emails}",
+     "description": "{description}",
+     "priority": "{priority}",
+     "resource_urn": "{resource_urn}",
+     "service_code": "{service_code}",
+     "subject": "{subject}",
+     "tags": "{tags}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-ticket",
+   "description": "Get one support case: number, subject, description, category, status, priority, assignee and linked resource. Get the id from list-tickets.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/support/tickets/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-ticket-comments",
+   "description": "List a support case's correspondence - the customer's and support's replies - oldest first. Get the id from list-tickets.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/support/tickets/{id}/comments",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "comment-on-ticket",
+   "description": "Reply on a support case. body.body is the message (required); body.attachment_ids binds files already uploaded to the case (up to 10). Support is notified. Get the id from list-tickets.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "canned_id": {
+      "type": "string"
+     },
+     "body": {
+      "type": "object",
+      "required": [
+       "body"
+      ],
+      "properties": {
+       "attachment_ids": {
+        "description": "AttachmentIDs adopt files already uploaded to this case but not yet bound to a message. Upload-then-attach keeps the reply itself a small JSON POST and lets the browser upload files while the agent is still typing.",
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "body": {
+        "type": "string"
+       },
+       "is_internal": {
+        "type": "boolean"
+       },
+       "resolve_ticket": {
+        "description": "ResolveTicket lets a staff reply close the case in the same action — \"here's the fix, marking this resolved\" is one intent, not two.",
+        "type": "boolean"
+       }
+      },
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "body"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/support/tickets/{id}/comments",
+    "query": {
+     "canned_id": "{canned_id}"
+    },
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-ticket-timeline",
+   "description": "Case timeline. Correspondence and lifecycle events in one response, already filtered for the caller — so the console never renders a half-merged history while a second request is in flight.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/support/tickets/{id}/timeline",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "reopen-ticket",
+   "description": "Reopen a resolved or closed support case with a reason (1-2000 characters); support is notified. Get the id from list-tickets.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "reason"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/support/tickets/{id}/reopen",
+    "body": {
+     "reason": "{reason}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "rate-ticket",
+   "description": "Rate a resolved support case from 1 to 5 with an optional comment (up to 2000 characters). Get the id from list-tickets.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "comment": {
+      "type": "string"
+     },
+     "rating": {
+      "type": "integer",
+      "maximum": 5,
+      "minimum": 1
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "rating"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/support/tickets/{id}/rate",
+    "body": {
+     "comment": "{comment}",
+     "rating": "{rating}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-ticket-meetings",
+   "description": "List the meetings (calls with support) on one support case: type, status (requested, scheduled, completed, cancelled, no_show), reason, preferred slots, scheduled time, duration, join link once scheduled, and who requested and hosts it. Get ticket_id from list-tickets.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "ticket_id": {
+      "type": "string",
+      "description": "Support case id from list-tickets."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "ticket_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/support/meetings/cases/{ticket_id}",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-support-meeting-eligibility",
+   "description": "Which meeting types the active account's support plan allows (allowed), why the others are closed (blocked: type to reason), and the cheapest plan that would unlock them (upgrade_to, upgrade_to_name). Check this before request-ticket-meeting.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/support/meetings/eligibility",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-ticket-attachments",
+   "description": "List the files attached to a support case - id, file name, size, content type, who uploaded it and when, and which reply it belongs to. Metadata only; file contents are not returned. Get ticket_id from list-tickets.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "ticket_id": {
+      "type": "string",
+      "description": "Support case id from list-tickets."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "ticket_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/support/tickets/{ticket_id}/attachments",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "request-ticket-meeting",
+   "description": "Ask support for a meeting (a call) on a support case. The account's support plan must include the meeting type (see get-support-meeting-eligibility), and a case can have only one open request at a time. Support is notified and confirms a time and join link later; the meeting starts as requested. Get ticket_id from list-tickets.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "ticket_id": {
+      "type": "string",
+      "description": "Support case id from list-tickets."
+     },
+     "meeting_type": {
+      "type": "string",
+      "description": "Kind of meeting; support when left out.",
+      "enum": [
+       "support",
+       "architecture",
+       "demo",
+       "onboarding"
+      ]
+     },
+     "reason": {
+      "type": "string",
+      "description": "What the meeting is for, 5-2000 characters.",
+      "minLength": 5,
+      "maxLength": 2000
+     },
+     "preferred_slots": {
+      "type": "array",
+      "description": "Up to 3 RFC 3339 times the requester can make.",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 3
+     },
+     "timezone": {
+      "type": "string",
+      "description": "IANA time zone of the requester, e.g. Asia/Kolkata (at most 64 characters).",
+      "maxLength": 64
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "ticket_id",
+     "reason"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/support/meetings/cases/{ticket_id}",
+    "body": {
+     "meeting_type": "{meeting_type}",
+     "reason": "{reason}",
+     "preferred_slots": "{preferred_slots}",
+     "timezone": "{timezone}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "close-ticket-meeting",
+   "description": "End a meeting on a support case. A customer may only cancel (status cancelled); completed and no_show are support's to record. Ending is final, and a cancellation notifies the other side. Confirm with the person first. Get ticket_id from list-tickets and meeting_id from list-ticket-meetings.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "ticket_id": {
+      "type": "string",
+      "description": "Support case id from list-tickets."
+     },
+     "meeting_id": {
+      "type": "string",
+      "description": "Meeting id from list-ticket-meetings."
+     },
+     "status": {
+      "type": "string",
+      "description": "Outcome; customers may only use cancelled.",
+      "enum": [
+       "completed",
+       "cancelled",
+       "no_show"
+      ]
+     },
+     "note": {
+      "type": "string",
+      "description": "Optional note, at most 2000 characters.",
+      "maxLength": 2000
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "ticket_id",
+     "meeting_id",
+     "status"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/support/meetings/cases/{ticket_id}/{meeting_id}/close",
+    "body": {
+     "status": "{status}",
+     "note": "{note}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": true
+  }
+ ]
+}

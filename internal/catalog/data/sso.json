@@ -1,0 +1,636 @@
+{
+ "section": "sso",
+ "title": "SSO applications",
+ "description": "SSO applications and their per-environment configurations (env, metadata, policies, theme).",
+ "tools": [
+  {
+   "name": "create-sso-application",
+   "description": "Register a DataDack managed SSO application in an account, the same as the console's \"Create SSO application\" sheet. Only name is required. Environments, themes, metadata and policies are configured on the application afterwards. Returns the new application, including its id.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "name": {
+      "type": "string",
+      "description": "Application name, shown to users when they sign in. Up to 120 characters."
+     },
+     "description": {
+      "type": "string",
+      "description": "What the application helps users do."
+     },
+     "website_url": {
+      "type": "string",
+      "description": "Website URL, e.g. https://example.com."
+     },
+     "support_email": {
+      "type": "string",
+      "description": "Support email shown to users."
+     },
+     "company_name": {
+      "type": "string"
+     },
+     "industry": {
+      "type": "string",
+      "description": "Industry, e.g. Education technology."
+     },
+     "icon_url": {
+      "type": "string",
+      "description": "URL of the application's icon."
+     },
+     "educational_platform": {
+      "type": "boolean",
+      "description": "Enable course, student and learning-management templates. Off when left out."
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/managedapps/sso/applications",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "websiteUrl": "{website_url}",
+     "supportEmail": "{support_email}",
+     "companyName": "{company_name}",
+     "industry": "{industry}",
+     "iconUrl": "{icon_url}",
+     "educationalPlatform": "{educational_platform}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "create-sso-configuration",
+   "description": "Add an environment (configuration) to a managed SSO application, such as production or staging. Each env name can exist once per application. Fill it afterwards with datadack-update-sso-configuration.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "application_id": {
+      "type": "string",
+      "description": "SSO application id from datadack-list-sso-applications."
+     },
+     "env": {
+      "type": "string",
+      "description": "Environment name, e.g. production, staging, development."
+     },
+     "config": {
+      "type": "object",
+      "description": "Starting env variables as string key/value pairs, e.g. {\"EDUCATIONAL_PLATFORM\": \"false\"}."
+     }
+    },
+    "required": [
+     "application_id",
+     "env"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/managedapps/sso/applications/{application_id}/configurations",
+    "body": {
+     "env": "{env}",
+     "config": "{config}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "delete-sso-application",
+   "description": "Delete a managed SSO application and all its environments. Sign-in through it stops working. Confirm with the user before calling.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "application_id": {
+      "type": "string",
+      "description": "SSO application id from datadack-list-sso-applications."
+     }
+    },
+    "required": [
+     "application_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/managedapps/sso/applications/{application_id}"
+   },
+   "method": "DELETE",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "get-sso-application",
+   "description": "Get one managed SSO application. Its environments are listed by datadack-list-sso-configurations.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "application_id": {
+      "type": "string",
+      "description": "SSO application id from datadack-list-sso-applications."
+     }
+    },
+    "required": [
+     "application_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/sso/applications/{application_id}",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-sso-applications",
+   "description": "List the managed SSO applications in a DataDack account, with their ids, names, slugs and profile fields.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/sso/applications",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-sso-configurations",
+   "description": "List a managed SSO application's environments (configurations), newest first. Each has an id, its env name, and config holding the env variables at the top level and web.theme, web.meta_data and web.policies.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "application_id": {
+      "type": "string",
+      "description": "SSO application id from datadack-list-sso-applications."
+     }
+    },
+    "required": [
+     "application_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/sso/applications/{application_id}/configurations",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false,
+   "sensitive": true
+  },
+  {
+   "name": "update-sso-application",
+   "description": "Change a managed SSO application's profile. Only the fields you pass change; the rest keep their current values. Pass an empty string to clear a text field. educational_platform is written to EDUCATIONAL_PLATFORM in every environment of the application.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "application_id": {
+      "type": "string",
+      "description": "SSO application id from datadack-list-sso-applications."
+     },
+     "name": {
+      "type": "string",
+      "description": "Application name, shown to users when they sign in. Up to 120 characters."
+     },
+     "description": {
+      "type": "string"
+     },
+     "website_url": {
+      "type": "string"
+     },
+     "support_email": {
+      "type": "string"
+     },
+     "company_name": {
+      "type": "string"
+     },
+     "industry": {
+      "type": "string"
+     },
+     "icon_url": {
+      "type": "string"
+     },
+     "educational_platform": {
+      "type": "boolean",
+      "description": "Enable course, student and learning-management templates. Kept as it is when left out."
+     }
+    },
+    "required": [
+     "application_id"
+    ],
+    "additionalProperties": false
+   },
+   "custom": true,
+   "method": "PUT",
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-sso-brand",
+   "description": "Change the brand of a DataDack Comms application: the colours, fonts, logo and contact details that paint the Comms console and the messages it sends to customers. Only the fields you pass change; the rest keep their current values. Pass an empty string to clear an optional field. Comms shows the change within a few minutes, after a reload.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "application_id": {
+      "type": "string",
+      "description": "Comms application id from list-sso-applications (metadata.app_type is notify_console)."
+     },
+     "color_primary": {
+      "type": "string",
+      "description": "Buttons and links. As #rrggbb."
+     },
+     "color_background": {
+      "type": "string",
+      "description": "As #rrggbb."
+     },
+     "color_surface": {
+      "type": "string",
+      "description": "As #rrggbb."
+     },
+     "color_text": {
+      "type": "string",
+      "description": "As #rrggbb."
+     },
+     "color_muted": {
+      "type": "string",
+      "description": "As #rrggbb."
+     },
+     "color_border": {
+      "type": "string",
+      "description": "As #rrggbb."
+     },
+     "font_display": {
+      "type": "string",
+      "description": "CSS font stack for headings."
+     },
+     "font_body": {
+      "type": "string",
+      "description": "CSS font stack for body text."
+     },
+     "product_name": {
+      "type": "string",
+      "description": "What customers call the sender; messages are signed with it."
+     },
+     "legal_name": {
+      "type": "string"
+     },
+     "logo_url": {
+      "type": "string"
+     },
+     "logo_alt": {
+      "type": "string"
+     },
+     "support_email": {
+      "type": "string"
+     },
+     "billing_email": {
+      "type": "string"
+     },
+     "phone": {
+      "type": "string"
+     },
+     "postal_address": {
+      "type": "string"
+     },
+     "link_terms": {
+      "type": "string"
+     },
+     "link_privacy": {
+      "type": "string"
+     },
+     "link_help": {
+      "type": "string"
+     },
+     "link_billing": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "application_id"
+    ],
+    "additionalProperties": false
+   },
+   "custom": true,
+   "method": "PUT",
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-sso-configuration",
+   "description": "Change one section of a managed SSO application's environment - env (environment variables), theme, metadata or policies. mode merge (the default) sets only the keys given and keeps the rest; mode replace makes the section exactly the values given, removing every other key. Returns the section as stored afterwards.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "configuration_id": {
+      "type": "string",
+      "description": "Configuration (environment) id from datadack-list-sso-configurations."
+     },
+     "section": {
+      "type": "string",
+      "enum": [
+       "env",
+       "theme",
+       "metadata",
+       "policies"
+      ]
+     },
+     "values": {
+      "type": "object",
+      "description": "Keys and values to write into the section."
+     },
+     "mode": {
+      "type": "string",
+      "description": "merge (default) or replace.",
+      "enum": [
+       "merge",
+       "replace"
+      ]
+     }
+    },
+    "required": [
+     "configuration_id",
+     "section",
+     "values"
+    ],
+    "additionalProperties": false
+   },
+   "custom": true,
+   "method": "PATCH",
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "detect-sso-site",
+   "description": "is POST /detect {url}: what the website says about the app.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "url"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/managedapps/sso/detect",
+    "body": {
+     "url": "{url}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "detect-sso-brand",
+   "description": "is POST /detect/brand {url}: a Comms brand kit read off the website, for the Comms create form to review.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "url": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "url"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/managedapps/sso/detect/brand",
+    "body": {
+     "url": "{url}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-sso-configuration",
+   "description": "Get one SSO configuration (config_id from list-sso-configurations) with its environment, theme, metadata and policies sections. IAM: managedapps:sso:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "config_id": {
+      "type": "string",
+      "description": "configId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "config_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/sso/configurations/{config_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true,
+   "sensitive": true
+  },
+  {
+   "name": "get-sso-env",
+   "sensitive": true,
+   "description": "Read an SSO configuration's environment section (key/value settings the SSO app runs with); may contain secrets. Change it with update-sso-configuration. IAM: managedapps:sso:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "config_id": {
+      "type": "string",
+      "description": "configId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "config_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/sso/configurations/{config_id}/env",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-sso-theme",
+   "description": "Read an SSO configuration's theme section (branding: colours, logo, copy) for its sign-in pages. IAM: managedapps:sso:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "config_id": {
+      "type": "string",
+      "description": "configId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "config_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/sso/configurations/{config_id}/theme",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-sso-metadata",
+   "description": "Read an SSO configuration's metadata section (free-form descriptive data attached to the configuration). IAM: managedapps:sso:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "config_id": {
+      "type": "string",
+      "description": "configId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "config_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/sso/configurations/{config_id}/metadata",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-sso-policies",
+   "description": "Read an SSO configuration's policies section (sign-in and access policy settings). IAM: managedapps:sso:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "config_id": {
+      "type": "string",
+      "description": "configId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "config_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/managedapps/sso/configurations/{config_id}/policies",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  }
+ ]
+}

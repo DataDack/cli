@@ -1,0 +1,1376 @@
+{
+ "section": "load-balancing",
+ "title": "Load balancers",
+ "description": "Load balancers, listeners, target groups and targets, access logs and cost estimates.",
+ "tools": [
+  {
+   "name": "list-target-groups",
+   "description": "List the account's load balancer target groups with protocol, port, VPC, algorithm, health check settings and target counts. Ids are what register-target and listeners take. IAM: vm:targetgroups:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/loadbalancer/targetgroups",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-target-group",
+   "description": "Create a target group. This costs money from the account's wallet: confirm with the person first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "algorithm": {
+      "type": "string",
+      "enum": [
+       "round_robin",
+       "least_connections",
+       "ip_hash"
+      ]
+     },
+     "health_check_interval_s": {
+      "type": "integer",
+      "maximum": 300,
+      "minimum": 5
+     },
+     "health_check_path": {
+      "type": "string"
+     },
+     "healthy_threshold": {
+      "type": "integer",
+      "maximum": 10,
+      "minimum": 1
+     },
+     "name": {
+      "type": "string"
+     },
+     "port": {
+      "type": "integer",
+      "maximum": 65535,
+      "minimum": 1
+     },
+     "protocol": {
+      "type": "string",
+      "enum": [
+       "HTTP",
+       "TCP"
+      ]
+     },
+     "unhealthy_threshold": {
+      "type": "integer",
+      "maximum": 10,
+      "minimum": 1
+     },
+     "vpc_id": {
+      "description": "VPCID scopes the target group. It is NOT owned by a load balancer: like an AWS target group, it is standalone and outlives the LBs referencing it.",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "port",
+     "vpc_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/loadbalancer/targetgroups",
+    "body": {
+     "algorithm": "{algorithm}",
+     "health_check_interval_s": "{health_check_interval_s}",
+     "health_check_path": "{health_check_path}",
+     "healthy_threshold": "{healthy_threshold}",
+     "name": "{name}",
+     "port": "{port}",
+     "protocol": "{protocol}",
+     "unhealthy_threshold": "{unhealthy_threshold}",
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-target-group",
+   "description": "Get one target group by tg_id (from list-target-groups): protocol, port, algorithm, health check path, interval and thresholds, and the listeners using it. List its members with list-targets. IAM: vm:targetgroups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "tg_id": {
+      "type": "string",
+      "description": "tgId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "tg_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/loadbalancer/targetgroups/{tg_id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-target-group",
+   "description": "Change a target group's name, balancing algorithm (round_robin, least_connections, ip_hash) or health check path, interval and thresholds. Load balancers using it are reconfigured asynchronously. IAM: vm:targetgroups:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "tg_id": {
+      "type": "string",
+      "description": "tgId (path)"
+     },
+     "algorithm": {
+      "type": "string",
+      "enum": [
+       "round_robin",
+       "least_connections",
+       "ip_hash"
+      ]
+     },
+     "health_check_interval_s": {
+      "type": "integer",
+      "maximum": 300,
+      "minimum": 5
+     },
+     "health_check_path": {
+      "type": "string"
+     },
+     "healthy_threshold": {
+      "type": "integer",
+      "maximum": 10,
+      "minimum": 1
+     },
+     "name": {
+      "type": "string"
+     },
+     "unhealthy_threshold": {
+      "type": "integer",
+      "maximum": 10,
+      "minimum": 1
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "tg_id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/loadbalancer/targetgroups/{tg_id}",
+    "body": {
+     "algorithm": "{algorithm}",
+     "health_check_interval_s": "{health_check_interval_s}",
+     "health_check_path": "{health_check_path}",
+     "healthy_threshold": "{healthy_threshold}",
+     "name": "{name}",
+     "unhealthy_threshold": "{unhealthy_threshold}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-target-group",
+   "description": "Delete a target group. Refused while a listener or rule forwards to it - point them elsewhere first. Confirm with the person first. IAM: vm:targetgroups:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "tg_id": {
+      "type": "string",
+      "description": "tgId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "tg_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/loadbalancer/targetgroups/{tg_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-targets",
+   "description": "List the targets registered in a target group (tg_id from list-target-groups): each VM or IP, port, and health status. Target ids are what deregister-target takes. IAM: vm:targetgroups:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "tg_id": {
+      "type": "string",
+      "description": "tgId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "tg_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/loadbalancer/targetgroups/{tg_id}/targets",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "register-target",
+   "description": "Register a target in a target group: target_type instance with instance_id (a VM from list-vms in the group's VPC; it needs a private IP) or ip with ip_address, plus port. The load balancer starts health-checking it asynchronously; check list-targets. IAM: vm:targetgroups:registertarget.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "tg_id": {
+      "type": "string",
+      "description": "tgId (path)"
+     },
+     "instance_id": {
+      "type": "string"
+     },
+     "ip_address": {
+      "type": "string"
+     },
+     "port": {
+      "type": "integer",
+      "maximum": 65535,
+      "minimum": 1
+     },
+     "target_type": {
+      "description": "TargetType selects the shape of this request: \"instance\" (the default, and the only kind before IP targets existed) resolves a tenant instance and uses its private IP; \"ip\" points at an address directly.",
+      "type": "string",
+      "enum": [
+       "instance",
+       "ip"
+      ]
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "tg_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/loadbalancer/targetgroups/{tg_id}/targets",
+    "body": {
+     "instance_id": "{instance_id}",
+     "ip_address": "{ip_address}",
+     "port": "{port}",
+     "target_type": "{target_type}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "deregister-target",
+   "description": "Remove a target (target_id from list-targets) from a target group; the load balancer stops sending it traffic. The VM itself is untouched. Confirm with the person first. IAM: vm:targetgroups:deregistertarget.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "tg_id": {
+      "type": "string",
+      "description": "tgId (path)"
+     },
+     "target_id": {
+      "type": "string",
+      "description": "targetId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "tg_id",
+     "target_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/loadbalancer/targetgroups/{tg_id}/targets/{target_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "estimate-load-balancer-cost",
+   "description": "Estimate load balancer cost. Returns the rate card a load balancer would be billed at in the zone of the given subnet, and the discounted, taxed breakdown for the billing cycle. Nothing is created or charged.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string",
+      "description": "application | network"
+     },
+     "vpc_id": {
+      "type": "string",
+      "description": "VPC the first subnet belongs to"
+     },
+     "subnet_id": {
+      "type": "string",
+      "description": "First subnet (default: the VPC's first subnet)"
+     },
+     "billing_cycle": {
+      "type": "string",
+      "description": "hourly | monthly (default hourly)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "type",
+     "vpc_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/loadbalancer/estimate",
+    "query": {
+     "type": "{type}",
+     "vpc_id": "{vpc_id}",
+     "subnet_id": "{subnet_id}",
+     "billing_cycle": "{billing_cycle}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-load-balancers",
+   "description": "List the account's load balancers (paged) with type, status, VPC, addresses, DNS name and billing. Ids are what the listener, subnet and security group tools take. IAM: vm:loadbalancers:list.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "page": {
+      "type": "integer",
+      "description": "Page number"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Items per page"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/loadbalancer",
+    "query": {
+     "page": "{page}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-load-balancer",
+   "description": "Create load balancer. This costs money from the account's wallet: confirm with the person first. Who may reach a listener port is decided only by the load balancer's security groups (attach-load-balancer-security-group): with none attached, nothing gets in.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "billing_cycle": {
+      "description": "BillingCycle selects how the load balancer is billed against the credit wallet: hourly — pay-as-you-go; usage is metered and debited each hour (default) monthly — the full month is charged upfront at create and re-charged monthly",
+      "type": "string",
+      "enum": [
+       "hourly",
+       "monthly"
+      ]
+     },
+     "high_availability": {
+      "description": "Build the load balancer as a failover pair: two VMs on different nodes sharing its public address. Platform (super admin) accounts only for now.",
+      "type": "boolean"
+     },
+     "listeners": {
+      "description": "Listeners are created alongside the LB — see the type comment for why this is load-bearing rather than a convenience.",
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "port",
+        "protocol"
+       ],
+       "properties": {
+        "default_target_group_id": {
+         "type": "string"
+        },
+        "port": {
+         "type": "integer",
+         "maximum": 65535,
+         "minimum": 1
+        },
+        "protocol": {
+         "type": "string",
+         "enum": [
+          "HTTP",
+          "HTTPS",
+          "TCP",
+          "TLS"
+         ]
+        },
+        "ssl_certificate_id": {
+         "description": "SSLCertificateID is a certificate from the certificate manager (domains/certificates). Required for HTTPS and TLS, refused otherwise — see validateTLS. It is an id, never PEM: this API has never accepted key material and must not start, because a key pasted into a load balancer request is a key in a…",
+         "type": "string"
+        },
+        "target_group_ref": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "name": {
+      "type": "string"
+     },
+     "resource_group_id": {
+      "description": "ResourceGroupID places the LB in a group at birth. Left empty, the grouptag GORM callback still attaches it to the account's default group, so this only ever overrides that default.",
+      "type": "string"
+     },
+     "scheme": {
+      "description": "Scheme: only internet_facing is realizable today. An internal LB has no public address, and the control plane (which sits outside the VPC's SDN network) could not reach it to deliver its haproxy.cfg — Proxmox has no exec endpoint for containers. The service rejects internal explicitly.",
+      "type": "string",
+      "enum": [
+       "internet_facing",
+       "internal"
+      ]
+     },
+     "security_group_ids": {
+      "description": "SecurityGroupIDs bind existing security groups to the LB's container. They restrict INBOUND only: egress must stay open or HAProxy cannot reach its own targets, so unlike an instance the LB never adopts a default-deny egress.",
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "subnet_id": {
+      "description": "SubnetID is the LEGACY single-subnet field: the subnet the LB's private NIC lands in. Kept for back-compat; when Subnets is empty this (with VPCID) is treated as the sole subnet. Empty means \"the VPC's first subnet\".",
+      "type": "string"
+     },
+     "subnets": {
+      "description": "Subnets attaches the LB to N subnets across any VPCs — one private IP + one NIC per subnet. When set it takes precedence over the legacy SubnetID; when empty the LB falls back to the single (VPCID, SubnetID) pair above.",
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "subnet_id"
+       ],
+       "properties": {
+        "subnet_id": {
+         "type": "string"
+        },
+        "vpc_id": {
+         "type": "string"
+        }
+       }
+      }
+     },
+     "tags": {
+      "description": "Tags is free-form key/value metadata as a JSON object.",
+      "type": "string"
+     },
+     "target_groups": {
+      "description": "TargetGroups are created alongside the LB. Each carries a caller-local Ref that Listeners point at, so a listener can reference a group that does not exist yet at request time.",
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "name",
+        "port",
+        "ref"
+       ],
+       "properties": {
+        "algorithm": {
+         "type": "string",
+         "enum": [
+          "round_robin",
+          "least_connections",
+          "ip_hash"
+         ]
+        },
+        "health_check_interval_s": {
+         "type": "integer",
+         "maximum": 300,
+         "minimum": 5
+        },
+        "health_check_path": {
+         "type": "string"
+        },
+        "healthy_threshold": {
+         "type": "integer",
+         "maximum": 10,
+         "minimum": 1
+        },
+        "name": {
+         "type": "string"
+        },
+        "port": {
+         "type": "integer",
+         "maximum": 65535,
+         "minimum": 1
+        },
+        "protocol": {
+         "type": "string",
+         "enum": [
+          "HTTP",
+          "TCP"
+         ]
+        },
+        "ref": {
+         "type": "string"
+        },
+        "targets": {
+         "description": "Targets registered into this group at create time.",
+         "type": "array",
+         "items": {}
+        },
+        "unhealthy_threshold": {
+         "type": "integer",
+         "maximum": 10,
+         "minimum": 1
+        },
+        "vpc_id": {
+         "description": "VPCID defaults to the load balancer's primary VPC. A target group scoped to a VPC the LB has no NIC in would hold targets the LB cannot route to.",
+         "type": "string"
+        }
+       }
+      }
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "application",
+       "network"
+      ]
+     },
+     "vpc_id": {
+      "description": "VPCID is optional: the multi-subnet UI carries vpc_id inside each Subnets entry and omits the top-level one. When empty it is derived from the first subnet ref (its vpc_id, or the subnet's owning VPC). The legacy single- subnet path still sends it at the top level.",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "type"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/loadbalancer",
+    "body": {
+     "billing_cycle": "{billing_cycle}",
+     "high_availability": "{high_availability}",
+     "listeners": "{listeners}",
+     "name": "{name}",
+     "resource_group_id": "{resource_group_id}",
+     "scheme": "{scheme}",
+     "security_group_ids": "{security_group_ids}",
+     "subnet_id": "{subnet_id}",
+     "subnets": "{subnets}",
+     "tags": "{tags}",
+     "target_groups": "{target_groups}",
+     "type": "{type}",
+     "vpc_id": "{vpc_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-load-balancer",
+   "description": "Get one load balancer by id (from list-load-balancers): status, VPC and subnets, public and private addresses, DNS name, listeners and security groups. Poll it after create-load-balancer until status settles. IAM: vm:loadbalancers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/loadbalancer/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-load-balancer",
+   "description": "Rename a load balancer, move it to another resource group (resource_group_id), or replace its tags. Listeners, subnets and security groups have their own tools. IAM: vm:loadbalancers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string"
+     },
+     "resource_group_id": {
+      "description": "ResourceGroupID moves the LB between groups.",
+      "type": "string"
+     },
+     "tags": {
+      "description": "Tags replaces the whole object when present. A nil value leaves it alone, so a rename does not silently clear the tags.",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/loadbalancer/{id}",
+    "body": {
+     "name": "{name}",
+     "resource_group_id": "{resource_group_id}",
+     "tags": "{tags}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-load-balancer",
+   "description": "Delete a load balancer: it stops serving at once (status deleting), its appliance and addresses are torn down asynchronously and billing ends. Target groups are kept. Confirm with the person first. IAM: vm:loadbalancers:delete.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/loadbalancer/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-load-balancer-subnets",
+   "description": "returns the subnets a load balancer is attached to (one NIC + IP per subnet). IAM: vm:loadbalancers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/loadbalancer/{id}/subnets",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "attach-load-balancer-subnet",
+   "description": "Attach a subnet to a running load balancer: every member gets a network interface and an address in it, hot-plugged without a restart. The subnet must be in the load balancer's region and not already attached. IAM: vm:loadbalancers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Load balancer id from list-load-balancers."
+     },
+     "subnet_id": {
+      "type": "string",
+      "description": "Subnet id from list-subnets (attach) or list-load-balancer-subnets (detach)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "subnet_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/loadbalancer/{id}/subnets",
+    "body": {
+     "subnet_id": "{subnet_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "detach-load-balancer-subnet",
+   "description": "Detach a subnet from a running load balancer: its network interface is removed from every member and their addresses return to the subnet. Refused for the first subnet, the last one, and the last one in a VPC the load balancer's target groups or security groups use. IAM: vm:loadbalancers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Load balancer id from list-load-balancers."
+     },
+     "subnet_id": {
+      "type": "string",
+      "description": "Subnet id from list-subnets (attach) or list-load-balancer-subnets (detach)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "subnet_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/loadbalancer/{id}/subnets/{subnet_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-load-balancer-security-groups",
+   "description": "List the security groups attached to a load balancer, with their rules. Only inbound rules apply to a load balancer; outbound is always open so it can reach its targets. IAM: vm:loadbalancers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Load balancer id from list-load-balancers."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/loadbalancer/{id}/securitygroups",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "attach-load-balancer-security-group",
+   "description": "Attach a security group to a load balancer; its inbound rules then filter traffic to the load balancer. The group must be account-wide or belong to a VPC the load balancer has an interface in. Attaching one already attached does nothing. IAM: vm:loadbalancers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Load balancer id from list-load-balancers."
+     },
+     "security_group_id": {
+      "type": "string",
+      "description": "Security group id from list-security-groups."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "security_group_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/loadbalancer/{id}/securitygroups",
+    "body": {
+     "security_group_id": "{security_group_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "detach-load-balancer-security-group",
+   "description": "Detach a security group from a load balancer. Its last group may be removed: each listener's allowed source ranges still filter traffic. IAM: vm:loadbalancers:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Load balancer id from list-load-balancers."
+     },
+     "security_group_id": {
+      "type": "string",
+      "description": "Security group id from list-security-groups."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "security_group_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/loadbalancer/{id}/securitygroups/{security_group_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-listeners",
+   "description": "List a load balancer's listeners (id from list-load-balancers): protocol, port, default target group, TLS certificate and allowed CIDRs. Listener ids are what update-listener, delete-listener and the listener rule tools take. IAM: vm:loadbalancers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/loadbalancer/{id}/listeners",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-load-balancer-logs",
+   "description": "Load balancer access logs. History: newest first, page back with `before`. Live tail: start with `latest=true` for a cursor, then poll with `after`; lines come oldest first and `gap` says some were skipped. Cursors are opaque strings. IAM: vm:loadbalancers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "before": {
+      "type": "string",
+      "description": "History cursor (next_before)"
+     },
+     "after": {
+      "type": "string",
+      "description": "Tail cursor (next_after)"
+     },
+     "latest": {
+      "type": "boolean",
+      "description": "Return only the current tail cursor"
+     },
+     "since": {
+      "type": "string",
+      "description": "RFC 3339 start of window"
+     },
+     "until": {
+      "type": "string",
+      "description": "RFC 3339 end of window"
+     },
+     "q": {
+      "type": "string",
+      "description": "Case-insensitive text filter"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "1-1000, default 200"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/loadbalancer/{id}/logs",
+    "query": {
+     "before": "{before}",
+     "after": "{after}",
+     "latest": "{latest}",
+     "since": "{since}",
+     "until": "{until}",
+     "q": "{q}",
+     "limit": "{limit}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-listener",
+   "description": "Add a listener. This costs money from the account's wallet: confirm with the person first. IAM: vm:loadbalancers:addlistener. Who may reach a listener port is decided only by the load balancer's security groups (attach-load-balancer-security-group): with none attached, nothing gets in.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "default_target_group_id": {
+      "type": "string"
+     },
+     "port": {
+      "type": "integer",
+      "maximum": 65535,
+      "minimum": 1
+     },
+     "protocol": {
+      "type": "string",
+      "enum": [
+       "HTTP",
+       "HTTPS",
+       "TCP",
+       "TLS"
+      ]
+     },
+     "ssl_certificate_id": {
+      "description": "SSLCertificateID is required for HTTPS and TLS. See LBListenerSpec.",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "default_target_group_id",
+     "port",
+     "protocol"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/loadbalancer/{id}/listeners",
+    "body": {
+     "default_target_group_id": "{default_target_group_id}",
+     "port": "{port}",
+     "protocol": "{protocol}",
+     "ssl_certificate_id": "{ssl_certificate_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-listener",
+   "description": "Change a listener's default target group (from list-target-groups), TLS certificate (ssl_certificate_id from list-certificates). The load balancer is reconfigured asynchronously. IAM: vm:loadbalancers:addlistener. Who may reach a listener port is decided only by the load balancer's security groups (attach-load-balancer-security-group): with none attached, nothing gets in.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "listener_id": {
+      "type": "string",
+      "description": "listenerId (path)"
+     },
+     "default_target_group_id": {
+      "type": "string"
+     },
+     "ssl_certificate_id": {
+      "description": "SSLCertificateID swaps the certificate on a TLS listener. A pointer so that \"leave it alone\" and \"clear it\" are distinguishable: an ordinary string cannot express the difference, and a rename that silently dropped the certificate would take the site off TLS. Clearing is refused on a TLS listener any…",
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "listener_id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/loadbalancer/{id}/listeners/{listener_id}",
+    "body": {
+     "default_target_group_id": "{default_target_group_id}",
+     "ssl_certificate_id": "{ssl_certificate_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-listener",
+   "description": "Remove a listener and its rules from a load balancer; traffic to that port stops being accepted. Confirm with the person first. IAM: vm:loadbalancers:removelistener.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "listener_id": {
+      "type": "string",
+      "description": "listenerId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "listener_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/loadbalancer/{id}/listeners/{listener_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-listener-rules",
+   "description": "List a listener's host rules, in priority order. Host rules route a listener's traffic by host name: HTTP/HTTPS match the Host header, TLS the SNI, TCP the SNI of the ClientHello (TLS passthrough). Traffic no rule matches goes to the listener's default target group. IAM: vm:loadbalancers:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Load balancer id (path)"
+     },
+     "listener_id": {
+      "type": "string",
+      "description": "Listener id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "listener_id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/compute/loadbalancer/{id}/listeners/{listener_id}/rules",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-listener-rule",
+   "description": "Add a host rule to a listener. Host rules route a listener's traffic by host name: HTTP/HTTPS match the Host header, TLS the SNI, TCP the SNI of the ClientHello (TLS passthrough). Traffic no rule matches goes to the listener's default target group. IAM: vm:loadbalancers:addlistener.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Load balancer id (path)"
+     },
+     "listener_id": {
+      "type": "string",
+      "description": "Listener id (path)"
+     },
+     "priority": {
+      "type": "integer",
+      "description": "1–50000, unique per listener; lowest is tried first."
+     },
+     "hosts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "1 to 5 host names, e.g. api.example.com, or *.example.com for every subdomain (not the apex). Unique across the listener's rules."
+     },
+     "target_group_id": {
+      "type": "string",
+      "description": "Target group for matching traffic (same VPC rules as a listener's default)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "listener_id",
+     "priority",
+     "hosts",
+     "target_group_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/loadbalancer/{id}/listeners/{listener_id}/rules",
+    "body": {
+     "priority": "{priority}",
+     "hosts": "{hosts}",
+     "target_group_id": "{target_group_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-listener-rule",
+   "description": "Change a host rule's priority, hosts or target group; omitted fields are left alone. IAM: vm:loadbalancers:addlistener.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Load balancer id (path)"
+     },
+     "listener_id": {
+      "type": "string",
+      "description": "Listener id (path)"
+     },
+     "rule_id": {
+      "type": "string",
+      "description": "Rule id (path)"
+     },
+     "priority": {
+      "type": "integer",
+      "description": "1–50000, unique per listener; lowest is tried first."
+     },
+     "hosts": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "1 to 5 host names, e.g. api.example.com, or *.example.com for every subdomain (not the apex). Unique across the listener's rules."
+     },
+     "target_group_id": {
+      "type": "string",
+      "description": "Target group for matching traffic (same VPC rules as a listener's default)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "listener_id",
+     "rule_id"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/api/v1/compute/loadbalancer/{id}/listeners/{listener_id}/rules/{rule_id}",
+    "body": {
+     "priority": "{priority}",
+     "hosts": "{hosts}",
+     "target_group_id": "{target_group_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-listener-rule",
+   "description": "Remove a host rule; its hosts then go to the listener's default target group. Confirm with the person first. IAM: vm:loadbalancers:removelistener.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "Load balancer id (path)"
+     },
+     "listener_id": {
+      "type": "string",
+      "description": "Listener id (path)"
+     },
+     "rule_id": {
+      "type": "string",
+      "description": "Rule id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "listener_id",
+     "rule_id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/loadbalancer/{id}/listeners/{listener_id}/rules/{rule_id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  }
+ ]
+}

@@ -1,0 +1,693 @@
+{
+ "section": "gameservers",
+ "title": "Game servers",
+ "description": "Game server plans, games, quotes, orders, power and the games installed on a server.",
+ "tools": [
+  {
+   "name": "add-game-to-server",
+   "description": "Add a game to a DataDack gaming server. Wings runs the game's install script, then starts it; its ports are opened in the machine's firewall. The plan must allow the game and the machine must have the memory free. Poll datadack-list-game-server-games for install_state.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "Gaming server id from datadack-list-game-servers."
+     },
+     "blueprint": {
+      "type": "string",
+      "description": "Game slug from datadack-list-games."
+     },
+     "version": {
+      "type": "string",
+      "description": "Game version from datadack-list-games."
+     },
+     "name": {
+      "type": "string",
+      "description": "Name for this game server, 1-64 characters."
+     },
+     "memory_mb": {
+      "type": "integer",
+      "description": "Memory for the game; the game's minimum when left out."
+     },
+     "disk_mb": {
+      "type": "integer",
+      "description": "Disk for the game; 1024 when left out."
+     }
+    },
+    "required": [
+     "instance_id",
+     "blueprint",
+     "version",
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/gameservers/instances/{instance_id}/servers",
+    "body": {
+     "blueprint": "{blueprint}",
+     "version": "{version}",
+     "name": "{name}",
+     "memory_mb": "{memory_mb}",
+     "disk_mb": "{disk_mb}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "game-power",
+   "description": "Start or stop one game on a DataDack gaming server. Sets the desired state; poll datadack-list-game-server-games until observed_state matches.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "Gaming server id from datadack-list-game-servers."
+     },
+     "server_id": {
+      "type": "string",
+      "description": "Game id from datadack-list-game-server-games."
+     },
+     "desired_state": {
+      "type": "string",
+      "enum": [
+       "running",
+       "stopped"
+      ]
+     }
+    },
+    "required": [
+     "instance_id",
+     "server_id",
+     "desired_state"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/gameservers/instances/{instance_id}/servers/{server_id}/power",
+    "body": {
+     "desired_state": "{desired_state}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "get-game-server",
+   "description": "Get one DataDack gaming server (machine) - state (provisioning, booting, awaiting_wings, active, degraded, suspended, terminating, terminated), public_ipv4, sftp_port, wings_version, last_seen_at (last Wings heartbeat) and last_error. Poll this after ordering until state is active.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "Gaming server id from datadack-list-game-servers."
+     }
+    },
+    "required": [
+     "instance_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/gameservers/instances/{instance_id}",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "get-game-server-cost",
+   "description": "What one DataDack gaming server costs now - every billed line and the monthly and hourly totals in INR.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "Gaming server id from datadack-list-game-servers."
+     }
+    },
+    "required": [
+     "instance_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/gameservers/instances/{instance_id}/cost",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-game-plans",
+   "description": "List the DataDack gaming-server plans (machine sizes) - sku, name, vCPU, memory_mb, disk_gb, max_servers (how many games one machine runs), the games it allows (limits.blueprints, \"*\" = all) and INR pricing per monthly/quarterly/annual cycle. The sku is the plan_sku for datadack-quote-game-server and datadack-order-game-server.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/gameservers/plans/",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-game-server-games",
+   "description": "List the games running inside one DataDack gaming server - each with id, name, blueprint_slug/version, install_state (pending, installing, ok, failed), desired_state and observed_state (running/stopped), memory_mb and disk_mb. Poll after adding a game until install_state is ok.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "Gaming server id from datadack-list-game-servers."
+     }
+    },
+    "required": [
+     "instance_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/gameservers/instances/{instance_id}/servers",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-game-servers",
+   "description": "List the gaming servers (machines) in one DataDack account - id, name, plan_sku, state, public_ipv4, sftp_port, vCPU/memory/disk and last_error.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/gameservers/instances/",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "list-games",
+   "description": "List the games a DataDack gaming server can run. One row per game VERSION - slug, name, version, min_memory_mb, docker_images, default_ports, visible/retired. The slug and version are the blueprint and version for datadack-order-game-server and datadack-add-game-to-server. Large (about 117 games); look for the slug you need.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "GET",
+    "url": "/api/v1/gameservers/blueprints/",
+    "pick": "data"
+   },
+   "method": "GET",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "order-game-server",
+   "description": "Order a DataDack gaming server - a dedicated Proxmox VM running Pterodactyl Wings. This CHARGES the account's wallet for the chosen cycle and takes a public IPv4; quote it first with datadack-quote-game-server. Pass blueprint and version to pick the game whose image the machine is cloned for, then add the game itself with datadack-add-game-to-server once the machine is active. The machine moves provisioning -> booting -> awaiting_wings -> active; poll datadack-get-game-server. last_error says why it stopped.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "plan_sku": {
+      "type": "string",
+      "description": "Plan sku from datadack-list-game-plans."
+     },
+     "cycle": {
+      "type": "string",
+      "description": "Billing cycle; must have a price on the plan.",
+      "enum": [
+       "hourly",
+       "monthly",
+       "quarterly",
+       "annual"
+      ]
+     },
+     "name": {
+      "type": "string",
+      "description": "Machine name, 2-64 characters."
+     },
+     "subnet_id": {
+      "type": "string",
+      "description": "Optional subnet UUID from list-subnets; the account's subnet in the gaming zone is used when left out."
+     },
+     "blueprint": {
+      "type": "string",
+      "description": "Game slug from datadack-list-games, e.g. minecraft."
+     },
+     "version": {
+      "type": "string",
+      "description": "Game version from datadack-list-games, e.g. 1.21.8."
+     },
+     "zone": {
+      "type": "string"
+     },
+     "resource_group_id": {
+      "type": "string"
+     },
+     "dedicated_ip": {
+      "type": "boolean"
+     },
+     "load_balancer": {
+      "type": "boolean"
+     },
+     "extra_disk_gb": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000
+     }
+    },
+    "required": [
+     "plan_sku",
+     "cycle",
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/gameservers/instances/",
+    "body": {
+     "plan_sku": "{plan_sku}",
+     "cycle": "{cycle}",
+     "name": "{name}",
+     "subnet_id": "{subnet_id}",
+     "blueprint": "{blueprint}",
+     "version": "{version}",
+     "zone": "{zone}",
+     "resource_group_id": "{resource_group_id}",
+     "dedicated_ip": "{dedicated_ip}",
+     "load_balancer": "{load_balancer}",
+     "extra_disk_gb": "{extra_disk_gb}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": false
+  },
+  {
+   "name": "quote-game-server",
+   "description": "Price a DataDack gaming server before ordering it - every billed line (base machine, extra disk, dedicated IP, load balancer) and the monthly and hourly totals in INR. Creates nothing and charges nothing.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "plan_sku": {
+      "type": "string",
+      "description": "Plan sku from datadack-list-game-plans, e.g. gs-2c."
+     },
+     "zone": {
+      "type": "string",
+      "description": "Availability zone code; the plan's zone when left out."
+     },
+     "dedicated_ip": {
+      "type": "boolean",
+      "description": "Add a dedicated public IPv4 (billed)."
+     },
+     "load_balancer": {
+      "type": "boolean",
+      "description": "Add a load balancer (billed); only useful for proxy networks like Velocity or BungeeCord."
+     },
+     "extra_disk_gb": {
+      "type": "integer",
+      "description": "Disk above the plan's floor, billed per GB.",
+      "minimum": 0,
+      "maximum": 2000
+     }
+    },
+    "required": [
+     "plan_sku"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/gameservers/instances/quote",
+    "body": {
+     "plan_sku": "{plan_sku}",
+     "zone": "{zone}",
+     "dedicated_ip": "{dedicated_ip}",
+     "load_balancer": "{load_balancer}",
+     "extra_disk_gb": "{extra_disk_gb}"
+    },
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": true,
+   "destructive": false
+  },
+  {
+   "name": "remove-game-from-server",
+   "description": "Delete one game from a DataDack gaming server, with all its files and worlds, and close its ports. Cannot be undone. The machine and its billing stay.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "Gaming server id from datadack-list-game-servers."
+     },
+     "server_id": {
+      "type": "string",
+      "description": "Game id from datadack-list-game-server-games."
+     }
+    },
+    "required": [
+     "instance_id",
+     "server_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/gameservers/instances/{instance_id}/servers/{server_id}",
+    "pick": "data"
+   },
+   "method": "DELETE",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "terminate-game-server",
+   "description": "Terminate a DataDack gaming server - stops every game on it, deletes the VM and its files, releases its address and ends billing. Cannot be undone. Confirm the instance id and name with the user first.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "Gaming server id from datadack-list-game-servers."
+     }
+    },
+    "required": [
+     "instance_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/gameservers/instances/{instance_id}/terminate",
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "suspend-game-server",
+   "description": "Suspend a game server instance (id from list-game-servers): it is marked suspended, every game on it is stopped, and the node refuses to start them again, even after a reboot. There is no resume tool here. Confirm with the person first. IAM: gameservers:instances:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/gameservers/instances/{id}/suspend",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "upgrade-game-server",
+   "description": "Upgrade game server. This costs money from the account's wallet: confirm with the person first. IAM: gameservers:instances:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "plan_sku": {
+      "type": "string"
+     },
+     "vm_price_id": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/gameservers/instances/{id}/upgrade",
+    "body": {
+     "plan_sku": "{plan_sku}",
+     "vm_price_id": "{vm_price_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-game-server",
+   "description": "changes the name shown in the console; players never see it. IAM: gameservers:instances:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "name"
+    ]
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/api/v1/gameservers/instances/{id}",
+    "body": {
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "resize-game-server-disk",
+   "description": "grows the machine's disk (restarts it; disks never shrink). IAM: gameservers:instances:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "size_gb": {
+      "type": "integer"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "size_gb"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/gameservers/instances/{id}/disk",
+    "body": {
+     "size_gb": "{size_gb}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-game-console-ticket",
+   "description": "Mint a one-minute ticket and WebSocket URL for one game's live server console (server_id from get-game-server). The URL is single-use; open it promptly. IAM: gameservers:instances:console.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "server_id": {
+      "type": "string",
+      "description": "serverId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "server_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/gameservers/instances/{id}/servers/{server_id}/console-ticket",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true,
+   "sensitive": true
+  },
+  {
+   "name": "get-game-files-ticket",
+   "description": "mints a ticket the browser trades with the node agent for a file-manager session. IAM: gameservers:instances:get.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "server_id": {
+      "type": "string",
+      "description": "serverId (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id",
+     "server_id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/gameservers/instances/{id}/servers/{server_id}/files-ticket",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true,
+   "sensitive": true
+  }
+ ]
+}

@@ -1,0 +1,2154 @@
+{
+ "section": "serverless",
+ "title": "Serverless functions",
+ "description": "Serverless functions (create, edit code, deploy, invoke, versions, aliases), layers, function URLs, triggers, runtimes, logs, executions and metrics.",
+ "tools": [
+  {
+   "name": "invoke-function",
+   "description": "Invoke a function. The Lambda Invoke API. Append a qualifier to the name as `name:version` or `name:alias` to target something other than $LATEST. `X-Amz-Invocation-Type` selects the mode: `RequestResponse` waits for the result (the default), `Event` enqueues and returns 202, and `DryRun` validates without running. A function that fails still answers 200 with `X-Amz-Function-Error` set - the invocation succeeded eve… Runs the function; the reply is the function's output.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "body": {
+      "description": "The event payload: any JSON value."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/2015-03-31/functions/{name}/invocations",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-functions-account-settings",
+   "description": "Get the account's serverless limits and usage (the Lambda GetAccountSettings API): total and per-package code size limits, concurrent and unreserved concurrent executions, and the code size and function count in use. Read it before deploying to see how much quota is left.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/2016-08-19/account-settings/",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-function-event-invoke-config",
+   "description": "Remove the async invocation policy (retry attempts and maximum event age) for one qualifier (a published version number or an alias; $LATEST is refused) of a function, so its async events fall back to the function's defaults. Confirm with the person first. IAM: serverless:functions:updateconfiguration",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "Qualifier": {
+      "type": "string",
+      "description": "Version number (from list-function-versions) or alias name (from list-function-aliases). Required; $LATEST is refused."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "Qualifier"
+    ],
+    "additionalProperties": false
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/2019-09-25/functions/{name}/event-invoke-config",
+    "pick": "data",
+    "query": {
+     "Qualifier": "{Qualifier}"
+    }
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-function-event-invoke-config",
+   "description": "Get the async invocation policy - MaximumRetryAttempts and MaximumEventAgeInSeconds - for one qualifier (a published version number or an alias; $LATEST is refused) of a function. Answers 404 when none is set. List every qualifier's policy with list-function-event-invoke-configs. IAM: serverless:functions:get",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "Qualifier": {
+      "type": "string",
+      "description": "Version number (from list-function-versions) or alias name (from list-function-aliases). Required; $LATEST is refused."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "Qualifier"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/2019-09-25/functions/{name}/event-invoke-config",
+    "pick": "data",
+    "query": {
+     "Qualifier": "{Qualifier}"
+    }
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-function-event-invoke-config",
+   "description": "Change the async invocation policy for one qualifier (a published version number or an alias; $LATEST is refused), merging into any existing one. MaximumRetryAttempts is 0-2; MaximumEventAgeInSeconds is 60-21600. DestinationConfig is refused - the platform has no destination to deliver failed events to. IAM: serverless:functions:updateconfiguration",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "DestinationConfig": {
+      "type": "object",
+      "additionalProperties": {}
+     },
+     "MaximumEventAgeInSeconds": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "MaximumRetryAttempts": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "Qualifier": {
+      "type": "string",
+      "description": "Version number (from list-function-versions) or alias name (from list-function-aliases). Required; $LATEST is refused."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "MaximumRetryAttempts",
+     "MaximumEventAgeInSeconds",
+     "Qualifier"
+    ],
+    "additionalProperties": false
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/2019-09-25/functions/{name}/event-invoke-config",
+    "body": {
+     "DestinationConfig": "{DestinationConfig}",
+     "MaximumEventAgeInSeconds": "{MaximumEventAgeInSeconds}",
+     "MaximumRetryAttempts": "{MaximumRetryAttempts}"
+    },
+    "pick": "data",
+    "query": {
+     "Qualifier": "{Qualifier}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "put-function-event-invoke-config",
+   "description": "Set (replace) the async invocation policy for one qualifier (a published version number or an alias; $LATEST is refused): MaximumRetryAttempts 0-2 and MaximumEventAgeInSeconds 60-21600. Use update-function-event-invoke-config to change one field only. DestinationConfig is refused. IAM: serverless:functions:updateconfiguration",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "DestinationConfig": {
+      "type": "object",
+      "additionalProperties": {}
+     },
+     "MaximumEventAgeInSeconds": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "MaximumRetryAttempts": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "Qualifier": {
+      "type": "string",
+      "description": "Version number (from list-function-versions) or alias name (from list-function-aliases). Required; $LATEST is refused."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "MaximumRetryAttempts",
+     "MaximumEventAgeInSeconds",
+     "Qualifier"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/2019-09-25/functions/{name}/event-invoke-config",
+    "body": {
+     "DestinationConfig": "{DestinationConfig}",
+     "MaximumEventAgeInSeconds": "{MaximumEventAgeInSeconds}",
+     "MaximumRetryAttempts": "{MaximumRetryAttempts}"
+    },
+    "pick": "data",
+    "query": {
+     "Qualifier": "{Qualifier}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-function-event-invoke-configs",
+   "description": "List the async invocation policies set on a function, one per qualifier, with retry attempts, maximum event age and last-modified time. Get the function name from list-functions. IAM: serverless:functions:get",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/2019-09-25/functions/{name}/event-invoke-config/list",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-provisioned-concurrency",
+   "description": "Stop keeping pre-warmed instances for one qualifier (a published version number or an alias; $LATEST is refused) of a function; its requests go back to cold starts when idle. Confirm with the person first. IAM: serverless:functions:updateconfiguration",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "Qualifier": {
+      "type": "string",
+      "description": "Version number (from list-function-versions) or alias name (from list-function-aliases). Required; $LATEST is refused."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "Qualifier"
+    ],
+    "additionalProperties": false
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/2019-09-30/functions/{name}/provisioned-concurrency",
+    "pick": "data",
+    "query": {
+     "Qualifier": "{Qualifier}"
+    }
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-provisioned-concurrency",
+   "description": "Get the pre-warmed capacity for one qualifier (a published version number or an alias; $LATEST is refused) of a function: requested, allocated and available instances, and Status (IN_PROGRESS until the instances exist). IAM: serverless:functions:get",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "Qualifier": {
+      "type": "string",
+      "description": "Version number or alias name. Required unless List is set; $LATEST is refused."
+     },
+     "List": {
+      "type": "string",
+      "description": "Set to ALL to list every qualifier's configuration instead of one.",
+      "enum": [
+       "ALL"
+      ]
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/2019-09-30/functions/{name}/provisioned-concurrency",
+    "pick": "data",
+    "query": {
+     "Qualifier": "{Qualifier}",
+     "List": "{List}"
+    }
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "put-provisioned-concurrency",
+   "description": "Keep a number of instances pre-warmed (at least 1) for one qualifier (a published version number or an alias; $LATEST is refused) of a function. Answers 202: the value is stored but the instances are built after; poll get-provisioned-concurrency until Status is READY. Remove it with delete-provisioned-concurrency. IAM: serverless:functions:updateconfiguration",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "ProvisionedConcurrentExecutions": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "Qualifier": {
+      "type": "string",
+      "description": "Version number (from list-function-versions) or alias name (from list-function-aliases). Required; $LATEST is refused."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "ProvisionedConcurrentExecutions",
+     "Qualifier"
+    ],
+    "additionalProperties": false
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/2019-09-30/functions/{name}/provisioned-concurrency",
+    "body": {
+     "ProvisionedConcurrentExecutions": "{ProvisionedConcurrentExecutions}"
+    },
+    "pick": "data",
+    "query": {
+     "Qualifier": "{Qualifier}"
+    }
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-async-jobs",
+   "description": "List the account's queued async invocations (invoke-function with the Event invocation type): function, version, state (queued, running, succeeded, failed, dead-letter), attempts and timestamps. Payloads are not returned.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/async-jobs",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "get-async-job",
+   "description": "Get one async invocation job by id: state (queued, running, succeeded, failed, dead-letter), attempts, last error and timings. Poll it after an Event invoke-function; the id comes from list-async-jobs.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/async-jobs/{id}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-function-urls",
+   "description": "List the account's function URLs - each hostname mapped onto a function (and qualifier) by create-function-url. IAM: serverless:functionurls:list",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/function-urls",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-function-url",
+   "description": "Map a hostname onto a function. A function has no URL until this call gives it one; deploying mints nothing. Omit `domain` to have the platform generate `{function}-{accountId}.{baseDomain}` — qualified by account because a hostname is global while a function name is only unique inside a tenant. A hostname already in use is refused: it is serving somebody's traffic.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/function-urls",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-function-url",
+   "description": "Release a function URL hostname: the hostname stops routing to the function immediately and goes back to the registry. Get it from list-function-urls. Confirm with the person first. IAM: serverless:functionurls:delete",
+   "input": {
+    "type": "object",
+    "properties": {
+     "domain": {
+      "type": "string",
+      "description": "domain (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "domain"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v1/function-urls/{domain}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-function-url",
+   "description": "Resolve a hostname to the function that answers for it. The API gateway's routing lookup. Returns the mapping regardless of which tenant owns it; operator access only.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "domain": {
+      "type": "string",
+      "description": "domain (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "domain"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/function-urls/{domain}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-functions",
+   "description": "List the account's serverless functions with their configuration. Filter by resource_group_id. Use get-function for one function's full configuration. IAM: serverless:functions:list",
+   "input": {
+    "type": "object",
+    "properties": {
+     "resource_group_id": {
+      "type": "string",
+      "description": "Narrow the result to one resource group. Resource groups are defined by the central platform; this service stores and filters by them."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/functions",
+    "query": {
+     "resourceGroupId": "{resource_group_id}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-function",
+   "description": "Create a function from inline source. Packages the source server-side, so a client needs no build tooling.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "architecture": {
+      "type": "string"
+     },
+     "env": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "content": {
+         "type": "string"
+        },
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path",
+        "content"
+       ]
+      }
+     },
+     "handler": {
+      "type": "string"
+     },
+     "labels": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "layers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "arn": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "version": {
+         "type": "integer",
+         "format": "int32"
+        }
+       },
+       "required": [
+        "name",
+        "version"
+       ]
+      }
+     },
+     "memorySize": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "name": {
+      "type": "string"
+     },
+     "resourceGroupId": {
+      "type": "string"
+     },
+     "runtime": {
+      "type": "string"
+     },
+     "timeout": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "runtime",
+     "handler",
+     "files"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/functions/source",
+    "body": {
+     "architecture": "{architecture}",
+     "env": "{env}",
+     "files": "{files}",
+     "handler": "{handler}",
+     "labels": "{labels}",
+     "layers": "{layers}",
+     "memorySize": "{memorySize}",
+     "name": "{name}",
+     "resourceGroupId": "{resourceGroupId}",
+     "runtime": "{runtime}",
+     "timeout": "{timeout}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-function",
+   "description": "Delete a function: its record goes, its worker assignments are revoked, running sandboxes are stopped, and its function URL hostnames are released. This cannot be undone. Confirm with the person first. IAM: serverless:functions:delete",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v1/functions/{name}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-function",
+   "description": "Get one function's full configuration: runtime, handler, package (image or codeArtifact), memory, timeout, environment, layers, concurrency, working version and RevisionId. Get the name from list-functions. IAM: serverless:functions:get",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/functions/{name}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "update-function",
+   "description": "Edit a function's configuration in place (memory, timeout, handler, env, layers, concurrency, async retry settings, labels) without changing code and without minting a version. Omitted fields are unchanged; env {} clears all variables and layers [] detaches all layers. To change code use update-function-code or the draft tools. IAM: serverless:functions:updateconfiguration",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "description": {
+      "type": "string"
+     },
+     "env": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "ephemeralStorageMb": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "handler": {
+      "type": "string"
+     },
+     "labels": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "layers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "arn": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "version": {
+         "type": "integer",
+         "format": "int32"
+        }
+       },
+       "required": [
+        "name",
+        "version"
+       ]
+      }
+     },
+     "maxEventAgeSeconds": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "maxRetryAttempts": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "memorySize": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "provisionedConcurrency": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "reservedConcurrency": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "timeout": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "PATCH",
+   "request": {
+    "method": "PATCH",
+    "url": "/v1/functions/{name}",
+    "body": {
+     "description": "{description}",
+     "env": "{env}",
+     "ephemeralStorageMb": "{ephemeralStorageMb}",
+     "handler": "{handler}",
+     "labels": "{labels}",
+     "layers": "{layers}",
+     "maxEventAgeSeconds": "{maxEventAgeSeconds}",
+     "maxRetryAttempts": "{maxRetryAttempts}",
+     "memorySize": "{memorySize}",
+     "provisionedConcurrency": "{provisionedConcurrency}",
+     "reservedConcurrency": "{reservedConcurrency}",
+     "timeout": "{timeout}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-function-aliases",
+   "description": "List a function's aliases - named pointers at a version, optionally splitting traffic to further versions by weight. IAM: serverless:aliases:list",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/functions/{name}/aliases",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "put-function-alias",
+   "description": "Create or update an alias on a function: body is {name, functionVersion, additionalVersionWeights?, description?}. functionVersion is a version from list-function-versions; additionalVersionWeights sends a percentage (1-99 each, under 100 in total) of traffic to other versions. $LATEST cannot be an alias name. IAM: serverless:aliases:create",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "body": {
+      "type": "object",
+      "properties": {
+       "accountId": {
+        "type": "string"
+       },
+       "additionalVersionWeights": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "integer",
+         "format": "int32"
+        }
+       },
+       "description": {
+        "type": "string"
+       },
+       "functionName": {
+        "type": "string"
+       },
+       "functionVersion": {
+        "type": "string"
+       },
+       "name": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "functionName",
+       "name",
+       "functionVersion"
+      ],
+      "description": "Request body (JSON)."
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "body"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/functions/{name}/aliases",
+    "body": "{body}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-function-alias",
+   "description": "Delete one alias of a function. Anything invoking name:alias stops resolving. Confirm with the person first. IAM: serverless:aliases:delete",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "alias": {
+      "type": "string",
+      "description": "alias (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "alias"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v1/functions/{name}/aliases/{alias}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-function-alias",
+   "description": "Get one alias of a function: the version it points at and any weighted traffic split. Alias names come from list-function-aliases. IAM: serverless:aliases:get",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "alias": {
+      "type": "string",
+      "description": "alias (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "alias"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/functions/{name}/aliases/{alias}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-function-files",
+   "description": "List the files in a function's deployment package. Reads the draft if one exists, otherwise the deployed package.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/functions/{name}/code",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "deploy-function-draft",
+   "description": "Publish the draft as a new version. Repacks the draft, publishes a version, and clears the draft.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/functions/{name}/code/deploy",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "discard-function-draft",
+   "description": "Throw away the function's unpublished draft (edits made with write-function-file / delete-function-file) and return to the deployed package. The draft edits are lost. Confirm with the person first. IAM: serverless:functions:updatecode",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/functions/{name}/code/discard",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "delete-function-file",
+   "description": "Remove one file from the function's draft (creating the draft from the deployed package if needed). Does not deploy; publish with deploy-function-draft or undo with discard-function-draft. Confirm with the person first. IAM: serverless:functions:updatecode",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "path": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "path"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v1/functions/{name}/code/file",
+    "query": {
+     "path": "{path}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "read-function-file",
+   "description": "Read one file's content from a function's package - the draft if one exists, otherwise the deployed package. Get paths from list-function-files. IAM: serverless:functions:get",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "path": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "path"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/functions/{name}/code/file",
+    "query": {
+     "path": "{path}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "write-function-file",
+   "description": "Write one file into the draft. Creates the draft from the deployed package on first write. Does not deploy.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "path": {
+      "type": "string",
+      "description": "File path inside the package, e.g. index.mjs"
+     },
+     "content": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "path",
+     "content"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/v1/functions/{name}/code/file",
+    "query": {
+     "path": "{path}"
+    },
+    "body": {
+     "content": "{content}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "untag-function",
+   "description": "Remove the named tag keys from a function; other tags are kept. List current tags with list-function-tags. Confirm with the person first. IAM: serverless:tags:delete",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "keys": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Tag keys to remove (at least one).",
+      "minItems": 1
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "keys"
+    ],
+    "additionalProperties": false
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v1/functions/{name}/tags",
+    "pick": "data",
+    "query": {
+     "keys": "{keys}"
+    }
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "list-function-tags",
+   "description": "List a function's tags as key/value pairs. IAM: serverless:tags:list",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/functions/{name}/tags",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "tag-function",
+   "description": "Add or overwrite tags on a function; keys not named are left alone. Remove keys with untag-function. IAM: serverless:tags:create",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "tags": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "tags"
+    ]
+   },
+   "method": "PUT",
+   "request": {
+    "method": "PUT",
+    "url": "/v1/functions/{name}/tags",
+    "body": {
+     "tags": "{tags}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-function-urls-for-function",
+   "description": "List the function URL hostnames that point at one function. Create one with create-function-url. IAM: serverless:functionurls:list",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/functions/{name}/urls",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-function-versions",
+   "description": "List a function's published versions (frozen code and configuration, numbered), newest included. Versions come from publish-function-version or a deploy with publish set; use them as qualifiers and alias targets. IAM: serverless:versions:list",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/functions/{name}/versions",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "publish-function-version",
+   "description": "Create a version from the current state. Freezes what is deployed now as the next numbered version and makes that the working version. Deploys overwrite the working version in place, so this is the only thing that grows the version list — call it when the current code is worth keeping, and later deploys will land on the new number instead.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "alias": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "revisionId": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/functions/{name}/versions",
+    "body": {
+     "alias": "{alias}",
+     "description": "{description}",
+     "revisionId": "{revisionId}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-layers",
+   "description": "List the layer versions visible to the account (shared code attached to functions at deploy time), with compatible runtimes and architectures. IAM: serverless:layers:list",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/layers",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "publish-layer-version",
+   "description": "Publish a new immutable version of a layer from an archive already in object storage (codeArtifact.key). Attach it to functions by name and version via the layers field of create-function, update-function or deploy-function-package. IAM: serverless:layers:create",
+   "input": {
+    "type": "object",
+    "properties": {
+     "accountId": {
+      "type": "string"
+     },
+     "codeArtifact": {
+      "type": "object",
+      "properties": {
+       "bucket": {
+        "type": "string"
+       },
+       "contentType": {
+        "type": "string"
+       },
+       "etag": {
+        "type": "string"
+       },
+       "key": {
+        "type": "string"
+       },
+       "sha256": {
+        "type": "string"
+       },
+       "sizeBytes": {
+        "type": "integer",
+        "format": "int64"
+       },
+       "source": {
+        "type": "string"
+       },
+       "versionId": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "key"
+      ]
+     },
+     "compatibleArchitectures": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "compatibleRuntimes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "description": {
+      "type": "string"
+     },
+     "licenseInfo": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "codeArtifact"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/layers",
+    "body": {
+     "accountId": "{accountId}",
+     "codeArtifact": "{codeArtifact}",
+     "compatibleArchitectures": "{compatibleArchitectures}",
+     "compatibleRuntimes": "{compatibleRuntimes}",
+     "description": "{description}",
+     "licenseInfo": "{licenseInfo}",
+     "name": "{name}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-layer-versions",
+   "description": "List the published versions of one layer, from list-layers. IAM: serverless:layerversions:list",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/layers/{name}/versions",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-layer-version",
+   "description": "Delete one layer version. Functions already deployed with it keep running, but the next deploy that names this version fails. Confirm with the person first. IAM: serverless:layers:delete",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "version": {
+      "type": "string",
+      "description": "version (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "version"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v1/layers/{name}/versions/{version}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "get-layer-version",
+   "description": "Get one layer version: its archive, compatible runtimes and architectures, description and licence. IAM: serverless:layers:get",
+   "input": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string",
+      "description": "name (path)"
+     },
+     "version": {
+      "type": "string",
+      "description": "version (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "name",
+     "version"
+    ]
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/layers/{name}/versions/{version}",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-runtimes",
+   "description": "The runtime catalogue. Identifiers accepted by the runtime field, with each one's handler shape and starter source. Returns the runtimes a function may be created on; hidden ones — still valid for existing functions, but not offered because no worker can run them under the version their name claims — are omitted unless includeHidden=true.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/runtimes",
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "list-function-triggers",
+   "description": "List the account's function triggers (schedules and object-storage events) with their state and next fire time. Filter by function_name and type. IAM: serverless:triggers:list",
+   "input": {
+    "type": "object",
+    "properties": {
+     "function_name": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    }
+   },
+   "method": "GET",
+   "request": {
+    "method": "GET",
+    "url": "/v1/triggers",
+    "query": {
+     "functionName": "{function_name}",
+     "type": "{type}"
+    },
+    "pick": "data"
+   },
+   "read_only": true,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "create-function-trigger",
+   "description": "Create a trigger that invokes a function. type cron or rate needs schedule (@hourly, @daily, @every 10m, rate(5 minutes), a daily cron, or @once) or intervalSeconds; s3 fires on object events for bucket/prefix/suffix; object polls a bucket prefix. queue and stream are refused - no poller exists. maxAttempts defaults to 3. IAM: serverless:triggers:create",
+   "input": {
+    "type": "object",
+    "properties": {
+     "accountId": {
+      "type": "string"
+     },
+     "batchSize": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "bucket": {
+      "type": "string"
+     },
+     "functionName": {
+      "type": "string"
+     },
+     "intervalSeconds": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "maxAttempts": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "name": {
+      "type": "string"
+     },
+     "payload": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "prefix": {
+      "type": "string"
+     },
+     "qualifier": {
+      "type": "string"
+     },
+     "schedule": {
+      "type": "string"
+     },
+     "sourceArn": {
+      "type": "string"
+     },
+     "state": {
+      "type": "string"
+     },
+     "suffix": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "functionName",
+     "type",
+     "name"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/v1/triggers",
+    "body": {
+     "accountId": "{accountId}",
+     "batchSize": "{batchSize}",
+     "bucket": "{bucket}",
+     "functionName": "{functionName}",
+     "intervalSeconds": "{intervalSeconds}",
+     "maxAttempts": "{maxAttempts}",
+     "name": "{name}",
+     "payload": "{payload}",
+     "prefix": "{prefix}",
+     "qualifier": "{qualifier}",
+     "schedule": "{schedule}",
+     "sourceArn": "{sourceArn}",
+     "state": "{state}",
+     "suffix": "{suffix}",
+     "type": "{type}"
+    },
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
+   "name": "delete-function-trigger",
+   "description": "Delete a trigger so it no longer fires; the function itself is untouched. Get the id from list-function-triggers. Confirm with the person first. IAM: serverless:triggers:delete",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "DELETE",
+   "request": {
+    "method": "DELETE",
+    "url": "/v1/triggers/{id}",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": true,
+   "account": true
+  },
+  {
+   "name": "update-function-code",
+   "description": "Replace a function's deployment package on $LATEST (the Lambda UpdateFunctionCode API), leaving its configuration alone. Give exactly one source: ImageUri for an image function, or S3Bucket + S3Key (an object the platform already holds, e.g. the codeArtifact of a function from get-function) for a zip or binary function; the package type cannot change here. Set Publish to also freeze the result as a numbered version, RevisionId to fail if the function changed since you read it, DryRun to validate only. Edit source files instead with write-function-file and deploy-function-draft. IAM: serverless:functions:updatecode",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "name": {
+      "type": "string",
+      "description": "Function name, from list-functions."
+     },
+     "ImageUri": {
+      "type": "string",
+      "description": "Container image URI. Only for an image function."
+     },
+     "S3Bucket": {
+      "type": "string",
+      "description": "Bucket of the new package. With S3Key; for a zip or binary function."
+     },
+     "S3Key": {
+      "type": "string",
+      "description": "Object key of the new package. Keys inside another account's namespace are refused."
+     },
+     "S3ObjectVersion": {
+      "type": "string",
+      "description": "Object version of the package, if the bucket is versioned."
+     },
+     "Publish": {
+      "type": "boolean",
+      "description": "Also publish the result as a new numbered version."
+     },
+     "RevisionId": {
+      "type": "string",
+      "description": "Only update if the function's current RevisionId (from get-function) still matches; otherwise 412."
+     },
+     "DryRun": {
+      "type": "boolean",
+      "description": "Validate the request and return the current configuration without changing anything."
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "PUT",
+    "url": "/2015-03-31/functions/{name}/code",
+    "body": {
+     "ImageUri": "{ImageUri}",
+     "S3Bucket": "{S3Bucket}",
+     "S3Key": "{S3Key}",
+     "S3ObjectVersion": "{S3ObjectVersion}",
+     "Publish": "{Publish}",
+     "RevisionId": "{RevisionId}",
+     "DryRun": "{DryRun}"
+    }
+   },
+   "method": "PUT",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "deploy-function-package",
+   "description": "Deploy a function from an existing package: a container image, or an archive already in object storage (zip with runtime + handler, or binary with handler or fprocess). If a function with this name exists it is redeployed in place, overwriting its working version unless publish is true. To create from source files use create-function instead; pick runtime from list-runtimes and layers from list-layers. Returns the function; check it with get-function. IAM: serverless:functions:create",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "name": {
+      "type": "string",
+      "description": "Function name: 1-64 letters, digits, - or _. Names starting with the platform's reserved app prefix are refused.",
+      "pattern": "^[a-zA-Z0-9-_]{1,64}$"
+     },
+     "description": {
+      "type": "string",
+      "description": "Up to 256 characters."
+     },
+     "region": {
+      "type": "string",
+      "description": "Region code; defaults to the platform default."
+     },
+     "resourceGroupId": {
+      "type": "string",
+      "description": "Resource group to file the function under, for console filtering."
+     },
+     "packageType": {
+      "type": "string",
+      "description": "Package kind. Inferred when omitted: image if image is set, otherwise zip, or binary when a handler is given without a runtime.",
+      "enum": [
+       "image",
+       "zip",
+       "binary"
+      ]
+     },
+     "image": {
+      "type": "string",
+      "description": "Container image URI. Required for an image package."
+     },
+     "imageDigest": {
+      "type": "string",
+      "description": "Image digest to pin."
+     },
+     "codeArtifact": {
+      "type": "object",
+      "description": "Archive in object storage. key is required for zip and binary packages; keys in another account's namespace are refused.",
+      "properties": {
+       "bucket": {
+        "type": "string"
+       },
+       "key": {
+        "type": "string"
+       },
+       "versionId": {
+        "type": "string"
+       },
+       "sha256": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "key"
+      ],
+      "additionalProperties": false
+     },
+     "runtime": {
+      "type": "string",
+      "description": "Runtime identifier from list-runtimes. Required for a zip package."
+     },
+     "handler": {
+      "type": "string",
+      "description": "Entry point, in the runtime's handler shape (see list-runtimes). Required for zip; for binary, handler or fprocess."
+     },
+     "architecture": {
+      "type": "string",
+      "description": "CPU architecture. Default x86_64.",
+      "enum": [
+       "x86_64",
+       "arm64"
+      ]
+     },
+     "fprocess": {
+      "type": "string",
+      "description": "Command the sandbox runs for a binary package; setting it switches runtimeMode to local-exec."
+     },
+     "command": {
+      "type": "string",
+      "description": "Alias for fprocess, used when fprocess is empty."
+     },
+     "runtimeMode": {
+      "type": "string",
+      "description": "How the sandbox talks to the code. Default http.",
+      "enum": [
+       "http",
+       "lambda-ric",
+       "local-exec"
+      ]
+     },
+     "memorySize": {
+      "type": "integer",
+      "description": "Memory in MB, 128-10240. Default 128.",
+      "minimum": 128,
+      "maximum": 10240
+     },
+     "timeout": {
+      "type": "integer",
+      "description": "Timeout in seconds, 1-900. Default 3.",
+      "minimum": 1,
+      "maximum": 900
+     },
+     "ephemeralStorageMb": {
+      "type": "integer",
+      "description": "Ephemeral /tmp storage in MB, 512-10240. Default 512.",
+      "minimum": 512,
+      "maximum": 10240
+     },
+     "reservedConcurrency": {
+      "type": "integer",
+      "description": "Concurrency reserved for this function out of the account pool."
+     },
+     "provisionedConcurrency": {
+      "type": "integer",
+      "description": "Pre-warmed instances to keep."
+     },
+     "minInstances": {
+      "type": "integer",
+      "description": "Minimum instances to keep running."
+     },
+     "maxInstances": {
+      "type": "integer",
+      "description": "Maximum instances."
+     },
+     "maxRetryAttempts": {
+      "type": "integer",
+      "description": "Retries for an async invocation, 0-2."
+     },
+     "maxEventAgeSeconds": {
+      "type": "integer",
+      "description": "Maximum age of a queued async event in seconds, 60-21600."
+     },
+     "maxInflightPerSandbox": {
+      "type": "integer",
+      "description": "Concurrent requests one sandbox may serve."
+     },
+     "env": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Environment variables."
+     },
+     "secrets": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Names of account secrets to expose to the function."
+     },
+     "layers": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        },
+        "version": {
+         "type": "integer"
+        },
+        "arn": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "name",
+        "version"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Layer versions to attach, from list-layers / list-layer-versions."
+     },
+     "labels": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Labels."
+     },
+     "annotations": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      },
+      "description": "Annotations."
+     },
+     "publish": {
+      "type": "boolean",
+      "description": "Also publish this deploy as a new numbered version instead of overwriting the working version."
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/v1/functions",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "region": "{region}",
+     "resourceGroupId": "{resourceGroupId}",
+     "packageType": "{packageType}",
+     "image": "{image}",
+     "imageDigest": "{imageDigest}",
+     "codeArtifact": "{codeArtifact}",
+     "runtime": "{runtime}",
+     "handler": "{handler}",
+     "architecture": "{architecture}",
+     "fprocess": "{fprocess}",
+     "command": "{command}",
+     "runtimeMode": "{runtimeMode}",
+     "memorySize": "{memorySize}",
+     "timeout": "{timeout}",
+     "ephemeralStorageMb": "{ephemeralStorageMb}",
+     "reservedConcurrency": "{reservedConcurrency}",
+     "provisionedConcurrency": "{provisionedConcurrency}",
+     "minInstances": "{minInstances}",
+     "maxInstances": "{maxInstances}",
+     "maxRetryAttempts": "{maxRetryAttempts}",
+     "maxEventAgeSeconds": "{maxEventAgeSeconds}",
+     "maxInflightPerSandbox": "{maxInflightPerSandbox}",
+     "env": "{env}",
+     "secrets": "{secrets}",
+     "layers": "{layers}",
+     "labels": "{labels}",
+     "annotations": "{annotations}",
+     "publish": "{publish}"
+    }
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": true
+  }
+ ]
+}
