@@ -1,0 +1,308 @@
+{
+  "resources": {
+    "security-group": {
+      "list": "list-security-groups",
+      "id": "id",
+      "label": [
+        "name",
+        "description"
+      ]
+    },
+    "security-group-rule": {
+      "list": "list-security-group-rules",
+      "id": "id",
+      "label": [
+        "direction",
+        "protocol",
+        "port_from",
+        "source_cidr",
+        "description"
+      ],
+      "rows": "rules"
+    },
+    "network-acl": {
+      "list": "list-network-acls",
+      "id": "id",
+      "label": [
+        "name"
+      ]
+    },
+    "network-acl-rule": {
+      "list": "list-network-acl-rules",
+      "id": "id",
+      "label": [
+        "rule_number",
+        "direction",
+        "protocol",
+        "cidr",
+        "action"
+      ]
+    },
+    "ip-set": {
+      "list": "list-ip-sets",
+      "id": "id",
+      "label": [
+        "name",
+        "description"
+      ]
+    },
+    "ip-set-entry": {
+      "list": "get-ip-set",
+      "id": "id",
+      "label": [
+        "cidr",
+        "comment"
+      ],
+      "rows": "entries"
+    },
+    "managed-ip-set": {
+      "list": "list-managed-ip-sets",
+      "id": "id",
+      "label": [
+        "name",
+        "provider"
+      ]
+    }
+  },
+  "commands": {
+    "add-security-group-rule": {
+      "security_group_id": {
+        "resource": "security-group"
+      },
+      "source_sg_id": {
+        "resource": "security-group"
+      },
+      "source_ip_set_id": {
+        "resource": "ip-set"
+      }
+    },
+    "create-security-group": {
+      "vpc_id": {
+        "resource": "networking/vpc"
+      }
+    },
+    "delete-security-group": {
+      "security_group_id": {
+        "resource": "security-group"
+      }
+    },
+    "delete-security-group-rule": {
+      "security_group_id": {
+        "resource": "security-group"
+      },
+      "rule_id": {
+        "resource": "security-group-rule",
+        "with": {
+          "id": "security_group_id"
+        }
+      }
+    },
+    "get-security-group": {
+      "security_group_id": {
+        "resource": "security-group"
+      }
+    },
+    "update-security-group-rule": {
+      "security_group_id": {
+        "resource": "security-group"
+      },
+      "rule_id": {
+        "resource": "security-group-rule",
+        "with": {
+          "id": "security_group_id"
+        }
+      },
+      "source_sg_id": {
+        "resource": "security-group"
+      },
+      "source_ip_set_id": {
+        "resource": "ip-set"
+      }
+    },
+    "create-default-security-group": {
+      "vpc_id": {
+        "resource": "networking/vpc"
+      }
+    },
+    "update-security-group": {
+      "id": {
+        "resource": "security-group"
+      }
+    },
+    "preview-security-group-import": {
+      "id": {
+        "resource": "security-group"
+      },
+      "source_group_id": {
+        "resource": "security-group"
+      }
+    },
+    "apply-security-group-import": {
+      "id": {
+        "resource": "security-group"
+      }
+    },
+    "preview-security-group-copy": {
+      "id": {
+        "resource": "security-group"
+      },
+      "target_vpc_id": {
+        "resource": "networking/vpc"
+      }
+    },
+    "copy-security-group": {
+      "id": {
+        "resource": "security-group"
+      }
+    },
+    "list-security-group-associations": {
+      "id": {
+        "resource": "security-group"
+      }
+    },
+    "list-security-group-references": {
+      "id": {
+        "resource": "security-group"
+      }
+    },
+    "list-stale-security-group-references": {
+      "id": {
+        "resource": "security-group"
+      }
+    },
+    "list-security-group-rules": {
+      "id": {
+        "resource": "security-group"
+      }
+    },
+    "get-security-group-limits": {
+      "id": {
+        "resource": "security-group"
+      }
+    },
+    "replace-inbound-rules": {
+      "id": {
+        "resource": "security-group"
+      }
+    },
+    "replace-outbound-rules": {
+      "id": {
+        "resource": "security-group"
+      }
+    },
+    "batch-security-group-rules": {
+      "id": {
+        "resource": "security-group"
+      },
+      "remove_ids": {
+        "resource": "security-group-rule",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "create-network-acl": {
+      "vpc_id": {
+        "resource": "networking/vpc"
+      }
+    },
+    "get-network-acl": {
+      "id": {
+        "resource": "network-acl"
+      }
+    },
+    "update-network-acl": {
+      "id": {
+        "resource": "network-acl"
+      }
+    },
+    "delete-network-acl": {
+      "id": {
+        "resource": "network-acl"
+      }
+    },
+    "list-network-acl-rules": {
+      "id": {
+        "resource": "network-acl"
+      }
+    },
+    "add-network-acl-rule": {
+      "id": {
+        "resource": "network-acl"
+      }
+    },
+    "delete-network-acl-rule": {
+      "id": {
+        "resource": "network-acl"
+      },
+      "rule_id": {
+        "resource": "network-acl-rule",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "list-network-acl-associations": {
+      "id": {
+        "resource": "network-acl"
+      }
+    },
+    "associate-network-acl": {
+      "id": {
+        "resource": "network-acl"
+      },
+      "subnet_id": {
+        "resource": "networking/subnet"
+      }
+    },
+    "disassociate-network-acl": {
+      "id": {
+        "resource": "network-acl"
+      },
+      "subnet_id": {
+        "resource": "networking/subnet"
+      }
+    },
+    "get-managed-ip-set": {
+      "id": {
+        "resource": "managed-ip-set"
+      }
+    },
+    "get-ip-set": {
+      "id": {
+        "resource": "ip-set"
+      }
+    },
+    "update-ip-set": {
+      "id": {
+        "resource": "ip-set"
+      }
+    },
+    "delete-ip-set": {
+      "id": {
+        "resource": "ip-set"
+      }
+    },
+    "add-ip-set-entries": {
+      "id": {
+        "resource": "ip-set"
+      }
+    },
+    "delete-ip-set-entry": {
+      "id": {
+        "resource": "ip-set"
+      },
+      "entry_id": {
+        "resource": "ip-set-entry",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "export-security-group": {
+      "security_group_id": {
+        "resource": "security-group"
+      }
+    }
+  }
+}

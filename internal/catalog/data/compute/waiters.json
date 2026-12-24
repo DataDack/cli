@@ -1,0 +1,12 @@
+{
+  "vm-power": {
+    "status": {
+      "input": "action",
+      "is": {
+        "start": "running",
+        "reboot": "running",
+        "stop": "stopped"
+      }
+    }
+  }
+}

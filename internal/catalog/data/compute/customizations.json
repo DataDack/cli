@@ -1,0 +1,29 @@
+{
+  "change-vm-billing-cycle": {
+    "paid": "Switching to monthly charges the wallet upfront; switching to hourly starts hourly charges."
+  },
+  "create-vm": {
+    "paid": "Launching this VM charges your wallet."
+  },
+  "delete-vm": {
+    "not_paid": "ends billing"
+  },
+  "estimate-vm-cost": {
+    "money": {
+      "base": "rupees",
+      "due_now": "rupees",
+      "gst": "rupees",
+      "list_price": "rupees",
+      "total": "rupees"
+    }
+  },
+  "resize-vm": {
+    "paid": "Billing moves to the new size's price."
+  },
+  "assign-vm-public-ip": {
+    "paid": "A static public IP is charged to your wallet. A dynamic one is free."
+  },
+  "set-vm-public-ip-type": {
+    "paid": "A static public IP is charged to your wallet. A dynamic one is free."
+  }
+}

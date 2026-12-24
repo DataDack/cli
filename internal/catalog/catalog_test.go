@@ -107,7 +107,7 @@ func TestNamesAreStable(t *testing.T) {
 		f := strings.Fields(l)
 		flags, ok := have[f[0]+" "+f[1]]
 		if !ok {
-			t.Errorf("command %q disappeared; keep it with renamedCommands or drop it from names.lock on purpose", f[0]+" "+f[1])
+			t.Errorf("command %q disappeared; keep it with a command name in customizations.json or drop it from names.lock on purpose", f[0]+" "+f[1])
 			continue
 		}
 		for _, x := range f[2:] {
@@ -137,53 +137,120 @@ func TestMoneyCommandsAreReviewed(t *testing.T) {
 			if tool.ReadOnly || !moneyWords.MatchString(tool.Description) {
 				continue
 			}
-			if paid[tool.Name] == "" && notPaid[tool.Name] == "" {
-				t.Errorf("%s mentions money; add it to paid or notPaid: %s", tool.Name, tool.Description)
+			if tool.custom.Paid == "" && tool.custom.NotPaid == "" {
+				t.Errorf("%s mentions money; set paid or not_paid in customizations.json: %s", tool.Name, tool.Description)
 			}
 		}
 	}
-	for name := range paid {
-		if Lookup(name) == nil {
-			t.Errorf("paid names %s, which is not in the catalogue", name)
-		}
-		if notPaid[name] != "" {
-			t.Errorf("%s is both paid and notPaid", name)
+	for _, g := range groups(t, All) {
+		for i := range g.Tools {
+			if c := g.Tools[i].custom; c.Paid != "" && c.NotPaid != "" {
+				t.Errorf("%s is both paid and not_paid", g.Tools[i].Name)
+			}
 		}
 	}
 }
 
-func TestOverridesNameRealTools(t *testing.T) {
-	check := func(table, name string) {
-		if Lookup(name) == nil {
-			t.Errorf("%s names %s, which is not in the catalogue", table, name)
-		}
-	}
-	for n := range renamedCommands {
-		check("renamedCommands", n)
-	}
-	for n := range descriptions {
-		check("descriptions", n)
-	}
-	for n := range notPaid {
-		check("notPaid", n)
-	}
-	for n := range alsoDestructive {
-		check("alsoDestructive", n)
-	}
-	for n := range waitFor {
-		check("waitFor", n)
-	}
-	for n := range toolMoney {
-		check("toolMoney", n)
-	}
-	for _, m := range []map[string]map[string]string{renamedInputs, inputHelp} {
-		for n, ins := range m {
-			check("inputs", n)
-			for in := range ins {
-				if _, ok := Lookup(n).Input.Properties[in]; !ok {
-					t.Errorf("%s has no input %s", n, in)
+// What the CLI adds must point at inputs that exist; a file that names an
+// unknown operation or field does not load at all.
+func TestModuleFilesNameRealInputs(t *testing.T) {
+	for _, g := range groups(t, All) {
+		for i := range g.Tools {
+			tool := &g.Tools[i]
+			has := func(what, in string, of *Tool) {
+				if _, ok := of.Input.Properties[in]; !ok {
+					t.Errorf("%s: %s names input %q, which %s does not have", tool.Name, what, in, of.Name)
 				}
 			}
+			for in := range tool.custom.Inputs {
+				has("customizations", in, tool)
+			}
+			if tool.waiter != nil {
+				has("waiters", tool.waiter.Status.Input, tool)
+			}
+			for in := range tool.suggest {
+				has("completions", in, tool)
+				src, how := tool.Suggest(in)
+				if src == nil {
+					t.Errorf("%s: --%s is suggested from an unknown resource %q", tool.Name, in, how.Resource)
+					continue
+				}
+				if !src.Tool.ReadOnly || src.Tool.Method != "GET" {
+					t.Errorf("%s: tab would run %s, which is not a read", tool.Name, src.List)
+				}
+				for to, from := range how.With {
+					has("completions with", to, src.Tool)
+					has("completions with", from, tool)
+				}
+				for _, from := range how.Match {
+					has("completions match", from, tool)
+				}
+				for _, need := range src.Tool.Input.Required {
+					if how.With[need] == "" {
+						t.Errorf("%s: --%s: %s needs %s, which completions.json does not pass", tool.Name, in, src.List, need)
+					}
+				}
+			}
+		}
+	}
+}
+
+// Every list of an enabled module can be read to its end.
+func TestListsHaveAPaginator(t *testing.T) {
+	list := regexp.MustCompile(`^(list|search|find)-`)
+	for _, g := range groups(t, Enabled) {
+		for i := range g.Tools {
+			tool := &g.Tools[i]
+			p := tool.Pages
+			if (tool.Method == "GET" && list.MatchString(tool.Name)) != (p != nil) {
+				t.Errorf("%s: a list needs an entry in paginators.json, and only a list", tool.Name)
+			}
+			if p != nil && (p.Input == "" || (p.Style != "page" && p.Style != "cursor")) {
+				t.Errorf("%s: paginator %+v", tool.Name, *p)
+			}
+			for _, in := range []string{"cursor", "next_token"} {
+				if _, has := tool.Input.Properties[in]; has && p != nil && p.Style != "cursor" {
+					t.Errorf("%s takes a %s, so its paginator is a cursor", tool.Name, in)
+				}
+			}
+		}
+	}
+}
+
+// noSuggestion are the ids tab cannot list, and why.
+var noSuggestion = map[string]string{
+	"kms_key_id":          "no command lists keys",
+	"target_id":           "depends on the route's target type",
+	"parent_id":           "a meter's parent; no list of them",
+	"tax_id":              "typed by the person",
+	"national_id":         "typed by the person",
+	"razorpay_payment_id": "from the payment gateway",
+	"resource_id":         "any kind of resource",
+}
+
+// Every id of an enabled module can be found with tab, so a new command cannot
+// arrive without its suggestions.
+func TestIDsHaveSuggestions(t *testing.T) {
+	id := regexp.MustCompile(`(^|_)ids?$|^(region|zone)$`)
+	for _, g := range groups(t, Enabled) {
+		for i := range g.Tools {
+			tool := &g.Tools[i]
+			for in, p := range tool.Input.Properties {
+				if in == "account_id" || len(p.Enum) > 0 || !id.MatchString(in) || noSuggestion[in] != "" {
+					continue
+				}
+				if src, _ := tool.Suggest(in); src == nil {
+					t.Errorf("%s: --%s has no suggestions; add it to %s/completions.json", tool.Name, tool.Flag(in), g.Name)
+				}
+			}
+		}
+	}
+}
+
+func TestWaitTarget(t *testing.T) {
+	for action, want := range map[string]string{"start": "running", "stop": "stopped", "reboot": "running"} {
+		if got := Lookup("vm-power").WaitTarget(map[string]any{"action": action}); got != want {
+			t.Errorf("%s waits for %q, want %q", action, got, want)
 		}
 	}
 }

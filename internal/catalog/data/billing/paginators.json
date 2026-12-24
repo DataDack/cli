@@ -1,0 +1,66 @@
+{
+  "list-tax-registrations": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-referral-earnings": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-referees": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-my-promo-codes": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-promo-credits": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-meters": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-free-tier-limits": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-ledger-entries": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-wallet-funding-by-resource": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-wallet-funding-credits": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-payments": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-invoices": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-wallet-top-ups": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-statements": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-usage": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-subscriptions": {
+    "style": "page",
+    "input": "page"
+  }
+}

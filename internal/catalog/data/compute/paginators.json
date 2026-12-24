@@ -1,0 +1,38 @@
+{
+  "list-ssh-keys": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-vm-security-groups": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-vms": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-placement-groups": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-placement-group-members": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-operations": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-vm-events": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-vm-network-interfaces": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-resource-changes": {
+    "style": "page",
+    "input": "page"
+  }
+}

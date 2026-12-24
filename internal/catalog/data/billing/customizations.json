@@ -1,0 +1,91 @@
+{
+  "redeem-promo-code": {
+    "description": "Redeem a promo code (3-32 characters) for the active account. Its value is added to the wallet as granted balance. Preview it first with preview-promo-code.",
+    "not_paid": "adds money"
+  },
+  "get-promo-wallet": {
+    "description": "The active account's wallet balance split into money paid in and money granted (promo codes, welcome credit, referrals), in ₹."
+  },
+  "list-promo-credits": {
+    "command": "list-promo-grants",
+    "description": "What the active account was granted (promo codes, welcome credit, referral payouts), newest first, with amount, remaining and expiry in ₹."
+  },
+  "get-welcome-credit": {
+    "money": {
+      "amount": "rupees"
+    }
+  },
+  "list-ledger-entries": {
+    "description": "Every movement on an account's wallet ledger (top-ups, charges, grants, refunds, adjustments) with a running balance, in ₹.",
+    "money": {
+      "amount": "rupees"
+    }
+  },
+  "list-wallet-funding-by-resource": {
+    "description": "What each resource's charges drew from paid money and from granted balance, in ₹."
+  },
+  "list-wallet-funding-credits": {
+    "command": "list-wallet-funding-receipts",
+    "description": "Each amount added to the wallet (payment, grant, bonus) and how much of it is spent, refunded, expired or left, in ₹.",
+    "money": {
+      "amount": "rupees"
+    }
+  },
+  "list-payments": {
+    "money": {
+      "amount": "paise"
+    }
+  },
+  "start-wallet-top-up": {
+    "description": "Start a wallet top-up. Returns a payment link that includes GST; nothing is charged until it is paid in a browser.",
+    "not_paid": "only creates a payment link",
+    "inputs": {
+      "credits": {
+        "flag": "amount",
+        "help": "Amount to add to the wallet in whole ₹, before GST (minimum 100)."
+      }
+    },
+    "money": {
+      "amount": "paise",
+      "base_amount": "paise",
+      "gst_amount": "paise",
+      "total_amount": "paise"
+    }
+  },
+  "verify-wallet-top-up": {
+    "description": "Check a wallet top-up with the payment gateway and settle it if it was paid.",
+    "money": {
+      "amount": "paise",
+      "base_amount": "paise",
+      "gst_amount": "paise",
+      "total_amount": "paise"
+    }
+  },
+  "get-wallet-balance": {
+    "description": "Get the current account's wallet balance in ₹."
+  },
+  "list-wallet-top-ups": {
+    "description": "List the active account's wallet top-ups with amount, GST, total, status and when paid. A pending one can be settled with verify-wallet-top-up.",
+    "money": {
+      "amount": "paise",
+      "base_amount": "paise",
+      "gst_amount": "paise",
+      "total_amount": "paise"
+    }
+  },
+  "get-wallet-top-up": {
+    "description": "Get one wallet top-up with amount, tax, status and gateway references. Get the id from list-wallet-top-ups.",
+    "money": {
+      "amount": "paise",
+      "base_amount": "paise",
+      "gst_amount": "paise",
+      "total_amount": "paise"
+    }
+  },
+  "list-statements": {
+    "description": "List the active account's monthly wallet statements: what was added and what was charged each month, in ₹."
+  },
+  "get-usage-report": {
+    "description": "Your own usage charges for one month, in ₹."
+  }
+}

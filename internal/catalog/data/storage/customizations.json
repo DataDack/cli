@@ -1,0 +1,28 @@
+{
+  "create-snapshot-schedule": {
+    "paid": "Every snapshot this schedule takes is charged hourly."
+  },
+  "create-snapshot": {
+    "paid": "Snapshots are charged hourly on the size of the disks they cover."
+  },
+  "create-disk": {
+    "paid": "The disk is charged to your wallet until you delete it.",
+    "inputs": {
+      "billing_cycle": {
+        "help": "hourly: metered and charged to the wallet each hour (default). monthly: the month is charged upfront."
+      }
+    }
+  },
+  "clone-disk": {
+    "paid": "The clone is charged as a new disk."
+  },
+  "resize-disk": {
+    "paid": "Billing moves to the new disk size now."
+  },
+  "delete-disk": {
+    "not_paid": "ends billing"
+  },
+  "detach-disk": {
+    "not_paid": "billing unchanged"
+  }
+}

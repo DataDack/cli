@@ -1,0 +1,229 @@
+{
+  "resources": {
+    "account": {
+      "list": "list-my-accounts",
+      "id": "id",
+      "label": [
+        "name",
+        "account_number"
+      ]
+    },
+    "organization": {
+      "list": "list-my-organizations",
+      "id": "id",
+      "label": [
+        "name",
+        "status"
+      ]
+    },
+    "resource": {
+      "list": "list-resources",
+      "id": "id",
+      "label": [
+        "name",
+        "type",
+        "status"
+      ]
+    },
+    "resource-group": {
+      "list": "list-resource-groups",
+      "id": "id",
+      "label": [
+        "name",
+        "status"
+      ]
+    },
+    "quota": {
+      "list": "list-quotas",
+      "id": "code",
+      "label": [
+        "name",
+        "usage",
+        "limit"
+      ]
+    },
+    "tag-key": {
+      "list": "list-tag-keys",
+      "id": "key",
+      "label": []
+    },
+    "tag-value": {
+      "list": "list-tag-values",
+      "id": "value",
+      "label": []
+    },
+    "tag-type": {
+      "list": "list-taggable-resource-types",
+      "id": "resource_type",
+      "label": [
+        "label"
+      ]
+    }
+  },
+  "commands": {
+    "get-resource": {
+      "id": {
+        "resource": "resource"
+      }
+    },
+    "get-resource-group": {
+      "id": {
+        "resource": "resource-group"
+      }
+    },
+    "list-resource-group-resources": {
+      "id": {
+        "resource": "resource-group"
+      }
+    },
+    "update-resource-group": {
+      "id": {
+        "resource": "resource-group"
+      }
+    },
+    "delete-resource-group": {
+      "id": {
+        "resource": "resource-group"
+      }
+    },
+    "request-quota-increase": {
+      "quota_code": {
+        "resource": "quota"
+      }
+    },
+    "get-organization": {
+      "id": {
+        "resource": "organization"
+      }
+    },
+    "update-organization": {
+      "id": {
+        "resource": "organization"
+      }
+    },
+    "get-account": {
+      "id": {
+        "resource": "account"
+      }
+    },
+    "update-account": {
+      "id": {
+        "resource": "account"
+      }
+    },
+    "set-default-account": {
+      "id": {
+        "resource": "account"
+      }
+    },
+    "get-account-profile": {
+      "id": {
+        "resource": "account"
+      }
+    },
+    "update-account-address": {
+      "id": {
+        "resource": "account"
+      },
+      "country": {
+        "resource": "catalog/country"
+      }
+    },
+    "convert-account-to-business": {
+      "id": {
+        "resource": "account"
+      },
+      "country": {
+        "resource": "catalog/country"
+      }
+    },
+    "start-account-transfer": {
+      "id": {
+        "resource": "account"
+      }
+    },
+    "confirm-account-transfer": {
+      "id": {
+        "resource": "account"
+      }
+    },
+    "get-pending-account-transfer": {
+      "id": {
+        "resource": "account"
+      }
+    },
+    "cancel-account-transfer": {
+      "id": {
+        "resource": "account"
+      }
+    },
+    "list-account-members": {
+      "id": {
+        "resource": "account"
+      }
+    },
+    "find-resources-by-tag": {
+      "tag_key": {
+        "resource": "tag-key"
+      },
+      "tag_values": {
+        "resource": "tag-value",
+        "with": {
+          "key": "tag_key"
+        }
+      },
+      "resource_type": {
+        "resource": "tag-type"
+      }
+    },
+    "search-tagged-resources": {
+      "tag_keys": {
+        "resource": "tag-key"
+      },
+      "resource_type": {
+        "resource": "tag-type"
+      }
+    },
+    "list-tag-keys": {
+      "resource_type": {
+        "resource": "tag-type"
+      }
+    },
+    "list-tag-values": {
+      "key": {
+        "resource": "tag-key"
+      },
+      "resource_type": {
+        "resource": "tag-type"
+      }
+    },
+    "untag-resources": {
+      "keys": {
+        "resource": "tag-key"
+      }
+    },
+    "update-onboarding-address": {
+      "country": {
+        "resource": "catalog/country"
+      }
+    },
+    "create-inventory-resource": {
+      "region": {
+        "resource": "catalog/region"
+      },
+      "resource_group_id": {
+        "resource": "resource-group"
+      }
+    },
+    "update-inventory-resource": {
+      "resource_id": {
+        "resource": "resource"
+      }
+    },
+    "delete-inventory-resource": {
+      "resource_id": {
+        "resource": "resource"
+      }
+    }
+  }
+}

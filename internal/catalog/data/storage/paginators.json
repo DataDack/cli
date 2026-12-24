@@ -1,0 +1,18 @@
+{
+  "list-snapshot-schedules": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-snapshot-schedule-vms": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-snapshots": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-disks": {
+    "style": "page",
+    "input": "page"
+  }
+}

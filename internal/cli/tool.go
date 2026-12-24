@@ -57,48 +57,52 @@ func (a *App) toolCmd(t *catalog.Tool) *cobra.Command {
 			}
 			return nil
 		},
-		RunE: func(c *cobra.Command, _ []string) error { return a.runTool(c, k) },
+		RunE:              func(c *cobra.Command, _ []string) error { return a.runTool(c, k) },
+		ValidArgsFunction: suggestFlags(t),
 	}
 	f := c.Flags()
 	for _, in := range inputs(t) {
+		must := "" // first, because a narrow terminal cuts the end off
+		if slices.Contains(t.Input.Required, in) {
+			must = "(required) "
+		}
 		p, name := t.Input.Properties[in], t.Flag(in)
 		help := t.InputHelp(in)
 		if len(p.Enum) > 0 {
 			help = strings.TrimSpace(help + " One of: " + strings.Join(enum(p), ", ") + ".")
 		}
-		if slices.Contains(t.Input.Required, in) {
-			help = strings.TrimSpace(help + " (required)")
-		}
 		// pflag reads `backquoted` words as the value's type name.
 		help = strings.ReplaceAll(help, "`", "'")
 		if catalog.IsSecret(in) {
-			f.Bool(name+"-stdin", false, strings.TrimSpace("read it from a hidden prompt or stdin. "+help))
+			f.Bool(name+"-stdin", false, strings.TrimSpace(must+"read it from a hidden prompt or stdin. "+help))
 			continue
 		}
 		switch p.Type {
 		case "boolean":
-			f.Bool(name, false, help)
+			f.Bool(name, false, strings.TrimSpace(must+help))
 		case "integer":
-			f.Int64(name, 0, help)
+			f.Int64(name, 0, strings.TrimSpace(must+help))
 		case "number":
-			f.Float64(name, 0, help)
+			f.Float64(name, 0, strings.TrimSpace(must+help))
 		case "array":
 			if p.Items != nil && p.Items.Type == "object" {
-				f.String(name, "", strings.TrimSpace("JSON list, or file://PATH. "+help))
+				f.String(name, "", strings.TrimSpace(must+"JSON list, or file://PATH. "+help))
 			} else {
-				f.StringArray(name, nil, strings.TrimSpace("repeat for more than one. "+help))
+				f.StringArray(name, nil, strings.TrimSpace(must+"repeat for more than one. "+help))
 			}
 		case "string":
-			f.String(name, "", help)
+			f.String(name, "", strings.TrimSpace(must+help))
 		default:
-			f.String(name, "", strings.TrimSpace("JSON, or file://PATH. "+help))
+			f.String(name, "", strings.TrimSpace(must+"JSON, or file://PATH. "+help))
 		}
 		if len(p.Enum) > 0 {
 			_ = c.RegisterFlagCompletionFunc(name, cobra.FixedCompletions(enum(p), cobra.ShellCompDirectiveNoFileComp))
+		} else if s := a.suggestValues(t, in); s != nil && p.Type != "boolean" {
+			_ = c.RegisterFlagCompletionFunc(name, s)
 		}
 	}
 	f.StringVar(&k.input, "input", "", "read inputs from a JSON file, or - for stdin; flags win over it")
-	if isList(t) {
+	if t.Pages != nil {
 		f.BoolVar(&k.all, "all", false, "fetch every page")
 	}
 	if !t.ReadOnly {
@@ -126,10 +130,6 @@ func enum(p catalog.Property) []string {
 		out[i] = fmt.Sprint(e)
 	}
 	return out
-}
-
-func isList(t *catalog.Tool) bool {
-	return t.Method == "GET" && (strings.HasPrefix(t.Name, "list-") || strings.HasPrefix(t.Name, "search-") || strings.HasPrefix(t.Name, "find-"))
 }
 
 func decode(raw []byte) (any, error) {
@@ -353,7 +353,7 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 		if out, err = a.rest(ctx, t, req, r.Pick, resp, out); err != nil {
 			return err
 		}
-	} else if isList(t) && (resp.Meta.Pages > max(resp.Meta.Page, 1) || resp.Meta.NextCursor != "") {
+	} else if t.Pages != nil && (resp.Meta.Pages > max(resp.Meta.Page, 1) || resp.Meta.NextCursor != "") {
 		more := "More results are available"
 		if resp.Meta.Total > 0 {
 			more = fmt.Sprintf("Showing page %d of %d (%d in total)", max(resp.Meta.Page, 1), resp.Meta.Pages, resp.Meta.Total)
@@ -496,12 +496,6 @@ func (a *App) rest(ctx context.Context, t *catalog.Tool, req api.Request, pick s
 	if !ok {
 		return firstPage, nil // not a list: there is nothing to join
 	}
-	cursorParam := ""
-	for _, n := range []string{"cursor", "next_token"} {
-		if _, has := t.Input.Properties[n]; has {
-			cursorParam = n
-		}
-	}
 	seen := map[string]bool{}
 	for range maxPages {
 		u, err := url.Parse(req.Path)
@@ -511,11 +505,11 @@ func (a *App) rest(ctx context.Context, t *catalog.Tool, req api.Request, pick s
 		q := u.Query()
 		prev := max(resp.Meta.Page, 1)
 		cur := resp.Meta.NextCursor
-		byCursor := cur != "" && cursorParam != "" && !seen[cur]
+		byCursor := cur != "" && t.Pages.Style == "cursor" && !seen[cur]
 		switch {
 		case byCursor:
 			seen[cur] = true
-			q.Set(cursorParam, cur)
+			q.Set(t.Pages.Input, cur)
 		case resp.Meta.Pages > prev:
 			q.Set("page", strconv.Itoa(prev+1))
 		default:

@@ -1,0 +1,78 @@
+{
+  "list-my-accounts": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-recent-compute-activity": {
+    "style": "page",
+    "input": "page"
+  },
+  "search-resources": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-resources": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-resource-groups": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-resource-group-resources": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-quotas": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-quota-requests": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-organizations": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-my-organizations": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-accounts": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-current-account-members": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-organization-accounts": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-account-members": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-taggable-resource-types": {
+    "style": "page",
+    "input": "page"
+  },
+  "find-resources-by-tag": {
+    "style": "cursor",
+    "input": "cursor"
+  },
+  "search-tagged-resources": {
+    "style": "cursor",
+    "input": "cursor"
+  },
+  "list-tag-keys": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-tag-values": {
+    "style": "page",
+    "input": "page"
+  }
+}
