@@ -147,7 +147,7 @@ shell history. In CI, set DATADACK_ACCESS_KEY instead of signing in.`),
 			return a.signIn(c, cred, endpoint, store)
 		},
 	}
-	c.Flags().BoolVar(&noBrowser, "no-browser", false, "sign in from a browser on another computer, with a code to paste")
+	c.Flags().BoolVar(&noBrowser, "no-browser", false, "sign in from a browser on another computer")
 	c.Flags().BoolVar(&key, "key", false, "sign in with an sk_ access key, read from a prompt or stdin")
 	c.Flags().StringVar(&signingFile, "signing-key-file", "", "sign in with the Ed25519 private key in this file")
 	c.Flags().StringVar(&store, "credential-store", "", storeHelp)

@@ -311,6 +311,8 @@ func (c *Client) send(ctx context.Context, r Request, token string) (*Response, 
 		Meta    Meta   `json:"meta"`
 		Message string `json:"message"`
 		OAuth   string `json:"error_description"` // RFC 6749 §5.2
+		// OAuth's error code. Elsewhere "error" may be anything.
+		Error any `json:"error"`
 	}
 	_ = json.Unmarshal(raw, &env)
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
@@ -318,6 +320,9 @@ func (c *Client) send(ctx context.Context, r Request, token string) (*Response, 
 	}
 	e := &Error{Status: resp.StatusCode, Code: env.Meta.Code, Message: env.Meta.Message,
 		TraceID: env.Meta.TraceID, Details: env.Meta.Details, Method: r.Method, Path: r.Path}
+	if code, ok := env.Error.(string); ok && e.Code == "" && strings.HasPrefix(r.Path, "/oauth/") {
+		e.Code = code
+	}
 	if e.Message == "" {
 		e.Message = cmp.Or(env.Message, env.OAuth)
 	}

@@ -31,6 +31,8 @@ type console struct {
 	ended     map[string]bool
 	ttl       int
 	renewals  int
+	waits     int // times a waiting CLI hears "not yet", every other one as an outage
+	declined  bool
 }
 
 const goodCode = "ddmcpa_0123456789abcdef0123456789abcdef"
@@ -79,7 +81,28 @@ func (p *console) tokens(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprintf(w, `{"error":"invalid_grant","error_description":%q}`, why)
 	}
 	id := ""
-	if in["grant_type"] == "authorization_code" {
+	if in["grant_type"] == "urn:datadack:params:oauth:grant-type:cli-wait" {
+		sum := sha256.Sum256([]byte(in["code_verifier"]))
+		switch {
+		case base64.RawURLEncoding.EncodeToString(sum[:]) != p.challenge:
+			refuse("unknown sign-in")
+			return
+		case p.waits > 0:
+			if p.waits--; p.waits%2 == 0 {
+				w.WriteHeader(400)
+				_, _ = w.Write([]byte(`{"error":"authorization_pending"}`))
+			} else {
+				w.WriteHeader(503)
+			}
+			return
+		case p.declined:
+			w.WriteHeader(400)
+			_, _ = w.Write([]byte(`{"error":"access_denied"}`))
+			return
+		}
+		p.n++
+		id = fmt.Sprintf("grant-%d", p.n)
+	} else if in["grant_type"] == "authorization_code" {
 		sum := sha256.Sum256([]byte(in["code_verifier"]))
 		if in["code"] != goodCode || in["redirect_uri"] != p.redirect || base64.RawURLEncoding.EncodeToString(sum[:]) != p.challenge {
 			refuse("code_verifier does not match")
@@ -267,26 +290,44 @@ func TestBrowserLoginIgnoresStrangers(t *testing.T) {
 	}
 }
 
-func TestPasteLogin(t *testing.T) {
-	p := newConsole(t)
-	u := p.person(t)
-	u.env["SSH_CONNECTION"] = "1 2 3 4"
-	u.visit = func(string) error { t.Error("opened a browser over SSH"); return nil }
-	u.in = "nonsense\n" + goodCode + "\n"
-	// The page is printed; the test opens it the way the person would.
-	pr := &visitor{t: t}
-	var out bytes.Buffer
-	a := &App{Version: "9.9.9", In: strings.NewReader(u.in), Out: &out, Err: pr, Interactive: true,
-		Getenv: func(k string) string { return u.env[k] }, OpenBrowser: u.visit}
-	if code := a.Run(context.Background(), []string{"login", "--credential-store", "file"}); code != ExitOK {
-		t.Fatalf("%d %s", code, pr.String())
-	}
-	contains(t, pr.String(), "not the code from the browser")
-	if p.redirect != p.URL+"/connect/cli" {
-		t.Errorf("returned to %s", p.redirect)
+func TestLoginOverSSH(t *testing.T) {
+	for _, declined := range []bool{false, true} {
+		p := newConsole(t)
+		p.waits, p.declined = 3, declined
+		u := p.person(t)
+		u.env["SSH_CONNECTION"] = "1 2 3 4"
+		// The page is printed; the test opens it the way the person would.
+		pr := &visitor{t: t}
+		a := &App{Version: "9.9.9", In: strings.NewReader(""), Out: &bytes.Buffer{}, Err: pr, Interactive: true,
+			Getenv:      func(k string) string { return u.env[k] },
+			OpenBrowser: func(string) error { t.Error("opened a browser over SSH"); return nil }}
+		if declined {
+			p.waits = 1 // as shipped, with the real pause
+		} else {
+			a.Sleep = func(ctx context.Context, _ time.Duration) error { return ctx.Err() }
+		}
+		code := a.Run(context.Background(), []string{"login", "--credential-store", "file"})
+		if p.redirect != p.URL+"/connect/cli" || p.waits != 0 {
+			t.Errorf("returned to %s, %d answers left", p.redirect, p.waits)
+		}
+		if declined {
+			if code != ExitAuth {
+				t.Errorf("declined: %d", code)
+			}
+			contains(t, pr.String(), "cancelled in the browser")
+			continue
+		}
+		if code != ExitOK {
+			t.Fatalf("%d %s", code, pr.String())
+		}
+		contains(t, pr.String(), "Signed in as riya@acme.example")
+		if r := u.run("compute", "list-vms"); r.code != ExitOK {
+			t.Errorf("%d %s", r.code, r.err)
+		}
 	}
 
-	u.interactive = false
+	u := newConsole(t).person(t)
+	u.env["SSH_CONNECTION"], u.interactive = "1 2 3 4", false
 	r := u.run("login")
 	if r.code != ExitUsage {
 		t.Errorf("without a terminal: %d", r.code)
