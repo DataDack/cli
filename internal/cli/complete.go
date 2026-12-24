@@ -25,6 +25,10 @@ import (
 // suggestWithin is how long a tab press may take.
 const suggestWithin = 4 * time.Second
 
+// suggestPages is the longest list that is read to its end. Of a longer one,
+// such as an account's operations, only the first page is offered.
+const suggestPages = 5
+
 const (
 	quiet     = cobra.ShellCompDirectiveNoFileComp
 	quietKeep = cobra.ShellCompDirectiveNoFileComp | cobra.ShellCompDirectiveKeepOrder
@@ -232,16 +236,16 @@ func (a *App) sourceRows(ctx context.Context, src *catalog.SuggestionSource, arg
 		return nil, classify(err)
 	}
 	out := catalog.Decode(resp.Status, resp.Raw, r.Pick)
-	if t.Pages != nil {
+	if t.Pages != nil && resp.Meta.Pages <= suggestPages {
 		// The first page is worth showing even when a later one fails.
 		if all, err := a.rest(ctx, t, req, r.Pick, resp, out); err == nil {
 			out = all
 		}
 	}
 	var outer []any
-	if m, ok := out.(map[string]any); ok && src.Rows != "" {
+	if m, ok := out.(map[string]any); ok && src.Rows != "" && t.Pages == nil {
 		outer = []any{m} // one thing holding the rows, not a list of them
-	} else if outer, ok = rowsOf(out); !ok {
+	} else if outer, ok = rowsOf(t, out); !ok {
 		return nil, fail(ExitError, errors.New("not a list"))
 	}
 	var rows []map[string]any

@@ -17,8 +17,7 @@
         "port_from",
         "source_cidr",
         "description"
-      ],
-      "rows": "rules"
+      ]
     },
     "network-acl": {
       "list": "list-network-acls",

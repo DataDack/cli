@@ -29,7 +29,8 @@
   },
   "list-vm-network-interfaces": {
     "style": "page",
-    "input": "page"
+    "input": "page",
+    "rows": "interfaces"
   },
   "list-resource-changes": {
     "style": "page",

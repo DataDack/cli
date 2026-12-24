@@ -14,7 +14,7 @@ import (
 //	service.json         every operation: inputs, route, read-only or not.
 //	                     Synced from cloud_platform; never edited here.
 //	customizations.json  what the CLI words or treats differently, per operation
-//	paginators.json      how --all reads the next page of each list
+//	paginators.json      where each list keeps its rows, and how --all reads on
 //	waiters.json         which status --wait waits for, where it is not obvious
 //	completions.json     what tab suggests for each input
 //
@@ -50,6 +50,9 @@ type InputCustomization struct {
 type Paginator struct {
 	Style string `json:"style"` // "page" or "cursor"
 	Input string `json:"input"` // the query parameter that selects the page
+	// Rows is the field holding the rows, when the API wraps them in an object.
+	// Tables then show the rows; JSON output is left as the API sent it.
+	Rows string `json:"rows"`
 }
 
 // Waiter names the status a command settles in, chosen by one of its inputs.

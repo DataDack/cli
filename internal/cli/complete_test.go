@@ -129,3 +129,32 @@ func TestTabNeverFails(t *testing.T) {
 		t.Errorf("%q", r.out)
 	}
 }
+
+// Some lists come wrapped in an object. Tables, --all and tab all need the
+// rows; JSON stays what the API sent.
+func TestWrappedLists(t *testing.T) {
+	p := newPlatform(t)
+	u := p.user(t)
+	p.on("GET /api/v1/quotas/quotas", ok(`{"quotas":[{"code":"compute.vm","name":"VMs","limit":25}]}`))
+	if got := u.tab("account", "request-quota-increase", "--quota-code", ""); len(got) != 1 || got[0] != "compute.vm\tVMs, 25" {
+		t.Errorf("%q", got)
+	}
+	if r := u.want(ExitOK, "account", "list-quotas"); !strings.Contains(r.out, "compute.vm") || strings.Contains(r.out, "{") {
+		t.Errorf("not a table: %s", r.out)
+	}
+	if r := u.want(ExitOK, "account", "list-quotas", "--query", "quotas[0].limit"); r.out != "25\n" {
+		t.Errorf("%q", r.out)
+	}
+	contains(t, u.want(ExitOK, "account", "list-quotas", "-o", "json").out, `"quotas"`)
+}
+
+func TestTabReadsOnlyTheStartOfAHugeList(t *testing.T) {
+	p := newPlatform(t)
+	p.on("GET /api/v1/compute/operations?limit=100", answer{200, `{"data":[{"id":"op-1","kind":"vm.start"}],"meta":{"page":1,"pages":102,"total":10125}}`})
+	if got := values(p.user(t).tab("compute", "get-operation", "--id", "")); !slices.Equal(got, []string{"op-1"}) {
+		t.Errorf("%v", got)
+	}
+	if len(p.got) != 1 {
+		t.Errorf("%d requests for one tab press", len(p.got))
+	}
+}

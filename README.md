@@ -106,7 +106,7 @@ lays out a service:
 | --- | --- | --- |
 | `service.json` | every operation, its inputs and its route | by `make sync`; do not edit |
 | `customizations.json` | names, wording, and which commands charge money | here |
-| `paginators.json` | how `--all` reads the next page | here |
+| `paginators.json` | where a list keeps its rows, and how `--all` reads on | here |
 | `waiters.json` | the status `--wait` waits for, where it is not obvious | here |
 | `completions.json` | what tab suggests for each input | here |
 
