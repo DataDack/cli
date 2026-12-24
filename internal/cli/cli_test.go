@@ -187,7 +187,7 @@ func TestExitCodes(t *testing.T) {
 	u.want(ExitUsage, "compute", "list-vms", "-o", "xml")
 	u.want(ExitUsage, "--endpoint", "http://example.com", "compute", "list-vms")
 	u.env["DATADACK_ACCESS_KEY"] = ""
-	contains(t, u.want(ExitAuth, "compute", "list-vms").err, "login --key")
+	contains(t, u.want(ExitAuth, "compute", "list-vms").err, "datadack login")
 	u.env["DATADACK_ACCESS_KEY"] = "sk_ffffffffffffffffffffffffffffffff"
 	u.want(ExitAuth, "compute", "list-vms")
 	p.Close()

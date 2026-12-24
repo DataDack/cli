@@ -3,6 +3,7 @@ package api
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/json"
@@ -236,8 +237,9 @@ func (c *Client) Do(ctx context.Context, r Request) (*Response, error) {
 	}
 }
 
-// Post sends an unauthenticated JSON POST and returns the envelope's data. It
-// is the sign-in exchange (auth.PostFunc).
+// Post sends an unauthenticated JSON POST and returns the envelope's data, or
+// the whole answer of an OAuth endpoint, which has no envelope. It is the
+// sign-in exchange (auth.PostFunc).
 func (c *Client) Post(ctx context.Context, path string, body any) (json.RawMessage, error) {
 	raw, err := json.Marshal(body)
 	if err != nil {
@@ -246,6 +248,9 @@ func (c *Client) Post(ctx context.Context, path string, body any) (json.RawMessa
 	resp, _, err := c.send(ctx, Request{Method: http.MethodPost, Path: path, Body: raw}, "")
 	if err != nil {
 		return nil, err
+	}
+	if strings.HasPrefix(path, "/oauth/") {
+		return resp.Raw, nil
 	}
 	var env struct {
 		Data json.RawMessage `json:"data"`
@@ -305,6 +310,7 @@ func (c *Client) send(ctx context.Context, r Request, token string) (*Response, 
 	var env struct {
 		Meta    Meta   `json:"meta"`
 		Message string `json:"message"`
+		OAuth   string `json:"error_description"` // RFC 6749 §5.2
 	}
 	_ = json.Unmarshal(raw, &env)
 	if resp.StatusCode >= 200 && resp.StatusCode < 300 {
@@ -313,7 +319,7 @@ func (c *Client) send(ctx context.Context, r Request, token string) (*Response, 
 	e := &Error{Status: resp.StatusCode, Code: env.Meta.Code, Message: env.Meta.Message,
 		TraceID: env.Meta.TraceID, Details: env.Meta.Details, Method: r.Method, Path: r.Path}
 	if e.Message == "" {
-		e.Message = env.Message
+		e.Message = cmp.Or(env.Message, env.OAuth)
 	}
 	if e.TraceID == "" {
 		e.TraceID = resp.Header.Get("X-Request-Id")

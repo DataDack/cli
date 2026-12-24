@@ -94,26 +94,34 @@ With no flags it asks for each setting. With --endpoint, --account-id or
 }
 
 func (a *App) loginCmd() *cobra.Command {
-	var key bool
+	var key, noBrowser bool
 	var signingFile, store string
 	c := &cobra.Command{
 		Use: "login", GroupID: "setup", Args: cobra.NoArgs,
-		Short: "Sign in with an access key or a signing key",
-		Long: named(`Sign in and save the key for this profile.
+		Short: "Sign in with your browser, an access key or a signing key",
+		Long: named(`Sign in and save the sign-in for this profile.
 
+  {cmd} login                              opens your browser; you pick the account
+  {cmd} login --no-browser                 shows a page to open on another computer
   {cmd} login --key                        asks for an sk_ access key
   {cmd} login --key < key.txt              reads it from stdin
   {cmd} login --signing-key-file key.pem   uses an Ed25519 signing key
 
-The key is never taken as a flag value, because that would leave it in your
+A browser sign-in is for one account and lasts 30 days. For another account,
+sign in with another --profile. Over SSH, --no-browser is chosen for you.
+
+A key is never taken as a flag value, because that would leave it in your
 shell history. In CI, set DATADACK_ACCESS_KEY instead of signing in.`),
 		RunE: func(c *cobra.Command, _ []string) error {
-			if key == (signingFile != "") {
-				return usage(errors.New("choose one: --key for an access key, or --signing-key-file FILE. Browser sign-in is not available yet"))
+			if key && signingFile != "" || noBrowser && (key || signingFile != "") {
+				return usage(errors.New("choose one of --key, --signing-key-file and --no-browser"))
 			}
 			endpoint, err := a.endpoint()
 			if err != nil {
 				return err
+			}
+			if !key && signingFile == "" {
+				return a.browserLogin(c, endpoint, store, noBrowser)
 			}
 			var cred auth.Credential
 			if key {
@@ -139,6 +147,7 @@ shell history. In CI, set DATADACK_ACCESS_KEY instead of signing in.`),
 			return a.signIn(c, cred, endpoint, store)
 		},
 	}
+	c.Flags().BoolVar(&noBrowser, "no-browser", false, "sign in from a browser on another computer, with a code to paste")
 	c.Flags().BoolVar(&key, "key", false, "sign in with an sk_ access key, read from a prompt or stdin")
 	c.Flags().StringVar(&signingFile, "signing-key-file", "", "sign in with the Ed25519 private key in this file")
 	c.Flags().StringVar(&store, "credential-store", "", storeHelp)
@@ -214,9 +223,12 @@ func (a *App) signIn(c *cobra.Command, cred auth.Credential, endpoint, store str
 func (a *App) logoutCmd() *cobra.Command {
 	return &cobra.Command{
 		Use: "logout", GroupID: "setup", Args: cobra.NoArgs,
-		Short: "Remove a profile's saved key from this computer",
-		Long:  "Remove a profile's saved key from this computer. The key itself stays valid: delete it in the console to revoke it.",
-		RunE: func(*cobra.Command, []string) error {
+		Short: "Sign out of a profile on this computer",
+		Long: `Remove a profile's saved sign-in from this computer.
+
+A browser sign-in is also ended on the server. A key itself stays valid:
+delete it in the console to revoke it.`,
+		RunE: func(c *cobra.Command, _ []string) error {
 			p := *a.current()
 			if p.CredentialStore == "" {
 				a.say("Profile %s is not signed in.", a.profile)
@@ -226,11 +238,20 @@ func (a *App) logoutCmd() *cobra.Command {
 			if err != nil {
 				return usage(err)
 			}
+			cred, _, _ := auth.LoadCredential(a.dir, a.profile, &p, endpoint)
 			if err := auth.RemoveCredential(a.dir, a.profile, &p, endpoint); err != nil {
 				return fail(ExitError, err)
 			}
 			if err := a.saveProfile(&p); err != nil {
 				return err
+			}
+			if b, ok := cred.(auth.Browser); ok {
+				if err := b.Revoke(c.Context(), a.newClient(endpoint).Post); err != nil {
+					a.say("Signed out of profile %s here, but the server could not be told (%s). End the sign-in in the console: Security credentials > Connected apps.", a.profile, err)
+					return nil
+				}
+				a.say("Signed out of profile %s.", a.profile)
+				return nil
 			}
 			a.say("Signed out of profile %s. The key is still valid; delete it in the console to revoke it.", a.profile)
 			return nil
@@ -241,13 +262,14 @@ func (a *App) logoutCmd() *cobra.Command {
 func (a *App) whoamiCmd() *cobra.Command {
 	return &cobra.Command{
 		Use: "whoami", GroupID: "setup", Args: cobra.NoArgs,
-		Short: "Show the key, account and endpoint in use",
+		Short: "Show the user, account, key and endpoint in use",
 		RunE: func(c *cobra.Command, _ []string) error {
 			if err := a.connect(); err != nil {
 				return err
 			}
-			if _, err := a.session.Token(c.Context(), true); err != nil {
-				return signInError(err)
+			t, err := a.session.Token(c.Context(), true)
+			if err != nil {
+				return a.sessionError(err)
 			}
 			account, err := a.resolveAccount(c.Context())
 			if err != nil {
@@ -258,7 +280,7 @@ func (a *App) whoamiCmd() *cobra.Command {
 				profile = "(DATADACK_ACCESS_KEY)"
 			}
 			return a.print(map[string]any{
-				"profile": profile, "endpoint": a.client.Endpoint, "account_id": account,
+				"profile": profile, "endpoint": a.client.Endpoint, "account_id": account, "user": t.Email(),
 				"key_kind": a.session.Credential.Kind(), "key_id": a.session.Credential.ID(),
 			}, nil)
 		},

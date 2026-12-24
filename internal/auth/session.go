@@ -5,7 +5,10 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"time"
 )
 
@@ -90,6 +93,9 @@ type Session struct {
 	Cache Store
 	// OnToken is told every token in use, so it can be redacted.
 	OnToken func(string)
+	// Dir and Profile say where a browser sign-in is stored, because each
+	// renewal replaces it.
+	Dir, Profile string
 
 	current Token
 }
@@ -107,24 +113,120 @@ func (s *Session) Token(ctx context.Context, fresh bool) (Token, error) {
 		if s.current.usable() {
 			return s.current, nil
 		}
-		if s.Cache != nil {
-			if raw, err := s.Cache.Get(name); err == nil {
-				var t Token
-				if json.Unmarshal([]byte(raw), &t) == nil && t.usable() {
-					return s.use(t), nil
-				}
-			}
+		if t := s.cached(name); t.usable() {
+			return s.use(t), nil
 		}
+	}
+	if _, ok := s.Credential.(Browser); ok {
+		return s.renew(ctx, name, fresh)
 	}
 	t, err := s.Credential.Exchange(ctx, s.Post)
 	if err != nil {
 		return Token{}, err
 	}
+	s.cache(name, t)
+	return s.use(t), nil
+}
+
+func (s *Session) cached(name string) (t Token) {
+	if s.Cache != nil {
+		if raw, err := s.Cache.Get(name); err == nil {
+			_ = json.Unmarshal([]byte(raw), &t)
+		}
+	}
+	return t
+}
+
+func (s *Session) cache(name string, t Token) {
 	if s.Cache != nil {
 		raw, _ := json.Marshal(t)
 		_ = s.Cache.Set(name, string(raw)) // only a cache: the next command signs in again
 	}
+}
+
+// renew replaces a browser sign-in's tokens. A refresh token works once, and
+// the server takes a second use for theft and ends the sign-in, so commands
+// running together take turns: whoever comes second finds the new token.
+func (s *Session) renew(ctx context.Context, name string, fresh bool) (Token, error) {
+	unlock, err := lock(ctx, s.Dir)
+	if err != nil {
+		return Token{}, err
+	}
+	defer unlock()
+	refused := s.current.Value // when fresh: the token the API just refused, if any
+	if t := s.cached(name); t.usable() && (!fresh || (refused != "" && t.Value != refused)) {
+		return s.use(t), nil
+	}
+	raw, err := s.Cache.Get(credentialName(s.Profile))
+	if errors.Is(err, ErrNoSecret) {
+		return Token{}, errors.New("this profile was signed out meanwhile")
+	}
+	if err != nil {
+		return Token{}, err
+	}
+	var st stored
+	if err := json.Unmarshal([]byte(raw), &st); err != nil {
+		return Token{}, errors.New("the stored sign-in is damaged; sign in again")
+	}
+	cred, err := parseBrowser(st.Secret)
+	if err != nil {
+		return Token{}, err
+	}
+	if st.Kind != KindBrowser || cred.id != s.Credential.ID() || st.Endpoint != s.Endpoint {
+		return Token{}, errors.New("this profile was signed in again meanwhile; run the command again")
+	}
+	// Not given up half way, even on Ctrl-C: the server has replaced the token
+	// by then, and the answer is the only copy.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), renewWithin)
+	defer cancel()
+	t, next, err := cred.renew(ctx, s.Post)
+	if err != nil {
+		return Token{}, err
+	}
+	st.Secret = next.Marshal()
+	out, _ := json.Marshal(st)
+	if err := s.Cache.Set(credentialName(s.Profile), string(out)); err != nil {
+		return Token{}, fmt.Errorf("saving the renewed sign-in: %w", err)
+	}
+	s.cache(name, t)
+	s.Credential = next
 	return s.use(t), nil
+}
+
+// renewWithin bounds one renewal.
+const renewWithin = 20 * time.Second
+
+// Seed stores the token of a sign-in that has just been made.
+func (s *Session) Seed(t Token) {
+	s.cache(tokenName(s.Endpoint, s.Credential), t)
+	s.use(t)
+}
+
+// lock makes commands that renew a sign-in take turns.
+func lock(ctx context.Context, dir string) (func(), error) {
+	if err := privateDir(dir); err != nil {
+		return nil, err
+	}
+	f, err := os.OpenFile(filepath.Join(dir, "renew.lock"), os.O_CREATE|os.O_RDWR, 0o600)
+	if err != nil {
+		return nil, err
+	}
+	for {
+		ok, err := tryLock(f)
+		if ok {
+			return func() { _ = f.Close() }, nil // closing it lets go of the lock
+		}
+		if err == nil {
+			select {
+			case <-time.After(50 * time.Millisecond):
+				continue
+			case <-ctx.Done():
+				err = ctx.Err()
+			}
+		}
+		_ = f.Close()
+		return nil, err
+	}
 }
 
 func (s *Session) use(t Token) Token {

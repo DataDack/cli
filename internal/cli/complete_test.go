@@ -54,7 +54,7 @@ func TestTabOffersModulesCommandsAndFlagsSignedOut(t *testing.T) {
 	for _, words := range [][]string{{"compute", "vm-power", ""}, {"compute", "vm-power", "--"}} {
 		contains(t, strings.Join(u.tab(words...), "\n"), "--instance-id\t(required) ")
 	}
-	contains(t, strings.Join(u.tab("compute", "get-vm", "--instance-id", ""), "\n"), "login --key")
+	contains(t, strings.Join(u.tab("compute", "get-vm", "--instance-id", ""), "\n"), "datadack login")
 	if len(p.got) != 0 {
 		t.Errorf("signed out, but %d requests were sent", len(p.got))
 	}

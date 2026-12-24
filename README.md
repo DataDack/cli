@@ -11,8 +11,7 @@ Needs Go 1.26 or newer.
 
 ## Sign in
 
-Create an access key in the console under IAM > Security credentials, then:
-
+    datadack login                                # opens your browser; you pick the account
     datadack login --key                          # asks for the sk_ key, hidden
     datadack login --signing-key-file key.pem     # or an Ed25519 signing key
     datadack whoami
@@ -20,9 +19,18 @@ Create an access key in the console under IAM > Security credentials, then:
 A key is never accepted as a flag value, because shells and process lists record
 those. Pipe it instead: `datadack login --key < keyfile`.
 
-The key goes to the OS keychain when there is one, otherwise to a 0600 file in
+`datadack login` opens the console. You approve there and pick one account; the
+sign-in works in that account only and ends after 30 days. Over SSH, or with
+`--no-browser`, it prints a page to open on your own computer, which shows a code
+to paste back. `datadack logout`, or Security credentials > Connected apps in the
+console, ends it sooner. For another account use another `--profile`.
+
+Access keys come from the console, under IAM > Security credentials. In CI set
+`DATADACK_ACCESS_KEY` instead of signing in.
+
+The sign-in goes to the OS keychain when there is one, otherwise to a 0600 file in
 `~/.datadack/credentials` (choose with `--credential-store keychain|file`). A
-saved key is only ever sent to the endpoint it was saved for.
+saved one is only ever sent to the endpoint it was made for.
 
 `datadack configure` saves an endpoint, account and output format. Use
 `--profile NAME` to keep several.

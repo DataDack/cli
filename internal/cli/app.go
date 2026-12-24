@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"strings"
 	"time"
@@ -32,6 +33,8 @@ type App struct {
 	Getenv  func(string) string
 	// Interactive: a person can answer a prompt.
 	Interactive bool
+	// OpenBrowser opens a page; nil uses the system's browser.
+	OpenBrowser func(string) error
 	// ReadHidden reads a line without echoing it.
 	ReadHidden func() (string, error)
 	// Sleep is used between retries and between --wait checks.
@@ -121,9 +124,9 @@ func (a *App) root() (*cobra.Command, error) {
 		Short: "Manage DataDack Cloud from the command line",
 		Long: named(`Manage DataDack Cloud from the command line.
 
-Sign in once with an access key from the console (IAM > Security credentials):
+Sign in once, in your browser:
 
-  {cmd} login --key
+  {cmd} login
 
 then run a command from one of the modules below:
 
@@ -260,7 +263,7 @@ func (a *App) connect() error {
 	} else {
 		cred, cache, err = auth.LoadCredential(a.dir, a.profile, a.cfg.Profiles[a.profile], endpoint)
 		if errors.Is(err, auth.ErrNoSecret) {
-			return fail(ExitAuth, fmt.Errorf("profile %q is not signed in; run: %s login --key", a.profile, brand.Binary))
+			return fail(ExitAuth, fmt.Errorf("profile %q is not signed in; run: %s login", a.profile, brand.Binary))
 		}
 		if err != nil {
 			return fail(ExitAuth, err)
@@ -273,15 +276,25 @@ func (a *App) connect() error {
 func (a *App) use(endpoint string, cred auth.Credential, cache auth.Store) {
 	a.hide(cred.Marshal())
 	c := a.newClient(endpoint)
-	a.session = &auth.Session{Credential: cred, Endpoint: endpoint, Post: c.Post, Cache: cache, OnToken: a.hide}
+	a.session = &auth.Session{Credential: cred, Endpoint: endpoint, Post: c.Post, Cache: cache, OnToken: a.hide,
+		Dir: a.dir, Profile: a.profile}
 	c.Token = func(ctx context.Context, fresh bool) (string, error) {
 		t, err := a.session.Token(ctx, fresh)
 		if err != nil {
-			return "", signInError(err)
+			return "", a.sessionError(err)
 		}
 		return t.Value, nil
 	}
 	a.client = c
+}
+
+// sessionError explains why a saved sign-in no longer works.
+func (a *App) sessionError(err error) error {
+	var ae *api.Error
+	if a.session.Credential.Kind() == auth.KindBrowser && errors.As(err, &ae) && ae.Status == http.StatusBadRequest {
+		return fail(ExitAuth, fmt.Errorf("your sign-in has ended: %s\nRun: %s login", ae.Message, brand.Binary))
+	}
+	return signInError(err)
 }
 
 func signInError(err error) error {
@@ -335,7 +348,7 @@ func (a *App) resolveAccount(ctx context.Context) (string, error) {
 	if set == "" {
 		t, err := a.session.Token(ctx, false)
 		if err != nil {
-			return "", signInError(err)
+			return "", a.sessionError(err)
 		}
 		set = t.BoundAccount()
 	}
