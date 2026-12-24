@@ -17,7 +17,8 @@
   },
   "list-security-group-rules": {
     "style": "page",
-    "input": "page"
+    "input": "page",
+    "rows": "rules"
   },
   "list-network-acls": {
     "style": "page",

@@ -25,11 +25,13 @@
   },
   "list-quotas": {
     "style": "page",
-    "input": "page"
+    "input": "page",
+    "rows": "quotas"
   },
   "list-quota-requests": {
     "style": "page",
-    "input": "page"
+    "input": "page",
+    "rows": "requests"
   },
   "list-organizations": {
     "style": "page",

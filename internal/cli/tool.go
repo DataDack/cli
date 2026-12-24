@@ -360,6 +360,11 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 		}
 		a.say("%s; add --all for everything.", more)
 	}
+	if t.Pages != nil && t.Pages.Rows != "" && a.flags.output == "table" && a.flags.query == "" {
+		if rows, ok := rowsOf(t, out); ok {
+			out = rows
+		}
+	}
 	if k.wait {
 		final, werr := a.waitDone(ctx, k, args, account, out)
 		if werr != nil {
@@ -480,19 +485,25 @@ func (a *App) quote(ctx context.Context, args map[string]any, account string) {
 
 const maxPages = 10000
 
-func rowsOf(v any) ([]any, bool) {
+// rowsOf finds the rows in what a command answered.
+func rowsOf(t *catalog.Tool, v any) ([]any, bool) {
 	if l, ok := v.([]any); ok {
 		return l, true
 	}
-	if m, ok := v.(map[string]any); ok {
-		return output.Items(m)
+	m, ok := v.(map[string]any)
+	if !ok {
+		return nil, false
 	}
-	return nil, false
+	if t.Pages != nil && t.Pages.Rows != "" {
+		l, ok := m[t.Pages.Rows].([]any)
+		return l, ok
+	}
+	return output.Items(m)
 }
 
 // rest fetches the pages after the first and joins the rows.
 func (a *App) rest(ctx context.Context, t *catalog.Tool, req api.Request, pick string, resp *api.Response, firstPage any) (any, error) {
-	rows, ok := rowsOf(firstPage)
+	rows, ok := rowsOf(t, firstPage)
 	if !ok {
 		return firstPage, nil // not a list: there is nothing to join
 	}
@@ -524,7 +535,7 @@ func (a *App) rest(ctx context.Context, t *catalog.Tool, req api.Request, pick s
 		if !byCursor && resp.Meta.Page <= prev {
 			return nil, fail(ExitError, errors.New("the API answered the same page twice; --all is not supported for this list"))
 		}
-		more, ok := rowsOf(catalog.Decode(resp.Status, resp.Raw, pick))
+		more, ok := rowsOf(t, catalog.Decode(resp.Status, resp.Raw, pick))
 		if !ok {
 			return nil, fail(ExitError, errors.New("a later page was not a list"))
 		}
