@@ -110,14 +110,3 @@ var waitFor = map[string]func(args map[string]any) string{
 		return "running"
 	},
 }
-
-// idempotentPrefixes are the routes whose module mounts the server's
-// Idempotency middleware (compute_manager: middleware.Idempotency in each
-// apps/vpc/*_module.go). It covers POST and PUT only. A write anywhere else is
-// never retried automatically, because the server would run it twice.
-var idempotentPrefixes = []string{
-	"/api/v1/vpc/ippool", "/api/v1/vpc/ipsets", "/api/v1/vpc/nacls", "/api/v1/vpc/natgateway",
-	"/api/v1/vpc/networkinterfaces", "/api/v1/vpc/networks", "/api/v1/vpc/peerings",
-	"/api/v1/vpc/routers", "/api/v1/vpc/securitygroups", "/api/v1/vpc/staticips",
-	"/api/v1/vpc/subnets", "/api/v1/vpc/vpn",
-}

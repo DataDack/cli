@@ -85,7 +85,12 @@ func newPlatform(t *testing.T) *platform {
 	return p
 }
 
-func (p *platform) on(route string, a ...answer) { p.routes[route] = a }
+// on takes the lock because a request the CLI gave up on may still be running.
+func (p *platform) on(route string, a ...answer) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.routes[route] = a
+}
 
 type result struct {
 	code     int
@@ -267,17 +272,25 @@ func TestPaidCommandShowsThePriceAndAsks(t *testing.T) {
 
 func TestUnknownOutcomeIsSaid(t *testing.T) {
 	p := newPlatform(t)
-	p.on("POST /api/v1/compute/instances", answer{502, `{}`})
-	contains(t, p.user(t).want(ExitUnavailable, append(createVM, "--yes")...).err, "not known", "Check the resource")
+	p.on("DELETE /api/v1/vpc/networks/v", answer{502, `{}`})
+	contains(t, p.user(t).want(ExitUnavailable, "networking", "delete-vpc", "--id", "v", "--yes").err, "not known", "Check the resource")
 	if len(p.got) != 1 {
-		t.Errorf("a VM create was sent %d times", len(p.got))
+		t.Errorf("a delete was sent %d times", len(p.got))
 	}
+
+	// The server makes one VM however often it is asked with the same key.
 	p.got = nil
-	p.on("POST /api/v1/vpc/networks", answer{502, `{}`})
-	r := p.user(t).want(ExitUnavailable, "networking", "create-vpc", "--name", "n", "--region", "r", "--cidr", "10.0.0.0/16")
-	contains(t, r.err, "--idempotency-key "+p.got[0].Header.Get("Idempotency-Key"))
+	p.on("POST /api/v1/compute/instances", answer{502, `{}`})
+	r := p.user(t).want(ExitUnavailable, append(append([]string{}, createVM...), "--yes")...)
 	if len(p.got) != 4 {
-		t.Errorf("a VPC create is safe to repeat; sent %d times", len(p.got))
+		t.Fatalf("a VM create is safe to repeat; sent %d times", len(p.got))
+	}
+	sent := p.got[0].Header.Get("Idempotency-Key")
+	contains(t, r.err, "--idempotency-key "+sent)
+	for _, g := range p.got {
+		if sent == "" || g.Header.Get("Idempotency-Key") != sent {
+			t.Errorf("the key changed between attempts: %q, %q", sent, g.Header.Get("Idempotency-Key"))
+		}
 	}
 }
 

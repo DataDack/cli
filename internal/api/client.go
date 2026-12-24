@@ -17,6 +17,10 @@ import (
 	"time"
 )
 
+// codeInFlight is the server's refusal of a key whose first request has not
+// finished: the one conflict worth repeating.
+const codeInFlight = "IdempotencyKeyInFlight"
+
 const (
 	maxResponse    = 64 << 20
 	maxAttempts    = 4
@@ -192,6 +196,11 @@ func (c *Client) Do(ctx context.Context, r Request) (*Response, error) {
 			uncertain = uncertain || r.Write
 		case ae.Status == http.StatusTooManyRequests:
 			retryable = true
+		case ae.Code == codeInFlight:
+			// The first attempt is still running on the server. Asking again
+			// with the same key gets its answer once it is done.
+			retryable = true
+			uncertain = true
 		case ae.Status == http.StatusBadGateway, ae.Status == http.StatusServiceUnavailable, ae.Status == http.StatusGatewayTimeout:
 			retryable = true
 			uncertain = uncertain || r.Write
