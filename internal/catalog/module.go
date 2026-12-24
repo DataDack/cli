@@ -1,0 +1,196 @@
+package catalog
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"regexp"
+	"strings"
+)
+
+// Each module is a folder in data, laid out as the AWS CLI lays out a service:
+//
+//	service.json         every operation: inputs, route, read-only or not.
+//	                     Synced from cloud_platform; never edited here.
+//	customizations.json  what the CLI words or treats differently, per operation
+//	paginators.json      how --all reads the next page of each list
+//	waiters.json         which status --wait waits for, where it is not obvious
+//	completions.json     what tab suggests for each input
+//
+// Only service.json is required. A module becomes commands when it is in
+// enabledModules; the tests then insist that the other files are complete.
+var enabledModules = []string{
+	"compute", "networking", "firewall", "storage", "billing", "account", "catalog",
+}
+
+// Customization is what the CLI does differently from service.json.
+type Customization struct {
+	Command     string `json:"command"`     // command name, when not the operation's
+	Description string `json:"description"` // replaces wording written for an AI model
+	// Paid is the sentence shown before a command that charges the wallet.
+	// NotPaid says why one that mentions money charges nothing. Every write
+	// that mentions money needs one of the two.
+	Paid    string `json:"paid"`
+	NotPaid string `json:"not_paid"`
+	// Destructive marks a command that cannot be undone though service.json
+	// does not say so.
+	Destructive bool                          `json:"destructive"`
+	Inputs      map[string]InputCustomization `json:"inputs"`
+	Money       map[string]Unit               `json:"money"` // response field -> unit
+}
+
+// InputCustomization renames an input's flag or replaces its help.
+type InputCustomization struct {
+	Flag string `json:"flag"`
+	Help string `json:"help"`
+}
+
+// Paginator says how a list is read page by page.
+type Paginator struct {
+	Style string `json:"style"` // "page" or "cursor"
+	Input string `json:"input"` // the query parameter that selects the page
+}
+
+// Waiter names the status a command settles in, chosen by one of its inputs.
+type Waiter struct {
+	Status struct {
+		Input string            `json:"input"`
+		Is    map[string]string `json:"is"`
+	} `json:"status"`
+}
+
+// Suggestion says where an input's values come from.
+type Suggestion struct {
+	// Resource is a name in this module's resources, or "module/name".
+	Resource string `json:"resource"`
+	// With passes inputs already typed to the list: list input -> this input.
+	With map[string]string `json:"with"`
+	// Match keeps rows whose field equals an input already typed.
+	Match map[string]string `json:"match"`
+}
+
+// Source lists the values of one kind of resource.
+type SuggestionSource struct {
+	List  string   `json:"list"`  // the read that lists them
+	ID    string   `json:"id"`    // the field to suggest
+	Label []string `json:"label"` // fields shown beside it
+	// Rows is a list inside each row to use instead. Its rows can reach the
+	// outer one as "parent.<field>".
+	Rows string `json:"rows"`
+
+	Tool *Tool `json:"-"`
+}
+
+type completions struct {
+	Resources map[string]*SuggestionSource     `json:"resources"`
+	Commands  map[string]map[string]Suggestion `json:"commands"`
+}
+
+// readJSON reads a module file into v. Unknown fields are refused, because a
+// misspelt "paid" would silently stop a command asking before it charges.
+func readJSON(file string, strict bool, v any) (bool, error) {
+	raw, err := files.ReadFile(file)
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	dec := json.NewDecoder(strings.NewReader(string(raw)))
+	if strict {
+		dec.DisallowUnknownFields()
+	}
+	if err := dec.Decode(v); err != nil {
+		return false, fmt.Errorf("catalogue %s: %w", file, err)
+	}
+	return true, nil
+}
+
+// loadModule reads one folder.
+func loadModule(name string) (Group, completions, error) {
+	dir := "data/" + name + "/"
+	var g Group
+	var c completions
+	if ok, err := readJSON(dir+"service.json", false, &g); err != nil || !ok {
+		return g, c, errors.Join(err, missing(ok, dir+"service.json"))
+	}
+	if g.Name != name {
+		return g, c, fmt.Errorf("catalogue %sservice.json declares section %q", dir, g.Name)
+	}
+	custom, pages, waits := map[string]Customization{}, map[string]*Paginator{}, map[string]*Waiter{}
+	for file, v := range map[string]any{"customizations": &custom, "paginators": &pages, "waiters": &waits, "completions": &c} {
+		if _, err := readJSON(dir+file+".json", true, v); err != nil {
+			return g, c, err
+		}
+	}
+	known := map[string]bool{}
+	for i := range g.Tools {
+		t := &g.Tools[i]
+		known[t.Name] = true
+		t.Group, t.custom, t.Pages, t.waiter, t.suggest = name, custom[t.Name], pages[t.Name], waits[t.Name], c.Commands[t.Name]
+	}
+	check := func(file, op string) error {
+		if known[op] {
+			return nil
+		}
+		return fmt.Errorf("catalogue %s%s.json names %q, which is not in service.json", dir, file, op)
+	}
+	var errs []error
+	for n := range custom {
+		errs = append(errs, check("customizations", n))
+	}
+	for n := range pages {
+		errs = append(errs, check("paginators", n))
+	}
+	for n := range waits {
+		errs = append(errs, check("waiters", n))
+	}
+	for n := range c.Commands {
+		errs = append(errs, check("completions", n))
+	}
+	return g, c, errors.Join(errs...)
+}
+
+func missing(ok bool, file string) error {
+	if ok {
+		return nil
+	}
+	return fmt.Errorf("catalogue: %s is missing", file)
+}
+
+// Suggest returns where an input's values come from, or nil.
+func (t *Tool) Suggest(input string) (*SuggestionSource, Suggestion) {
+	s, ok := t.suggest[input]
+	if !ok {
+		return nil, s
+	}
+	module, name, qualified := strings.Cut(s.Resource, "/")
+	if !qualified {
+		module, name = t.Group, s.Resource
+	}
+	return load().sources[module+"/"+name], s
+}
+
+// AccountSource lists the accounts of the signed-in person.
+func AccountSource() *SuggestionSource { return load().sources["account/account"] }
+
+// WaitTarget is the status --wait looks for, or "" for "any settled status".
+func (t *Tool) WaitTarget(args map[string]any) string {
+	if t.waiter == nil {
+		return ""
+	}
+	v, _ := args[t.waiter.Status.Input].(string)
+	return t.waiter.Status.Is[v]
+}
+
+// moneyWords finds a description that talks about charging.
+var moneyWords = regexp.MustCompile(`(?i)costs money|wallet|\bcharge[sd]?\b|\bbilled\b|\bbilling (moves|ends|starts)\b|₹`)
+
+// secretInputs are never accepted as a flag value, in any module: a flag lands
+// in the shell history and in the process list. They are read from stdin or a
+// hidden prompt.
+var secretInputs = map[string]bool{
+	"admin_password": true, "password": true, "shared_secret": true, "private_key": true,
+	"secret_access_key": true, "secrets": true, "otp": true,
+}

@@ -1,0 +1,432 @@
+{
+  "resources": {
+    "vpc": {
+      "list": "list-vpcs",
+      "id": "id",
+      "label": [
+        "name",
+        "cidr",
+        "region"
+      ]
+    },
+    "subnet": {
+      "list": "list-subnets",
+      "id": "id",
+      "label": [
+        "name",
+        "cidr"
+      ]
+    },
+    "static-ip": {
+      "list": "list-static-ips",
+      "id": "id",
+      "label": [
+        "ip_address",
+        "name",
+        "status"
+      ]
+    },
+    "route-table": {
+      "list": "list-route-tables",
+      "id": "id",
+      "label": [
+        "name"
+      ]
+    },
+    "route": {
+      "list": "list-routes",
+      "id": "id",
+      "label": [
+        "destination_cidr",
+        "target_type"
+      ]
+    },
+    "router": {
+      "list": "list-routers",
+      "id": "id",
+      "label": [
+        "name",
+        "status"
+      ]
+    },
+    "peering": {
+      "list": "list-vpc-peerings",
+      "id": "id",
+      "label": [
+        "name",
+        "status"
+      ]
+    },
+    "network-interface": {
+      "list": "list-network-interfaces",
+      "id": "id",
+      "label": [
+        "name",
+        "private_ip",
+        "status"
+      ]
+    },
+    "nat-gateway": {
+      "list": "list-nat-gateways",
+      "id": "id",
+      "label": [
+        "name",
+        "public_ip",
+        "status"
+      ]
+    }
+  },
+  "commands": {
+    "list-subnets": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "create-subnet": {
+      "availability_zone_id": {
+        "resource": "catalog/zone-id",
+        "match": {
+          "parent.code": "region"
+        }
+      },
+      "region": {
+        "resource": "catalog/region"
+      },
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "get-subnet": {
+      "id": {
+        "resource": "subnet"
+      }
+    },
+    "update-subnet": {
+      "id": {
+        "resource": "subnet"
+      }
+    },
+    "delete-subnet": {
+      "id": {
+        "resource": "subnet"
+      }
+    },
+    "allocate-static-ip": {
+      "region": {
+        "resource": "catalog/region"
+      }
+    },
+    "get-static-ip": {
+      "id": {
+        "resource": "static-ip"
+      }
+    },
+    "release-static-ip": {
+      "id": {
+        "resource": "static-ip"
+      }
+    },
+    "assign-static-ip": {
+      "id": {
+        "resource": "static-ip"
+      },
+      "instance_id": {
+        "resource": "compute/vm"
+      }
+    },
+    "unassign-static-ip": {
+      "id": {
+        "resource": "static-ip"
+      }
+    },
+    "list-route-tables": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "create-route-table": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "get-route-table": {
+      "table_id": {
+        "resource": "route-table"
+      }
+    },
+    "set-route-table-associations": {
+      "table_id": {
+        "resource": "route-table"
+      },
+      "subnet_ids": {
+        "resource": "subnet"
+      }
+    },
+    "delete-route-table": {
+      "table_id": {
+        "resource": "route-table"
+      }
+    },
+    "list-routes": {
+      "table_id": {
+        "resource": "route-table"
+      }
+    },
+    "create-route": {
+      "table_id": {
+        "resource": "route-table"
+      }
+    },
+    "update-route": {
+      "table_id": {
+        "resource": "route-table"
+      },
+      "route_id": {
+        "resource": "route",
+        "with": {
+          "table_id": "table_id"
+        }
+      }
+    },
+    "delete-route": {
+      "table_id": {
+        "resource": "route-table"
+      },
+      "route_id": {
+        "resource": "route",
+        "with": {
+          "table_id": "table_id"
+        }
+      }
+    },
+    "list-routers": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "create-router": {
+      "region": {
+        "resource": "catalog/region"
+      },
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "get-router": {
+      "id": {
+        "resource": "router"
+      }
+    },
+    "update-router": {
+      "id": {
+        "resource": "router"
+      }
+    },
+    "delete-router": {
+      "id": {
+        "resource": "router"
+      }
+    },
+    "list-vpc-peerings": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "create-vpc-peering": {
+      "accepter_vpc_id": {
+        "resource": "vpc"
+      },
+      "requester_vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "get-vpc-peering": {
+      "id": {
+        "resource": "peering"
+      }
+    },
+    "delete-vpc-peering": {
+      "id": {
+        "resource": "peering"
+      }
+    },
+    "accept-vpc-peering": {
+      "id": {
+        "resource": "peering"
+      }
+    },
+    "reject-vpc-peering": {
+      "id": {
+        "resource": "peering"
+      }
+    },
+    "create-vpc": {
+      "region": {
+        "resource": "catalog/region"
+      },
+      "resource_group_id": {
+        "resource": "account/resource-group"
+      }
+    },
+    "create-default-vpc": {
+      "availability_zone_id": {
+        "resource": "catalog/zone-id",
+        "match": {
+          "parent.code": "region"
+        }
+      },
+      "region": {
+        "resource": "catalog/region"
+      }
+    },
+    "get-vpc": {
+      "id": {
+        "resource": "vpc"
+      }
+    },
+    "update-vpc": {
+      "id": {
+        "resource": "vpc"
+      },
+      "resource_group_id": {
+        "resource": "account/resource-group"
+      }
+    },
+    "delete-vpc": {
+      "id": {
+        "resource": "vpc"
+      }
+    },
+    "list-network-interfaces": {
+      "vpc_id": {
+        "resource": "vpc"
+      },
+      "instance_id": {
+        "resource": "compute/vm"
+      }
+    },
+    "create-network-interface": {
+      "security_group_ids": {
+        "resource": "firewall/security-group"
+      },
+      "subnet_id": {
+        "resource": "subnet"
+      }
+    },
+    "get-network-interface": {
+      "id": {
+        "resource": "network-interface"
+      }
+    },
+    "update-network-interface": {
+      "id": {
+        "resource": "network-interface"
+      }
+    },
+    "delete-network-interface": {
+      "id": {
+        "resource": "network-interface"
+      }
+    },
+    "attach-network-interface": {
+      "id": {
+        "resource": "network-interface"
+      },
+      "instance_id": {
+        "resource": "compute/vm"
+      }
+    },
+    "detach-network-interface": {
+      "id": {
+        "resource": "network-interface"
+      }
+    },
+    "list-nat-gateways": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "create-nat-gateway": {
+      "static_ip_id": {
+        "resource": "static-ip"
+      },
+      "subnet_id": {
+        "resource": "subnet"
+      },
+      "subnet_ids": {
+        "resource": "subnet"
+      }
+    },
+    "get-nat-gateway": {
+      "id": {
+        "resource": "nat-gateway"
+      }
+    },
+    "update-nat-gateway": {
+      "id": {
+        "resource": "nat-gateway"
+      }
+    },
+    "delete-nat-gateway": {
+      "id": {
+        "resource": "nat-gateway"
+      }
+    },
+    "attach-nat-gateway-subnets": {
+      "id": {
+        "resource": "nat-gateway"
+      },
+      "subnet_ids": {
+        "resource": "subnet"
+      }
+    },
+    "detach-nat-gateway-subnet": {
+      "id": {
+        "resource": "nat-gateway"
+      },
+      "subnet_id": {
+        "resource": "subnet"
+      }
+    },
+    "get-vpc-delete-impact": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "get-subnet-delete-impact": {
+      "subnet_id": {
+        "resource": "subnet"
+      }
+    },
+    "get-vpc-security-group-scoping": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "set-vpc-security-group-scoping": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "get-vpc-firewall-mode": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "set-vpc-firewall-mode": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "get-vpc-subnet-vnet-mode": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    },
+    "set-vpc-subnet-vnet-mode": {
+      "vpc_id": {
+        "resource": "vpc"
+      }
+    }
+  }
+}

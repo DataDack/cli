@@ -1,16 +1,15 @@
 // Package catalog turns the platform's MCP tool catalogue into CLI commands.
 //
-// data/*.json is a snapshot of cloud_platform's apps/mcpserver/tools/catalog
+// data holds one folder per module; module.go describes the files in it. Every
+// service.json is a snapshot from cloud_platform's apps/mcpserver/tools/catalog
 // (see data/SOURCE for the commit; scripts/sync-catalog.sh refreshes it). All
-// groups are vendored; enabledGroups decides which become commands.
+// modules are vendored; enabledModules decides which become commands.
 package catalog
 
 import (
 	"embed"
-	"encoding/json"
 	"fmt"
 	"io/fs"
-	"path"
 	"regexp"
 	"slices"
 	"sort"
@@ -21,7 +20,7 @@ import (
 	"github.com/DataDack/ddack-cli/internal/brand"
 )
 
-//go:embed data/*.json data/SOURCE data/idempotent_routes.txt
+//go:embed data
 var files embed.FS
 
 // Tool is one catalogue entry.
@@ -37,6 +36,12 @@ type Tool struct {
 	Destructive bool   `json:"destructive"`
 	Sensitive   bool   `json:"sensitive"`
 	Group       string `json:"-"`
+
+	// Pages says how to read a list page by page; nil for anything else.
+	Pages   *Paginator `json:"-"`
+	custom  Customization
+	waiter  *Waiter
+	suggest map[string]Suggestion
 }
 
 // Schema is the part of a tool's JSON schema the CLI uses.
@@ -66,38 +71,42 @@ type Group struct {
 type loaded struct {
 	groups []Group
 	byName map[string]*Tool
-	err    error
+	// sources are the things tab can list, by "module/resource".
+	sources map[string]*SuggestionSource
+	err     error
 }
 
 var load = sync.OnceValue(func() loaded {
-	names, err := fs.Glob(files, "data/*.json")
+	dirs, err := fs.ReadDir(files, "data")
 	if err != nil {
 		return loaded{err: err}
 	}
-	sort.Strings(names)
-	out := loaded{byName: map[string]*Tool{}}
-	for _, f := range names {
-		raw, err := files.ReadFile(f)
+	out := loaded{byName: map[string]*Tool{}, sources: map[string]*SuggestionSource{}}
+	for _, d := range dirs {
+		if !d.IsDir() {
+			continue
+		}
+		g, c, err := loadModule(d.Name())
 		if err != nil {
 			return loaded{err: err}
 		}
-		var g Group
-		if err := json.Unmarshal(raw, &g); err != nil {
-			return loaded{err: fmt.Errorf("catalogue %s: %w", f, err)}
-		}
-		if g.Name != strings.TrimSuffix(path.Base(f), ".json") {
-			return loaded{err: fmt.Errorf("catalogue %s declares section %q", f, g.Name)}
-		}
 		out.groups = append(out.groups, g)
+		for name, src := range c.Resources {
+			out.sources[g.Name+"/"+name] = src
+		}
 	}
 	for i := range out.groups {
 		for j := range out.groups[i].Tools {
 			t := &out.groups[i].Tools[j]
-			t.Group = out.groups[i].Name
 			if out.byName[t.Name] != nil {
 				return loaded{err: fmt.Errorf("catalogue: %s appears twice", t.Name)}
 			}
 			out.byName[t.Name] = t
+		}
+	}
+	for name, src := range out.sources {
+		if src.Tool = out.byName[src.List]; src.Tool == nil {
+			return loaded{err: fmt.Errorf("catalogue: suggestions for %s come from %q, which does not exist", name, src.List)}
 		}
 	}
 	return out
@@ -113,7 +122,7 @@ func Enabled() ([]Group, error) {
 		return nil, l.err
 	}
 	var out []Group
-	for _, want := range enabledGroups {
+	for _, want := range enabledModules {
 		found := false
 		for _, g := range l.groups {
 			if g.Name == want {
@@ -128,7 +137,7 @@ func Enabled() ([]Group, error) {
 }
 
 func isEnabled(group string) bool {
-	for _, g := range enabledGroups {
+	for _, g := range enabledModules {
 		if g == group {
 			return true
 		}
@@ -168,7 +177,7 @@ func Source() string {
 
 // Command is the tool's command name.
 func (t *Tool) Command() string {
-	if n := renamedCommands[t.Name]; n != "" {
+	if n := t.custom.Command; n != "" {
 		return n
 	}
 	return t.Name
@@ -184,7 +193,7 @@ var GlobalFlags = map[string]bool{
 
 // Flag is the flag name of an input.
 func (t *Tool) Flag(input string) string {
-	if n := renamedInputs[t.Name][input]; n != "" {
+	if n := t.custom.Inputs[input].Flag; n != "" {
 		return n
 	}
 	name := kebab(input)
@@ -220,11 +229,11 @@ func (t *Tool) PaidNote() string {
 	if t.ReadOnly {
 		return ""
 	}
-	if n := paid[t.Name]; n != "" {
+	if n := t.custom.Paid; n != "" {
 		return n
 	}
 	// A tool nobody has reviewed yet: believe its description.
-	if notPaid[t.Name] == "" && strings.Contains(t.Description, "costs money") {
+	if t.custom.NotPaid == "" && strings.Contains(t.Description, "costs money") {
 		return "This charges your wallet."
 	}
 	return ""
@@ -232,15 +241,7 @@ func (t *Tool) PaidNote() string {
 
 // NeedsTypedConfirm reports a command that destroys something.
 func (t *Tool) NeedsTypedConfirm() bool {
-	return !t.ReadOnly && (t.Destructive || alsoDestructive[t.Name] || t.Method == "DELETE")
-}
-
-// WaitTarget is the status --wait looks for, or "" for "any settled status".
-func (t *Tool) WaitTarget(args map[string]any) string {
-	if f := waitFor[t.Name]; f != nil {
-		return f(args)
-	}
-	return ""
+	return !t.ReadOnly && (t.Destructive || t.custom.Destructive || t.Method == "DELETE")
 }
 
 // idempotentRoutes are the server routes that honour Idempotency-Key, read from
@@ -301,7 +302,7 @@ func (t *Tool) Help() string {
 		perm = m[1]
 	}
 	d = iamTail.ReplaceAllString(d, "")
-	if o := descriptions[t.Name]; o != "" {
+	if o := t.custom.Description; o != "" {
 		d = o
 	}
 	d = strings.TrimSpace(CleanRefs(confirmWith.ReplaceAllString(d, "")))
@@ -343,7 +344,7 @@ func (t *Tool) Short() string {
 // InputHelp is a flag's description.
 func (t *Tool) InputHelp(input string) string {
 	d := t.Input.Properties[input].Description
-	if o := inputHelp[t.Name][input]; o != "" {
+	if o := t.custom.Inputs[input].Help; o != "" {
 		d = o
 	}
 	d = strings.ReplaceAll(CleanRefs(d), "`", "")

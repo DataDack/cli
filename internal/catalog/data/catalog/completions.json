@@ -1,0 +1,64 @@
+{
+  "resources": {
+    "region": {
+      "list": "list-regions",
+      "id": "code",
+      "label": [
+        "name"
+      ]
+    },
+    "zone": {
+      "list": "list-zones",
+      "id": "zone",
+      "label": [
+        "region_name",
+        "city"
+      ]
+    },
+    "zone-id": {
+      "list": "list-regions",
+      "id": "id",
+      "label": [
+        "code",
+        "name"
+      ],
+      "rows": "availability_zones"
+    },
+    "image": {
+      "list": "list-vm-images",
+      "id": "id",
+      "label": [
+        "parent.display_name",
+        "name",
+        "architecture"
+      ],
+      "rows": "versions"
+    },
+    "machine-type": {
+      "list": "list-vm-prices",
+      "id": "id",
+      "label": [
+        "name",
+        "vcpus",
+        "ram_gb",
+        "price_monthly"
+      ]
+    },
+    "storage-class": {
+      "list": "list-storage-prices",
+      "id": "sku",
+      "label": [
+        "name",
+        "storage_type"
+      ]
+    },
+    "country": {
+      "list": "list-countries",
+      "id": "iso2",
+      "label": [
+        "name"
+      ]
+    }
+  },
+  "commands": {}
+}

@@ -1,0 +1,32 @@
+{
+  "create-subnet": {
+    "inputs": {
+      "vpc_id": {
+        "help": "VPC the subnet is made in."
+      }
+    }
+  },
+  "allocate-static-ip": {
+    "paid": "A static IP is charged to your wallet until you release it.",
+    "inputs": {
+      "billing_cycle": {
+        "help": "hourly: metered and charged to the wallet each hour (default). monthly: the month is charged upfront."
+      }
+    }
+  },
+  "release-static-ip": {
+    "not_paid": "ends billing"
+  },
+  "unassign-static-ip": {
+    "not_paid": "billing unchanged"
+  },
+  "create-network-interface": {
+    "paid": "This may charge your wallet."
+  },
+  "create-nat-gateway": {
+    "paid": "A NAT gateway is charged to your wallet until you delete it."
+  },
+  "delete-nat-gateway": {
+    "not_paid": "ends billing"
+  }
+}

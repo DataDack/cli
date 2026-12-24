@@ -1,0 +1,252 @@
+{
+  "resources": {
+    "vm": {
+      "list": "list-vms",
+      "id": "id",
+      "label": [
+        "name",
+        "status",
+        "zone"
+      ]
+    },
+    "ssh-key": {
+      "list": "list-ssh-keys",
+      "id": "id",
+      "label": [
+        "name",
+        "fingerprint"
+      ]
+    },
+    "placement-group": {
+      "list": "list-placement-groups",
+      "id": "id",
+      "label": [
+        "name",
+        "strategy"
+      ]
+    },
+    "operation": {
+      "list": "list-operations",
+      "id": "id",
+      "label": [
+        "kind",
+        "state"
+      ]
+    },
+    "vm-security-group": {
+      "list": "list-vm-security-groups",
+      "id": "id",
+      "label": [
+        "name"
+      ]
+    }
+  },
+  "commands": {
+    "attach-vm-security-group": {
+      "instance_id": {
+        "resource": "vm"
+      },
+      "security_group_id": {
+        "resource": "firewall/security-group"
+      }
+    },
+    "change-vm-billing-cycle": {
+      "instance_id": {
+        "resource": "vm"
+      }
+    },
+    "create-vm": {
+      "region": {
+        "resource": "catalog/region"
+      },
+      "zone": {
+        "resource": "catalog/zone",
+        "match": {
+          "region": "region"
+        }
+      },
+      "machine_type_id": {
+        "resource": "catalog/machine-type"
+      },
+      "image_id": {
+        "resource": "catalog/image"
+      },
+      "resource_group_id": {
+        "resource": "account/resource-group"
+      },
+      "vpc_id": {
+        "resource": "networking/vpc"
+      },
+      "subnet_id": {
+        "resource": "networking/subnet",
+        "with": {
+          "vpc_id": "vpc_id"
+        }
+      },
+      "security_group_ids": {
+        "resource": "firewall/security-group",
+        "match": {
+          "vpc_id": "vpc_id"
+        }
+      },
+      "ssh_key_id": {
+        "resource": "ssh-key"
+      },
+      "volume_class": {
+        "resource": "catalog/storage-class"
+      }
+    },
+    "delete-vm": {
+      "instance_id": {
+        "resource": "vm"
+      }
+    },
+    "detach-vm-security-group": {
+      "instance_id": {
+        "resource": "vm"
+      },
+      "security_group_id": {
+        "resource": "vm-security-group",
+        "with": {
+          "instance_id": "instance_id"
+        }
+      }
+    },
+    "estimate-vm-cost": {
+      "machine_type_id": {
+        "resource": "catalog/machine-type"
+      }
+    },
+    "get-vm": {
+      "instance_id": {
+        "resource": "vm"
+      }
+    },
+    "list-vm-security-groups": {
+      "instance_id": {
+        "resource": "vm"
+      }
+    },
+    "resize-vm": {
+      "instance_id": {
+        "resource": "vm"
+      },
+      "machine_type_id": {
+        "resource": "catalog/machine-type"
+      }
+    },
+    "update-vm": {
+      "instance_id": {
+        "resource": "vm"
+      }
+    },
+    "vm-power": {
+      "instance_id": {
+        "resource": "vm"
+      }
+    },
+    "get-ssh-key": {
+      "id": {
+        "resource": "ssh-key"
+      }
+    },
+    "delete-ssh-key": {
+      "id": {
+        "resource": "ssh-key"
+      }
+    },
+    "create-placement-group": {
+      "region": {
+        "resource": "catalog/region"
+      }
+    },
+    "get-placement-group": {
+      "id": {
+        "resource": "placement-group"
+      }
+    },
+    "update-placement-group": {
+      "id": {
+        "resource": "placement-group"
+      }
+    },
+    "delete-placement-group": {
+      "id": {
+        "resource": "placement-group"
+      }
+    },
+    "list-placement-group-members": {
+      "id": {
+        "resource": "placement-group"
+      }
+    },
+    "get-operation": {
+      "id": {
+        "resource": "operation"
+      }
+    },
+    "cancel-operation": {
+      "id": {
+        "resource": "operation"
+      }
+    },
+    "get-vm-metrics": {
+      "id": {
+        "resource": "vm"
+      }
+    },
+    "list-vm-events": {
+      "id": {
+        "resource": "vm"
+      }
+    },
+    "reset-vm-password": {
+      "id": {
+        "resource": "vm"
+      }
+    },
+    "get-vm-dns-servers": {
+      "id": {
+        "resource": "vm"
+      }
+    },
+    "set-vm-dns-servers": {
+      "id": {
+        "resource": "vm"
+      }
+    },
+    "list-vm-network-interfaces": {
+      "id": {
+        "resource": "vm"
+      }
+    },
+    "assign-vm-public-ip": {
+      "id": {
+        "resource": "vm"
+      },
+      "static_ip_id": {
+        "resource": "networking/static-ip"
+      }
+    },
+    "set-vm-public-ip-type": {
+      "id": {
+        "resource": "vm"
+      }
+    },
+    "release-vm-public-ip": {
+      "id": {
+        "resource": "vm"
+      }
+    },
+    "retry-vm-provisioning": {
+      "id": {
+        "resource": "vm"
+      }
+    },
+    "retry-operation": {
+      "operation_id": {
+        "resource": "operation"
+      }
+    }
+  }
+}

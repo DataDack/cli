@@ -1,5 +1,7 @@
 package catalog
 
+import "fmt"
+
 // Unit is what a money field counts.
 type Unit int
 
@@ -12,10 +14,24 @@ const (
 	Paise
 )
 
+// UnmarshalText reads a unit in customizations.json.
+func (u *Unit) UnmarshalText(b []byte) error {
+	switch string(b) {
+	case "rupees":
+		*u = Rupees
+	case "paise":
+		*u = Paise
+	default:
+		return fmt.Errorf("money unit %q is not rupees or paise", b)
+	}
+	return nil
+}
+
 // Most billing fields are rupees, but top-ups and gateway payments answer in
 // paise under the same names. A wrong guess shows an amount 100 times too
 // large, so units are listed, never inferred: a field that is not here prints
-// as the plain number the API sent.
+// as the plain number the API sent. A field whose unit differs in one command is
+// listed in that module's customizations.json.
 
 var rupeeFields = map[string]bool{
 	"balance": true, "balance_after": true, "locked_credit": true, "opening_balance": true, "closing_balance": true,
@@ -31,25 +47,9 @@ var rupeeFields = map[string]bool{
 	"price_user_hourly": true, "user_monthly_cap": true, "price_per_capacity_unit_hour": true,
 }
 
-// toolMoney are fields whose name means money only in these tools, or whose
-// unit differs there.
-var toolMoney = map[string]map[string]Unit{
-	"estimate-vm-cost":            {"list_price": Rupees, "base": Rupees, "gst": Rupees, "total": Rupees, "due_now": Rupees},
-	"list-wallet-funding-credits": {"amount": Rupees},
-	"list-ledger-entries":         {"amount": Rupees},
-	"get-welcome-credit":          {"amount": Rupees},
-	"start-wallet-top-up":         topUp,
-	"verify-wallet-top-up":        topUp,
-	"list-wallet-top-ups":         topUp,
-	"get-wallet-top-up":           topUp,
-	"list-payments":               {"amount": Paise},
-}
-
-var topUp = map[string]Unit{"base_amount": Paise, "gst_amount": Paise, "total_amount": Paise, "amount": Paise}
-
 // Money returns the unit of a response field.
 func (t *Tool) Money(field string) Unit {
-	if u, ok := toolMoney[t.Name][field]; ok {
+	if u, ok := t.custom.Money[field]; ok {
 		return u
 	}
 	if (t.Group == "billing" || t.Group == "catalog") && rupeeFields[field] {

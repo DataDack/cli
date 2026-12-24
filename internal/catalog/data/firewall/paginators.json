@@ -1,0 +1,46 @@
+{
+  "list-security-groups": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-security-group-associations": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-security-group-references": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-stale-security-group-references": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-security-group-rules": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-network-acls": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-network-acl-rules": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-network-acl-associations": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-managed-ip-sets": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-managed-ip-set-providers": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-ip-sets": {
+    "style": "page",
+    "input": "page"
+  }
+}

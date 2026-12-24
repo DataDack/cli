@@ -1,0 +1,38 @@
+{
+  "list-subnets": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-vpcs": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-static-ips": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-route-tables": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-routes": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-routers": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-vpc-peerings": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-network-interfaces": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-nat-gateways": {
+    "style": "page",
+    "input": "page"
+  }
+}

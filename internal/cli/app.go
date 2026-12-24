@@ -125,7 +125,7 @@ Sign in once with an access key from the console (IAM > Security credentials):
 
   {cmd} login --key
 
-then run a command from one of the groups below:
+then run a command from one of the modules below:
 
   {cmd} compute list-vms
   {cmd} networking create-vpc --name web --region ap-south-3 --cidr 10.0.0.0/16`),
@@ -149,6 +149,11 @@ then run a command from one of the groups below:
 	f.BoolVarP(&a.flags.yes, "yes", "y", false, "do not ask for confirmation")
 	f.BoolVar(&a.flags.debug, "debug", false, "print each request's method, path, status and time")
 	_ = root.RegisterFlagCompletionFunc("output", cobra.FixedCompletions([]string{"table", "json"}, cobra.ShellCompDirectiveNoFileComp))
+	_ = root.RegisterFlagCompletionFunc("account-id", a.suggestAccounts)
+	_ = root.RegisterFlagCompletionFunc("profile", a.suggestProfiles)
+	for _, name := range []string{"endpoint", "query", "columns"} {
+		_ = root.RegisterFlagCompletionFunc(name, cobra.NoFileCompletions)
+	}
 	root.PersistentPreRunE = func(c *cobra.Command, _ []string) error {
 		a.profileSet = c.Flags().Changed("profile")
 		return a.settings()

@@ -18,10 +18,13 @@ date="$(git -C "$repo" show -s --format=%cI "$commit")"
 files="$(git -C "$repo" ls-tree --name-only "$commit" "$src/" | grep '\.json$')"
 [ -n "$files" ] || { echo "no catalogue files at $commit" >&2; exit 1; }
 
-# A group removed upstream must go here too.
-rm -f "${dst:?}"/*.json
+# Only service.json is synced; the other files of a module are written here.
+# A module removed upstream loses its service.json, and the tests then say so.
+rm -f "${dst:?}"/*/service.json
 while IFS= read -r f; do
-  git -C "$repo" show "$commit:$f" > "$dst/$(basename "$f")"
+  module="$(basename "$f" .json)"
+  mkdir -p "$dst/$module"
+  git -C "$repo" show "$commit:$f" > "$dst/$module/service.json"
 done <<< "$files"
 printf 'repo: cloud_platform\npath: %s\ncommit: %s\ndate: %s\n' "$src" "$commit" "$date" > "$dst/SOURCE"
 echo "catalogue synced from $commit"

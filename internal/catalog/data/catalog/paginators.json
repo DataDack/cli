@@ -1,0 +1,66 @@
+{
+  "list-regions": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-storage-prices": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-vm-images": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-vm-prices": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-zones": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-availability-zones": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-images": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-machine-types": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-static-ip-prices": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-nat-gateway-prices": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-vpn-prices": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-bandwidth-prices": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-load-balancer-prices": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-services-catalog": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-service-modules": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-countries": {
+    "style": "page",
+    "input": "page"
+  }
+}

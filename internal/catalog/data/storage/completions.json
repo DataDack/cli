@@ -1,0 +1,169 @@
+{
+  "resources": {
+    "disk": {
+      "list": "list-disks",
+      "id": "id",
+      "label": [
+        "name",
+        "size_gb",
+        "status"
+      ]
+    },
+    "snapshot": {
+      "list": "list-snapshots",
+      "id": "id",
+      "label": [
+        "name",
+        "status",
+        "created_at"
+      ]
+    },
+    "snapshot-schedule": {
+      "list": "list-snapshot-schedules",
+      "id": "id",
+      "label": [
+        "name",
+        "frequency",
+        "status"
+      ]
+    }
+  },
+  "commands": {
+    "get-snapshot-schedule": {
+      "id": {
+        "resource": "snapshot-schedule"
+      }
+    },
+    "update-snapshot-schedule": {
+      "id": {
+        "resource": "snapshot-schedule"
+      }
+    },
+    "delete-snapshot-schedule": {
+      "id": {
+        "resource": "snapshot-schedule"
+      }
+    },
+    "list-snapshot-schedule-vms": {
+      "id": {
+        "resource": "snapshot-schedule"
+      }
+    },
+    "attach-snapshot-schedule": {
+      "id": {
+        "resource": "snapshot-schedule"
+      },
+      "instance_id": {
+        "resource": "compute/vm"
+      }
+    },
+    "get-vm-snapshot-schedule": {
+      "instance_id": {
+        "resource": "compute/vm"
+      }
+    },
+    "detach-vm-snapshot-schedule": {
+      "instance_id": {
+        "resource": "compute/vm"
+      }
+    },
+    "list-snapshots": {
+      "instance_id": {
+        "resource": "compute/vm"
+      },
+      "disk_id": {
+        "resource": "disk"
+      },
+      "schedule_id": {
+        "resource": "snapshot-schedule"
+      }
+    },
+    "create-snapshot": {
+      "instance_id": {
+        "resource": "compute/vm"
+      }
+    },
+    "get-snapshot": {
+      "id": {
+        "resource": "snapshot"
+      }
+    },
+    "update-snapshot": {
+      "id": {
+        "resource": "snapshot"
+      }
+    },
+    "delete-snapshot": {
+      "id": {
+        "resource": "snapshot"
+      }
+    },
+    "revert-vm-to-snapshot": {
+      "id": {
+        "resource": "snapshot"
+      }
+    },
+    "archive-snapshot": {
+      "id": {
+        "resource": "snapshot"
+      }
+    },
+    "list-disks": {
+      "instance_id": {
+        "resource": "compute/vm"
+      }
+    },
+    "create-disk": {
+      "region": {
+        "resource": "catalog/region"
+      },
+      "volume_class": {
+        "resource": "catalog/storage-class"
+      },
+      "zone": {
+        "resource": "catalog/zone",
+        "match": {
+          "region": "region"
+        }
+      }
+    },
+    "get-disk": {
+      "id": {
+        "resource": "disk"
+      }
+    },
+    "update-disk": {
+      "id": {
+        "resource": "disk"
+      }
+    },
+    "clone-disk": {
+      "id": {
+        "resource": "disk"
+      }
+    },
+    "resize-disk": {
+      "id": {
+        "resource": "disk"
+      }
+    },
+    "delete-disk": {
+      "id": {
+        "resource": "disk"
+      }
+    },
+    "attach-disk": {
+      "id": {
+        "resource": "disk"
+      },
+      "instance_id": {
+        "resource": "compute/vm"
+      }
+    },
+    "detach-disk": {
+      "id": {
+        "resource": "disk"
+      }
+    }
+  }
+}

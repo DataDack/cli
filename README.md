@@ -35,7 +35,7 @@ saved key is only ever sent to the endpoint it was saved for.
     datadack compute vm-power --instance-id ID --action stop --wait
     datadack compute create-vm --input vm.json
 
-`datadack GROUP` lists a group's commands and `datadack GROUP COMMAND --help` its
+`datadack MODULE` lists a module's commands and `datadack MODULE COMMAND --help` its
 flags. Object inputs take JSON or `file://PATH`; `--input FILE` (or `-`) gives
 all inputs as one JSON object, and flags win over it.
 
@@ -51,7 +51,25 @@ all inputs as one JSON object, and flags win over it.
   routes that honour an idempotency key (listed in
   `internal/catalog/data/idempotent_routes.txt`). After any other write whose outcome
   is unknown, the CLI says so; check before running it again.
-* **Completion.** `datadack completion bash|zsh|fish|powershell`.
+* **Tab.** See below.
+
+## Tab suggestions
+
+    make install      # the command and bash suggestions, for this user
+
+For another shell, or a downloaded binary, load `datadack completion
+bash|zsh|fish|powershell` from your shell's startup file. Bash needs the
+`bash-completion` package.
+
+Tab suggests modules, commands, flags (required ones first) and values:
+
+    datadack compute <Tab>                             # the module's commands
+    datadack compute create-vm <Tab>                   # its flags
+    datadack compute get-vm --instance-id <Tab>        # your VMs, with name and status
+    datadack compute create-vm --vpc-id ID --subnet-id <Tab>   # subnets of that VPC
+
+Values are read from the API with your saved key, so sign in first. A tab press
+only ever reads, never prompts, and gives up after 4 seconds.
 
 ## CI
 
@@ -81,13 +99,24 @@ all inputs as one JSON object, and flags win over it.
 
 ## How it is built
 
-Commands come from the platform's MCP tool catalogue, vendored in
-`internal/catalog/data` (`SOURCE` records the commit). `make sync` refreshes it
-from a `cloud_platform` checkout beside this one; the tests then say what needs a
-decision, such as a new command that charges money.
+Each module is a folder in `internal/catalog/data`, laid out the way the AWS CLI
+lays out a service:
 
-* **Switch on a group:** add it to `enabledGroups` in
-  `internal/catalog/overrides.go`, run
+| File | Holds | Written |
+| --- | --- | --- |
+| `service.json` | every operation, its inputs and its route | by `make sync`; do not edit |
+| `customizations.json` | names, wording, and which commands charge money | here |
+| `paginators.json` | how `--all` reads the next page | here |
+| `waiters.json` | the status `--wait` waits for, where it is not obvious | here |
+| `completions.json` | what tab suggests for each input | here |
+
+`make sync` refreshes every `service.json` from the platform's MCP tool catalogue
+in a `cloud_platform` checkout beside this one (`SOURCE` records the commit). The
+tests then say what a new command still needs: a review if it mentions money, a
+paginator if it is a list, a suggestion for each id.
+
+* **Switch on a module:** add it to `enabledModules` in
+  `internal/catalog/module.go`, add what the tests ask for, run
   `go test ./internal/catalog -update`, and commit `names.lock`.
 * **Stable names:** `names.lock` lists every command and flag. A test fails when
   one disappears.

@@ -1,0 +1,60 @@
+{
+  "resources": {
+    "tax-registration": {
+      "list": "list-tax-registrations",
+      "id": "id",
+      "label": [
+        "business_legal_name",
+        "gstin"
+      ]
+    },
+    "invoice": {
+      "list": "list-invoices",
+      "id": "id",
+      "label": [
+        "invoice_number",
+        "status"
+      ]
+    },
+    "top-up": {
+      "list": "list-wallet-top-ups",
+      "id": "id",
+      "label": [
+        "status",
+        "created_at"
+      ]
+    }
+  },
+  "commands": {
+    "get-tax-registration": {
+      "id": {
+        "resource": "tax-registration"
+      }
+    },
+    "update-tax-registration": {
+      "id": {
+        "resource": "tax-registration"
+      }
+    },
+    "delete-tax-registration": {
+      "id": {
+        "resource": "tax-registration"
+      }
+    },
+    "get-invoice": {
+      "id": {
+        "resource": "invoice"
+      }
+    },
+    "verify-wallet-top-up": {
+      "id": {
+        "resource": "top-up"
+      }
+    },
+    "get-wallet-top-up": {
+      "id": {
+        "resource": "top-up"
+      }
+    }
+  }
+}
