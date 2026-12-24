@@ -37,7 +37,7 @@ func (a *App) browserLogin(c *cobra.Command, endpoint, store string, elsewhere b
 	var g auth.Grant
 	var err error
 	if elsewhere || a.browserIsElsewhere() {
-		g, err = a.waitLogin(ctx, auth.NewFlow(endpoint, ""), device, client.Post)
+		g, err = a.waitLogin(ctx, auth.NewFlow(endpoint, ""), device, client)
 	} else {
 		g, err = a.localLogin(ctx, endpoint, device, client.Post)
 	}
@@ -150,7 +150,7 @@ func (a *App) localLogin(ctx context.Context, endpoint, device string, post auth
 // waitLogin is for a terminal on another computer, which the browser cannot
 // reach: it asks the platform until the person has answered. The same code on
 // the page and here tells them the page belongs to this terminal.
-func (a *App) waitLogin(ctx context.Context, flow *auth.Flow, device string, post auth.PostFunc) (auth.Grant, error) {
+func (a *App) waitLogin(ctx context.Context, flow *auth.Flow, device string, client *api.Client) (auth.Grant, error) {
 	if !a.Interactive {
 		return auth.Grant{}, usage(errors.New("browser sign-in needs a terminal; for a script or CI set DATADACK_ACCESS_KEY"))
 	}
@@ -159,10 +159,10 @@ func (a *App) waitLogin(ctx context.Context, flow *auth.Flow, device string, pos
 	a.say("Waiting for you to approve it there. Press Ctrl-C to cancel.")
 	failures := 0
 	for {
-		if err := a.Sleep(ctx, waitBetween); err != nil {
+		if err := client.Sleep(ctx, waitBetween); err != nil {
 			return auth.Grant{}, fail(ExitAuth, errors.New("sign-in cancelled"))
 		}
-		g, err := flow.Collect(ctx, post)
+		g, err := flow.Collect(ctx, client.Post)
 		var ae *api.Error
 		var ne *api.NetworkError
 		switch {

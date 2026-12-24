@@ -300,8 +300,12 @@ func TestLoginOverSSH(t *testing.T) {
 		pr := &visitor{t: t}
 		a := &App{Version: "9.9.9", In: strings.NewReader(""), Out: &bytes.Buffer{}, Err: pr, Interactive: true,
 			Getenv:      func(k string) string { return u.env[k] },
-			OpenBrowser: func(string) error { t.Error("opened a browser over SSH"); return nil },
-			Sleep:       func(ctx context.Context, _ time.Duration) error { return ctx.Err() }}
+			OpenBrowser: func(string) error { t.Error("opened a browser over SSH"); return nil }}
+		if declined {
+			p.waits = 1 // as shipped, with the real pause
+		} else {
+			a.Sleep = func(ctx context.Context, _ time.Duration) error { return ctx.Err() }
+		}
 		code := a.Run(context.Background(), []string{"login", "--credential-store", "file"})
 		if p.redirect != p.URL+"/connect/cli" || p.waits != 0 {
 			t.Errorf("returned to %s, %d answers left", p.redirect, p.waits)
