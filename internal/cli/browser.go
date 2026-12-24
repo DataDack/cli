@@ -23,6 +23,9 @@ import (
 // unanswered sign-in.
 const browserWait = 14 * time.Minute
 
+// waitBetween is the pause between two questions to the platform.
+const waitBetween = 2 * time.Second
+
 // browserLogin signs in through the console. The person approves there and
 // picks the account.
 func (a *App) browserLogin(c *cobra.Command, endpoint, store string, elsewhere bool) error {
@@ -34,7 +37,7 @@ func (a *App) browserLogin(c *cobra.Command, endpoint, store string, elsewhere b
 	var g auth.Grant
 	var err error
 	if elsewhere || a.browserIsElsewhere() {
-		g, err = a.pasteLogin(ctx, auth.NewFlow(endpoint, ""), device, client.Post)
+		g, err = a.waitLogin(ctx, auth.NewFlow(endpoint, ""), device, client.Post)
 	} else {
 		g, err = a.localLogin(ctx, endpoint, device, client.Post)
 	}
@@ -119,7 +122,7 @@ func (a *App) localLogin(ctx context.Context, endpoint, device string, post auth
 		}
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Referrer-Policy", "no-referrer")
-		http.Redirect(w, r, endpoint+auth.CodePage+"?"+url.Values{"status": {status}}.Encode(), http.StatusFound)
+		http.Redirect(w, r, endpoint+auth.DonePage+"?"+url.Values{"status": {status}}.Encode(), http.StatusFound)
 		done <- answer{g, err}
 	})}
 	go func() { _ = srv.Serve(ln) }()
@@ -144,27 +147,35 @@ func (a *App) localLogin(ctx context.Context, endpoint, device string, post auth
 	}
 }
 
-// pasteLogin is for a terminal on another computer: the page shows a code,
-// which only this run can use.
-func (a *App) pasteLogin(ctx context.Context, flow *auth.Flow, device string, post auth.PostFunc) (auth.Grant, error) {
+// waitLogin is for a terminal on another computer, which the browser cannot
+// reach: it asks the platform until the person has answered. The same code on
+// the page and here tells them the page belongs to this terminal.
+func (a *App) waitLogin(ctx context.Context, flow *auth.Flow, device string, post auth.PostFunc) (auth.Grant, error) {
 	if !a.Interactive {
 		return auth.Grant{}, usage(errors.New("browser sign-in needs a terminal; for a script or CI set DATADACK_ACCESS_KEY"))
 	}
 	a.say("Open this page in the browser on your own computer:\n\n  %s\n", flow.URL(device))
-	for try := 1; ; try++ {
-		in, err := a.ask("Paste the code it shows:")
-		if err != nil {
-			return auth.Grant{}, err
+	a.say("Check that it shows this code: %s\n", flow.MatchCode())
+	a.say("Waiting for you to approve it there. Press Ctrl-C to cancel.")
+	failures := 0
+	for {
+		if err := a.Sleep(ctx, waitBetween); err != nil {
+			return auth.Grant{}, fail(ExitAuth, errors.New("sign-in cancelled"))
 		}
-		code, err := auth.CheckCode(in)
-		if err == nil {
-			g, err := flow.Finish(ctx, post, code)
-			return g, browserError(err)
+		g, err := flow.Collect(ctx, post)
+		var ae *api.Error
+		var ne *api.NetworkError
+		switch {
+		case errors.As(err, &ae) && ae.Code == "authorization_pending":
+			failures = 0
+			continue
+		case errors.As(err, &ae) && ae.Code == "access_denied":
+			return auth.Grant{}, browserError(auth.ErrDeclined)
+		case (errors.As(err, &ne) || ae != nil && (ae.Status == http.StatusTooManyRequests || ae.Status >= 500)) && failures < 10:
+			failures++ // a short outage must not lose the approval
+			continue
 		}
-		if try == 3 {
-			return auth.Grant{}, usage(err)
-		}
-		a.say("%s", err)
+		return g, browserError(err)
 	}
 }
 

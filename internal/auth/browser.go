@@ -22,13 +22,17 @@ import (
 const (
 	// KindBrowser is a sign-in approved in the browser.
 	KindBrowser = "browser"
-	// CodePage is the console page that shows a code to paste, and that the
-	// browser is sent to when a sign-in is over.
-	CodePage = "/connect/cli"
+	// DonePage is the console page the browser is sent to when a sign-in is
+	// over.
+	DonePage = "/connect/cli"
 
 	clientID   = "datadack-cli"
 	tokenPath  = "/oauth/token"
 	codePrefix = "ddmcpa_"
+	waitGrant  = "urn:datadack:params:oauth:grant-type:cli-wait"
+	// matchLetters and the way MatchCode uses them are the platform's too
+	// (cloud_platform apps/auth/oauth/cli.go).
+	matchLetters = "BCDFGHJKLMNPQRSTVWXZ23456789"
 )
 
 // Browser is a browser sign-in's refresh token.
@@ -121,26 +125,49 @@ type Flow struct {
 }
 
 // NewFlow starts an attempt. callback is the CLI's own listener, or "" when
-// the browser is on another computer and the person will paste a code.
+// the browser is on another computer and the CLI will Collect the answer.
 func NewFlow(endpoint, callback string) *Flow {
 	f := &Flow{endpoint: endpoint, redirect: callback, state: rand.Text(), verifier: rand.Text() + rand.Text()}
 	if callback == "" {
-		f.redirect = endpoint + CodePage
+		f.redirect = endpoint + DonePage
 	}
 	return f
 }
 
 // URL is the page to open.
 func (f *Flow) URL(device string) string {
-	sum := sha256.Sum256([]byte(f.verifier))
 	q := url.Values{
 		"response_type": {"code"}, "client_id": {clientID}, "redirect_uri": {f.redirect}, "state": {f.state},
-		"code_challenge": {base64.RawURLEncoding.EncodeToString(sum[:])}, "code_challenge_method": {"S256"},
+		"code_challenge": {f.challenge()}, "code_challenge_method": {"S256"},
 	}
 	if device != "" {
 		q.Set("device", device)
 	}
 	return f.endpoint + "/oauth/authorize?" + q.Encode()
+}
+
+func (f *Flow) challenge() string {
+	sum := sha256.Sum256([]byte(f.verifier))
+	return base64.RawURLEncoding.EncodeToString(sum[:])
+}
+
+// MatchCode is shown here and on the approval page, for the person to compare.
+func (f *Flow) MatchCode() string {
+	sum := sha256.Sum256([]byte("datadack-cli-match:" + f.challenge()))
+	out := make([]byte, 0, 9)
+	for i, b := range sum[:8] {
+		if i == 4 {
+			out = append(out, '-')
+		}
+		out = append(out, matchLetters[int(b)%len(matchLetters)])
+	}
+	return string(out)
+}
+
+// Collect asks once whether the person has approved. Until they decide, the
+// error is an api.Error with code authorization_pending.
+func (f *Flow) Collect(ctx context.Context, post PostFunc) (Grant, error) {
+	return grant(ctx, post, map[string]any{"grant_type": waitGrant, "code_verifier": f.verifier})
 }
 
 // ErrDeclined is a person pressing Cancel.
@@ -166,7 +193,7 @@ func (f *Flow) Code(q url.Values) (string, error) {
 	return CheckCode(q.Get("code"))
 }
 
-// CheckCode checks that a pasted code looks like one.
+// CheckCode checks that a code looks like one.
 func CheckCode(s string) (string, error) {
 	s = strings.TrimSpace(s)
 	if !strings.HasPrefix(s, codePrefix) || len(s) < len(codePrefix)+32 || strings.ContainsAny(s, " \t\r\n") {

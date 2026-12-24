@@ -21,8 +21,8 @@ those. Pipe it instead: `datadack login --key < keyfile`.
 
 `datadack login` opens the console. You approve there and pick one account; the
 sign-in works in that account only and ends after 30 days. Over SSH, or with
-`--no-browser`, it prints a page to open on your own computer, which shows a code
-to paste back. `datadack logout`, or Security credentials > Connected apps in the
+`--no-browser`, it prints a page to open on your own computer and finishes by
+itself once you approve there. `datadack logout`, or Security credentials > Connected apps in the
 console, ends it sooner. For another account use another `--profile`.
 
 Access keys come from the console, under IAM > Security credentials. In CI set

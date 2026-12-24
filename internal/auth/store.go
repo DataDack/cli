@@ -99,13 +99,19 @@ func within(f func() error) error {
 	}
 }
 
-// keychainLikely skips the keychain on a Linux machine with no session bus (a
-// server, a container), where asking would try to start one.
+// keychainLikely skips the keychain where nobody could unlock it: over SSH its
+// window opens on the other computer's screen, if at all, and the command would
+// wait the whole keychainTimeout for an answer. The same goes for a Linux
+// machine with no desktop or no session bus.
 func keychainLikely() bool {
+	if os.Getenv("SSH_CONNECTION") != "" || os.Getenv("SSH_TTY") != "" {
+		return false
+	}
 	if runtime.GOOS != "linux" {
 		return true
 	}
-	return os.Getenv("DBUS_SESSION_BUS_ADDRESS") != ""
+	desktop := os.Getenv("DISPLAY") != "" || os.Getenv("WAYLAND_DISPLAY") != ""
+	return desktop && os.Getenv("DBUS_SESSION_BUS_ADDRESS") != ""
 }
 
 // ── private files ───────────────────────────────────────────────────────────
