@@ -48,7 +48,8 @@ all inputs as one JSON object, and flags win over it.
 * **VM price.** `create-vm` shows the machine type's price before asking. A larger
   boot disk and a static IP are charged on top and are not in that figure.
 * **Retries.** Reads are retried on 429 and 5xx. Writes are retried only on the
-  VPC routes that honour an idempotency key. After any other write whose outcome
+  routes that honour an idempotency key (listed in
+  `internal/catalog/data/idempotent_routes.txt`). After any other write whose outcome
   is unknown, the CLI says so; check before running it again.
 * **Completion.** `datadack completion bash|zsh|fish|powershell`.
 

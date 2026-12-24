@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"path"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -20,7 +21,7 @@ import (
 	"github.com/DataDack/ddack-cli/internal/brand"
 )
 
-//go:embed data/*.json data/SOURCE
+//go:embed data/*.json data/SOURCE data/idempotent_routes.txt
 var files embed.FS
 
 // Tool is one catalogue entry.
@@ -242,19 +243,47 @@ func (t *Tool) WaitTarget(args map[string]any) string {
 	return ""
 }
 
+// idempotentRoutes are the server routes that honour Idempotency-Key, read from
+// data/idempotent_routes.txt (scripts/sync-idempotent-routes.py). A write
+// anywhere else is never retried automatically: the server would run it twice.
+var idempotentRoutes = sync.OnceValue(func() (routes struct{ yes, no [][]string }) {
+	raw, err := files.ReadFile("data/idempotent_routes.txt")
+	if err != nil {
+		panic(err) // embedded at build time
+	}
+	for line := range strings.Lines(string(raw)) {
+		line = strings.TrimSpace(line)
+		if line == "" || line[0] == '#' {
+			continue
+		}
+		if not, ok := strings.CutPrefix(line, "!"); ok {
+			routes.no = append(routes.no, routeParts(not))
+		} else {
+			routes.yes = append(routes.yes, routeParts(line))
+		}
+	}
+	return routes
+})
+
+// routeParts splits "POST /a/b" into its method and path segments.
+func routeParts(route string) []string {
+	return strings.Split(strings.TrimRight(strings.Replace(route, " ", "", 1), "/"), "/")
+}
+
 // HonoursIdempotency reports whether the server deduplicates this request by
 // its Idempotency-Key, which is what makes an automatic retry safe.
 func HonoursIdempotency(method, reqPath string) bool {
-	if method != "POST" && method != "PUT" {
-		return false
-	}
 	p, _, _ := strings.Cut(reqPath, "?")
-	for _, prefix := range idempotentPrefixes {
-		if p == prefix || strings.HasPrefix(p, prefix+"/") {
-			return true
-		}
+	got := routeParts(method + " " + p)
+	in := func(routes [][]string) bool {
+		return slices.ContainsFunc(routes, func(want []string) bool {
+			return slices.EqualFunc(want, got, func(w, g string) bool {
+				return w == g || (g != "" && strings.HasPrefix(w, ":"))
+			})
+		})
 	}
-	return false
+	r := idempotentRoutes()
+	return in(r.yes) && !in(r.no)
 }
 
 var (

@@ -222,7 +222,12 @@ func TestRetryIsLimitedToIdempotentRoutes(t *testing.T) {
 		{"POST", "/api/v1/vpc/staticips/1/assign?x=1", true},
 		{"PUT", "/api/v1/vpc/subnets/1", true},
 		{"DELETE", "/api/v1/vpc/subnets/1", false},
-		{"POST", "/api/v1/compute/instances", false},
+		{"POST", "/api/v1/compute/instances", true},
+		{"POST", "/api/v1/compute/instances/", true},
+		{"POST", "/api/v1/compute/instances/1/billing-cycle", true},
+		{"PUT", "/api/v1/compute/instances/1", false},
+		{"PUT", "/api/v1/vpc/ipsets/1", true},
+		{"PUT", "/api/v1/vpc/ipsets/managed", false},
 		{"POST", "/api/v1/vpc/networksx", false},
 		{"POST", "/api/v1/billing/credits/purchase", false},
 	} {

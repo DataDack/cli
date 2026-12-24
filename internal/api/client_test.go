@@ -160,3 +160,26 @@ func TestDebugAndErrorsHoldNoSecrets(t *testing.T) {
 		t.Errorf("%v", err)
 	}
 }
+
+// A retry can arrive while the first attempt is still running. That conflict,
+// and no other, is waited out with the same key.
+func TestInFlightConflictIsWaitedOut(t *testing.T) {
+	for code, want := range map[string]int{"IdempotencyKeyInFlight": 3, "IdempotencyOutcomeUnknown": 1, "IdempotencyKeyReuse": 1} {
+		var keys []string
+		s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			keys = append(keys, r.Header.Get("Idempotency-Key"))
+			if len(keys) < 3 {
+				w.WriteHeader(409)
+			}
+			_, _ = fmt.Fprintf(w, `{"data":{},"meta":{"code":%q}}`, code)
+		}))
+		_, err := client(s.URL).Do(context.Background(), Request{Method: "POST", Path: "/x", Write: true, SafeToRetry: true})
+		s.Close()
+		if len(keys) != want || (err == nil) != (want == 3) {
+			t.Errorf("%s: %d requests, %v", code, len(keys), err)
+		}
+		if keys[0] == "" || keys[len(keys)-1] != keys[0] {
+			t.Errorf("%s: the key changed: %v", code, keys)
+		}
+	}
+}
