@@ -157,7 +157,7 @@ func (a *App) suggest(c *cobra.Command, src *catalog.SuggestionSource, args map[
 		case errors.Is(ctx.Err(), context.DeadlineExceeded):
 			return hint("DataDack did not answer in time.")
 		case errors.As(err, &x) && x.Code == ExitAuth:
-			return hint("Sign in to see suggestions: %s login --key", brand.Binary)
+			return hint("Sign in to see suggestions: %s login", brand.Binary)
 		case errors.As(err, &x) && x.Code == ExitForbidden:
 			return hint("This key may not list these.")
 		case errors.As(err, &x) && x.Code == ExitUsage:

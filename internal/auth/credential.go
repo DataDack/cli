@@ -17,9 +17,7 @@ import (
 )
 
 // Credential is a way to sign in: something that can be exchanged for a
-// short-lived bearer token. Browser sign-in will be a third implementation
-// (its Exchange is a refresh); nothing outside this package needs to change
-// for it.
+// short-lived bearer token.
 type Credential interface {
 	Kind() string
 	// ID is the public part: safe to print and to use as a cache key.
@@ -57,6 +55,8 @@ func ParseCredential(kind, secret string) (Credential, error) {
 		return NewAccessKey(secret)
 	case KindSigningKey:
 		return NewSigningKey([]byte(secret))
+	case KindBrowser:
+		return parseBrowser(secret)
 	}
 	return nil, fmt.Errorf("unknown credential kind %q", kind)
 }
@@ -167,20 +167,27 @@ func exchange(ctx context.Context, post PostFunc, path string, body any) (Token,
 	return Token{Value: out.AccessToken, Expires: started.Add(time.Duration(out.ExpiresIn) * time.Second)}, nil
 }
 
-// BoundAccount reads the account a token is pinned to, or "". The token is not
-// verified here: the server does that, and this only picks a default.
-func (t Token) BoundAccount() string {
+// BoundAccount reads the account a token is pinned to, or "".
+func (t Token) BoundAccount() string { return t.claims().AccountID }
+
+// Email reads who the token acts as, or "".
+func (t Token) Email() string { return t.claims().Email }
+
+type claims struct {
+	AccountID    string `json:"account_id"`
+	CredentialID string `json:"cred_id"`
+	Email        string `json:"email"`
+}
+
+// claims reads the token without verifying it: the server does that, and these
+// only pick defaults and say who is signed in.
+func (t Token) claims() (c claims) {
 	parts := strings.Split(t.Value, ".")
 	if len(parts) != 3 {
-		return ""
+		return c
 	}
-	raw, err := base64.RawURLEncoding.DecodeString(parts[1])
-	if err != nil {
-		return ""
+	if raw, err := base64.RawURLEncoding.DecodeString(parts[1]); err == nil {
+		_ = json.Unmarshal(raw, &c)
 	}
-	var c struct {
-		AccountID string `json:"account_id"`
-	}
-	_ = json.Unmarshal(raw, &c)
-	return c.AccountID
+	return c
 }
