@@ -130,7 +130,13 @@ func TestWaysToAskForHelp(t *testing.T) {
 	contains(t, u.want(ExitOK).out, "SERVICES", "compute ", "datadack help ")
 	contains(t, u.want(ExitOK, "compute").out, "VIRTUAL MACHINES", "Launch a VM")
 	contains(t, u.want(ExitOK, "help").out, "EXIT STATUS", "ENVIRONMENT")
-	contains(t, u.want(ExitOK, "--version").out, "datadack-cli/9.9.9 Go/")
+	for _, arg := range []string{"version", "--version", "-v"} {
+		if got := u.want(ExitOK, arg).out; got != "DataDack CLI 9.9.9\n" {
+			t.Errorf("%s: %q", arg, got)
+		}
+	}
+	contains(t, u.want(ExitUsage, "versoin").err, "Did you mean:\n  datadack version\n")
+	contains(t, u.want(ExitOK, "version", "-o", "json").out, `"platform"`, `"catalogue"`)
 	if got := wantsHelp([]string{"compute", "update-vm", "--name", "help"}); got[3] != "help" {
 		t.Errorf("a value was taken for a question: %v", got)
 	}
@@ -139,10 +145,10 @@ func TestWaysToAskForHelp(t *testing.T) {
 func TestErrorsAndColour(t *testing.T) {
 	u := newPlatform(t).user(t)
 	r := u.want(ExitUsage, "compute", "create-vm", "--name", "x")
-	if want := "datadack: error: these options are required: --billing-cycle, --image-id, --machine-type-id, --region\nTo see the options, run: datadack compute create-vm help\n"; r.err != want {
+	if want := "Error: these options are required: --billing-cycle, --image-id, --machine-type-id, --region\n\nTo see the options:\n  datadack compute create-vm help\n"; r.err != want {
 		t.Errorf("%q", r.err)
 	}
-	contains(t, u.want(ExitUsage, "compute", "nope", "--color", "on").err, "\x1b[1;31merror:\x1b[0m")
+	contains(t, u.want(ExitUsage, "compute", "nope", "--color", "on").err, "\x1b[1;31mError:\x1b[0m")
 	u.want(ExitUsage, "whoami", "--color", "blue")
 	u.want(ExitUsage, "whoami", "--output", "xml")
 	if out := u.want(ExitOK, "help").out; strings.Contains(out, "\x1b") {
