@@ -2,12 +2,46 @@
 
 Manage DataDack Cloud from a terminal or a CI job. One static binary, `datadack`.
 
-## Build
+## Install
 
-Needs Go 1.26 or newer.
+This repository is private, so first sign in to GitHub on that computer, once,
+with an account that can read it: `gh auth login` ([GitHub CLI](https://cli.github.com)).
 
-    make build        # bin/datadack
-    make check        # gofmt, vet and the tests with the race detector
+**Linux and macOS**
+
+```sh
+gh release download --repo DataDack/cli --pattern install.sh --output - | sh
+```
+
+**Windows**, in cmd or PowerShell
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -Command "gh release download --repo DataDack/cli --pattern install.ps1 --output - | Out-String | iex"
+```
+
+**With curl**, where there is a GitHub token but no `gh`, such as a CI job
+
+```sh
+curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
+  https://api.github.com/repos/DataDack/cli/contents/install.sh | sh
+```
+
+Then open a new terminal and run `datadack login`. Run the same line again to
+update.
+
+| | Linux and macOS | Windows |
+| --- | --- | --- |
+| Command | `~/.local/bin`, or `/usr/local/bin` for root | `%LOCALAPPDATA%\Programs\datadack`, added to your PATH |
+| Manual pages, bash suggestions | `~/.local/share`, or `/usr/local/share` for root | none |
+
+No admin rights are needed. Every download is checked against the release's
+`checksums.txt`. `DATADACK_VERSION=1.2.0` installs that version, and
+`DATADACK_INSTALL_DIR` chooses another folder. To remove the CLI, run
+`datadack logout` and delete the command.
+
+If the repository becomes public, `curl -fsSL
+https://github.com/DataDack/cli/releases/latest/download/install.sh | sh` works
+without a login; the installers need no change.
 
 ## Sign in
 
@@ -72,18 +106,15 @@ all inputs as one JSON object, and flags win over it.
     datadack help                       # the manual
     datadack compute                    # a module's commands
     datadack compute create-vm help     # a command's options and examples
-    man datadack-compute-create-vm      # the same, after make install
+    man datadack-compute-create-vm      # the same, on Linux and macOS
 
 `--help` works too. Help opens in `DATADACK_PAGER`, `PAGER` or `less`; `--no-pager`
 prints it.
 
 ## Tab suggestions
 
-    make install      # the command, bash suggestions and manual pages, for this user
-
-For another shell, or a downloaded binary, load `datadack completion
-bash|zsh|fish|powershell` from your shell's startup file. Bash needs the
-`bash-completion` package.
+The installer sets up bash, which needs the `bash-completion` package. For another
+shell load `datadack completion zsh|fish|powershell` from its startup file.
 
 Tab suggests modules, commands, flags (required ones first) and values:
 
@@ -121,6 +152,29 @@ only ever reads, never prompts, and gives up after 4 seconds.
 | 8 | `--wait` ended in a failure or ran out of time |
 | 9 | not confirmed |
 | 130 | interrupted |
+
+## Develop
+
+Needs Go 1.26 or newer.
+
+    make build        # bin/datadack
+    make install      # the same places as install.sh, from this checkout
+    make check        # gofmt, vet and the tests with the race detector
+
+## Release
+
+Tag a commit on `main`:
+
+    git switch main && git pull
+    git tag v1.2.0 && git push origin v1.2.0
+
+`.github/workflows/release.yml` tests it, builds Linux, macOS and Windows for amd64
+and arm64, and publishes a GitHub release with the archives, `checksums.txt`,
+`install.sh` and `install.ps1`. The version is the tag's. A tag such as
+`v1.2.0-rc.1` becomes a pre-release: installed only when `DATADACK_VERSION` names
+it. Run the workflow by hand to build without publishing, or `make snapshot` here.
+
+The builds are not signed by Apple or Microsoft.
 
 ## How it is built
 

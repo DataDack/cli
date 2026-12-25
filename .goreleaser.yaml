@@ -1,5 +1,5 @@
-# Nothing is published from here yet: `release.disable` stays true until a
-# release is decided. Try it locally with: make snapshot
+# Run by .github/workflows/release.yml for a tag such as v1.2.0. Try it without
+# publishing with: make snapshot
 version: 2
 project_name: datadack-cli
 env:
@@ -28,7 +28,31 @@ archives:
     files: [README.md, man/*]
 checksum:
   name_template: checksums.txt
+  extra_files: &installers
+    - glob: ./install.sh
+    - glob: ./install.ps1
 changelog:
-  disable: true
+  use: git
+  format: "{{ .Message }}"
+  filters:
+    exclude: ["^docs", "^chore", "^test", "^ci"]
 release:
-  disable: true
+  github: {owner: DataDack, name: cli}
+  name_template: "DataDack CLI {{ .Version }}"
+  # A tag such as v1.2.0-rc.1 is not offered as the latest version.
+  prerelease: auto
+  extra_files: *installers
+  header: |
+    Linux and macOS:
+
+    ```
+    gh release download --repo DataDack/cli --pattern install.sh --output - | sh
+    ```
+
+    Windows, in cmd or PowerShell:
+
+    ```
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "gh release download --repo DataDack/cli --pattern install.ps1 --output - | Out-String | iex"
+    ```
+
+    Then open a new terminal and run `datadack login`.
