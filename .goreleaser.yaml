@@ -9,6 +9,7 @@ before:
   hooks:
     - go mod verify
     - go test ./...
+    - go run ./cmd/cli man-pages --dir man
 builds:
   - id: cli
     main: ./cmd/cli
@@ -24,7 +25,7 @@ archives:
     format_overrides:
       - goos: windows
         formats: [zip]
-    files: [README.md]
+    files: [README.md, man/*]
 checksum:
   name_template: checksums.txt
 changelog:

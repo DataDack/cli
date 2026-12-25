@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mattn/go-runewidth"
+
 	"github.com/DataDack/ddack-cli/internal/catalog"
 )
 
@@ -47,7 +49,7 @@ func TestINR(t *testing.T) {
 func TestMoneyUnits(t *testing.T) {
 	top := catalog.Lookup("list-wallet-top-ups")
 	got := render(t, parse(t, `[{"id":"p","credits":1000,"gst_amount":18000,"total_amount":118000}]`), Options{Columns: []string{"id", "credits", "gst_amount", "total_amount"}, Money: top.Money})
-	want := "ID  WALLET VALUE  GST AMOUNT  TOTAL AMOUNT\np   ₹1,000.00     ₹180.00     ₹1,180.00\n"
+	want := "ID  WALLET VALUE  GST AMOUNT  TOTAL AMOUNT\np      ₹1,000.00     ₹180.00     ₹1,180.00\n"
 	if got != want {
 		t.Errorf("got\n%s", got)
 	}
@@ -90,5 +92,60 @@ func TestQuery(t *testing.T) {
 		if _, err := Query(v, q); err == nil {
 			t.Errorf("%q was accepted", q)
 		}
+	}
+}
+
+func TestBoxFitsTheTerminal(t *testing.T) {
+	rows := parse(t, `[
+		{"id":"01a0de5c-afc0-7fbb-abd1-99d4c85e9eac","name":"web","status":"running","zone":"ap-south-3a","size_gb":20,"description":"a long description that does not fit on the line"},
+		{"id":"01a0f6eb-a0c6-7645-bfac-dc80d8c213c0","name":"डेटाबेस 日本","status":"stopped","zone":"ap-south-3a","size_gb":1000,"description":null}]`)
+	for _, width := range []int{200, 110, 80, 60} {
+		note := ""
+		out := render(t, rows, Options{Width: width, Note: func(s string) { note = s }})
+		lines := strings.Split(strings.TrimSpace(out), "\n")
+		for _, l := range lines {
+			if w := runewidth.StringWidth(l); w > width || w != runewidth.StringWidth(lines[0]) {
+				t.Errorf("width %d: a line is %d wide:\n%s", width, w, out)
+				break
+			}
+		}
+		if !strings.Contains(out, "01a0de5c-afc0-7fbb-abd1-99d4c85e9eac") {
+			t.Errorf("width %d: an id was cut:\n%s", width, out)
+		}
+		if (width < 110) != (note != "") {
+			t.Errorf("width %d: note %q", width, note)
+		}
+	}
+	if out := render(t, rows, Options{Width: 200}); !strings.Contains(out, "│      20 │") || !strings.Contains(out, "│ -  ") {
+		t.Errorf("numbers go right and a missing value is a dash:\n%s", out)
+	}
+	if out := render(t, rows, Options{Width: 200, Style: true}); !strings.Contains(out, "\x1b[32mrunning") {
+		t.Errorf("no colour:\n%q", out)
+	}
+}
+
+func TestRecordShowsWhatIsInside(t *testing.T) {
+	v := parse(t, `{"id":"1","rules":[{"id":"r1","port":22}],"tags":{"env":"prod"},"ports":[1,2],"empty":[]}`)
+	want := "id     1\nempty  -\nports  1, 2\n\nrules\n┌────┬──────┐\n│ ID │ PORT │\n├────┼──────┤\n│ r1 │   22 │\n└────┴──────┘\n\ntags\nenv  prod\n"
+	if got := render(t, v, Options{Width: 80}); got != want {
+		t.Errorf("got\n%s", got)
+	}
+	if got := render(t, v, Options{}); !strings.Contains(got, `rules  [{"id":"r1","port":22}]`) {
+		t.Errorf("a program gets one line per field:\n%s", got)
+	}
+}
+
+func TestTextAndYAML(t *testing.T) {
+	v := parse(t, `[{"id":"1","name":"a\tb","amount":118000},{"id":"2","name":null,"amount":5}]`)
+	paise := func(string) catalog.Unit { return catalog.Paise }
+	if got := render(t, v, Options{Format: "text", Money: paise}); got != "1\ta b\t118000\n2\t-\t5\n" {
+		t.Errorf("%q", got)
+	}
+	if got := render(t, parse(t, `["a","b"]`), Options{Format: "text"}); got != "a\nb\n" {
+		t.Errorf("%q", got)
+	}
+	got := render(t, parse(t, `{"n":12345678901234567890,"s":"12","f":1.50,"x":null,"l":[{"a":true}]}`), Options{Format: "yaml"})
+	if got != "f: 1.50\nl:\n  - a: true\n\"n\": 12345678901234567890\ns: \"12\"\nx: null\n" {
+		t.Errorf("%s", got)
 	}
 }

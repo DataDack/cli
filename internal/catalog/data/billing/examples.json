@@ -1,0 +1,14 @@
+{
+  "start-wallet-top-up": [
+    {
+      "title": "Get a link to add ₹5,000 to the wallet",
+      "args": "--amount 5000"
+    }
+  ],
+  "list-invoices": [
+    {
+      "title": "List every invoice",
+      "args": "--all"
+    }
+  ]
+}

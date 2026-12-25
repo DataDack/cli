@@ -43,13 +43,15 @@ saved one is only ever sent to the endpoint it was made for.
     datadack compute vm-power --instance-id ID --action stop --wait
     datadack compute create-vm --input vm.json
 
-`datadack MODULE` lists a module's commands and `datadack MODULE COMMAND --help` its
-flags. Object inputs take JSON or `file://PATH`; `--input FILE` (or `-`) gives
+Object inputs take JSON or `file://PATH`; `--input FILE` (or `-`) gives
 all inputs as one JSON object, and flags win over it.
 
-* **Output.** Data goes to stdout, everything else to stderr. Tables show amounts
-  in ₹. JSON is what the API returned, names and units included: wallet top-up
-  and payment amounts are in paise there.
+* **Output.** `--output table` (the default), `json`, `yaml` or `text`, which is
+  tab-separated values for scripts. Data goes to stdout, everything else to
+  stderr. Tables show amounts in ₹; the others are what the API returned, so
+  wallet top-up and payment amounts are in paise there. A table is boxed and cut
+  to fit only on a terminal.
+* **Colour.** On a terminal only. `--color on|off` or `NO_COLOR` decides otherwise.
 * **Confirmation.** Commands that cannot be undone ask you to type the resource's
   id; commands that charge the wallet ask first. `--yes` skips both. Without a
   terminal and without `--yes` they refuse to run.
@@ -61,9 +63,19 @@ all inputs as one JSON object, and flags win over it.
   is unknown, the CLI says so; check before running it again.
 * **Tab.** See below.
 
+## Help
+
+    datadack help                       # the manual
+    datadack compute                    # a module's commands
+    datadack compute create-vm help     # a command's options and examples
+    man datadack-compute-create-vm      # the same, after make install
+
+`--help` works too. Help opens in `DATADACK_PAGER`, `PAGER` or `less`; `--no-pager`
+prints it.
+
 ## Tab suggestions
 
-    make install      # the command and bash suggestions, for this user
+    make install      # the command, bash suggestions and manual pages, for this user
 
 For another shell, or a downloaded binary, load `datadack completion
 bash|zsh|fish|powershell` from your shell's startup file. Bash needs the
@@ -88,6 +100,7 @@ only ever reads, never prompts, and gives up after 4 seconds.
 | `DATADACK_PROFILE` | saved profile to use |
 | `DATADACK_ENDPOINT` | API address, default `https://console.datadack.cloud` |
 | `DATADACK_CONFIG_DIR` | settings directory, default `~/.datadack` |
+| `DATADACK_PAGER` | program that shows help; empty for none |
 
 ## Exit codes
 
@@ -117,11 +130,15 @@ lays out a service:
 | `paginators.json` | where a list keeps its rows, and how `--all` reads on | here |
 | `waiters.json` | the status `--wait` waits for, where it is not obvious | here |
 | `completions.json` | what tab suggests for each input | here |
+| `examples.json` | the examples on a command's help page | here |
+
+`inputs.json`, beside the folders, explains inputs that mean the same everywhere.
 
 `make sync` refreshes every `service.json` from the platform's MCP tool catalogue
 in a `cloud_platform` checkout beside this one (`SOURCE` records the commit). The
 tests then say what a new command still needs: a review if it mentions money, a
-paginator if it is a list, a suggestion for each id.
+paginator if it is a list, a suggestion for each id, a one-line summary, and help
+for every option in words meant for customers.
 
 * **Switch on a module:** add it to `enabledModules` in
   `internal/catalog/module.go`, add what the tests ask for, run

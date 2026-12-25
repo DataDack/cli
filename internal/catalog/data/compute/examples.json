@@ -1,0 +1,86 @@
+{
+  "create-vm": [
+    {
+      "title": "Launch a Linux VM, billed monthly, and wait until it runs",
+      "args": "--name web --region ap-south-3 --zone ap-south-3a --machine-type-id MACHINE_TYPE_ID --image-id IMAGE_ID --disk-size-gb 30 --ssh-key-id SSH_KEY_ID --vpc-id VPC_ID --subnet-id SUBNET_ID --billing-cycle monthly --wait"
+    },
+    {
+      "title": "Launch a VM with the options in a file",
+      "args": "--input vm.json"
+    }
+  ],
+  "list-vms": [
+    {
+      "title": "List your VMs",
+      "args": ""
+    },
+    {
+      "title": "Show only some fields",
+      "args": "--columns id,name,status,private_ip"
+    },
+    {
+      "title": "Print the id of every VM, for a script",
+      "args": "--all --query '[].id' --output text"
+    }
+  ],
+  "get-vm": [
+    {
+      "title": "Show a VM",
+      "args": "--instance-id VM_ID"
+    },
+    {
+      "title": "Print only its status",
+      "args": "--instance-id VM_ID --query status --output text"
+    }
+  ],
+  "vm-power": [
+    {
+      "title": "Stop a VM and wait until it has stopped",
+      "args": "--instance-id VM_ID --action stop --wait"
+    },
+    {
+      "title": "Reboot a VM",
+      "args": "--instance-id VM_ID --action reboot"
+    }
+  ],
+  "delete-vm": [
+    {
+      "title": "Terminate a VM",
+      "args": "--instance-id VM_ID"
+    },
+    {
+      "title": "Terminate a VM from a script, without the question",
+      "args": "--instance-id VM_ID --yes"
+    }
+  ],
+  "resize-vm": [
+    {
+      "title": "Move a stopped VM to another machine type",
+      "args": "--instance-id VM_ID --machine-type-id MACHINE_TYPE_ID --wait"
+    }
+  ],
+  "create-ssh-key": [
+    {
+      "title": "Save your public key",
+      "args": "--name laptop --public-key \"$(cat ~/.ssh/id_ed25519.pub)\""
+    }
+  ],
+  "estimate-vm-cost": [
+    {
+      "title": "Show the monthly price of a machine type",
+      "args": "--machine-type-id MACHINE_TYPE_ID --billing-cycle monthly"
+    }
+  ],
+  "set-vm-dns-servers": [
+    {
+      "title": "Use two DNS servers",
+      "args": "--id VM_ID --servers 1.1.1.1 --servers 8.8.8.8"
+    }
+  ],
+  "get-vm-metrics": [
+    {
+      "title": "Show the last week",
+      "args": "--id VM_ID --range week --output json"
+    }
+  ]
+}

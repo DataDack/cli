@@ -1,5 +1,299 @@
 {
+  "list-my-accounts": {
+    "summary": "List the accounts you can act in",
+    "description": "List the accounts you can act in, with id, account number, name, status and your role. Pass an id as --account-id."
+  },
+  "get-compute-status": {
+    "summary": "Count VMs, disks and load balancers, with capacity per zone",
+    "description": "Count the account's VMs, disks, load balancers and auto scaling groups, with the capacity of each zone."
+  },
+  "list-recent-compute-activity": {
+    "summary": "List the five newest VMs",
+    "description": "List the account's five newest VMs."
+  },
+  "get-quota-usage": {
+    "summary": "Show how much of each regional quota is used",
+    "description": "Show how much of each regional quota the account uses, such as VMs, VPCs and static IPs. See the limits with list-quotas."
+  },
+  "search-resources": {
+    "summary": "Search every kind of resource by name",
+    "description": "Search VMs, disks, networks, invoices and every other kind of resource by name.",
+    "inputs": {
+      "limit": {
+        "help": "Most results to return, up to 100. Defaults to 50."
+      },
+      "q": {
+        "help": "Text to look for in resource names."
+      }
+    }
+  },
+  "list-resources": {
+    "summary": "List resource inventory records"
+  },
+  "get-resource": {
+    "summary": "Show one resource inventory record"
+  },
+  "list-resource-groups": {
+    "summary": "List resource groups"
+  },
+  "create-resource-group": {
+    "summary": "Create a resource group",
+    "description": "Create a resource group in the account. Put a resource in it with --resource-group-id when you create the resource."
+  },
+  "get-resource-group": {
+    "summary": "Show one resource group"
+  },
+  "list-resource-group-resources": {
+    "summary": "List the resources in a resource group"
+  },
+  "update-resource-group": {
+    "summary": "Change a resource group's name, description or tags"
+  },
+  "delete-resource-group": {
+    "summary": "Delete a resource group, keeping its resources"
+  },
+  "list-quotas": {
+    "summary": "List the account's quotas"
+  },
+  "list-quota-requests": {
+    "summary": "List requests for a higher quota"
+  },
+  "request-quota-increase": {
+    "summary": "Ask for a higher quota",
+    "inputs": {
+      "quota_code": {
+        "help": "Code of the quota, from list-quotas."
+      },
+      "requested_limit": {
+        "help": "The limit you ask for."
+      },
+      "justification": {
+        "help": "Why you need it."
+      }
+    }
+  },
+  "list-organizations": {
+    "summary": "List the organizations you can see",
+    "description": "List the organizations you can see, with name, billing email, billing address and status."
+  },
+  "list-my-organizations": {
+    "summary": "List your organizations and their active account",
+    "description": "List your organizations and the active account of each."
+  },
+  "get-organization": {
+    "summary": "Show one organization"
+  },
+  "update-organization": {
+    "summary": "Change an organization's details",
+    "inputs": {
+      "billing_address": {
+        "help": "Billing address."
+      },
+      "status": {
+        "help": "New status."
+      }
+    }
+  },
+  "get-naming-policy": {
+    "summary": "Show the naming rule for new resources"
+  },
+  "update-naming-policy": {
+    "summary": "Set the naming rule for new resources",
+    "inputs": {
+      "naming_convention": {
+        "help": "Regular expression that every new resource name must match. An empty value allows any name."
+      }
+    }
+  },
+  "list-accounts": {
+    "summary": "List the accounts you can see",
+    "description": "List the accounts you can see, with number, name, tier, status and organization."
+  },
+  "list-current-account-members": {
+    "summary": "List the members of your default account",
+    "description": "List the members of your default account and their roles."
+  },
+  "list-organization-accounts": {
+    "summary": "List the accounts in your organization",
+    "description": "List the accounts in your current organization."
+  },
+  "get-account": {
+    "summary": "Show one account"
+  },
+  "update-account": {
+    "summary": "Rename an account or change its status",
+    "inputs": {
+      "status": {
+        "help": "New status."
+      }
+    }
+  },
+  "set-default-account": {
+    "summary": "Make an account its organization's default"
+  },
+  "get-account-profile": {
+    "summary": "Show an account's address and verification status",
+    "description": "Show an account's contact address and identity verification status."
+  },
+  "update-account-address": {
+    "summary": "Set an account's contact address"
+  },
+  "convert-account-to-business": {
+    "summary": "Turn an individual account into a business account",
+    "description": "Turn an individual account into a business account. This creates its organization, and the account has to be verified again. Only an owner or admin can do this.",
+    "inputs": {
+      "org_name": {
+        "help": "Name of the organization, 2-100 characters."
+      },
+      "legal_name": {
+        "help": "Registered name of the business."
+      },
+      "pan": {
+        "help": "PAN of the business (India)."
+      },
+      "gstin": {
+        "help": "GSTIN of the business (India)."
+      },
+      "cin": {
+        "help": "Corporate identification number (India)."
+      },
+      "tax_id": {
+        "help": "Tax number (outside India)."
+      },
+      "national_id": {
+        "help": "National identity number (outside India)."
+      },
+      "registration_number": {
+        "help": "Company registration number (outside India)."
+      },
+      "date_of_birth": {
+        "help": "Date of birth."
+      }
+    }
+  },
+  "start-account-transfer": {
+    "summary": "Start handing an account to a new owner",
+    "description": "Start handing an account to a new owner. A code is emailed to the current owner. Finish with confirm-account-transfer. Only the owner can do this.",
+    "inputs": {
+      "target_email": {
+        "help": "Email address of the new owner, who must already have a DataDack user."
+      }
+    }
+  },
   "confirm-account-transfer": {
-    "destructive": true
+    "summary": "Finish an account transfer with the emailed code",
+    "destructive": true,
+    "description": "Finish an account transfer with the code emailed to the owner. Only the owner can do this.",
+    "inputs": {
+      "otp": {
+        "help": "The code emailed to the owner."
+      }
+    }
+  },
+  "get-pending-account-transfer": {
+    "summary": "Show an account transfer in progress",
+    "description": "Show an account transfer that is waiting for its code. Only the owner can do this."
+  },
+  "cancel-account-transfer": {
+    "summary": "Cancel an account transfer in progress",
+    "description": "Cancel an account transfer and its code. Only the owner can do this."
+  },
+  "list-account-members": {
+    "summary": "List the members of an account"
+  },
+  "get-dashboard-summary": {
+    "summary": "Count VMs, load balancers, networks and invoices"
+  },
+  "list-taggable-resource-types": {
+    "summary": "List the resource types that can have tags",
+    "description": "List the resource types that can have tags, with the name and the id prefix (i-, vpc-, subnet-) that tag-resources and the tag searches use."
+  },
+  "find-resources-by-tag": {
+    "summary": "Find resources by the value of a tag",
+    "description": "Find resources of every kind whose tag has one of the given values, newest first. For any value, no tags or a name use search-tagged-resources. Values with & or = cannot be matched.",
+    "inputs": {
+      "limit": {
+        "help": "Rows per page. Defaults to 20."
+      }
+    }
+  },
+  "search-tagged-resources": {
+    "summary": "Find resources by tag key, missing tags or name",
+    "description": "Find resources of every kind by the tag keys they have, by having no tags, or by name, newest first. To match a tag's value use find-resources-by-tag.",
+    "inputs": {
+      "limit": {
+        "help": "Rows per page. Defaults to 20."
+      },
+      "name": {
+        "help": "Text to look for in resource names."
+      },
+      "tag_keys": {
+        "help": "Tag key a resource must have, with any value."
+      }
+    }
+  },
+  "list-tag-keys": {
+    "summary": "List the tag keys in use",
+    "description": "List the tag keys in use, with how many resources have each and whether it is a system key. At most 1000 keys."
+  },
+  "list-tag-values": {
+    "summary": "List the values of one tag key",
+    "description": "List the values of one tag key, with how many resources have each. At most 1000 values."
+  },
+  "tag-resources": {
+    "summary": "Add tags to resources",
+    "description": "Add tags to up to 50 resources of any kind. A key a resource already has gets the new value. Each resource succeeds or fails on its own, and the answer says which. Keys have at most 128 characters and values 256, with at most 50 tags per resource. The keys resource-group, resource-group-id and datadack:* are reserved."
+  },
+  "untag-resources": {
+    "summary": "Remove tags from resources",
+    "description": "Remove tag keys from up to 50 resources of any kind. A key a resource does not have is ignored. Each resource succeeds or fails on its own, and the answer says which. System keys cannot be removed."
+  },
+  "get-onboarding-status": {
+    "summary": "Show how far your sign-up has got",
+    "description": "Show what is done and what is left of your sign-up: email and phone verification, account type, privacy policy and identity verification."
+  },
+  "get-kyc-progress": {
+    "summary": "Show how far your identity verification has got",
+    "description": "Show whether you have an unfinished identity verification, the step it stopped at, and why the last attempt failed. The verification itself is done in the console."
+  },
+  "get-onboarding-address": {
+    "summary": "Show the postal address on your account",
+    "description": "Show the postal address on the account you own, and the one read from your verified identity documents, if any. Change it with update-onboarding-address."
+  },
+  "update-onboarding-address": {
+    "summary": "Save the postal address on your account",
+    "description": "Save the postal address on the account you own. Its organization's billing address is set too when that is empty. Everything except --line2 is needed.",
+    "inputs": {
+      "line1": {
+        "help": "Address line 1, at most 200 characters."
+      },
+      "city": {
+        "help": "City, at most 100 characters."
+      },
+      "state": {
+        "help": "State or province, at most 100 characters."
+      },
+      "country": {
+        "help": "2-letter country code, such as IN, from list-countries."
+      },
+      "postal_code": {
+        "help": "Postal code; a 6-digit PIN in India."
+      }
+    }
+  },
+  "create-inventory-resource": {
+    "summary": "Add a record to the resource inventory",
+    "description": "Add a record to the resource inventory, to keep track of something DataDack does not run. It creates no infrastructure and costs nothing.",
+    "inputs": {
+      "service": {
+        "help": "Service name in the URN, 2-50 characters. Defaults to custom."
+      }
+    }
+  },
+  "update-inventory-resource": {
+    "summary": "Change a resource inventory record"
+  },
+  "delete-inventory-resource": {
+    "summary": "Delete a resource inventory record"
   }
 }

@@ -3,6 +3,7 @@ package cli
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -10,6 +11,8 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"runtime"
+	"slices"
 	"strings"
 	"time"
 
@@ -31,6 +34,12 @@ type App struct {
 	Out     io.Writer
 	Err     io.Writer
 	Getenv  func(string) string
+	// LookupEnv tells an empty variable from one that is not set.
+	LookupEnv func(string) (string, bool)
+	// Width is the terminal's, or 0 when Out is not one.
+	Width int
+	// ErrTerminal: Err is a terminal.
+	ErrTerminal bool
 	// Interactive: a person can answer a prompt.
 	Interactive bool
 	// OpenBrowser opens a page; nil uses the system's browser.
@@ -41,11 +50,15 @@ type App struct {
 	Sleep func(ctx context.Context, d time.Duration) error
 
 	flags struct {
-		profile, endpoint, account, output, query string
-		columns                                   []string
-		yes, debug                                bool
+		profile, endpoint, account, output, query, color string
+		columns                                          []string
+		yes, debug, noPager                              bool
 	}
 	profileSet bool
+
+	// What each command was made from, for its help page.
+	tools  map[*cobra.Command]*catalog.Tool
+	groups map[*cobra.Command]*catalog.Group
 
 	reader  *bufio.Reader
 	secrets []string
@@ -62,8 +75,17 @@ type App struct {
 // New is an App on the real terminal.
 func New(version string) *App {
 	fd := int(os.Stdin.Fd())
+	width := 0
+	if out := int(os.Stdout.Fd()); term.IsTerminal(out) && canColour(os.Stdout) {
+		if w, _, err := term.GetSize(out); err == nil && w > 0 {
+			width = w
+		} else {
+			width = 80
+		}
+	}
 	return &App{
-		Version: version, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Getenv: os.Getenv,
+		Width: width, ErrTerminal: term.IsTerminal(int(os.Stderr.Fd())) && canColour(os.Stderr),
+		Version: version, In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Getenv: os.Getenv, LookupEnv: os.LookupEnv,
 		Interactive: term.IsTerminal(fd) && term.IsTerminal(int(os.Stderr.Fd())),
 		ReadHidden: func() (string, error) {
 			b, err := term.ReadPassword(fd)
@@ -77,7 +99,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 	a.reader = bufio.NewReader(a.In)
 	root, err := a.root()
 	if err == nil {
-		root.SetArgs(args)
+		root.SetArgs(wantsHelp(args))
 		root.SetIn(a.reader)
 		root.SetOut(a.Out)
 		root.SetErr(a.Err)
@@ -91,7 +113,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 	if errors.As(err, &x) {
 		code = x.Code
 	}
-	a.say("%s: %s", brand.Binary, err.Error())
+	a.problem(err)
 	if ctx.Err() != nil {
 		return 130
 	}
@@ -101,15 +123,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 // say writes one message to stderr. Everything the person sees that is not
 // the result goes through here, so a secret can never slip into it.
 func (a *App) say(format string, args ...any) {
-	msg := fmt.Sprintf(format, args...)
-	for _, s := range a.secrets {
-		msg = strings.ReplaceAll(msg, s, "[hidden]")
-	}
-	lines := strings.Split(msg, "\n")
-	for i := range lines {
-		lines[i] = output.Clean(lines[i])
-	}
-	_, _ = fmt.Fprintln(a.Err, strings.Join(lines, "\n"))
+	_, _ = fmt.Fprintln(a.Err, a.safe(fmt.Sprintf(format, args...)))
 }
 
 func (a *App) hide(s string) {
@@ -120,38 +134,35 @@ func (a *App) hide(s string) {
 
 func (a *App) root() (*cobra.Command, error) {
 	root := &cobra.Command{
-		Use:   brand.Binary,
-		Short: "Manage DataDack Cloud from the command line",
-		Long: named(`Manage DataDack Cloud from the command line.
-
-Sign in once, in your browser:
-
-  {cmd} login
-
-then run a command from one of the modules below:
-
-  {cmd} compute list-vms
-  {cmd} networking create-vpc --name web --region ap-south-3 --cidr 10.0.0.0/16`),
+		Use:           brand.Binary,
+		Short:         "Manage DataDack Cloud from the command line",
 		Version:       a.Version,
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		Args:          cobra.ArbitraryArgs,
 		RunE:          a.onlyHelp,
 	}
-	root.SetVersionTemplate(fmt.Sprintf("%s %s (catalogue %.12s)\n", brand.Binary, a.Version, catalog.Source()))
+	root.SetVersionTemplate(fmt.Sprintf("%s-cli/%s Go/%s %s/%s catalogue/%.12s\n", brand.Binary, a.Version,
+		strings.TrimPrefix(runtime.Version(), "go"), runtime.GOOS, runtime.GOARCH, catalog.Source()))
+	root.SetHelpFunc(func(c *cobra.Command, _ []string) { a.showHelp(c) })
+	root.SetHelpCommand(&cobra.Command{Use: "no-help", Hidden: true}) // wantsHelp does it
+	a.tools, a.groups = map[*cobra.Command]*catalog.Tool{}, map[*cobra.Command]*catalog.Group{}
 	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
-		return usage(fmt.Errorf("%w\nRun '%s --help' for its flags", err, c.CommandPath()))
+		return misuse(c, err)
 	})
 	f := root.PersistentFlags()
-	f.StringVar(&a.flags.profile, "profile", "", "settings to use (env DATADACK_PROFILE)")
+	f.StringVar(&a.flags.profile, "profile", "", "saved profile to use (env DATADACK_PROFILE)")
 	f.StringVar(&a.flags.endpoint, "endpoint", "", "API address (env DATADACK_ENDPOINT)")
 	f.StringVar(&a.flags.account, "account-id", "", "account to act in (env DATADACK_ACCOUNT_ID)")
-	f.StringVarP(&a.flags.output, "output", "o", "", "table or json (default table)")
+	f.StringVarP(&a.flags.output, "output", "o", "", "output format: table, json, yaml or text (default table)")
 	f.StringVar(&a.flags.query, "query", "", `part of the result to print, such as "id" or "[0].name"`)
-	f.StringSliceVar(&a.flags.columns, "columns", nil, "table columns to show, by field name")
+	f.StringSliceVar(&a.flags.columns, "columns", nil, "fields to show, separated by commas, for table and text output")
 	f.BoolVarP(&a.flags.yes, "yes", "y", false, "do not ask for confirmation")
+	f.StringVar(&a.flags.color, "color", "auto", "use colours: on, off, or auto for only on a terminal (default auto)")
+	f.BoolVar(&a.flags.noPager, "no-pager", false, "print help without a pager")
 	f.BoolVar(&a.flags.debug, "debug", false, "print each request's method, path, status and time")
-	_ = root.RegisterFlagCompletionFunc("output", cobra.FixedCompletions([]string{"table", "json"}, cobra.ShellCompDirectiveNoFileComp))
+	_ = root.RegisterFlagCompletionFunc("output", cobra.FixedCompletions(output.Formats, cobra.ShellCompDirectiveNoFileComp))
+	_ = root.RegisterFlagCompletionFunc("color", cobra.FixedCompletions([]string{"auto", "on", "off"}, cobra.ShellCompDirectiveNoFileComp))
 	_ = root.RegisterFlagCompletionFunc("account-id", a.suggestAccounts)
 	_ = root.RegisterFlagCompletionFunc("profile", a.suggestProfiles)
 	for _, name := range []string{"endpoint", "query", "columns"} {
@@ -163,26 +174,41 @@ then run a command from one of the modules below:
 	}
 
 	root.AddGroup(&cobra.Group{ID: "services", Title: "Services:"}, &cobra.Group{ID: "setup", Title: "Setup:"})
-	root.AddCommand(a.configureCmd(), a.loginCmd(), a.logoutCmd(), a.whoamiCmd())
+	root.AddCommand(a.configureCmd(), a.loginCmd(), a.logoutCmd(), a.whoamiCmd(), a.manPagesCmd())
 	groups, err := catalog.Enabled()
 	if err != nil {
 		return nil, err
 	}
 	for i := range groups {
-		root.AddCommand(a.groupCmd(&groups[i]))
+		c := a.groupCmd(&groups[i])
+		a.groups[c] = &groups[i]
+		root.AddCommand(c)
+	}
+	root.SetCompletionCommandGroupID("setup")
+	root.InitDefaultCompletionCmd()
+	for _, c := range root.Commands() {
+		if c.Name() == "completion" {
+			c.Short = "Print the script that makes Tab complete commands"
+		}
 	}
 	return root, nil
 }
 
 func (a *App) onlyHelp(c *cobra.Command, args []string) error {
 	if len(args) == 0 {
-		return c.Help()
+		_, err := io.WriteString(a.Out, a.shortPage(c).Text(cmp.Or(a.Width, 80), a.outStyle()))
+		return fail(ExitError, err)
 	}
 	msg := fmt.Sprintf("unknown command %q for %q", args[0], c.CommandPath())
 	if s := c.SuggestionsFor(args[0]); len(s) > 0 {
 		msg += "\nDid you mean: " + strings.Join(s, ", ") + "?"
 	}
-	return usage(errors.New(msg + "\nRun '" + c.CommandPath() + " --help' for the list"))
+	return usage(errors.New(msg + "\nTo see the commands, run: " + c.CommandPath()))
+}
+
+// misuse is a wrong option or input of a command.
+func misuse(c *cobra.Command, err error) error {
+	return usage(fmt.Errorf("%w\nTo see the options, run: %s help", err, c.CommandPath()))
 }
 
 // named puts the command's name into help text.
@@ -213,8 +239,11 @@ func (a *App) settings() error {
 		return usage(err)
 	}
 	a.flags.output = first(a.flags.output, a.current().Output, "table")
-	if a.flags.output != "table" && a.flags.output != "json" {
-		return usage(fmt.Errorf("--output is table or json, not %q", a.flags.output))
+	if !slices.Contains(output.Formats, a.flags.output) {
+		return usage(fmt.Errorf("--output is one of %s, not %q", strings.Join(output.Formats, ", "), a.flags.output))
+	}
+	if !slices.Contains([]string{"auto", "on", "off"}, a.flags.color) {
+		return usage(fmt.Errorf("--color is auto, on or off, not %q", a.flags.color))
 	}
 	return nil
 }
@@ -391,7 +420,10 @@ func (a *App) print(v any, money func(string) catalog.Unit) error {
 			a.say("Nothing found.")
 		}
 	}
-	return fail(ExitError, output.Render(a.Out, v, output.Options{Format: a.flags.output, Columns: a.flags.columns, Money: money}))
+	return fail(ExitError, output.Render(a.Out, v, output.Options{
+		Format: a.flags.output, Columns: a.flags.columns, Money: money, Style: a.outStyle(), Width: a.Width,
+		Note: func(s string) { a.say("%s", s) },
+	}))
 }
 
 func (a *App) ask(prompt string) (string, error) {

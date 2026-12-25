@@ -1,0 +1,14 @@
+{
+  "tag-resources": [
+    {
+      "title": "Tag two VMs",
+      "args": "--resources i-ID1 --resources i-ID2 --tags '{\"env\": \"prod\"}'"
+    }
+  ],
+  "find-resources-by-tag": [
+    {
+      "title": "Find everything tagged env=prod or env=staging",
+      "args": "--tag-key env --tag-values prod,staging"
+    }
+  ]
+}

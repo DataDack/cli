@@ -5,11 +5,14 @@ import (
 	"fmt"
 	"os"
 	"runtime"
+	"slices"
+	"strings"
 
 	"github.com/spf13/cobra"
 
 	"github.com/DataDack/ddack-cli/internal/auth"
 	"github.com/DataDack/ddack-cli/internal/brand"
+	"github.com/DataDack/ddack-cli/internal/output"
 )
 
 const storeHelp = "where to keep the key: keychain or file (default: the OS keychain when there is one)"
@@ -26,8 +29,12 @@ func (a *App) configureCmd() *cobra.Command {
 		Short: "Save an endpoint, account, output format and key for a profile",
 		Long: `Save settings for a profile.
 
-With no flags it asks for each setting. With --endpoint, --account-id or
---output it saves just those and asks nothing, which suits a script.`,
+Without options it asks for each setting. With --endpoint, --account-id or --output it saves just those and asks nothing, which suits a script.`,
+		Example: named(`Use another account in the profile "staging":
+  {cmd} configure --profile staging --account-id ACCOUNT_ID
+
+Print JSON unless told otherwise:
+  {cmd} configure --output json`),
 		RunE: func(c *cobra.Command, _ []string) error {
 			p := *a.current()
 			set := false
@@ -61,11 +68,11 @@ With no flags it asks for each setting. With --endpoint, --account-id or
 			if p.Endpoint, err = auth.CheckEndpoint(first(ans, p.Endpoint, auth.DefaultEndpoint)); err != nil {
 				return usage(err)
 			}
-			if ans, err = a.ask(fmt.Sprintf("Output, table or json [%s]:", first(p.Output, "table"))); err != nil {
+			if ans, err = a.ask(fmt.Sprintf("Output, one of table, json, yaml, text [%s]:", first(p.Output, "table"))); err != nil {
 				return err
 			}
-			if p.Output = first(ans, p.Output, "table"); p.Output != "table" && p.Output != "json" {
-				return usage(errors.New("output is table or json"))
+			if p.Output = first(ans, p.Output, "table"); !slices.Contains(output.Formats, p.Output) {
+				return usage(fmt.Errorf("output is one of %s", strings.Join(output.Formats, ", ")))
 			}
 			if ans, err = a.ask(fmt.Sprintf("Account id [%s]:", first(p.AccountID, "from the key"))); err != nil {
 				return err
@@ -99,19 +106,22 @@ func (a *App) loginCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use: "login", GroupID: "setup", Args: cobra.NoArgs,
 		Short: "Sign in with your browser, an access key or a signing key",
-		Long: named(`Sign in and save the sign-in for this profile.
+		Long: `Sign in and save the sign-in for this profile.
 
-  {cmd} login                              opens your browser; you pick the account
-  {cmd} login --no-browser                 shows a page to open on another computer
-  {cmd} login --key                        asks for an sk_ access key
-  {cmd} login --key < key.txt              reads it from stdin
-  {cmd} login --signing-key-file key.pem   uses an Ed25519 signing key
+Your browser opens, and you approve and pick the account there. The sign-in is for that account only and lasts 30 days. For another account, sign in with another --profile. Over SSH a page to open on your own computer is shown instead.
 
-A browser sign-in is for one account and lasts 30 days. For another account,
-sign in with another --profile. Over SSH, --no-browser is chosen for you.
+A key is never taken as an option's value, because that would leave it in your shell history. In CI, set DATADACK_ACCESS_KEY instead of signing in.`,
+		Example: named(`Sign in with your browser:
+  {cmd} login
 
-A key is never taken as a flag value, because that would leave it in your
-shell history. In CI, set DATADACK_ACCESS_KEY instead of signing in.`),
+Sign in from a browser on another computer:
+  {cmd} login --no-browser
+
+Sign in with an sk_ access key from a file:
+  {cmd} login --key < key.txt
+
+Sign in with an Ed25519 signing key:
+  {cmd} login --signing-key-file key.pem`),
 		RunE: func(c *cobra.Command, _ []string) error {
 			if key && signingFile != "" || noBrowser && (key || signingFile != "") {
 				return usage(errors.New("choose one of --key, --signing-key-file and --no-browser"))

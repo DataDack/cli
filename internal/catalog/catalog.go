@@ -8,6 +8,7 @@ package catalog
 
 import (
 	"embed"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"regexp"
@@ -38,7 +39,9 @@ type Tool struct {
 	Group       string `json:"-"`
 
 	// Pages says how to read a list page by page; nil for anything else.
-	Pages   *Paginator `json:"-"`
+	Pages    *Paginator `json:"-"`
+	Examples []Example  `json:"-"`
+
 	custom  Customization
 	waiter  *Waiter
 	suggest map[string]Suggestion
@@ -50,14 +53,16 @@ type Schema struct {
 	Required   []string            `json:"required"`
 }
 
-// Property is one input.
+// Property is one input, or a field inside one.
 type Property struct {
-	Type        string `json:"type"`
-	Description string `json:"description"`
-	Enum        []any  `json:"enum"`
-	Items       *struct {
-		Type string `json:"type"`
-	} `json:"items"`
+	Type        string              `json:"type"`
+	Description string              `json:"description"`
+	Enum        []any               `json:"enum"`
+	Minimum     json.Number         `json:"minimum"`
+	Maximum     json.Number         `json:"maximum"`
+	Items       *Property           `json:"items"`
+	Properties  map[string]Property `json:"properties"`
+	Required    []string            `json:"required"`
 }
 
 // Group is one catalogue file.
@@ -187,7 +192,7 @@ func (t *Tool) Command() string {
 // names gets a "param-" prefix so it can never be mistaken for the global one.
 var GlobalFlags = map[string]bool{
 	"profile": true, "endpoint": true, "account-id": true, "output": true, "query": true,
-	"columns": true, "yes": true, "debug": true, "help": true,
+	"columns": true, "color": true, "no-pager": true, "yes": true, "debug": true, "help": true,
 	"all": true, "wait": true, "wait-timeout": true, "input": true, "idempotency-key": true,
 }
 
@@ -293,31 +298,72 @@ var (
 	confirmWith = regexp.MustCompile(`\s*(?:This costs money from the account's wallet: confirm|Confirm) with the person first\.`)
 	iamNote     = regexp.MustCompile(`\s*IAM: ([a-z0-9_:+*.-]*[a-z0-9_*])`)
 	iamTail     = regexp.MustCompile(`\s*IAM: .*$`)
+	permission  = regexp.MustCompile(`^[a-z]+:[a-z]+:[a-z*]+$`)
+	ourName     = regexp.MustCompile(`\bDataDack (VM|security group|account)`)
+	snakeName   = regexp.MustCompile(`\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b`)
 )
 
 // Help is the command's long description, reworded for a person at a shell.
 func (t *Tool) Help() string {
-	d, perm := t.Description, ""
-	if m := iamNote.FindStringSubmatch(d); m != nil {
-		perm = m[1]
-	}
-	d = iamTail.ReplaceAllString(d, "")
+	d := iamTail.ReplaceAllString(t.Description, "")
 	if o := t.custom.Description; o != "" {
 		d = o
 	}
-	d = strings.TrimSpace(CleanRefs(confirmWith.ReplaceAllString(d, "")))
+	d = strings.TrimSpace(t.optionNames(CleanRefs(confirmWith.ReplaceAllString(d, "")), t.mentions(d)))
 	if n := t.PaidNote(); n != "" {
-		d += "\n\n" + n + " You are asked to confirm first."
-	}
-	if perm != "" {
-		d += "\n\nPermission: " + perm
+		d += "\n\n" + n
 	}
 	return d
 }
 
+// Permission is the IAM permission the command needs, or "" when the catalogue
+// does not name exactly one.
+func (t *Tool) Permission() string {
+	if m := iamNote.FindStringSubmatch(t.Description); m != nil && permission.MatchString(m[1]) {
+		return m[1]
+	}
+	return ""
+}
+
+// mentions lists the commands a text names.
+func (t *Tool) mentions(text string) []*Tool {
+	var out []*Tool
+	for _, m := range bareRef.FindAllString(toolRef.ReplaceAllString(text, "$1"), -1) {
+		if o := Lookup(m); o != nil && o != t && isEnabled(o.Group) && !slices.Contains(out, o) {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
+// SeeAlso lists the commands the description names.
+func (t *Tool) SeeAlso() []*Tool {
+	d := t.custom.Description
+	if d == "" {
+		d = t.Description
+	}
+	return t.mentions(d)
+}
+
+// optionNames turns the API's input names into the options people type, for
+// this command and for the ones the text names.
+func (t *Tool) optionNames(s string, others []*Tool) string {
+	return snakeName.ReplaceAllStringFunc(s, func(m string) string {
+		for _, o := range append([]*Tool{t}, others...) {
+			if _, ok := o.Input.Properties[m]; ok {
+				if IsSecret(m) {
+					return "--" + o.Flag(m) + "-stdin"
+				}
+				return "--" + o.Flag(m)
+			}
+		}
+		return m
+	})
+}
+
 // CleanRefs rewrites tool names in catalogue text to runnable commands.
 func CleanRefs(s string) string {
-	s = toolRef.ReplaceAllString(s, "$1")
+	s = ourName.ReplaceAllString(toolRef.ReplaceAllString(s, "$1"), "$1")
 	return bareRef.ReplaceAllStringFunc(s, func(m string) string {
 		t := Lookup(m)
 		if t == nil || !isEnabled(t.Group) {
@@ -329,29 +375,36 @@ func CleanRefs(s string) string {
 
 // Short is the one-line description.
 func (t *Tool) Short() string {
-	d, _, _ := strings.Cut(t.Help(), "\n")
-	d = strings.ReplaceAll(d, "`", "")
-	if i := strings.Index(d, ". "); i > 0 {
-		d = d[:i]
+	if t.custom.Summary != "" {
+		return t.custom.Summary
 	}
-	d = strings.TrimSuffix(d, ".")
-	if r := []rune(d); len(r) > 90 {
-		d = string(r[:89]) + "…"
-	}
-	return d
+	d, _, _ := strings.Cut(strings.ReplaceAll(t.Help(), "`", ""), "\n")
+	d, _, _ = strings.Cut(d, ". ")
+	return strings.TrimSuffix(d, ".")
 }
 
-// InputHelp is a flag's description.
+// sharedInputs explains inputs that mean the same in every command.
+var sharedInputs = sync.OnceValue(func() map[string]string {
+	out := map[string]string{}
+	if _, err := readJSON("data/inputs.json", true, &out); err != nil {
+		panic(err) // embedded at build time
+	}
+	return out
+})
+
+// InputHelp explains an input. Commands in it are in backquotes.
 func (t *Tool) InputHelp(input string) string {
-	d := t.Input.Properties[input].Description
-	if o := t.custom.Inputs[input].Help; o != "" {
-		d = o
+	d := t.custom.Inputs[input].Help
+	if d == "" {
+		d = t.Input.Properties[input].Description
 	}
-	d = strings.ReplaceAll(CleanRefs(d), "`", "")
-	if strings.HasSuffix(d, "(path)") {
-		return ""
+	if d == "" || strings.HasSuffix(d, "(path)") {
+		d = sharedInputs()[input]
+		if src, _ := t.Suggest(input); src != nil && isEnabled(src.Tool.Group) && src.Tool != t {
+			d = strings.TrimSuffix(d, ".") + ", from " + src.Tool.Name + "."
+		}
 	}
-	return d
+	return t.optionNames(CleanRefs(d), t.mentions(d))
 }
 
 var placeholderSeg = regexp.MustCompile(`^\{[A-Za-z0-9_]+\}$`)

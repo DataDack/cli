@@ -1,48 +1,216 @@
 {
+  "list-tax-registrations": {
+    "summary": "List tax registrations (GSTIN)",
+    "inputs": {
+      "q": {
+        "help": "Only registrations that contain this."
+      },
+      "status": {
+        "help": "Only registrations with this status."
+      }
+    }
+  },
+  "get-tax-registration": {
+    "summary": "Show one tax registration"
+  },
+  "create-tax-registration": {
+    "summary": "Add a tax registration to print on invoices",
+    "description": "Add a tax registration, so invoices carry your business's tax details.",
+    "inputs": {
+      "body": {
+        "help": "The tax details."
+      }
+    }
+  },
+  "update-tax-registration": {
+    "summary": "Replace a tax registration's details",
+    "inputs": {
+      "body": {
+        "help": "The tax details. They replace the present ones."
+      }
+    }
+  },
+  "delete-tax-registration": {
+    "summary": "Remove a tax registration"
+  },
+  "get-my-referral": {
+    "summary": "Show your referral code and share link",
+    "money": {
+      "earned_lifetime": "rupees",
+      "earned_this_month": "rupees"
+    }
+  },
+  "list-referral-earnings": {
+    "summary": "List what your referrals earned"
+  },
+  "list-referees": {
+    "summary": "List the accounts that used your referral code"
+  },
+  "preview-referral-code": {
+    "summary": "Check a referral code without applying it"
+  },
+  "apply-referral-code": {
+    "summary": "Apply a referral code to the account"
+  },
+  "preview-promo-code": {
+    "summary": "Check a promo code without redeeming it"
+  },
   "redeem-promo-code": {
+    "summary": "Redeem a promo code",
     "description": "Redeem a promo code (3-32 characters) for the active account. Its value is added to the wallet as granted balance. Preview it first with preview-promo-code.",
     "not_paid": "adds money"
   },
+  "list-my-promo-codes": {
+    "summary": "List the promo codes the account has redeemed",
+    "money": {
+      "credit_amount": "rupees"
+    }
+  },
   "get-promo-wallet": {
-    "description": "The active account's wallet balance split into money paid in and money granted (promo codes, welcome credit, referrals), in ₹."
+    "summary": "Show the wallet split into money paid in and granted",
+    "description": "The active account's wallet balance split into money paid in and money granted (promo codes, welcome credit, referrals), in ₹.",
+    "money": {
+      "adjusted": "rupees",
+      "granted_share": "rupees",
+      "purchased": "rupees"
+    }
   },
   "list-promo-credits": {
+    "summary": "List what the account was granted, newest first",
     "command": "list-promo-grants",
-    "description": "What the active account was granted (promo codes, welcome credit, referral payouts), newest first, with amount, remaining and expiry in ₹."
+    "description": "What the active account was granted (promo codes, welcome credit, referral payouts), newest first, with amount, remaining and expiry in ₹.",
+    "money": {
+      "amount": "rupees",
+      "estimated_remaining": "rupees",
+      "estimated_used": "rupees",
+      "used": "rupees"
+    }
   },
   "get-welcome-credit": {
+    "summary": "Show the account's welcome credit",
     "money": {
       "amount": "rupees"
+    },
+    "description": "Show the account's welcome credit: how much, what is left and when it expires. It is pending until you are verified, and empty when there is none."
+  },
+  "list-meters": {
+    "summary": "List usage meters for a month",
+    "inputs": {
+      "period": {
+        "help": "Month, YYYY-MM; defaults to the present month."
+      },
+      "parent_id": {
+        "help": "Only meters under this parent, such as the VMs of a VPC."
+      },
+      "resource_id": {
+        "help": "Only this resource."
+      },
+      "resource_type": {
+        "help": "Only this kind of resource, such as vm or vpc."
+      }
+    },
+    "money": {
+      "booked_cost": "rupees"
+    }
+  },
+  "list-free-tier-limits": {
+    "summary": "List the free limits that apply to the account"
+  },
+  "get-usage-totals": {
+    "summary": "Show one service's usage for a month",
+    "inputs": {
+      "period": {
+        "help": "Month, YYYY-MM; defaults to the present month."
+      },
+      "service": {
+        "help": "Service name as in the ledger, such as Serverless."
+      }
     }
   },
   "list-ledger-entries": {
+    "summary": "List every movement on the wallet",
     "description": "Every movement on an account's wallet ledger (top-ups, charges, grants, refunds, adjustments) with a running balance, in ₹.",
     "money": {
       "amount": "rupees"
     }
   },
+  "get-ledger-balance": {
+    "summary": "Show the wallet balance from the ledger",
+    "description": "Show the wallet balance worked out from its ledger, in ₹."
+  },
+  "get-wallet-funding": {
+    "summary": "Show where the wallet money came from and what is left",
+    "money": {
+      "granted_expired": "rupees",
+      "granted_received": "rupees",
+      "granted_remaining": "rupees",
+      "granted_spent": "rupees",
+      "paid_received": "rupees",
+      "paid_refunded": "rupees",
+      "paid_remaining": "rupees",
+      "paid_spent": "rupees",
+      "unattributed_remaining": "rupees",
+      "unattributed_spent": "rupees"
+    }
+  },
   "list-wallet-funding-by-resource": {
-    "description": "What each resource's charges drew from paid money and from granted balance, in ₹."
+    "summary": "List what each resource spent, paid and granted",
+    "description": "What each resource's charges drew from paid money and from granted balance, in ₹.",
+    "inputs": {
+      "resource_urn": {
+        "help": "Only this resource."
+      }
+    },
+    "money": {
+      "paid": "rupees"
+    }
   },
   "list-wallet-funding-credits": {
+    "summary": "List each amount added to the wallet and what is left",
     "command": "list-wallet-funding-receipts",
     "description": "Each amount added to the wallet (payment, grant, bonus) and how much of it is spent, refunded, expired or left, in ₹.",
     "money": {
       "amount": "rupees"
+    },
+    "inputs": {
+      "funding": {
+        "help": "paid, granted or unattributed."
+      }
     }
   },
   "list-payments": {
+    "summary": "List payments made through the payment gateway",
     "money": {
       "amount": "paise"
+    },
+    "description": "List the account's payments through the payment gateway."
+  },
+  "list-invoices": {
+    "summary": "List invoices",
+    "money": {
+      "total": "rupees",
+      "tax": "rupees"
+    }
+  },
+  "get-invoice": {
+    "summary": "Show one invoice with its lines",
+    "money": {
+      "total": "rupees",
+      "tax": "rupees",
+      "amount": "rupees"
     }
   },
   "start-wallet-top-up": {
+    "summary": "Get a payment link to top up the wallet",
     "description": "Start a wallet top-up. Returns a payment link that includes GST; nothing is charged until it is paid in a browser.",
     "not_paid": "only creates a payment link",
     "inputs": {
       "credits": {
         "flag": "amount",
         "help": "Amount to add to the wallet in whole ₹, before GST (minimum 100)."
+      },
+      "redirect_url": {
+        "help": "Page to open in the browser after the payment."
       }
     },
     "money": {
@@ -53,18 +221,26 @@
     }
   },
   "verify-wallet-top-up": {
+    "summary": "Check a wallet top-up and settle it if it was paid",
     "description": "Check a wallet top-up with the payment gateway and settle it if it was paid.",
     "money": {
       "amount": "paise",
       "base_amount": "paise",
       "gst_amount": "paise",
       "total_amount": "paise"
+    },
+    "inputs": {
+      "razorpay_payment_id": {
+        "help": "Payment id from the payment gateway, when you have it."
+      }
     }
   },
   "get-wallet-balance": {
+    "summary": "Show the wallet balance",
     "description": "Get the current account's wallet balance in ₹."
   },
   "list-wallet-top-ups": {
+    "summary": "List wallet top-ups",
     "description": "List the active account's wallet top-ups with amount, GST, total, status and when paid. A pending one can be settled with verify-wallet-top-up.",
     "money": {
       "amount": "paise",
@@ -74,6 +250,7 @@
     }
   },
   "get-wallet-top-up": {
+    "summary": "Show one wallet top-up",
     "description": "Get one wallet top-up with amount, tax, status and gateway references. Get the id from list-wallet-top-ups.",
     "money": {
       "amount": "paise",
@@ -83,9 +260,49 @@
     }
   },
   "list-statements": {
+    "summary": "List monthly wallet statements",
     "description": "List the active account's monthly wallet statements: what was added and what was charged each month, in ₹."
   },
+  "list-usage": {
+    "summary": "List usage records",
+    "inputs": {
+      "resource_id": {
+        "help": "Only this resource."
+      }
+    }
+  },
   "get-usage-report": {
-    "description": "Your own usage charges for one month, in ₹."
+    "summary": "Show usage charges for one month",
+    "description": "Your own usage charges for one month, in ₹.",
+    "inputs": {
+      "month": {
+        "help": "Month, YYYY-MM (UTC); defaults to the present month."
+      }
+    },
+    "money": {
+      "price": "rupees"
+    }
+  },
+  "list-subscriptions": {
+    "summary": "List subscriptions, one per billed resource",
+    "description": "List the account's subscriptions, one per billed resource, with cycle, rate, status and period.",
+    "inputs": {
+      "status": {
+        "help": "current, attention, cancelled or all; or active, paused, overdue, suspended or cancelled, separated by commas."
+      },
+      "cycle": {
+        "help": "monthly or hourly."
+      },
+      "resource_kind": {
+        "help": "Only this kind of resource."
+      },
+      "resource_id": {
+        "help": "Only this resource."
+      }
+    },
+    "money": {
+      "hourly": "rupees",
+      "monthly": "rupees"
+    }
   }
 }
