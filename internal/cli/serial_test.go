@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/DataDack/ddack-cli/internal/catalog"
+	"github.com/DataDack/cli/internal/catalog"
 )
 
 const (

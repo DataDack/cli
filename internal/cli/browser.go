@@ -14,9 +14,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/DataDack/ddack-cli/internal/api"
-	"github.com/DataDack/ddack-cli/internal/auth"
-	"github.com/DataDack/ddack-cli/internal/brand"
+	"github.com/DataDack/cli/internal/api"
+	"github.com/DataDack/cli/internal/auth"
+	"github.com/DataDack/cli/internal/brand"
 )
 
 // browserWait is a little less than the 15 minutes the platform keeps an

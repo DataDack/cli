@@ -14,10 +14,10 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/DataDack/ddack-cli/internal/auth"
-	"github.com/DataDack/ddack-cli/internal/brand"
-	"github.com/DataDack/ddack-cli/internal/catalog"
-	"github.com/DataDack/ddack-cli/internal/help"
+	"github.com/DataDack/cli/internal/auth"
+	"github.com/DataDack/cli/internal/brand"
+	"github.com/DataDack/cli/internal/catalog"
+	"github.com/DataDack/cli/internal/help"
 )
 
 // Help. Every command has one page, shown by "help" after it, by --help and by

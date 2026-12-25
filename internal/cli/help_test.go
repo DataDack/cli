@@ -12,8 +12,8 @@ import (
 	"github.com/mattn/go-runewidth"
 	"github.com/spf13/cobra"
 
-	"github.com/DataDack/ddack-cli/internal/catalog"
-	"github.com/DataDack/ddack-cli/internal/help"
+	"github.com/DataDack/cli/internal/catalog"
+	"github.com/DataDack/cli/internal/help"
 )
 
 func everyCommand(t *testing.T, visit func(*App, *cobra.Command)) {

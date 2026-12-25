@@ -18,9 +18,9 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/DataDack/ddack-cli/internal/api"
-	"github.com/DataDack/ddack-cli/internal/catalog"
-	"github.com/DataDack/ddack-cli/internal/output"
+	"github.com/DataDack/cli/internal/api"
+	"github.com/DataDack/cli/internal/catalog"
+	"github.com/DataDack/cli/internal/output"
 )
 
 func (a *App) groupCmd(g *catalog.Group) *cobra.Command {

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/DataDack/ddack-cli/internal/catalog"
+	"github.com/DataDack/cli/internal/catalog"
 )
 
 // readable gives a result the ids the console shows: VM-17 where the UUID was,

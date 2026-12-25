@@ -1,4 +1,4 @@
-module github.com/DataDack/ddack-cli
+module github.com/DataDack/cli
 
 go 1.26.0
 

@@ -1,7 +1,7 @@
 # Nothing is published from here yet: `release.disable` stays true until a
 # release is decided. Try it locally with: make snapshot
 version: 2
-project_name: ddack-cli
+project_name: datadack-cli
 env:
   # Same as internal/brand/brand.go; a test fails when they differ.
   - BINARY=datadack
