@@ -3,6 +3,7 @@ package cli
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"runtime"
 	"slices"
@@ -12,6 +13,7 @@ import (
 
 	"github.com/DataDack/ddack-cli/internal/auth"
 	"github.com/DataDack/ddack-cli/internal/brand"
+	"github.com/DataDack/ddack-cli/internal/catalog"
 	"github.com/DataDack/ddack-cli/internal/output"
 )
 
@@ -292,6 +294,32 @@ func (a *App) whoamiCmd() *cobra.Command {
 			return a.print(map[string]any{
 				"profile": profile, "endpoint": a.client.Endpoint, "account_id": account, "user": t.Email(),
 				"key_kind": a.session.Credential.Kind(), "key_id": a.session.Credential.ID(),
+			}, nil)
+		},
+	}
+}
+
+// versionLine is all a person asking for the version wants to see.
+func (a *App) versionLine() string { return "DataDack CLI " + a.Version + "\n" }
+
+func (a *App) versionCmd() *cobra.Command {
+	return &cobra.Command{
+		Use: "version", GroupID: "setup", Args: cobra.NoArgs,
+		Short: "Show the version of this CLI",
+		Long:  "Show the version of this CLI. With --output json it adds the build details that support may ask for.",
+		Example: named(`Show the version:
+  {cmd} version
+
+Show the build details too:
+  {cmd} version --output json`),
+		RunE: func(*cobra.Command, []string) error {
+			if a.flags.output == "table" {
+				_, err := io.WriteString(a.Out, a.versionLine())
+				return fail(ExitError, err)
+			}
+			return a.print(map[string]any{
+				"version": a.Version, "platform": runtime.GOOS + "/" + runtime.GOARCH,
+				"go": strings.TrimPrefix(runtime.Version(), "go"), "catalogue": catalog.Source(),
 			}, nil)
 		},
 	}

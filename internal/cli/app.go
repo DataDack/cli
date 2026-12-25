@@ -11,7 +11,6 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -142,8 +141,7 @@ func (a *App) root() (*cobra.Command, error) {
 		Args:          cobra.ArbitraryArgs,
 		RunE:          a.onlyHelp,
 	}
-	root.SetVersionTemplate(fmt.Sprintf("%s-cli/%s Go/%s %s/%s catalogue/%.12s\n", brand.Binary, a.Version,
-		strings.TrimPrefix(runtime.Version(), "go"), runtime.GOOS, runtime.GOARCH, catalog.Source()))
+	root.SetVersionTemplate(a.versionLine())
 	root.SetHelpFunc(func(c *cobra.Command, _ []string) { a.showHelp(c) })
 	root.SetHelpCommand(&cobra.Command{Use: "no-help", Hidden: true}) // wantsHelp does it
 	a.tools, a.groups = map[*cobra.Command]*catalog.Tool{}, map[*cobra.Command]*catalog.Group{}
@@ -174,7 +172,7 @@ func (a *App) root() (*cobra.Command, error) {
 	}
 
 	root.AddGroup(&cobra.Group{ID: "services", Title: "Services:"}, &cobra.Group{ID: "setup", Title: "Setup:"})
-	root.AddCommand(a.configureCmd(), a.loginCmd(), a.logoutCmd(), a.whoamiCmd(), a.manPagesCmd())
+	root.AddCommand(a.configureCmd(), a.loginCmd(), a.logoutCmd(), a.whoamiCmd(), a.versionCmd(), a.manPagesCmd())
 	groups, err := catalog.Enabled()
 	if err != nil {
 		return nil, err
@@ -199,16 +197,20 @@ func (a *App) onlyHelp(c *cobra.Command, args []string) error {
 		_, err := io.WriteString(a.Out, a.shortPage(c).Text(cmp.Or(a.Width, 80), a.outStyle()))
 		return fail(ExitError, err)
 	}
-	msg := fmt.Sprintf("unknown command %q for %q", args[0], c.CommandPath())
+	msg := fmt.Sprintf("there is no command \"%s %s\"", c.CommandPath(), args[0])
+	c.SuggestionsMinimumDistance = 2
 	if s := c.SuggestionsFor(args[0]); len(s) > 0 {
-		msg += "\nDid you mean: " + strings.Join(s, ", ") + "?"
+		msg += "\n\nDid you mean:"
+		for _, name := range s {
+			msg += "\n  " + c.CommandPath() + " " + name
+		}
 	}
-	return usage(errors.New(msg + "\nTo see the commands, run: " + c.CommandPath()))
+	return usage(errors.New(msg + "\n\nTo see all commands:\n  " + c.CommandPath()))
 }
 
 // misuse is a wrong option or input of a command.
 func misuse(c *cobra.Command, err error) error {
-	return usage(fmt.Errorf("%w\nTo see the options, run: %s help", err, c.CommandPath()))
+	return usage(fmt.Errorf("%w\n\nTo see the options:\n  %s help", err, c.CommandPath()))
 }
 
 // named puts the command's name into help text.

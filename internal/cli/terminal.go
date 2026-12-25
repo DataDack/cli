@@ -6,7 +6,6 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/DataDack/ddack-cli/internal/brand"
 	"github.com/DataDack/ddack-cli/internal/output"
 	"github.com/DataDack/ddack-cli/internal/style"
 )
@@ -29,7 +28,7 @@ func (a *App) outStyle() style.Style { return a.colours(a.Width > 0) }
 func (a *App) problem(err error) {
 	st := a.colours(a.ErrTerminal)
 	first, rest, more := strings.Cut(a.safe(err.Error()), "\n")
-	msg := brand.Binary + ": " + st.Error("error:") + " " + first
+	msg := st.Error("Error:") + " " + first
 	if more {
 		msg += "\n" + rest
 	}
