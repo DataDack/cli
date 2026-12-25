@@ -51,6 +51,10 @@ all inputs as one JSON object, and flags win over it.
   stderr. Tables show amounts in ₹; the others are what the API returned, so
   wallet top-up and payment amounts are in paise there. A table is boxed and cut
   to fit only on a terminal.
+* **Ids.** Tables show the console's ids (`VM-17`), and every option that takes an
+  id accepts them; the CLI looks up the UUID, which is all the API takes. The other
+  formats keep the UUID. `completions.json` holds the prefix as `serial`: set it
+  only for compute_manager resources, whose count is shared by all accounts.
 * **Colour.** On a terminal only. `--color on|off` or `NO_COLOR` decides otherwise.
 * **Confirmation.** Commands that cannot be undone ask you to type the resource's
   id; commands that charge the wallet ask first. `--yes` skips both. Without a

@@ -325,12 +325,16 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 		// A path that names the account gets the one the call acts in.
 		args["account_id"] = account
 	}
+	typed := args // what the person wrote, to ask about it in the same words
+	if args, err = a.lookup(ctx).inputs(t, args); err != nil {
+		return err
+	}
 	r, err := catalog.Build(t.Request, args)
 	if err != nil {
 		return usage(err)
 	}
 	if needsAnswer && !a.flags.yes {
-		if err := a.confirm(ctx, t, args, account); err != nil {
+		if err := a.confirm(ctx, t, typed, args, account); err != nil {
 			return err
 		}
 	}
@@ -368,12 +372,12 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 		if werr != nil {
 			// The write itself worked: still print what it answered, because
 			// it holds the new resource's id.
-			_ = a.print(out, t.Money)
+			_ = a.print(a.readable(out, serialPrefix(t, args, out)), t.Money)
 			return werr
 		}
 		out = final
 	}
-	return a.print(out, t.Money)
+	return a.print(a.readable(out, serialPrefix(t, args, out)), t.Money)
 }
 
 // explain says what to do after a write whose outcome is unknown.
@@ -410,7 +414,7 @@ func target(t *catalog.Tool, args map[string]any) string {
 	return t.Command()
 }
 
-func (a *App) confirm(ctx context.Context, t *catalog.Tool, args map[string]any, account string) error {
+func (a *App) confirm(ctx context.Context, t *catalog.Tool, typed, args map[string]any, account string) error {
 	a.say("%s", t.Short())
 	if account != "" {
 		a.say("Account: %s", account)
@@ -423,7 +427,7 @@ func (a *App) confirm(ctx context.Context, t *catalog.Tool, args map[string]any,
 	}
 	refused := fail(ExitConfirm, errors.New("not confirmed; nothing was changed"))
 	if t.NeedsTypedConfirm() {
-		want := target(t, args)
+		want := target(t, typed)
 		ans, err := a.ask(fmt.Sprintf("This cannot be undone. Type %s to confirm:", want))
 		if err != nil {
 			return err

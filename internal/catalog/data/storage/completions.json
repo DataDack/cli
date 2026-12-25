@@ -3,6 +3,7 @@
     "disk": {
       "list": "list-disks",
       "id": "id",
+      "serial": "DISK",
       "label": [
         "name",
         "size_gb",
@@ -12,6 +13,7 @@
     "snapshot": {
       "list": "list-snapshots",
       "id": "id",
+      "serial": "SNAP",
       "label": [
         "name",
         "status",
@@ -21,6 +23,7 @@
     "snapshot-schedule": {
       "list": "list-snapshot-schedules",
       "id": "id",
+      "serial": "SCH",
       "label": [
         "name",
         "frequency",

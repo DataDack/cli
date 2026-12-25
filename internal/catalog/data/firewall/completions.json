@@ -3,6 +3,7 @@
     "security-group": {
       "list": "list-security-groups",
       "id": "id",
+      "serial": "SG",
       "label": [
         "name",
         "description"
@@ -22,6 +23,7 @@
     "network-acl": {
       "list": "list-network-acls",
       "id": "id",
+      "serial": "ACL",
       "label": [
         "name"
       ]
@@ -40,6 +42,7 @@
     "ip-set": {
       "list": "list-ip-sets",
       "id": "id",
+      "serial": "IPSET",
       "label": [
         "name",
         "description"

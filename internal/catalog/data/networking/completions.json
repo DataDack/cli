@@ -3,6 +3,7 @@
     "vpc": {
       "list": "list-vpcs",
       "id": "id",
+      "serial": "VPC",
       "label": [
         "name",
         "cidr",
@@ -12,6 +13,7 @@
     "subnet": {
       "list": "list-subnets",
       "id": "id",
+      "serial": "SUBNET",
       "label": [
         "name",
         "cidr"
@@ -20,6 +22,7 @@
     "static-ip": {
       "list": "list-static-ips",
       "id": "id",
+      "serial": "IP",
       "label": [
         "ip_address",
         "name",
@@ -29,6 +32,7 @@
     "route-table": {
       "list": "list-route-tables",
       "id": "id",
+      "serial": "RTB",
       "label": [
         "name"
       ]
@@ -44,6 +48,7 @@
     "router": {
       "list": "list-routers",
       "id": "id",
+      "serial": "RTR",
       "label": [
         "name",
         "status"
@@ -52,6 +57,7 @@
     "peering": {
       "list": "list-vpc-peerings",
       "id": "id",
+      "serial": "PEER",
       "label": [
         "name",
         "status"
@@ -60,6 +66,7 @@
     "network-interface": {
       "list": "list-network-interfaces",
       "id": "id",
+      "serial": "NET",
       "label": [
         "name",
         "private_ip",
@@ -69,6 +76,7 @@
     "nat-gateway": {
       "list": "list-nat-gateways",
       "id": "id",
+      "serial": "NAT",
       "label": [
         "name",
         "public_ip",
