@@ -4,26 +4,16 @@ Manage DataDack Cloud from a terminal or a CI job. One static binary, `datadack`
 
 ## Install
 
-This repository is private, so first sign in to GitHub on that computer, once,
-with an account that can read it: `gh auth login` ([GitHub CLI](https://cli.github.com)).
-
 **Linux and macOS**
 
 ```sh
-gh release download --repo DataDack/cli --pattern install.sh --output - | sh
+curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | sh
 ```
 
 **Windows**, in cmd or PowerShell
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -Command "gh release download --repo DataDack/cli --pattern install.ps1 --output - | Out-String | iex"
-```
-
-**With curl**, where there is a GitHub token but no `gh`, such as a CI job
-
-```sh
-curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" \
-  https://api.github.com/repos/DataDack/cli/contents/install.sh | sh
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex"
 ```
 
 Then open a new terminal and run `datadack login`. Run the same line again to
@@ -38,10 +28,6 @@ No admin rights are needed. Every download is checked against the release's
 `checksums.txt`. `DATADACK_VERSION=1.2.0` installs that version, and
 `DATADACK_INSTALL_DIR` chooses another folder. To remove the CLI, run
 `datadack logout` and delete the command.
-
-If the repository becomes public, `curl -fsSL
-https://github.com/DataDack/cli/releases/latest/download/install.sh | sh` works
-without a login; the installers need no change.
 
 ## Sign in
 
@@ -194,7 +180,7 @@ lays out a service:
 `inputs.json`, beside the folders, explains inputs that mean the same everywhere.
 
 `make sync` refreshes every `service.json` from the platform's MCP tool catalogue
-in a `cloud_platform` checkout beside this one (`SOURCE` records the commit). The
+in a checkout of the platform beside this one (DataDack staff only) (`SOURCE` records the commit). The
 tests then say what a new command still needs: a review if it mentions money, a
 paginator if it is a list, a suggestion for each id, a one-line summary, and help
 for every option in words meant for customers.
@@ -211,3 +197,7 @@ for every option in words meant for customers.
 Not available: `update-sso-application`, `update-sso-brand` and
 `update-sso-configuration`, which the server handles in Go code rather than by a
 request template.
+
+## Licence
+
+[Apache 2.0](LICENSE). The licence does not cover the DataDack name and logo.
