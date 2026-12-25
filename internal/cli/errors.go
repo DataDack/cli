@@ -3,7 +3,7 @@ package cli
 import (
 	"errors"
 
-	"github.com/DataDack/ddack-cli/internal/api"
+	"github.com/DataDack/cli/internal/api"
 )
 
 // Exit codes. They are part of the CLI's contract and are listed in the README.

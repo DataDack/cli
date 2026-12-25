@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/DataDack/ddack-cli/internal/api"
-	"github.com/DataDack/ddack-cli/internal/catalog"
+	"github.com/DataDack/cli/internal/api"
+	"github.com/DataDack/cli/internal/catalog"
 )
 
 const waitEvery = 3 * time.Second

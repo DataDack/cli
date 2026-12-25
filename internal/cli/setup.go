@@ -11,10 +11,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/DataDack/ddack-cli/internal/auth"
-	"github.com/DataDack/ddack-cli/internal/brand"
-	"github.com/DataDack/ddack-cli/internal/catalog"
-	"github.com/DataDack/ddack-cli/internal/output"
+	"github.com/DataDack/cli/internal/auth"
+	"github.com/DataDack/cli/internal/brand"
+	"github.com/DataDack/cli/internal/catalog"
+	"github.com/DataDack/cli/internal/output"
 )
 
 const storeHelp = "where to keep the key: keychain or file (default: the OS keychain when there is one)"

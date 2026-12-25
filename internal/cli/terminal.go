@@ -6,8 +6,8 @@ import (
 	"os/exec"
 	"strings"
 
-	"github.com/DataDack/ddack-cli/internal/output"
-	"github.com/DataDack/ddack-cli/internal/style"
+	"github.com/DataDack/cli/internal/output"
+	"github.com/DataDack/cli/internal/style"
 )
 
 // colours decides whether a stream gets colours.

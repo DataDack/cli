@@ -18,11 +18,11 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	"github.com/DataDack/ddack-cli/internal/api"
-	"github.com/DataDack/ddack-cli/internal/auth"
-	"github.com/DataDack/ddack-cli/internal/brand"
-	"github.com/DataDack/ddack-cli/internal/catalog"
-	"github.com/DataDack/ddack-cli/internal/output"
+	"github.com/DataDack/cli/internal/api"
+	"github.com/DataDack/cli/internal/auth"
+	"github.com/DataDack/cli/internal/brand"
+	"github.com/DataDack/cli/internal/catalog"
+	"github.com/DataDack/cli/internal/output"
 )
 
 // App is one run of the command. Its fields are the outside world, so tests

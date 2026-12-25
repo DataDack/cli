@@ -7,7 +7,7 @@ import (
 
 	"github.com/mattn/go-runewidth"
 
-	"github.com/DataDack/ddack-cli/internal/catalog"
+	"github.com/DataDack/cli/internal/catalog"
 )
 
 func parse(t *testing.T, s string) any {

@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/DataDack/ddack-cli/internal/cli"
+	"github.com/DataDack/cli/internal/cli"
 )
 
 // version is set by the release build.

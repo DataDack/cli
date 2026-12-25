@@ -18,7 +18,7 @@ import (
 	"sync"
 	"unicode"
 
-	"github.com/DataDack/ddack-cli/internal/brand"
+	"github.com/DataDack/cli/internal/brand"
 )
 
 //go:embed data
