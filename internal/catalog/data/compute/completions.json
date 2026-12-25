@@ -3,6 +3,7 @@
     "vm": {
       "list": "list-vms",
       "id": "id",
+      "serial": "VM",
       "label": [
         "name",
         "status",
@@ -12,6 +13,7 @@
     "ssh-key": {
       "list": "list-ssh-keys",
       "id": "id",
+      "serial": "KEY",
       "label": [
         "name",
         "fingerprint"
@@ -20,6 +22,7 @@
     "placement-group": {
       "list": "list-placement-groups",
       "id": "id",
+      "serial": "PG",
       "label": [
         "name",
         "strategy"
@@ -36,6 +39,7 @@
     "vm-security-group": {
       "list": "list-vm-security-groups",
       "id": "id",
+      "serial": "SG",
       "label": [
         "name"
       ]

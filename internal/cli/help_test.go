@@ -122,7 +122,7 @@ func TestWaysToAskForHelp(t *testing.T) {
 	u := newPlatform(t).user(t)
 	want := u.want(ExitOK, "compute", "create-vm", "--help").out
 	contains(t, want, "datadack compute create-vm - Launch a VM", "[--zone <value>]", "--name (string) [required]", "• monthly")
-	for _, args := range [][]string{{"compute", "create-vm", "help"}, {"help", "compute", "create-vm"}, {"compute", "create-vm", "-h"}} {
+	for _, args := range [][]string{{"compute", "create-vm", "help"}, {"help", "compute", "create-vm"}, {"compute", "create-vm", "-h"}, {"compute", "create-vm", "help", "--no-pager"}, {"help", "compute", "create-vm", "--no-pager"}} {
 		if got := u.want(ExitOK, args...).out; got != want {
 			t.Errorf("%v shows another page", args)
 		}

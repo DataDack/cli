@@ -91,6 +91,10 @@ type SuggestionSource struct {
 	// Rows is a list inside each row to use instead. Its rows can reach the
 	// outer one as "parent.<field>".
 	Rows string `json:"rows"`
+	// Serial is what the console puts before the resource's number: VM for
+	// VM-17. Only for resources numbered by one count for all accounts, which
+	// compute_manager has and cloud_platform has not.
+	Serial string `json:"serial"`
 
 	Tool *Tool `json:"-"`
 }

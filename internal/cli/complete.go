@@ -103,7 +103,7 @@ func (a *App) suggestValues(t *catalog.Tool, input string) completer {
 		}
 		return cobra.NoFileCompletions
 	}
-	return func(c *cobra.Command, _ []string, _ string) ([]cobra.Completion, cobra.ShellCompDirective) {
+	return func(c *cobra.Command, _ []string, word string) ([]cobra.Completion, cobra.ShellCompDirective) {
 		given := func(in string) string {
 			f := c.Flags().Lookup(t.Flag(in))
 			if f == nil || !f.Changed {
@@ -129,7 +129,7 @@ func (a *App) suggestValues(t *catalog.Tool, input string) completer {
 		if f := c.Flags().Lookup(t.Flag(input)); f != nil && t.Input.Properties[input].Type == "array" {
 			already, _ = c.Flags().GetStringArray(f.Name)
 		}
-		return a.suggest(c, src, args, match, already)
+		return a.suggest(c, src, args, match, already, word)
 	}
 }
 
@@ -137,9 +137,12 @@ func (a *App) suggestValues(t *catalog.Tool, input string) completer {
 // come from the API, so one that is not is left out.
 var usable = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$`)
 
+// uuidStart is a word that is on its way to be a UUID, so those are offered.
+var uuidStart = regexp.MustCompile(`^[0-9a-f]`)
+
 // suggest lists a source's values. A tab press never prompts and never fails:
 // it says in one line why there is nothing to show.
-func (a *App) suggest(c *cobra.Command, src *catalog.SuggestionSource, args map[string]any, match map[string]string, already []string) ([]cobra.Completion, cobra.ShellCompDirective) {
+func (a *App) suggest(c *cobra.Command, src *catalog.SuggestionSource, args map[string]any, match map[string]string, already []string, word string) ([]cobra.Completion, cobra.ShellCompDirective) {
 	a.profileSet = c.Flags().Changed("profile")
 	if err := a.settings(); err != nil {
 		return hint("The settings could not be read.")
@@ -150,7 +153,23 @@ func (a *App) suggest(c *cobra.Command, src *catalog.SuggestionSource, args map[
 	}
 	ctx, cancel := context.WithTimeout(parent, suggestWithin)
 	defer cancel()
-	rows, err := a.sourceRows(ctx, src, args)
+	// The values typed before may be numbers too.
+	find := a.lookup(ctx)
+	var err error
+	for k, v := range args {
+		if s, ok := v.(string); ok && err == nil {
+			args[k], err = find.uuid("", "", s)
+		}
+	}
+	for k, v := range match {
+		if err == nil {
+			match[k], err = find.uuid("", "", v)
+		}
+	}
+	var rows []map[string]any
+	if err == nil {
+		rows, err = a.sourceRows(ctx, src, args, false)
+	}
 	if err != nil {
 		var x *Exit
 		switch {
@@ -169,7 +188,14 @@ func (a *App) suggest(c *cobra.Command, src *catalog.SuggestionSource, args map[
 	seen := map[string]bool{}
 	for _, row := range rows {
 		id := field(row, src.ID)
-		if !usable.MatchString(id) || seen[id] || slices.Contains(already, id) || !matches(row, match) {
+		used := slices.Contains(already, id)
+		if n := catalog.SerialOf(row, src.Serial); n != "" {
+			used = used || slices.Contains(already, n)
+			if !uuidStart.MatchString(word) {
+				id = n
+			}
+		}
+		if !usable.MatchString(id) || seen[id] || used || !matches(row, match) {
 			continue
 		}
 		seen[id] = true
@@ -210,8 +236,9 @@ func field(row map[string]any, name string) string {
 	return ""
 }
 
-// sourceRows reads the list behind a source.
-func (a *App) sourceRows(ctx context.Context, src *catalog.SuggestionSource, args map[string]any) ([]map[string]any, error) {
+// sourceRows reads the list behind a source. every insists on all its pages;
+// without it a long list may be cut.
+func (a *App) sourceRows(ctx context.Context, src *catalog.SuggestionSource, args map[string]any, every bool) ([]map[string]any, error) {
 	if err := a.connect(); err != nil {
 		return nil, err
 	}
@@ -236,11 +263,14 @@ func (a *App) sourceRows(ctx context.Context, src *catalog.SuggestionSource, arg
 		return nil, classify(err)
 	}
 	out := catalog.Decode(resp.Status, resp.Raw, r.Pick)
-	if t.Pages != nil && resp.Meta.Pages <= suggestPages {
-		// The first page is worth showing even when a later one fails.
-		if all, err := a.rest(ctx, t, req, r.Pick, resp, out); err == nil {
+	if t.Pages != nil && (every || resp.Meta.Pages <= suggestPages) {
+		all, err := a.rest(ctx, t, req, r.Pick, resp, out)
+		switch {
+		case err == nil:
 			out = all
-		}
+		case every:
+			return nil, err
+		} // else the first page is worth showing on its own
 	}
 	var outer []any
 	if m, ok := out.(map[string]any); ok && src.Rows != "" && t.Pages == nil {
@@ -275,7 +305,7 @@ func (a *App) suggestAccounts(c *cobra.Command, _ []string, _ string) ([]cobra.C
 	if src == nil {
 		return nil, quiet
 	}
-	return a.suggest(c, src, map[string]any{}, nil, nil)
+	return a.suggest(c, src, map[string]any{}, nil, nil, "")
 }
 
 func (a *App) suggestProfiles(*cobra.Command, []string, string) ([]cobra.Completion, cobra.ShellCompDirective) {

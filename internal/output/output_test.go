@@ -149,3 +149,17 @@ func TestTextAndYAML(t *testing.T) {
 		t.Errorf("%s", got)
 	}
 }
+
+func TestTheRegionIsLeftOutBesideItsZone(t *testing.T) {
+	row := func(region, zone string) map[string]any {
+		return map[string]any{"id": "1", "region": region, "zone": zone, "cpu_count": 2, "memory_gb": 4, "disk_size_gb": 30}
+	}
+	if got := strings.Join(columns([]map[string]any{row("r-1", "r-1a")}, nil), " "); got != "id zone cpu_count memory_gb disk_size_gb" {
+		t.Error(got)
+	}
+	for _, r := range []map[string]any{row("r-1", ""), row("r-1", "other")} {
+		if got := columns([]map[string]any{row("r-1", "r-1a"), r}, nil); got[1] != "region" {
+			t.Errorf("%v", got)
+		}
+	}
+}

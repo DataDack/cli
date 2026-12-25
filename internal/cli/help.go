@@ -24,18 +24,25 @@ import (
 // man. A module or the bare command typed on its own shows the short page.
 
 // wantsHelp turns "datadack compute help" and "datadack help compute" into
-// "datadack compute --help". A value that happens to be "help" is left alone.
+// "datadack compute --help". Only the words before the first option count, so a
+// value that happens to be "help" is left alone.
 func wantsHelp(args []string) []string {
-	if len(args) == 0 || slices.ContainsFunc(args, func(s string) bool { return strings.HasPrefix(s, "-") }) {
+	n := slices.IndexFunc(args, func(s string) bool { return strings.HasPrefix(s, "-") })
+	if n < 0 {
+		n = len(args)
+	}
+	words, options := args[:n], args[n:]
+	switch {
+	case n == 0:
+		return args
+	case words[0] == "help":
+		words = words[1:]
+	case words[n-1] == "help":
+		words = words[:n-1]
+	default:
 		return args
 	}
-	switch {
-	case args[0] == "help":
-		return append(slices.Clone(args[1:]), "--help")
-	case args[len(args)-1] == "help":
-		return append(slices.Clone(args[:len(args)-1]), "--help")
-	}
-	return args
+	return slices.Concat(words, []string{"--help"}, options)
 }
 
 // showHelp prints a command's page, in a pager when a person is looking.
@@ -114,6 +121,10 @@ func (a *App) rootPage(c *cobra.Command) help.Page {
 		{Title: "INPUT", Blocks: []help.Block{
 			help.Para("A boolean option is true when given; write --option=false for false. Options marked (JSON) take JSON text or file://PATH."),
 			help.Para("--input takes a JSON file with all the options of a command, by their API names, or - to read it from stdin. Options on the command line win over it. A password or key is never an option's value: it is read from a hidden prompt or from stdin."),
+		}},
+		{Title: "IDS", Blocks: []help.Block{
+			help.Para("Tables show the ids the console shows, such as VM-17 or VPC-3. Every option that takes an id accepts that, in capitals or not, or the UUID. json, yaml and text output hold the UUID as `id` and the number as `tenant_serial`; in a table --columns id,uuid shows both."),
+			help.Para("A resource without a number, such as a resource group, is known by its UUID only. So is one that was deleted."),
 		}},
 		{Title: "OUTPUT", Blocks: []help.Block{
 			help.List{

@@ -35,7 +35,7 @@ type Options struct {
 var Formats = []string{"table", "json", "yaml", "text"}
 
 const (
-	maxColumns = 8
+	maxColumns = 9
 	maxCell    = 60
 )
 
@@ -83,8 +83,8 @@ func Items(m map[string]any) ([]any, bool) {
 
 // lead is the order columns are chosen in; the rest follow by name.
 var lead = []string{
-	"id", "name", "code", "sku", "invoice_number", "month", "status", "state", "type", "entry_type", "action",
-	"region", "zone", "cidr", "private_ip", "public_ip", "ip_address", "size_gb", "cpu_count", "memory_gb",
+	"id", "uuid", "name", "code", "sku", "invoice_number", "month", "status", "state", "type", "entry_type", "action",
+	"region", "zone", "cidr", "private_ip", "public_ip", "ip_address", "size_gb", "cpu_count", "memory_gb", "disk_size_gb",
 	"amount", "credits", "total", "total_amount", "cost", "balance", "balance_after", "price_hourly", "price_monthly",
 	"price_per_gb_month", "price_per_gb_hour", "price_per_gb",
 	"description", "billing_cycle", "created_at",
@@ -92,7 +92,7 @@ var lead = []string{
 
 // noise are fields that are the same in every row, or of use only to a program.
 // --columns still shows them.
-var noise = map[string]bool{"account_id": true, "user_id": true, "is_deleted": true, "event_id": true}
+var noise = map[string]bool{"account_id": true, "user_id": true, "is_deleted": true, "event_id": true, "uuid": true, "tenant_serial": true, "typed_id": true}
 
 func columns(rows []map[string]any, want []string) []string {
 	if len(want) > 0 {
@@ -112,6 +112,9 @@ func columns(rows []map[string]any, want []string) []string {
 				}
 			}
 		}
+	}
+	if zoned(rows) {
+		delete(has, "region")
 	}
 	var out []string
 	take := func(k string) {
@@ -134,6 +137,17 @@ func columns(rows []map[string]any, want []string) []string {
 		}
 	}
 	return out
+}
+
+// zoned reports rows whose zone already tells the region: ap-south-3a.
+func zoned(rows []map[string]any) bool {
+	for _, r := range rows {
+		zone, region := plain(r["zone"]), plain(r["region"])
+		if zone == "" || !strings.HasPrefix(zone, region) {
+			return false
+		}
+	}
+	return true
 }
 
 // maps returns the rows when all of them are objects.
@@ -178,10 +192,20 @@ type column struct {
 	right       bool // numbers line up on the right
 }
 
+// short are headings that would be wider than what stands under them.
+var short = map[string]string{"cpu_count": "CPU", "disk_size_gb": "DISK GB"}
+
+func heading(field string) string {
+	if h := short[field]; h != "" {
+		return h
+	}
+	return strings.ToUpper(strings.ReplaceAll(catalog.Label(field), "_", " "))
+}
+
 func newTable(rows []map[string]any, o Options) table {
 	t := table{rows: len(rows)}
 	for _, f := range columns(rows, o.Columns) {
-		c := column{field: f, head: strings.ToUpper(strings.ReplaceAll(catalog.Label(f), "_", " ")), right: true}
+		c := column{field: f, head: heading(f), right: true}
 		c.width = runewidth.StringWidth(c.head)
 		for _, r := range rows {
 			s := cell(f, r[f], o, len(o.Columns) == 0)

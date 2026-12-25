@@ -78,6 +78,8 @@ type loaded struct {
 	byName map[string]*Tool
 	// sources are the things tab can list, by "module/resource".
 	sources map[string]*SuggestionSource
+	// serials are the numbered ones, by prefix.
+	serials map[string]*SuggestionSource
 	err     error
 }
 
@@ -86,7 +88,7 @@ var load = sync.OnceValue(func() loaded {
 	if err != nil {
 		return loaded{err: err}
 	}
-	out := loaded{byName: map[string]*Tool{}, sources: map[string]*SuggestionSource{}}
+	out := loaded{byName: map[string]*Tool{}, sources: map[string]*SuggestionSource{}, serials: map[string]*SuggestionSource{}}
 	for _, d := range dirs {
 		if !d.IsDir() {
 			continue
@@ -112,6 +114,14 @@ var load = sync.OnceValue(func() loaded {
 	for name, src := range out.sources {
 		if src.Tool = out.byName[src.List]; src.Tool == nil {
 			return loaded{err: fmt.Errorf("catalogue: suggestions for %s come from %q, which does not exist", name, src.List)}
+		}
+		// A list that needs an input, such as one VM's security groups, cannot
+		// look a number up on its own.
+		if src.Serial != "" && len(src.Tool.Input.Required) == 0 {
+			if out.serials[src.Serial] != nil {
+				return loaded{err: fmt.Errorf("catalogue: two resources are numbered %s-N", src.Serial)}
+			}
+			out.serials[src.Serial] = src
 		}
 	}
 	return out
