@@ -29,11 +29,18 @@ func (a *App) groupCmd(g *catalog.Group) *cobra.Command {
 		Args: cobra.ArbitraryArgs, RunE: a.onlyHelp,
 		SuggestionsMinimumDistance: 2,
 	}
+	var subs []*cobra.Command
 	for i := range g.Tools {
 		if g.Tools[i].Supported() {
-			c.AddCommand(a.toolCmd(&g.Tools[i]))
+			subs = append(subs, a.toolCmd(&g.Tools[i]))
 		}
 	}
+	slices.SortStableFunc(subs, func(x, y *cobra.Command) int {
+		_, i := g.Section(x.Name())
+		_, j := g.Section(y.Name())
+		return i - j
+	})
+	c.AddCommand(subs...)
 	return c
 }
 
@@ -57,11 +64,23 @@ func (a *App) toolCmd(t *catalog.Tool) *cobra.Command {
 			return nil
 		},
 		RunE:              func(c *cobra.Command, _ []string) error { return a.runTool(c, k) },
-		ValidArgsFunction: suggestFlags(t),
+		ValidArgsFunction: a.suggestFlags(t),
 	}
 	a.tools[c] = t
 	f := c.Flags()
-	for _, in := range inputs(t) {
+	f.SortFlags = false // required ones first, as added
+	all := inputs(t)
+	slices.SortStableFunc(all, func(x, y string) int {
+		a, b := slices.Contains(t.Input.Required, x), slices.Contains(t.Input.Required, y)
+		switch {
+		case a && !b:
+			return -1
+		case b && !a:
+			return 1
+		}
+		return 0
+	})
+	for _, in := range all {
 		must := "" // first, because a narrow terminal cuts the end off
 		if slices.Contains(t.Input.Required, in) {
 			must = "(required) "

@@ -1,0 +1,38 @@
+[
+  {
+    "title": "Regions and zones",
+    "commands": [
+      "list-regions",
+      "list-zones",
+      "list-availability-zones",
+      "list-countries"
+    ]
+  },
+  {
+    "title": "Images and machine types",
+    "commands": [
+      "list-vm-images",
+      "list-images",
+      "list-machine-types"
+    ]
+  },
+  {
+    "title": "Prices",
+    "commands": [
+      "list-vm-prices",
+      "list-storage-prices",
+      "list-static-ip-prices",
+      "list-nat-gateway-prices",
+      "list-load-balancer-prices",
+      "list-bandwidth-prices",
+      "list-vpn-prices"
+    ]
+  },
+  {
+    "title": "Services",
+    "commands": [
+      "list-services-catalog",
+      "list-service-modules"
+    ]
+  }
+]

@@ -43,7 +43,7 @@ func hint(format string, args ...any) ([]cobra.Completion, cobra.ShellCompDirect
 
 // suggestFlags offers a command's flags as soon as its name is typed, the
 // required ones first, because a command takes nothing else.
-func suggestFlags(t *catalog.Tool) completer {
+func (a *App) suggestFlags(t *catalog.Tool) completer {
 	return func(c *cobra.Command, _ []string, typed string) ([]cobra.Completion, cobra.ShellCompDirective) {
 		if typed != "" {
 			return nil, quiet
@@ -58,18 +58,17 @@ func suggestFlags(t *catalog.Tool) completer {
 			if f == nil || (f.Changed && t.Input.Properties[in].Type != "array") {
 				continue
 			}
-			s := cobra.CompletionWithDesc("--"+name, brief(f.Usage))
 			if slices.Contains(t.Input.Required, in) {
 				if !f.Changed {
-					required = append(required, s)
+					required = append(required, cobra.CompletionWithDesc("--"+name, a.about(f)))
 				}
 				continue
 			}
-			optional = append(optional, s)
+			optional = append(optional, cobra.CompletionWithDesc("--"+name, a.about(f)))
 		}
 		for _, name := range []string{"all", "wait"} {
 			if f := c.Flags().Lookup(name); f != nil && !f.Changed {
-				optional = append(optional, cobra.CompletionWithDesc("--"+name, brief(f.Usage)))
+				optional = append(optional, cobra.CompletionWithDesc("--"+name, a.about(f)))
 			}
 		}
 		return append(required, optional...), quietKeep

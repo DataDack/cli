@@ -71,6 +71,21 @@ type Group struct {
 	Title       string `json:"title"`
 	Description string `json:"description"`
 	Tools       []Tool `json:"tools"`
+	// Sections come from sections.json and name every supported command once.
+	Sections []Section `json:"-"`
+}
+
+// Section is the heading a command is listed under, and its place in the list.
+func (g *Group) Section(command string) (title string, place int) {
+	for _, s := range g.Sections {
+		for _, c := range s.Commands {
+			if c == command {
+				return s.Title, place
+			}
+			place++
+		}
+	}
+	return "", place
 }
 
 type loaded struct {

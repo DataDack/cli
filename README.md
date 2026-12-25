@@ -135,6 +135,7 @@ lays out a service:
 | `waiters.json` | the status `--wait` waits for, where it is not obvious | here |
 | `completions.json` | what tab suggests for each input | here |
 | `examples.json` | the examples on a command's help page | here |
+| `sections.json` | the headings commands are listed under, by tab and in help | here |
 
 `inputs.json`, beside the folders, explains inputs that mean the same everywhere.
 

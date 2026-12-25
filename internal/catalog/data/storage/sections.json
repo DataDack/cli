@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Disks",
+    "commands": [
+      "list-disks",
+      "get-disk",
+      "create-disk",
+      "update-disk",
+      "resize-disk",
+      "clone-disk",
+      "attach-disk",
+      "detach-disk",
+      "delete-disk"
+    ]
+  },
+  {
+    "title": "Snapshots",
+    "commands": [
+      "list-snapshots",
+      "get-snapshot",
+      "create-snapshot",
+      "update-snapshot",
+      "archive-snapshot",
+      "revert-vm-to-snapshot",
+      "delete-snapshot"
+    ]
+  },
+  {
+    "title": "Snapshot schedules",
+    "commands": [
+      "list-snapshot-schedules",
+      "get-snapshot-schedule",
+      "create-snapshot-schedule",
+      "update-snapshot-schedule",
+      "delete-snapshot-schedule",
+      "list-snapshot-schedule-vms",
+      "get-vm-snapshot-schedule",
+      "attach-snapshot-schedule",
+      "detach-vm-snapshot-schedule"
+    ]
+  }
+]

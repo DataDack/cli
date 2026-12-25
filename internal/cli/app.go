@@ -59,6 +59,7 @@ type App struct {
 	tools  map[*cobra.Command]*catalog.Tool
 	groups map[*cobra.Command]*catalog.Group
 
+	tab     bool // a shell asks for suggestions
 	reader  *bufio.Reader
 	secrets []string
 	stdin   string // which flag already used stdin
@@ -96,6 +97,7 @@ func New(version string) *App {
 // Run executes the command line and returns the exit code.
 func (a *App) Run(ctx context.Context, args []string) int {
 	a.reader = bufio.NewReader(a.In)
+	a.tab = isTab(args)
 	root, err := a.root()
 	if err == nil {
 		root.SetArgs(wantsHelp(args))
@@ -143,7 +145,10 @@ func (a *App) root() (*cobra.Command, error) {
 	}
 	root.SetVersionTemplate(a.versionLine())
 	root.SetHelpFunc(func(c *cobra.Command, _ []string) { a.showHelp(c) })
-	root.SetHelpCommand(&cobra.Command{Use: "no-help", Hidden: true}) // wantsHelp does it
+	root.SetHelpCommand(&cobra.Command{ // wantsHelp does most of it
+		Use: "help", GroupID: "setup", Hidden: true, Short: "Read the manual, or a command's page",
+		Run: func(c *cobra.Command, _ []string) { a.showHelp(c.Root()) },
+	})
 	a.tools, a.groups = map[*cobra.Command]*catalog.Tool{}, map[*cobra.Command]*catalog.Group{}
 	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
 		return misuse(c, err)
@@ -172,7 +177,6 @@ func (a *App) root() (*cobra.Command, error) {
 	}
 
 	root.AddGroup(&cobra.Group{ID: "services", Title: "Services:"}, &cobra.Group{ID: "setup", Title: "Setup:"})
-	root.AddCommand(a.configureCmd(), a.loginCmd(), a.logoutCmd(), a.whoamiCmd(), a.versionCmd(), a.manPagesCmd())
 	groups, err := catalog.Enabled()
 	if err != nil {
 		return nil, err
@@ -182,13 +186,17 @@ func (a *App) root() (*cobra.Command, error) {
 		a.groups[c] = &groups[i]
 		root.AddCommand(c)
 	}
+	root.AddCommand(a.loginCmd(), a.logoutCmd(), a.whoamiCmd(), a.configureCmd(), a.versionCmd(), a.manPagesCmd())
 	root.SetCompletionCommandGroupID("setup")
 	root.InitDefaultCompletionCmd()
 	for _, c := range root.Commands() {
 		if c.Name() == "completion" {
 			c.Short = "Print the script that makes Tab complete commands"
+			ownBashScript(c)
 		}
 	}
+	root.InitDefaultHelpCmd() // cobra would add it later, without a heading
+	a.tabSections(root)
 	return root, nil
 }
 

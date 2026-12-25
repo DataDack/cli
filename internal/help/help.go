@@ -28,7 +28,7 @@ type Section struct {
 	Blocks []Block
 }
 
-// Block is a part of a section: Para, Code, Bullets, List or Item.
+// Block is a part of a section: Para, Code, Bullets, List, Aligned or Item.
 type Block interface {
 	text(w *writer, indent int)
 	roff(b *strings.Builder)
@@ -43,6 +43,12 @@ type (
 	Bullets []string
 	// List is names with one line about each, in two columns.
 	List []Entry
+	// Aligned is a List whose second column starts where that of other lists
+	// does: after Names characters.
+	Aligned struct {
+		List  List
+		Names int
+	}
 	// Item is an option: its name, a note such as (string), and what it does.
 	Item struct {
 		Term, Note string
@@ -124,11 +130,20 @@ func (b Bullets) text(w *writer, indent int) {
 	}
 }
 
-func (l List) text(w *writer, indent int) {
+// Names is the width of the first column.
+func (l List) Names() int {
 	name := 0
 	for _, e := range l {
 		name = max(name, runewidth.StringWidth(e.Name))
 	}
+	return name
+}
+
+func (l List) text(w *writer, indent int) { Aligned{l, l.Names()}.text(w, indent) }
+func (l List) roff(b *strings.Builder)    { Aligned{l, l.Names()}.roff(b) }
+
+func (a Aligned) text(w *writer, indent int) {
+	l, name := a.List, a.Names
 	room := w.width - indent - name - 2
 	for _, e := range l {
 		pad := strings.Repeat(" ", name-runewidth.StringWidth(e.Name)+2)
@@ -309,11 +324,8 @@ func (l Bullets) roff(b *strings.Builder) {
 	}
 }
 
-func (l List) roff(b *strings.Builder) {
-	name := 0
-	for _, e := range l {
-		name = max(name, runewidth.StringWidth(e.Name))
-	}
+func (a Aligned) roff(b *strings.Builder) {
+	l, name := a.List, a.Names
 	for i, e := range l {
 		if i > 0 {
 			b.WriteString(".PD 0\n")

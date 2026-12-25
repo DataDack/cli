@@ -1,0 +1,64 @@
+[
+  {
+    "title": "VMs",
+    "commands": [
+      "list-vms",
+      "get-vm",
+      "create-vm",
+      "update-vm",
+      "vm-power",
+      "resize-vm",
+      "delete-vm",
+      "estimate-vm-cost",
+      "change-vm-billing-cycle",
+      "reset-vm-password",
+      "get-vm-metrics",
+      "list-vm-events",
+      "retry-vm-provisioning"
+    ]
+  },
+  {
+    "title": "VM networking",
+    "commands": [
+      "list-vm-network-interfaces",
+      "assign-vm-public-ip",
+      "release-vm-public-ip",
+      "set-vm-public-ip-type",
+      "list-vm-security-groups",
+      "attach-vm-security-group",
+      "detach-vm-security-group",
+      "get-vm-dns-servers",
+      "set-vm-dns-servers"
+    ]
+  },
+  {
+    "title": "SSH keys",
+    "commands": [
+      "list-ssh-keys",
+      "get-ssh-key",
+      "create-ssh-key",
+      "delete-ssh-key"
+    ]
+  },
+  {
+    "title": "Placement groups",
+    "commands": [
+      "list-placement-groups",
+      "get-placement-group",
+      "list-placement-group-members",
+      "create-placement-group",
+      "update-placement-group",
+      "delete-placement-group"
+    ]
+  },
+  {
+    "title": "Operations",
+    "commands": [
+      "list-operations",
+      "get-operation",
+      "retry-operation",
+      "cancel-operation",
+      "list-resource-changes"
+    ]
+  }
+]

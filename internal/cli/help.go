@@ -73,6 +73,33 @@ func commands(c *cobra.Command, group string) help.List {
 	return out
 }
 
+// capitals makes a heading, and leaves the s of "VPCs" small.
+func capitals(title string) string {
+	words := strings.Fields(title)
+	for i, w := range words {
+		if stem, ok := strings.CutSuffix(w, "s"); !ok || len(stem) < 2 || stem != strings.ToUpper(stem) {
+			words[i] = strings.ToUpper(w)
+		}
+	}
+	return strings.Join(words, " ")
+}
+
+// sections lists a module's commands under their headings.
+func sections(c *cobra.Command, g *catalog.Group) []help.Section {
+	names := commands(c, "").Names()
+	var out []help.Section
+	for _, s := range g.Sections {
+		var l help.List
+		for _, name := range s.Commands {
+			if sub, _, err := c.Find([]string{name}); err == nil && sub != c {
+				l = append(l, help.Entry{Name: name, Text: sub.Short})
+			}
+		}
+		out = append(out, help.Section{Title: capitals(s.Title), Blocks: []help.Block{help.Aligned{List: l, Names: names}}})
+	}
+	return out
+}
+
 func hints(lines ...help.Entry) help.Section {
 	return help.Section{Title: "HELP", Blocks: []help.Block{help.List(lines)}}
 }
@@ -82,11 +109,13 @@ func (a *App) shortPage(c *cobra.Command) help.Page {
 	path := c.CommandPath()
 	p := help.Page{Name: path, Summary: c.Short}
 	if c.HasParent() {
-		p.Sections = []help.Section{
-			{Title: strings.ToUpper(c.Short), Blocks: []help.Block{commands(c, "")}},
-			{Title: "USAGE", Blocks: []help.Block{help.Code(path + " <command> [options]")}},
-			hints(help.Entry{Name: path + " <command> help", Text: "A command's options and examples"}),
+		p.Sections = []help.Section{{Title: "USAGE", Blocks: []help.Block{help.Code(path + " <command> [options]")}}}
+		if g := a.groups[c]; g != nil {
+			p.Sections = append(p.Sections, sections(c, g)...)
+		} else {
+			p.Sections = append(p.Sections, help.Section{Title: "COMMANDS", Blocks: []help.Block{commands(c, "")}})
 		}
+		p.Sections = append(p.Sections, hints(help.Entry{Name: path + " <command> help", Text: "A command's options and examples"}))
 		return p
 	}
 	p.Sections = []help.Section{
@@ -173,16 +202,15 @@ var exitCodes = help.List{
 
 func (a *App) groupPage(c *cobra.Command, g *catalog.Group) help.Page {
 	path := c.CommandPath()
-	return help.Page{Name: path, Summary: g.Title, Sections: []help.Section{
+	about := []help.Section{
 		head(path, g.Title),
 		{Title: "SYNOPSIS", Blocks: []help.Block{help.Code(path + " <command> [options]")}},
 		{Title: "DESCRIPTION", Blocks: []help.Block{
 			help.Para(catalog.CleanRefs(g.Description)),
 			help.Para("Type `" + path + " <command> help` for a command's options and examples."),
 		}},
-		{Title: "COMMANDS", Blocks: []help.Block{commands(c, "")}},
-		globalOptions(c),
-	}}
+	}
+	return help.Page{Name: path, Summary: g.Title, Sections: slices.Concat(about, sections(c, g), []help.Section{globalOptions(c)})}
 }
 
 // plainPage is for the commands written by hand: login, configure, completion.
