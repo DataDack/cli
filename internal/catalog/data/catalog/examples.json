@@ -1,0 +1,8 @@
+{
+  "list-vm-prices": [
+    {
+      "title": "Print the prices as JSON",
+      "args": "--output json"
+    }
+  ]
+}

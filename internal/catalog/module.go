@@ -17,6 +17,9 @@ import (
 //	paginators.json      where each list keeps its rows, and how --all reads on
 //	waiters.json         which status --wait waits for, where it is not obvious
 //	completions.json     what tab suggests for each input
+//	examples.json        the examples on a command's help page
+//
+// data/inputs.json explains inputs that mean the same everywhere, such as region.
 //
 // Only service.json is required. A module becomes commands when it is in
 // enabledModules; the tests then insist that the other files are complete.
@@ -27,6 +30,7 @@ var enabledModules = []string{
 // Customization is what the CLI does differently from service.json.
 type Customization struct {
 	Command     string `json:"command"`     // command name, when not the operation's
+	Summary     string `json:"summary"`     // the one line shown in lists of commands
 	Description string `json:"description"` // replaces wording written for an AI model
 	// Paid is the sentence shown before a command that charges the wallet.
 	// NotPaid says why one that mentions money charges nothing. Every write
@@ -44,6 +48,12 @@ type Customization struct {
 type InputCustomization struct {
 	Flag string `json:"flag"`
 	Help string `json:"help"`
+}
+
+// Example is one way to run a command.
+type Example struct {
+	Title string `json:"title"`
+	Args  string `json:"args"` // the options, as typed in a shell
 }
 
 // Paginator says how a list is read page by page.
@@ -121,8 +131,8 @@ func loadModule(name string) (Group, completions, error) {
 	if g.Name != name {
 		return g, c, fmt.Errorf("catalogue %sservice.json declares section %q", dir, g.Name)
 	}
-	custom, pages, waits := map[string]Customization{}, map[string]*Paginator{}, map[string]*Waiter{}
-	for file, v := range map[string]any{"customizations": &custom, "paginators": &pages, "waiters": &waits, "completions": &c} {
+	custom, pages, waits, examples := map[string]Customization{}, map[string]*Paginator{}, map[string]*Waiter{}, map[string][]Example{}
+	for file, v := range map[string]any{"customizations": &custom, "paginators": &pages, "waiters": &waits, "completions": &c, "examples": &examples} {
 		if _, err := readJSON(dir+file+".json", true, v); err != nil {
 			return g, c, err
 		}
@@ -132,6 +142,7 @@ func loadModule(name string) (Group, completions, error) {
 		t := &g.Tools[i]
 		known[t.Name] = true
 		t.Group, t.custom, t.Pages, t.waiter, t.suggest = name, custom[t.Name], pages[t.Name], waits[t.Name], c.Commands[t.Name]
+		t.Examples = examples[t.Name]
 	}
 	check := func(file, op string) error {
 		if known[op] {
@@ -148,6 +159,9 @@ func loadModule(name string) (Group, completions, error) {
 	}
 	for n := range waits {
 		errs = append(errs, check("waiters", n))
+	}
+	for n := range examples {
+		errs = append(errs, check("examples", n))
 	}
 	for n := range c.Commands {
 		errs = append(errs, check("completions", n))

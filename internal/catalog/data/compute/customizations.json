@@ -1,29 +1,278 @@
 {
+  "attach-vm-security-group": {
+    "summary": "Attach a security group to a VM"
+  },
   "change-vm-billing-cycle": {
-    "paid": "Switching to monthly charges the wallet upfront; switching to hourly starts hourly charges."
+    "summary": "Switch a VM between hourly and monthly billing",
+    "paid": "Switching to monthly charges the wallet upfront; switching to hourly starts hourly charges.",
+    "inputs": {
+      "billing_cycle": {
+        "help": "The cycle to switch to."
+      }
+    }
+  },
+  "create-ssh-key": {
+    "summary": "Save an SSH public key in the account"
   },
   "create-vm": {
-    "paid": "Launching this VM charges your wallet."
+    "summary": "Launch a VM",
+    "paid": "Launching this VM charges your wallet.",
+    "description": "Launch a VM. Monthly billing charges the full month upfront. Hourly billing charges each hour, needs acknowledge_hourly_policy, and the VM cannot be terminated before its billing month ends. See the price first with estimate-vm-cost. Find the machine type with list-vm-prices, in the zone the VM will run in, the image with list-vm-images, and the networks with list-vpcs and list-subnets. Set disk_size_gb: without it the boot disk is only as large as the image needs, about 4 GB. For SSH access pass ssh_key_id, from create-ssh-key. The platform chooses the VM's host name. The VM is ready when its status is running; add --wait to wait for that.",
+    "inputs": {
+      "acknowledge_hourly_policy": {
+        "help": "Needed for hourly billing. You accept that an hourly VM cannot be terminated until its billing month ends."
+      },
+      "billing_cycle": {
+        "help": "hourly charges each hour; monthly charges the full month upfront."
+      },
+      "image_id": {
+        "help": "Image version id, from list-vm-images."
+      },
+      "machine_type_id": {
+        "help": "Id of a machine type in the VM's zone, from list-vm-prices."
+      },
+      "name": {
+        "help": "Name of the VM, 2-100 characters. It does not set the host name."
+      },
+      "public_ip_type": {
+        "help": "none, ephemeral (free, given back when the VM stops) or static (kept, billed)."
+      },
+      "disk_size_gb": {
+        "help": "Boot disk size in GB, at least 10. Without it the disk is only as large as the image needs."
+      },
+      "disk_type": {
+        "help": "Type of the boot disk."
+      },
+      "user_data": {
+        "help": "cloud-init user data to run at first boot (Linux). It does not work yet outside ap-south-3a."
+      },
+      "volume_class": {
+        "help": "Class of the boot disk, a sku from list-storage-prices. Defaults to the zone's default class."
+      },
+      "resource_group_id": {
+        "help": "Resource group for the VM. Defaults to the default group."
+      },
+      "security_group_ids": {
+        "help": "Security groups to attach."
+      },
+      "ssh_key_id": {
+        "help": "SSH key to install (Linux), from list-ssh-keys or create-ssh-key."
+      },
+      "zone": {
+        "help": "Zone code. It must be the machine type's zone."
+      },
+      "termination_protection": {
+        "help": "Refuse to terminate the VM until this is turned off."
+      },
+      "admin_password": {
+        "help": "The Administrator password. Windows only, and needed there."
+      }
+    }
   },
   "delete-vm": {
-    "not_paid": "ends billing"
+    "summary": "Terminate a VM",
+    "not_paid": "ends billing",
+    "description": "Terminate a VM. This cannot be undone. The boot disk is deleted too if the VM was created with --delete-on-termination. A VM with termination protection is refused; turn it off with update-vm first. An hourly VM cannot be terminated before its billing month ends."
+  },
+  "detach-vm-security-group": {
+    "summary": "Detach a security group from a VM"
   },
   "estimate-vm-cost": {
+    "summary": "Show what a VM of one machine type would cost",
     "money": {
       "base": "rupees",
       "due_now": "rupees",
       "gst": "rupees",
       "list_price": "rupees",
       "total": "rupees"
+    },
+    "inputs": {
+      "machine_type_id": {
+        "help": "Id of a machine type, from list-vm-prices."
+      },
+      "billing_cycle": {
+        "help": "Billing cycle to price. Defaults to hourly."
+      }
     }
   },
+  "get-vm": {
+    "summary": "Show one VM",
+    "description": "Show one VM: its status, size, image, addresses, disks and settings."
+  },
+  "list-ssh-keys": {
+    "summary": "List the SSH keys saved in the account"
+  },
+  "list-vm-security-groups": {
+    "summary": "List a VM's security groups and their rules"
+  },
+  "list-vms": {
+    "summary": "List the VMs in the account",
+    "description": "List the VMs in the account with their status, zone, addresses and billing cycle."
+  },
   "resize-vm": {
-    "paid": "Billing moves to the new size's price."
+    "summary": "Change a VM to another machine type",
+    "paid": "Billing moves to the new size's price.",
+    "description": "Change a VM to another machine type. The VM must be stopped first, with vm-power. See the new price with estimate-vm-cost.",
+    "inputs": {
+      "machine_type_id": {
+        "help": "Id of the new machine type, in the VM's zone, from list-vm-prices."
+      }
+    }
+  },
+  "update-vm": {
+    "summary": "Change a VM's name, description or termination protection"
+  },
+  "vm-power": {
+    "summary": "Start, stop or reboot a VM",
+    "description": "Start, stop or reboot a VM. The status is starting, stopping or rebooting until it settles; add --wait to wait for that.",
+    "inputs": {
+      "action": {
+        "help": "What to do with the VM."
+      }
+    }
+  },
+  "get-ssh-key": {
+    "summary": "Show one SSH key"
+  },
+  "create-placement-group": {
+    "summary": "Create a placement group",
+    "description": "Create a placement group in a region. A VM joins it when it is launched into it.",
+    "inputs": {
+      "strategy": {
+        "help": "spread puts each VM on a different host; partition splits the VMs over partitions that share no host; cluster packs them onto as few hosts as possible."
+      },
+      "partition_count": {
+        "help": "Number of partitions, for the partition strategy."
+      }
+    }
+  },
+  "get-placement-group": {
+    "summary": "Show one placement group"
+  },
+  "update-placement-group": {
+    "inputs": {
+      "revision": {
+        "help": "The group's current revision, from get-placement-group. The change is refused if somebody else changed the group meanwhile."
+      }
+    }
+  },
+  "list-placement-group-members": {
+    "summary": "List the VMs in a placement group",
+    "description": "List the VMs in a placement group and the host each one runs on."
+  },
+  "list-operations": {
+    "summary": "List long-running operations",
+    "description": "List the account's long-running operations. A change that cannot finish at once, such as creating a VM, is one of these. Filter by resource_urn to see everything in progress for one resource.",
+    "inputs": {
+      "resource_urn": {
+        "help": "Only operations on this resource."
+      },
+      "state": {
+        "help": "Only operations in this state."
+      },
+      "type": {
+        "help": "Only operations of this type."
+      }
+    }
+  },
+  "get-operation": {
+    "summary": "Show one long-running operation",
+    "description": "Show one long-running operation: its state, the number of attempts and what went wrong."
+  },
+  "cancel-operation": {
+    "summary": "Cancel a pending or running operation",
+    "description": "Cancel a pending or running operation. A running one stops between steps, so a step already started may still finish."
+  },
+  "get-vm-metrics": {
+    "summary": "Show a VM's CPU, memory, network and disk usage over time",
+    "description": "Show a VM's CPU, memory, network and disk usage over time. Memory and disk use as seen inside the VM are included when its guest agent answers.",
+    "inputs": {
+      "range": {
+        "help": "Time window: hour, day, week, month or year. Defaults to day."
+      }
+    }
+  },
+  "list-vm-events": {
+    "summary": "List a VM's activity",
+    "description": "List a VM's activity, such as start, stop, resize and snapshot, with times and results."
+  },
+  "reset-vm-password": {
+    "summary": "Reset the Administrator password of a Windows VM",
+    "inputs": {
+      "password": {
+        "help": "The new Administrator password."
+      }
+    }
+  },
+  "get-vm-dns-servers": {
+    "summary": "Show the DNS servers a VM uses"
+  },
+  "set-vm-dns-servers": {
+    "summary": "Change a running VM's DNS servers",
+    "description": "Change a running VM's DNS servers. The change is applied at once through the guest agent. With no servers the platform's default is used again.",
+    "inputs": {
+      "servers": {
+        "help": "IP address of a DNS server, at most 4."
+      }
+    }
+  },
+  "list-vm-network-interfaces": {
+    "summary": "List a VM's network interfaces",
+    "description": "List a VM's network interfaces: the MAC, the network and the addresses of each."
   },
   "assign-vm-public-ip": {
-    "paid": "A static public IP is charged to your wallet. A dynamic one is free."
+    "summary": "Give a VM a public IP, or change its static one",
+    "paid": "A static public IP is charged to your wallet. A dynamic one is free.",
+    "description": "Give a VM a public IP, or change its static one. The VM must be stopped.",
+    "inputs": {
+      "type": {
+        "help": "dynamic is free and drawn at each start; static is billed with the VM and kept until released; reserved uses the static IP in static_ip_id."
+      },
+      "replace": {
+        "help": "Swap the current static address for a new one."
+      },
+      "static_ip_id": {
+        "help": "The static IP to use, for type reserved."
+      }
+    }
   },
   "set-vm-public-ip-type": {
-    "paid": "A static public IP is charged to your wallet. A dynamic one is free."
+    "summary": "Switch a VM's public IP between dynamic and static",
+    "paid": "A static public IP is charged to your wallet. A dynamic one is free.",
+    "description": "Switch a VM's public IP between dynamic and static, keeping the address. A static address is billed with the VM and kept when it stops. A dynamic one is free and is given back at the next stop. The VM may be running. A reserved static IP must be detached instead.",
+    "inputs": {
+      "type": {
+        "help": "The type to switch to."
+      }
+    }
+  },
+  "release-vm-public-ip": {
+    "summary": "Release a VM's public IP",
+    "description": "Release a VM's public IP and leave the VM without one. A dynamic or static address is given back. A reserved static IP is detached and also released, unless keep_reservation is set. The VM must be stopped.",
+    "inputs": {
+      "keep_reservation": {
+        "help": "Only detach a reserved static IP; do not release it."
+      }
+    }
+  },
+  "retry-vm-provisioning": {
+    "summary": "Rebuild a VM whose provisioning failed",
+    "description": "Rebuild a VM whose provisioning failed. Its address, disks, security groups and billing are kept. Only allowed while the status is failed."
+  },
+  "retry-operation": {
+    "summary": "Run a failed operation again from where it stopped",
+    "description": "Run a failed operation again from where it stopped. Refused when the error is permanent, or when another operation is open on the same resource. Follow it with get-operation."
+  },
+  "list-resource-changes": {
+    "summary": "List what changed in the account since a cursor",
+    "description": "List what changed in the account since a cursor, with the cursor for the next call. Without --since it returns only the current cursor. When reset is true the cursor is too old, more than 24 hours, and everything has to be read again. When more is true, ask again at once.",
+    "inputs": {
+      "since": {
+        "help": "Cursor from the previous call. Without it only the current cursor is returned."
+      }
+    }
+  },
+  "list-placement-groups": {
+    "description": "List placement groups. A placement group decides how its VMs share hosts: spread puts each on a different host, partition splits them over partitions that share no host, and cluster packs them onto as few hosts as possible."
   }
 }

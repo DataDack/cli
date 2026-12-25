@@ -1,0 +1,40 @@
+{
+  "create-vpc": [
+    {
+      "title": "Create a VPC and wait until it is ready",
+      "args": "--name web --region ap-south-3 --cidr 10.0.0.0/16 --wait"
+    },
+    {
+      "title": "Create a VPC together with its subnets",
+      "args": "--name web --region ap-south-3 --cidr 10.0.0.0/16 --subnets file://subnets.json"
+    }
+  ],
+  "create-route": [
+    {
+      "title": "Give a route table's subnets internet access through a NAT gateway",
+      "args": "--table-id ROUTE_TABLE_ID --destination-cidr 0.0.0.0/0 --target-type nat_gateway --target-id NAT_GATEWAY_ID"
+    }
+  ],
+  "delete-vpc": [
+    {
+      "title": "Delete a VPC with no VMs in it",
+      "args": "--id VPC_ID"
+    },
+    {
+      "title": "Delete a VPC, keeping one of its VMs",
+      "args": "--id VPC_ID --instances '[{\"instance_id\": \"VM_ID\", \"action\": \"detach\"}]'"
+    }
+  ],
+  "list-subnets": [
+    {
+      "title": "List the subnets of one VPC",
+      "args": "--vpc-id VPC_ID"
+    }
+  ],
+  "analyze-reachability": [
+    {
+      "title": "Check whether a web server can reach its database",
+      "args": "--source-address 10.0.1.10 --dest-address 10.0.2.20 --port 5432 --protocol tcp"
+    }
+  ]
+}

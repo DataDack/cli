@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"unicode"
 )
 
 var update = flag.Bool("update", false, "rewrite names.lock")
@@ -344,6 +345,41 @@ func TestGetter(t *testing.T) {
 		get, _, _ := Lookup(name).Getter()
 		if get == nil || get.Name != want {
 			t.Errorf("%s is watched with %v, want %s", name, get, want)
+		}
+	}
+}
+
+// Help is read by customers. The catalogue's own text is written for an AI
+// model or by a server programmer, so a new command needs words of its own.
+func TestHelpIsWrittenForPeople(t *testing.T) {
+	bad := regexp.MustCompile(`…|[Tt]he caller\b|[Tt]enant\b|POINTER|PATCH|\bPUTs?\b|GET /|\b(202|409)\b|VNet|DataDack (VM|security group|account)|\b[Tt]ools?\b|[Hh]ypervisor|cloud_platform|Fan-out|[Ii]dempotent\b`)
+	snake := regexp.MustCompile(`[a-z]+_[a-z]+_(id|ip)s?\b`)
+	for _, g := range groups(t, Enabled) {
+		for i := range g.Tools {
+			tool := &g.Tools[i]
+			s := tool.Short()
+			if n := len([]rune(s)); n == 0 || n > 66 || strings.HasSuffix(s, ".") || !unicode.IsUpper([]rune(s)[0]) {
+				t.Errorf("%s: %q is not a one-line summary; set summary in %s/customizations.json", tool.Name, s, g.Name)
+			}
+			texts := map[string]string{"description": tool.Help(), "summary": s}
+			for in := range tool.Input.Properties {
+				if in == "account_id" {
+					continue
+				}
+				h := tool.InputHelp(in)
+				if h == "" {
+					t.Errorf("%s: --%s has no help; add it to %s/customizations.json or inputs.json", tool.Name, tool.Flag(in), g.Name)
+				}
+				texts["--"+tool.Flag(in)] = h
+			}
+			for where, s := range texts {
+				if m := bad.FindString(s); m != "" {
+					t.Errorf("%s, %s says %q: %s", tool.Name, where, m, s)
+				}
+				if m := snake.FindString(s); m != "" {
+					t.Errorf("%s, %s names %q, which is not an option: %s", tool.Name, where, m, s)
+				}
+			}
 		}
 	}
 }

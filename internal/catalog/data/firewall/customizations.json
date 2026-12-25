@@ -1,0 +1,315 @@
+{
+  "add-security-group-rule": {
+    "summary": "Add a rule to a security group",
+    "description": "Add one rule to a security group. It applies at once to every VM with the group. Allow the narrowest source that works; 0.0.0.0/0 opens the port to the whole internet. For one port, set port_from and port_to to the same number. For protocol all or icmp leave the ports out.",
+    "inputs": {
+      "direction": {
+        "help": "inbound for traffic to the VM, outbound for traffic from it."
+      },
+      "action": {
+        "help": "Defaults to allow."
+      },
+      "description": {
+        "help": "Why the rule exists."
+      },
+      "source_type": {
+        "help": "Kind of source. Defaults to cidr."
+      },
+      "source_cidr": {
+        "help": "IPv4 range such as 10.0.0.0/8 or 203.0.113.7/32. Needed for source type cidr."
+      },
+      "source_sg_id": {
+        "help": "Security group whose VMs are allowed, for source type security_group."
+      },
+      "source_ip_set_id": {
+        "help": "IP set, for source type ip_set."
+      },
+      "port_to": {
+        "help": "Last port of the range."
+      },
+      "port_from": {
+        "help": "First port of the range, for tcp and udp."
+      },
+      "protocol": {
+        "help": "Protocol to match."
+      }
+    }
+  },
+  "create-security-group": {
+    "summary": "Create a security group",
+    "inputs": {
+      "vpc_id": {
+        "help": "Limit the group to one VPC. When left out, the whole account can use it."
+      }
+    }
+  },
+  "delete-security-group": {
+    "summary": "Delete a security group and its rules"
+  },
+  "delete-security-group-rule": {
+    "summary": "Remove a rule from a security group"
+  },
+  "get-security-group": {
+    "summary": "Show one security group with its rules"
+  },
+  "list-security-groups": {
+    "summary": "List security groups"
+  },
+  "update-security-group-rule": {
+    "summary": "Replace a rule in a security group",
+    "description": "Replace one rule in a security group. The whole rule is replaced, so pass every setting it should keep; see the current rule with get-security-group. It applies at once to every VM with the group.",
+    "inputs": {
+      "source_cidr": {
+        "help": "IPv4 range such as 10.0.0.0/8 or 203.0.113.7/32."
+      },
+      "source_sg_id": {
+        "help": "Security group whose VMs are allowed, for source type security_group."
+      },
+      "source_ip_set_id": {
+        "help": "IP set, for source type ip_set."
+      },
+      "source_type": {
+        "help": "Kind of source."
+      },
+      "action": {
+        "help": "Whether matching traffic is allowed or denied."
+      }
+    }
+  },
+  "create-default-security-group": {
+    "summary": "Get the default security group, creating it if needed",
+    "description": "Get the default security group, with SSH, HTTP and HTTPS open. It is created if there is none."
+  },
+  "update-security-group": {
+    "summary": "Rename a security group or change its description",
+    "description": "Rename a security group or change its description. Change its rules with add-security-group-rule, update-security-group-rule and delete-security-group-rule."
+  },
+  "preview-security-group-import": {
+    "summary": "Preview importing rules from a document",
+    "description": "Preview importing rules from a native, AWS or CSV document. Nothing changes. Apply it with apply-security-group-import and the token this returns.",
+    "inputs": {
+      "document": {
+        "help": "The rules to import, as text or file://PATH."
+      },
+      "format": {
+        "help": "native, aws or csv."
+      },
+      "mode": {
+        "help": "append keeps the present rules, replace removes them. Defaults to append."
+      },
+      "directions": {
+        "help": "inbound or outbound. Defaults to both."
+      },
+      "group_mappings": {
+        "help": "Security groups named in the document, each with the id of the group to use here."
+      },
+      "prefix_list_mappings": {
+        "help": "AWS prefix lists named in the document, each with the id of the IP set to use here."
+      },
+      "source_group_id": {
+        "help": "The group to take from the document when it holds several."
+      }
+    }
+  },
+  "apply-security-group-import": {
+    "summary": "Apply a previewed import",
+    "description": "Apply an import previewed with preview-security-group-import. Refused if the group has changed since the preview.",
+    "inputs": {
+      "preview_token": {
+        "help": "Token from preview-security-group-import."
+      },
+      "acknowledged_skips": {
+        "help": "A rule the preview could not import and that you accept to lose."
+      }
+    }
+  },
+  "preview-security-group-copy": {
+    "summary": "Preview copying a security group",
+    "description": "Preview copying a security group, also into another VPC. Nothing changes. Make the copy with copy-security-group and the token this returns.",
+    "inputs": {
+      "group_mappings": {
+        "help": "Security groups the rules refer to, each with the id of the group to use in the target VPC."
+      },
+      "name": {
+        "help": "Name of the new group."
+      },
+      "target_vpc_id": {
+        "help": "VPC for the new group."
+      }
+    }
+  },
+  "copy-security-group": {
+    "summary": "Copy a security group as previewed",
+    "description": "Make the copy previewed with preview-security-group-copy. The new group has the previewed rules and is attached to nothing.",
+    "inputs": {
+      "preview_token": {
+        "help": "Token from preview-security-group-copy."
+      },
+      "acknowledged_skips": {
+        "help": "A rule the preview could not copy and that you accept to lose."
+      }
+    }
+  },
+  "list-security-group-associations": {
+    "summary": "List what a security group is attached to",
+    "inputs": {
+      "type": {
+        "help": "instance, gameserver, network_interface or load_balancer. Defaults to all of them."
+      }
+    }
+  },
+  "list-security-group-references": {
+    "summary": "List rules in other groups that refer to this group",
+    "inputs": {
+      "direction": {
+        "help": "inbound or outbound."
+      }
+    }
+  },
+  "list-stale-security-group-references": {
+    "summary": "List rules that refer to a deleted group or IP set",
+    "description": "List rules that refer to a security group or IP set that no longer exists."
+  },
+  "list-security-group-rules": {
+    "summary": "List a security group's rules",
+    "inputs": {
+      "direction": {
+        "help": "inbound or outbound."
+      }
+    }
+  },
+  "get-security-group-limits": {
+    "summary": "Show a security group's rule count and limits"
+  },
+  "replace-inbound-rules": {
+    "summary": "Replace all of a security group's inbound rules",
+    "description": "Replace all of a security group's inbound rules in one change. An empty list removes them all, which blocks all inbound traffic.",
+    "inputs": {
+      "rules": {
+        "help": "The new inbound rules."
+      }
+    }
+  },
+  "replace-outbound-rules": {
+    "summary": "Replace all of a security group's outbound rules",
+    "description": "Replace all of a security group's outbound rules in one change. An empty list removes them all, which blocks all outbound traffic.",
+    "inputs": {
+      "rules": {
+        "help": "The new outbound rules."
+      }
+    }
+  },
+  "batch-security-group-rules": {
+    "summary": "Add and remove security group rules in one change",
+    "description": "Add and remove security group rules in one change: either all of it applies or none.",
+    "inputs": {
+      "add": {
+        "help": "Rules to add."
+      },
+      "remove_ids": {
+        "help": "Id of a rule to remove, from get-security-group."
+      }
+    }
+  },
+  "list-network-acls": {
+    "summary": "List network ACLs"
+  },
+  "create-network-acl": {
+    "description": "Create an empty network ACL. An empty one blocks everything once a subnet uses it. Network ACLs work only in a VPC with two-chain firewall mode; see set-vpc-firewall-mode."
+  },
+  "get-network-acl": {
+    "summary": "Show one network ACL with its rules and subnets"
+  },
+  "delete-network-acl": {
+    "summary": "Delete a network ACL"
+  },
+  "add-network-acl-rule": {
+    "inputs": {
+      "rule_number": {
+        "help": "Rules are tried from the lowest number up; the first match decides."
+      },
+      "cidr": {
+        "help": "IPv4 range the rule matches."
+      },
+      "direction": {
+        "help": "inbound or outbound."
+      },
+      "action": {
+        "help": "allow or deny."
+      },
+      "protocol": {
+        "help": "tcp, udp, icmp or all."
+      }
+    }
+  },
+  "delete-network-acl-rule": {
+    "summary": "Delete a rule from a network ACL"
+  },
+  "list-network-acl-associations": {
+    "summary": "List the subnets that use a network ACL"
+  },
+  "associate-network-acl": {
+    "summary": "Make a subnet use a network ACL",
+    "description": "Make a subnet use a network ACL. A subnet has at most one."
+  },
+  "disassociate-network-acl": {
+    "summary": "Stop a subnet using a network ACL"
+  },
+  "list-managed-ip-sets": {
+    "summary": "List the IP sets DataDack maintains",
+    "description": "List the IP sets DataDack maintains, such as the published ranges of GitHub Actions, AWS, Google and Cloudflare. See the ranges of one with get-managed-ip-set.",
+    "inputs": {
+      "provider": {
+        "help": "Only sets of this provider, from list-managed-ip-set-providers."
+      },
+      "q": {
+        "help": "Only sets whose provider, name or description contains this."
+      },
+      "ip_version": {
+        "help": "ipv4 or ipv6."
+      }
+    }
+  },
+  "list-managed-ip-set-providers": {
+    "summary": "List the providers of managed IP sets",
+    "description": "List the providers of managed IP sets, with how many sets and ranges each has. See a provider's sets with list-managed-ip-sets.",
+    "inputs": {
+      "q": {
+        "help": "Only sets whose provider, name or description contains this."
+      },
+      "ip_version": {
+        "help": "ipv4 or ipv6."
+      }
+    }
+  },
+  "get-managed-ip-set": {
+    "summary": "Show one managed IP set with its ranges"
+  },
+  "list-ip-sets": {
+    "summary": "List the account's own IP sets"
+  },
+  "create-ip-set": {
+    "summary": "Create an IP set"
+  },
+  "get-ip-set": {
+    "summary": "Show one IP set with its entries"
+  },
+  "add-ip-set-entries": {
+    "inputs": {
+      "entries": {
+        "help": "Ranges to add."
+      }
+    }
+  },
+  "export-security-group": {
+    "summary": "Export a security group's rules",
+    "inputs": {
+      "format": {
+        "help": "Format of the export. Defaults to native."
+      },
+      "allow_lossy": {
+        "help": "For aws: leave out rules AWS cannot express, listed in omitted, instead of failing."
+      }
+    }
+  }
+}

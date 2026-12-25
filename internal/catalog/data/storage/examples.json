@@ -1,0 +1,30 @@
+{
+  "create-disk": [
+    {
+      "title": "Create a 100 GB disk",
+      "args": "--name data --region ap-south-3 --zone ap-south-3a --size-gb 100 --billing-cycle monthly"
+    }
+  ],
+  "attach-disk": [
+    {
+      "title": "Attach a disk to a VM",
+      "args": "--id DISK_ID --instance-id VM_ID"
+    }
+  ],
+  "create-snapshot": [
+    {
+      "title": "Take a snapshot and wait until it is ready",
+      "args": "--instance-id VM_ID --name before-upgrade --wait"
+    }
+  ],
+  "create-snapshot-schedule": [
+    {
+      "title": "Every night at 02:00, keeping seven",
+      "args": "--name nightly --frequency daily --time-of-day 02:00 --retention-count 7"
+    },
+    {
+      "title": "Every Monday and Thursday",
+      "args": "--name twice-weekly --frequency weekly --days-of-week mon --days-of-week thu --time-of-day 02:00 --retention-days 30"
+    }
+  ]
+}

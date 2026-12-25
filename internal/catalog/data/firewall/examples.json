@@ -1,0 +1,24 @@
+{
+  "add-security-group-rule": [
+    {
+      "title": "Allow SSH from one address",
+      "args": "--security-group-id SECURITY_GROUP_ID --direction inbound --protocol tcp --port-from 22 --port-to 22 --source-cidr 203.0.113.7/32"
+    },
+    {
+      "title": "Allow PostgreSQL from the VMs of another group",
+      "args": "--security-group-id SECURITY_GROUP_ID --direction inbound --protocol tcp --port-from 5432 --port-to 5432 --source-type security_group --source-sg-id SOURCE_GROUP_ID"
+    }
+  ],
+  "add-ip-set-entries": [
+    {
+      "title": "Add two ranges",
+      "args": "--id IP_SET_ID --entries '[{\"cidr\": \"203.0.113.0/24\", \"comment\": \"office\"}, {\"cidr\": \"198.51.100.7/32\"}]'"
+    }
+  ],
+  "export-security-group": [
+    {
+      "title": "Export the rules in AWS's format",
+      "args": "--security-group-id SECURITY_GROUP_ID --format aws --output json"
+    }
+  ]
+}

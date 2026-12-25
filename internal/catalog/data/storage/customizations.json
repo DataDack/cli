@@ -1,28 +1,153 @@
 {
+  "list-snapshot-schedules": {
+    "summary": "List snapshot schedules"
+  },
   "create-snapshot-schedule": {
-    "paid": "Every snapshot this schedule takes is charged hourly."
+    "summary": "Create a snapshot schedule",
+    "paid": "Every snapshot this schedule takes is charged hourly.",
+    "description": "Create a schedule that takes snapshots by itself. Attach it to a VM with attach-snapshot-schedule."
+  },
+  "get-snapshot-schedule": {
+    "summary": "Show one snapshot schedule"
+  },
+  "update-snapshot-schedule": {
+    "summary": "Change, pause or resume a snapshot schedule",
+    "description": "Change a snapshot schedule's times or how long snapshots are kept, or pause and resume it. VMs that use it follow the new times from now on.",
+    "inputs": {
+      "status": {
+        "help": "paused takes no snapshots until it is active again."
+      }
+    }
+  },
+  "delete-snapshot-schedule": {
+    "summary": "Delete a snapshot schedule that no VM uses",
+    "description": "Delete a snapshot schedule that no VM uses. The snapshots it took are kept."
+  },
+  "list-snapshot-schedule-vms": {
+    "summary": "List the VMs that use a snapshot schedule"
+  },
+  "attach-snapshot-schedule": {
+    "summary": "Attach a snapshot schedule to a VM",
+    "description": "Attach a snapshot schedule to a VM. A VM has at most one."
+  },
+  "get-vm-snapshot-schedule": {
+    "summary": "Show a VM's snapshot schedule",
+    "description": "Show a VM's snapshot schedule. The answer is empty when it has none."
+  },
+  "detach-vm-snapshot-schedule": {
+    "summary": "Detach the snapshot schedule from a VM"
+  },
+  "list-snapshots": {
+    "summary": "List snapshots",
+    "inputs": {
+      "disk_id": {
+        "help": "Only snapshots of this disk."
+      },
+      "instance_id": {
+        "help": "Only snapshots of this VM."
+      },
+      "schedule_id": {
+        "help": "Only snapshots taken by this schedule."
+      },
+      "kind": {
+        "help": "manual or scheduled."
+      },
+      "status": {
+        "help": "creating, available, reverting, deleting or error."
+      }
+    }
   },
   "create-snapshot": {
-    "paid": "Snapshots are charged hourly on the size of the disks they cover."
+    "summary": "Take a snapshot of a VM",
+    "paid": "Snapshots are charged hourly on the size of the disks they cover.",
+    "description": "Take a snapshot of every disk of a running or stopped VM. It is ready when its status is available; add --wait to wait for that."
+  },
+  "get-snapshot": {
+    "summary": "Show one snapshot"
+  },
+  "delete-snapshot": {
+    "summary": "Delete a snapshot",
+    "description": "Delete a snapshot. Its status is deleting until it is gone from the list."
+  },
+  "revert-vm-to-snapshot": {
+    "summary": "Put a stopped VM back to a snapshot",
+    "description": "Put every disk of a stopped VM back to a snapshot. Data written since is lost. The VM keeps its machine type and network, and newer snapshots are kept. Refused if disks were attached, detached or replaced since the snapshot."
+  },
+  "archive-snapshot": {
+    "summary": "Copy a snapshot to object storage"
+  },
+  "list-disks": {
+    "summary": "List disks",
+    "inputs": {
+      "instance_id": {
+        "help": "Only disks attached to this VM."
+      }
+    }
   },
   "create-disk": {
+    "summary": "Create a disk",
     "paid": "The disk is charged to your wallet until you delete it.",
     "inputs": {
       "billing_cycle": {
         "help": "hourly: metered and charged to the wallet each hour (default). monthly: the month is charged upfront."
+      },
+      "delete_on_termination": {
+        "help": "Delete the disk when its VM is terminated."
+      },
+      "volume_class": {
+        "help": "Class of the disk, a sku from list-storage-prices. Defaults to the zone's default class."
+      },
+      "multi_attach": {
+        "help": "Let several VMs use the disk at once."
+      }
+    },
+    "description": "Create a disk. Attach it to a VM with attach-disk."
+  },
+  "get-disk": {
+    "summary": "Show one disk"
+  },
+  "update-disk": {
+    "summary": "Change a disk's name, description or options"
+  },
+  "clone-disk": {
+    "summary": "Copy a disk into a new disk",
+    "paid": "The clone is charged as a new disk.",
+    "description": "Copy a disk into a new detached disk with the same data. The source must be attached to a stopped VM; a boot disk is fine.",
+    "inputs": {
+      "billing_cycle": {
+        "help": "Billing cycle of the new disk."
       }
     }
   },
-  "clone-disk": {
-    "paid": "The clone is charged as a new disk."
-  },
   "resize-disk": {
-    "paid": "Billing moves to the new disk size now."
+    "summary": "Make a disk larger",
+    "paid": "Billing moves to the new disk size now.",
+    "description": "Make a disk larger. A disk attached to a VM can be resized only while the VM is stopped.",
+    "inputs": {
+      "size_gb": {
+        "help": "New size in GB. A disk cannot be made smaller."
+      }
+    }
   },
   "delete-disk": {
-    "not_paid": "ends billing"
+    "summary": "Delete a detached disk and its data",
+    "not_paid": "ends billing",
+    "inputs": {
+      "force": {
+        "help": "Set to true to detach the disk from its VM first. A boot disk is still refused."
+      }
+    }
+  },
+  "attach-disk": {
+    "summary": "Attach a disk to a VM",
+    "inputs": {
+      "device_name": {
+        "help": "Device name in the VM, such as /dev/vdb."
+      }
+    }
   },
   "detach-disk": {
+    "summary": "Detach a data disk from its VM",
     "not_paid": "billing unchanged"
   }
 }

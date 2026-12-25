@@ -1,32 +1,441 @@
 {
-  "create-subnet": {
+  "list-subnets": {
+    "summary": "List subnets",
     "inputs": {
       "vpc_id": {
-        "help": "VPC the subnet is made in."
+        "help": "Only subnets in this VPC."
       }
     }
   },
+  "list-vpcs": {
+    "summary": "List VPCs"
+  },
+  "create-subnet": {
+    "summary": "Create a subnet in a VPC",
+    "inputs": {
+      "vpc_id": {
+        "help": "The VPC to make the subnet in."
+      },
+      "name": {
+        "help": "Name of the subnet, made up for you when left out."
+      },
+      "cidr": {
+        "help": "IPv4 range of the subnet, inside the VPC's, such as 10.0.1.0/24."
+      },
+      "is_public": {
+        "help": "Mark the subnet as public. Internet access comes from its route table, not from this."
+      }
+    },
+    "description": "Create a subnet in a VPC, in one zone of the VPC's region. Its range must lie inside the VPC's. Internet access comes from its route table. The subnet is ready when its status is available; add --wait to wait for that."
+  },
+  "get-subnet": {
+    "summary": "Show one subnet"
+  },
+  "delete-subnet": {
+    "description": "Delete a subnet. Look at get-subnet-delete-impact first. Every VM on the subnet needs a decision in --instances, or the delete is refused. Load balancers, managed apps and NAT gateways on it block the delete.",
+    "inputs": {
+      "instances": {
+        "help": "What to do with each VM, from get-subnet-delete-impact."
+      }
+    }
+  },
+  "list-static-ips": {
+    "summary": "List static public IPs"
+  },
   "allocate-static-ip": {
+    "summary": "Allocate a static public IP",
     "paid": "A static IP is charged to your wallet until you release it.",
     "inputs": {
       "billing_cycle": {
         "help": "hourly: metered and charged to the wallet each hour (default). monthly: the month is charged upfront."
       }
-    }
+    },
+    "description": "Allocate a static public IP. It stays yours, and is charged, until you release it with release-static-ip."
+  },
+  "get-static-ip": {
+    "summary": "Show one static IP"
   },
   "release-static-ip": {
+    "summary": "Give a static IP back for good",
     "not_paid": "ends billing"
+  },
+  "assign-static-ip": {
+    "summary": "Assign a static IP to a VM"
   },
   "unassign-static-ip": {
+    "summary": "Take a static IP off its VM",
     "not_paid": "billing unchanged"
   },
+  "list-route-tables": {
+    "summary": "List route tables",
+    "inputs": {
+      "vpc_id": {
+        "help": "Only route tables of this VPC."
+      }
+    }
+  },
+  "create-route-table": {
+    "summary": "Create a route table in a VPC"
+  },
+  "get-route-table": {
+    "summary": "Show one route table with its routes and subnets"
+  },
+  "set-route-table-associations": {
+    "summary": "Set which subnets use a route table",
+    "inputs": {
+      "subnet_ids": {
+        "help": "Subnets that use this table. Subnets left out go back to the main table."
+      }
+    }
+  },
+  "delete-route-table": {
+    "inputs": {
+      "force": {
+        "help": "Set to true to delete it although subnets use it. They go back to the main table."
+      }
+    }
+  },
+  "list-routes": {
+    "summary": "List a route table's routes"
+  },
+  "create-route": {
+    "summary": "Add a route to a route table",
+    "description": "Add a route to a route table. A route for 0.0.0.0/0 to a NAT gateway gives the table's subnets internet access. A target the VPC cannot use is refused.",
+    "inputs": {
+      "destination_cidr": {
+        "help": "Destination range, such as 0.0.0.0/0 for the internet."
+      },
+      "target_type": {
+        "help": "nat_gateway (only for 0.0.0.0/0), vpc_peering, or instance (only in an appliance VPC)."
+      },
+      "target_id": {
+        "help": "Id of the NAT gateway, peering or VM."
+      }
+    }
+  },
+  "update-route": {
+    "summary": "Change a route's destination or target",
+    "inputs": {
+      "destination_cidr": {
+        "help": "New destination range. Kept when left out."
+      },
+      "target_type": {
+        "help": "nat_gateway (only for 0.0.0.0/0), vpc_peering, or instance (only in an appliance VPC)."
+      },
+      "target_id": {
+        "help": "Id of the new target."
+      }
+    }
+  },
+  "delete-route": {
+    "summary": "Delete a route"
+  },
+  "list-routers": {
+    "summary": "List VPC routers",
+    "inputs": {
+      "vpc_id": {
+        "help": "Only the router of this VPC."
+      }
+    }
+  },
+  "create-router": {
+    "description": "Create the router of a VPC. Most VPCs get one by themselves when NAT or a VPN needs it.",
+    "inputs": {
+      "enable_snat": {
+        "help": "Kept for old scripts; it has no effect. Route tables decide internet access."
+      }
+    }
+  },
+  "get-router": {
+    "summary": "Show one VPC router"
+  },
+  "update-router": {
+    "description": "Rename a VPC router.",
+    "inputs": {
+      "enable_snat": {
+        "help": "Kept for old scripts; it has no effect. Route tables decide internet access."
+      }
+    }
+  },
+  "delete-router": {
+    "inputs": {
+      "force": {
+        "help": "Set to true to delete its NAT gateways too. Their subnets lose internet access."
+      }
+    }
+  },
+  "list-vpc-peerings": {
+    "summary": "List VPC peerings",
+    "inputs": {
+      "vpc_id": {
+        "help": "Only peerings of this VPC."
+      }
+    }
+  },
+  "create-vpc-peering": {
+    "description": "Ask to peer two VPCs. No traffic flows until the other side accepts.",
+    "inputs": {
+      "requester_vpc_id": {
+        "help": "Your VPC."
+      },
+      "accepter_vpc_id": {
+        "help": "The VPC to peer with."
+      }
+    }
+  },
+  "get-vpc-peering": {
+    "summary": "Show one VPC peering"
+  },
+  "delete-vpc-peering": {
+    "summary": "Delete a VPC peering"
+  },
+  "accept-vpc-peering": {
+    "description": "Accept a VPC peering. Traffic can then flow between the two VPCs."
+  },
+  "reject-vpc-peering": {
+    "summary": "Reject a pending VPC peering in the same account"
+  },
+  "create-vpc": {
+    "summary": "Create a VPC",
+    "description": "Create a VPC in a region with an IPv4 range, optionally with its subnets. The NAT and edge settings cannot be changed later. The VPC is ready when its status is available; add --wait to wait for that.",
+    "inputs": {
+      "cidr": {
+        "help": "IPv4 range of the VPC, such as 10.0.0.0/16."
+      },
+      "name": {
+        "help": "Name of the VPC, made up for you when left out."
+      },
+      "edge_mode": {
+        "help": "Where a VM's public address lives: direct puts it on the VM, nat translates it at the VPC's router and needs nat_realization appliance. Cannot be changed later."
+      },
+      "nat_realization": {
+        "help": "How NAT is done: native, by the platform, or appliance, by a router of your own. Cannot be changed later."
+      },
+      "resource_group_id": {
+        "help": "Resource group for the VPC."
+      },
+      "subnets": {
+        "help": "Subnets to create together with the VPC."
+      }
+    }
+  },
+  "create-default-vpc": {
+    "summary": "Get the default VPC of a region, creating it if needed",
+    "description": "Get the account's default VPC and subnet in a region. They are created if there are none. Running it again changes nothing."
+  },
+  "get-vpc": {
+    "summary": "Show one VPC"
+  },
+  "update-vpc": {
+    "summary": "Change a VPC's name, DNS, tags or resource group",
+    "description": "Rename a VPC, turn its DNS on or off, replace its tags or move it to another resource group. The IPv4 range and the NAT and edge settings cannot be changed.",
+    "inputs": {
+      "cidr": {
+        "help": "Refused: this cannot be changed after the VPC is created."
+      },
+      "edge_mode": {
+        "help": "Refused: this cannot be changed after the VPC is created."
+      },
+      "nat_realization": {
+        "help": "Refused: this cannot be changed after the VPC is created."
+      },
+      "enable_dns": {
+        "help": "Turn DNS in the VPC on or off."
+      },
+      "resource_group_id": {
+        "help": "Resource group to move the VPC to; an empty value takes it out of its group."
+      },
+      "tags": {
+        "help": "All the VPC's tags as a JSON object. They replace the present ones; {} removes them."
+      }
+    }
+  },
+  "delete-vpc": {
+    "summary": "Delete a VPC and everything in it",
+    "description": "Delete a VPC with its subnets, security groups, route tables, ACLs, NAT gateways, routers, VPN gateways and peerings. Look at get-vpc-delete-impact first. Every VM in the VPC needs a decision in --instances, or --force to terminate the ones left out; otherwise the delete is refused. Load balancers and managed apps always block it.",
+    "inputs": {
+      "force": {
+        "help": "Terminate every VM that has no decision in --instances."
+      },
+      "instances": {
+        "help": "What to do with each VM, from get-vpc-delete-impact."
+      }
+    }
+  },
+  "analyze-reachability": {
+    "summary": "Check whether one private address can reach another",
+    "description": "Check whether one private address can reach another on a port, and name the rule or missing part that decides it.",
+    "inputs": {
+      "source_address": {
+        "help": "Private address the traffic comes from."
+      },
+      "dest_address": {
+        "help": "Private address the traffic goes to."
+      },
+      "port": {
+        "help": "Destination port."
+      },
+      "protocol": {
+        "help": "Protocol, such as tcp or udp."
+      }
+    }
+  },
+  "list-network-interfaces": {
+    "summary": "List network interfaces",
+    "inputs": {
+      "vpc_id": {
+        "help": "Only network interfaces in this VPC."
+      },
+      "instance_id": {
+        "help": "Only network interfaces of this VM."
+      }
+    }
+  },
   "create-network-interface": {
-    "paid": "This may charge your wallet."
+    "summary": "Create a network interface",
+    "paid": "This may charge your wallet.",
+    "description": "Create a network interface in a subnet. Attach it to a VM with attach-network-interface.",
+    "inputs": {
+      "private_ip": {
+        "help": "Fixed private IPv4 in the subnet. Chosen for you when left out."
+      },
+      "security_group_ids": {
+        "help": "Security groups for the interface."
+      }
+    }
+  },
+  "get-network-interface": {
+    "summary": "Show one network interface"
+  },
+  "attach-network-interface": {
+    "summary": "Attach a network interface to a VM"
+  },
+  "detach-network-interface": {
+    "summary": "Detach a network interface from its VM"
+  },
+  "list-nat-gateways": {
+    "summary": "List NAT gateways",
+    "inputs": {
+      "vpc_id": {
+        "help": "Only NAT gateways in this VPC."
+      }
+    }
   },
   "create-nat-gateway": {
-    "paid": "A NAT gateway is charged to your wallet until you delete it."
+    "summary": "Create a NAT gateway",
+    "paid": "A NAT gateway is charged to your wallet until you delete it.",
+    "description": "Create a NAT gateway in a subnet, so subnets without public addresses can reach the internet.",
+    "inputs": {
+      "connectivity": {
+        "help": "Defaults to public. private works only in an appliance VPC."
+      },
+      "public_ip_mode": {
+        "help": "Public address of the gateway in an appliance VPC: new allocates one (used when left out), existing uses static_ip_id. router is only for private gateways. Native VPCs ignore this."
+      },
+      "static_ip_id": {
+        "help": "Your unattached static IP, for public_ip_mode existing."
+      },
+      "subnet_id": {
+        "help": "The subnet the gateway lives in."
+      },
+      "subnet_ids": {
+        "help": "More subnets of the same VPC that use the gateway."
+      }
+    }
+  },
+  "get-nat-gateway": {
+    "summary": "Show one NAT gateway"
+  },
+  "update-nat-gateway": {
+    "summary": "Rename a NAT gateway or turn it on or off",
+    "inputs": {
+      "enabled": {
+        "help": "Turn the gateway on or off. While off, its subnets have no internet access."
+      }
+    }
   },
   "delete-nat-gateway": {
+    "summary": "Delete a NAT gateway",
     "not_paid": "ends billing"
+  },
+  "attach-nat-gateway-subnets": {
+    "description": "Attach more subnets of the same VPC to a NAT gateway, so they reach the internet through it.",
+    "inputs": {
+      "subnet_ids": {
+        "help": "Subnets to attach."
+      }
+    },
+    "summary": "Attach more subnets to a NAT gateway"
+  },
+  "get-vpc-delete-impact": {
+    "summary": "Preview what deleting a VPC would remove",
+    "description": "Preview what deleting a VPC would do, without changing anything: what is removed with it, the VMs that need a decision, and what blocks the delete. Run it before delete-vpc."
+  },
+  "get-subnet-delete-impact": {
+    "summary": "Preview what deleting a subnet would remove",
+    "description": "Preview what deleting a subnet would do, without changing anything: the VMs that need a decision, the network interfaces it removes, and what blocks the delete. Run it before delete-subnet."
+  },
+  "get-vpc-security-group-scoping": {
+    "summary": "Show how a VPC scopes its security group rules",
+    "description": "Show whether a VPC applies each security group's rules only to the group's own members or to the whole VPC, and which addresses would lose access if member scoping were turned on."
+  },
+  "set-vpc-security-group-scoping": {
+    "summary": "Turn member-scoped security groups on or off for a VPC",
+    "description": "Turn member-scoped security groups on or off for a VPC. Turning it on can block traffic that works today: look at get-vpc-security-group-scoping first, and pass --acknowledge when it lists affected VMs. set-vpc-firewall-mode needs this to be on.",
+    "inputs": {
+      "acknowledge": {
+        "help": "Needed to turn it on when VMs would lose access."
+      },
+      "enabled": {
+        "help": "true applies a group's rules to its members only, false to the whole VPC."
+      }
+    }
+  },
+  "get-vpc-firewall-mode": {
+    "summary": "Show a VPC's firewall enforcement mode",
+    "description": "Show a VPC's firewall mode, whether it can be changed, and which VMs would be left unfiltered because they have no security group. Network ACLs work only in two-chain mode."
+  },
+  "set-vpc-firewall-mode": {
+    "summary": "Change a VPC's firewall enforcement mode",
+    "description": "Turn two-chain firewall enforcement on or off for a VPC. Network ACLs work only when it is on. It needs member-scoped security groups, from set-vpc-security-group-scoping, and --acknowledge when get-vpc-firewall-mode lists VMs that would be unfiltered.",
+    "inputs": {
+      "acknowledge": {
+        "help": "Needed to turn it on when VMs would be left unfiltered."
+      },
+      "enabled": {
+        "help": "true for two-chain mode, false to go back."
+      }
+    }
+  },
+  "get-vpc-subnet-vnet-mode": {
+    "summary": "Show whether each subnet of a VPC is a separate network",
+    "description": "Show whether each subnet of a VPC is a separate network, and whether that can be changed now. Network ACLs apply between subnets only when they are separate."
+  },
+  "set-vpc-subnet-vnet-mode": {
+    "summary": "Turn separate networks per subnet on or off for a VPC",
+    "description": "Make each subnet of a VPC a separate network, or put them back on one. Refused while any network interface is attached in the VPC. Check with get-vpc-subnet-vnet-mode first.",
+    "inputs": {
+      "enabled": {
+        "help": "true for a separate network per subnet, false for one network."
+      }
+    }
+  },
+  "accept-vpc-peering-by-code": {
+    "summary": "Accept a VPC peering from another account",
+    "description": "Accept a VPC peering from another account with the one-time code that account got from create-vpc-peering. You must own the VPC it names. The peering uses one place of this account's peering quota.",
+    "inputs": {
+      "code": {
+        "help": "The code the other account gave you."
+      }
+    }
+  },
+  "reject-vpc-peering-by-code": {
+    "summary": "Decline a VPC peering from another account",
+    "description": "Decline a VPC peering from another account with its one-time code. The code cannot be used again and the other account sees that it was declined.",
+    "inputs": {
+      "code": {
+        "help": "The code the other account gave you."
+      }
+    }
   }
 }

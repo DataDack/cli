@@ -420,25 +420,3 @@ func TestAccountChoice(t *testing.T) {
 		t.Errorf("account %q", got)
 	}
 }
-
-// Every command must at least describe itself and build its flags.
-func TestEveryCommandHasHelp(t *testing.T) {
-	a := &App{Version: "x", Out: io.Discard, Err: io.Discard, Getenv: func(string) string { return "" }}
-	root, err := a.root()
-	if err != nil {
-		t.Fatal(err)
-	}
-	n := 0
-	for _, g := range root.Commands() {
-		for _, c := range g.Commands() {
-			n++
-			if c.Short == "" || c.Long == "" {
-				t.Errorf("%s has no help", c.CommandPath())
-			}
-			_ = c.UsageString()
-		}
-	}
-	if n < 260 {
-		t.Errorf("only %d commands", n)
-	}
-}

@@ -26,7 +26,6 @@ import (
 func (a *App) groupCmd(g *catalog.Group) *cobra.Command {
 	c := &cobra.Command{
 		Use: g.Name, GroupID: "services", Short: g.Title,
-		Long: catalog.CleanRefs(g.Description),
 		Args: cobra.ArbitraryArgs, RunE: a.onlyHelp,
 		SuggestionsMinimumDistance: 2,
 	}
@@ -50,16 +49,17 @@ type call struct {
 func (a *App) toolCmd(t *catalog.Tool) *cobra.Command {
 	k := &call{t: t}
 	c := &cobra.Command{
-		Use: t.Command(), Short: t.Short(), Long: t.Help(),
+		Use: t.Command(), Short: t.Short(),
 		Args: func(c *cobra.Command, args []string) error {
 			if len(args) > 0 {
-				return usage(fmt.Errorf("%s takes flags only, not %q\nRun '%s --help' for its flags", c.CommandPath(), args[0], c.CommandPath()))
+				return misuse(c, fmt.Errorf("%s takes options only, not %q", t.Command(), args[0]))
 			}
 			return nil
 		},
 		RunE:              func(c *cobra.Command, _ []string) error { return a.runTool(c, k) },
 		ValidArgsFunction: suggestFlags(t),
 	}
+	a.tools[c] = t
 	f := c.Flags()
 	for _, in := range inputs(t) {
 		must := "" // first, because a narrow terminal cuts the end off
@@ -67,12 +67,10 @@ func (a *App) toolCmd(t *catalog.Tool) *cobra.Command {
 			must = "(required) "
 		}
 		p, name := t.Input.Properties[in], t.Flag(in)
-		help := t.InputHelp(in)
+		help := strings.ReplaceAll(t.InputHelp(in), "`", "")
 		if len(p.Enum) > 0 {
 			help = strings.TrimSpace(help + " One of: " + strings.Join(enum(p), ", ") + ".")
 		}
-		// pflag reads `backquoted` words as the value's type name.
-		help = strings.ReplaceAll(help, "`", "'")
 		if catalog.IsSecret(in) {
 			f.Bool(name+"-stdin", false, strings.TrimSpace(must+"read it from a hidden prompt or stdin. "+help))
 			continue
@@ -101,13 +99,13 @@ func (a *App) toolCmd(t *catalog.Tool) *cobra.Command {
 			_ = c.RegisterFlagCompletionFunc(name, s)
 		}
 	}
-	f.StringVar(&k.input, "input", "", "read inputs from a JSON file, or - for stdin; flags win over it")
+	f.StringVar(&k.input, "input", "", "read the options from a JSON file, or - for stdin; options on the command line win")
 	if t.Pages != nil {
 		f.BoolVar(&k.all, "all", false, "fetch every page")
 	}
 	if !t.ReadOnly {
 		f.BoolVar(&k.wait, "wait", false, "wait until the work has finished")
-		f.DurationVar(&k.waitTimeout, "wait-timeout", 15*time.Minute, "how long --wait waits")
+		f.DurationVar(&k.waitTimeout, "wait-timeout", 15*time.Minute, "how long --wait waits, such as 90s or 15m (default 15m)")
 		f.StringVar(&k.idemKey, "idempotency-key", "", "reuse a key to repeat a request safely, where the API supports it")
 	}
 	return c
@@ -238,7 +236,7 @@ func (a *App) arguments(fs *pflag.FlagSet, k *call) (map[string]any, error) {
 	}
 	if len(missing) > 0 {
 		sort.Strings(missing)
-		return nil, errors.New("missing " + strings.Join(missing, ", "))
+		return nil, errors.New("these options are required: " + strings.Join(missing, ", "))
 	}
 	for in, v := range args {
 		p := t.Input.Properties[in]
@@ -305,7 +303,7 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 		if errors.As(err, &x) {
 			return err
 		}
-		return usage(fmt.Errorf("%w\nRun '%s --help' for its flags", err, c.CommandPath()))
+		return misuse(c, err)
 	}
 	// Refuse before signing in or sending anything.
 	needsAnswer := t.NeedsTypedConfirm() || t.PaidNote() != ""

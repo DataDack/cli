@@ -1,0 +1,63 @@
+{
+  "list-regions": {
+    "summary": "List regions and their zones"
+  },
+  "list-storage-prices": {
+    "summary": "List disk classes and their prices",
+    "description": "List disk classes and their prices per GB in each zone, in ₹. The sku is the --volume-class of create-vm and create-disk."
+  },
+  "list-vm-images": {
+    "summary": "List the OS images a VM can use"
+  },
+  "list-vm-prices": {
+    "summary": "List machine types with their prices in each zone",
+    "description": "List machine types and their prices in each zone, in ₹ without GST. The same size has a different id in each zone; use the one for the zone the VM will run in. That id is the --machine-type-id of create-vm and resize-vm."
+  },
+  "list-zones": {
+    "summary": "List the zones open for new VMs",
+    "description": "List the zones open for new VMs, with their ids and codes."
+  },
+  "list-availability-zones": {
+    "summary": "List every active availability zone",
+    "description": "List every active availability zone with its code, region and status."
+  },
+  "list-images": {
+    "summary": "List OS families with their versions",
+    "description": "List the active OS families with their versions."
+  },
+  "list-machine-types": {
+    "summary": "List machine types with their vCPUs and memory"
+  },
+  "list-static-ip-prices": {
+    "summary": "List static IP prices",
+    "description": "List static IP prices in each zone, hourly and monthly."
+  },
+  "list-nat-gateway-prices": {
+    "summary": "List NAT gateway prices",
+    "description": "List NAT gateway prices in each zone, hourly and monthly."
+  },
+  "list-vpn-prices": {
+    "summary": "List VPN prices",
+    "description": "List VPN prices in each zone."
+  },
+  "list-bandwidth-prices": {
+    "summary": "List bandwidth prices",
+    "description": "List bandwidth prices in each zone."
+  },
+  "list-load-balancer-prices": {
+    "summary": "List load balancer prices",
+    "description": "List load balancer prices in each zone."
+  },
+  "list-services-catalog": {
+    "summary": "List services, with what the account uses of each",
+    "description": "List every service, open or coming soon, with how much of each the account uses."
+  },
+  "list-service-modules": {
+    "summary": "List the console sections open to you",
+    "description": "List the console sections open to you, grouped by service."
+  },
+  "list-countries": {
+    "summary": "List supported countries",
+    "description": "List the countries DataDack supports, with code, currency, dial code and the format of phone numbers and postal codes."
+  }
+}
