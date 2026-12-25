@@ -4,50 +4,16 @@
 #   DATADACK_VERSION      version to install, such as 1.2.0 (default: the latest)
 #   DATADACK_INSTALL_DIR  folder for the command (default: ~/.local/bin, or
 #                         /usr/local/bin for root)
-#
-# While the repository is private it needs a GitHub login that can read it:
-# GITHUB_TOKEN, GH_TOKEN, or the one of the gh command.
 set -eu
 
-REPO=DataDack/cli
-API=https://api.github.com
-WEB=https://github.com
+RELEASES=https://github.com/DataDack/cli/releases
 BIN=datadack
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-# fetch URL FILE [ACCEPT]. The token goes through stdin, so it never shows in
-# the list of processes.
-fetch() {
-    if [ -n "$token" ]; then
-        printf 'header = "Authorization: Bearer %s"\n' "$token" |
-            curl -fsSL --retry 3 -K - -H "Accept: ${3:-application/octet-stream}" -o "$2" "$1"
-    else
-        curl -fsSL --retry 3 -o "$2" "$1"
-    fi
-}
-
-# lines puts each field of the release's JSON on a line of its own.
-lines() { tr ',{}' '[\n*]' <"$tmp/release.json"; }
-
-# asset NAME prints the API address of one of the release's files.
-asset() {
-    lines | awk -v want="$1" '
-        /"url"[ ]*:[ ]*"[^"]*\/releases\/assets\/[0-9]+"/ { sub(/.*"url"[ ]*:[ ]*"/, ""); sub(/".*/, ""); url = $0 }
-        /"name"[ ]*:/ { sub(/.*"name"[ ]*:[ ]*"/, ""); sub(/".*/, ""); if ($0 == want && url != "") { print url; exit } }'
-}
-
-download() {
-    if [ -n "$token" ]; then
-        url=$(asset "$1")
-        [ -n "$url" ] || die "release $tag has no $1"
-    else
-        url=$WEB/$REPO/releases/download/$tag/$1
-    fi
-    fetch "$url" "$tmp/$1" || die "could not download $1"
-}
+fetch() { curl -fsSL --retry 3 -o "$tmp/$2" "$RELEASES/$1/$2"; }
 
 main() {
     have curl || die "curl is needed"
@@ -70,35 +36,24 @@ main() {
     *) die "there is no build for $arch" ;;
     esac
 
-    token=${GITHUB_TOKEN:-${GH_TOKEN:-}}
-    if [ -z "$token" ] && have gh; then token=$(gh auth token 2>/dev/null || true); fi
-
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
     trap 'exit 1' HUP INT TERM
 
     version=${DATADACK_VERSION:-}
     version=${version#v}
-    private="no release was found. While $REPO is private, sign in first with: gh auth login"
-    if [ -n "$token" ]; then
-        which=latest
-        if [ -n "$version" ]; then which=tags/v$version; fi
-        fetch "$API/repos/$REPO/releases/$which" "$tmp/release.json" application/vnd.github+json ||
-            die "no release was found, or your GitHub login may not read $REPO"
-        tag=$(lines | sed -n 's/.*"tag_name"[ ]*:[ ]*"\([^"]*\)".*/\1/p' | head -n 1)
-    elif [ -n "$version" ]; then
-        tag=v$version
-    else
-        latest=$(curl -fsSL -o /dev/null -w '%{url_effective}' "$WEB/$REPO/releases/latest" 2>/dev/null) || die "$private"
-        tag=${latest##*/}
-    fi
-    case $tag in v[0-9]*) ;; *) die "$private" ;; esac
-    version=${tag#v}
+    from=latest/download
+    if [ -n "$version" ]; then from=download/v$version; fi
+    fetch "$from" checksums.txt || die "release ${version:-latest} was not found at $RELEASES"
+    # The list of files also says which version is the latest.
+    file=$(awk -v end="_${os}_$arch.tar.gz" -v start="${BIN}_" '
+        index($2, start) == 1 && substr($2, length($2) - length(end) + 1) == end { print $2; exit }' "$tmp/checksums.txt")
+    [ -n "$file" ] || die "this release has no build for $os/$arch"
+    version=${file#"${BIN}_"}
+    version=${version%"_${os}_$arch.tar.gz"}
 
     say "Installing DataDack CLI $version ($os/$arch)"
-    file=${BIN}_${version}_${os}_${arch}.tar.gz
-    download checksums.txt
-    download "$file"
+    fetch "download/v$version" "$file" || die "could not download $file"
     want=$(awk -v f="$file" '$2 == f { print $1 }' "$tmp/checksums.txt")
     if have sha256sum; then
         got=$(sha256sum <"$tmp/$file")

@@ -3,17 +3,13 @@
 #   DATADACK_VERSION      version to install, such as 1.2.0 (default: the latest)
 #   DATADACK_INSTALL_DIR  folder for the command
 #                         (default: %LOCALAPPDATA%\Programs\datadack)
-#
-# While the repository is private it needs a GitHub login that can read it:
-# GITHUB_TOKEN, GH_TOKEN, or the one of the gh command.
 
 function Install-DataDackCli {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue' # the progress bar makes downloads slow
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-    $repo = 'DataDack/cli'
-    $api = 'https://api.github.com'
+    $releases = 'https://github.com/DataDack/cli/releases'
 
     $arch = $env:PROCESSOR_ARCHITEW6432
     if (-not $arch) { $arch = $env:PROCESSOR_ARCHITECTURE }
@@ -23,39 +19,27 @@ function Install-DataDackCli {
         default { throw "There is no build for $arch." }
     }
 
-    $token = $env:GITHUB_TOKEN
-    if (-not $token) { $token = $env:GH_TOKEN }
-    if (-not $token -and (Get-Command gh -ErrorAction SilentlyContinue)) {
-        try { $token = gh auth token 2>$null } catch { $token = $null }
-    }
-    $headers = @{ 'User-Agent' = 'datadack-installer' }
-    if ($token) { $headers['Authorization'] = "Bearer $token" }
-
-    $which = 'latest'
-    if ($env:DATADACK_VERSION) { $which = 'tags/v' + $env:DATADACK_VERSION.TrimStart('v') }
-    try {
-        $release = Invoke-RestMethod -UseBasicParsing -Headers $headers -Uri "$api/repos/$repo/releases/$which"
-    } catch {
-        throw "No release was found. While $repo is private, sign in first with: gh auth login`n$($_.Exception.Message)"
-    }
-    $version = $release.tag_name.TrimStart('v')
-    Write-Host "Installing DataDack CLI $version (windows/$arch)"
+    $from = 'latest/download'
+    if ($env:DATADACK_VERSION) { $from = 'download/v' + $env:DATADACK_VERSION.TrimStart('v') }
 
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
     New-Item -ItemType Directory -Path $tmp | Out-Null
     try {
-        $file = "datadack_${version}_windows_${arch}.zip"
-        foreach ($name in 'checksums.txt', $file) {
-            $asset = $release.assets | Where-Object { $_.name -eq $name }
-            if (-not $asset) { throw "Release $($release.tag_name) has no $name." }
-            $h = $headers.Clone()
-            $h['Accept'] = 'application/octet-stream'
-            Invoke-WebRequest -UseBasicParsing -Headers $h -Uri $asset.url -OutFile (Join-Path $tmp $name)
+        $sums = Join-Path $tmp 'checksums.txt'
+        try {
+            Invoke-WebRequest -UseBasicParsing -Uri "$releases/$from/checksums.txt" -OutFile $sums
+        } catch {
+            throw "The release was not found at $releases`n$($_.Exception.Message)"
         }
-        $want = Get-Content (Join-Path $tmp 'checksums.txt') |
-            ForEach-Object { $sum, $of = $_ -split '\s+', 2; if ($of -eq $file) { $sum } }
+        # The list of files also says which version is the latest.
+        $line = Get-Content $sums | Where-Object { $_ -match "\sdatadack_(.+)_windows_$arch\.zip$" } | Select-Object -First 1
+        if (-not $line) { throw "This release has no build for windows/$arch." }
+        $want, $file = $line -split '\s+', 2
+        $version = $file -replace '^datadack_' -replace "_windows_$arch\.zip$"
+        Write-Host "Installing DataDack CLI $version (windows/$arch)"
+        Invoke-WebRequest -UseBasicParsing -Uri "$releases/download/v$version/$file" -OutFile (Join-Path $tmp $file)
         $got = (Get-FileHash -Algorithm SHA256 (Join-Path $tmp $file)).Hash
-        if (-not $want -or $want -ne $got) { throw "$file does not match its checksum; nothing was installed." }
+        if ($want -ne $got) { throw "$file does not match its checksum; nothing was installed." }
 
         $new = Join-Path $tmp 'new'
         Expand-Archive -Path (Join-Path $tmp $file) -DestinationPath $new

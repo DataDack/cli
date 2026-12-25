@@ -10,6 +10,7 @@ before:
     - go mod verify
     - go test ./...
     - go run ./cmd/cli man-pages --dir man
+    - sh -c "scripts/third-party-licenses.sh > THIRD_PARTY_LICENSES"
 builds:
   - id: cli
     main: ./cmd/cli
@@ -25,7 +26,7 @@ archives:
     format_overrides:
       - goos: windows
         formats: [zip]
-    files: [README.md, man/*]
+    files: [README.md, LICENSE, NOTICE, THIRD_PARTY_LICENSES, man/*]
 checksum:
   name_template: checksums.txt
   extra_files: &installers
@@ -46,13 +47,13 @@ release:
     Linux and macOS:
 
     ```
-    gh release download --repo DataDack/cli --pattern install.sh --output - | sh
+    curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | sh
     ```
 
     Windows, in cmd or PowerShell:
 
     ```
-    powershell -NoProfile -ExecutionPolicy Bypass -Command "gh release download --repo DataDack/cli --pattern install.ps1 --output - | Out-String | iex"
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex"
     ```
 
     Then open a new terminal and run `datadack login`.

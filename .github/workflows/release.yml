@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    # GitHub-hosted runners are refused for this organisation.
-    runs-on: self-hosted
+    # Never a self-hosted runner: the repository is public.
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
       contents: write

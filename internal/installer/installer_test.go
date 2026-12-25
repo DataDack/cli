@@ -18,8 +18,6 @@ import (
 	"testing"
 )
 
-const token = "gho_secret"
-
 func archive(t *testing.T) []byte {
 	t.Helper()
 	var b bytes.Buffer
@@ -37,7 +35,7 @@ func archive(t *testing.T) []byte {
 }
 
 type run struct {
-	private, damaged bool
+	damaged, noBuild bool
 	env              []string
 }
 
@@ -58,23 +56,18 @@ func install(t *testing.T, r run) (string, string, error) {
 	if r.damaged {
 		tgz = append(tgz, 0)
 	}
-	var srv *httptest.Server
-	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
-		if r.private && q.Header.Get("Authorization") != "Bearer "+token {
-			w.WriteHeader(404)
-			return
-		}
+	if r.noBuild {
+		sums = "00  datadack_1.2.3_plan9_mips.tar.gz\n"
+	}
+	const at = "/DataDack/cli/releases/"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
 		switch q.URL.Path {
-		case "/repos/DataDack/cli/releases/latest", "/repos/DataDack/cli/releases/tags/v1.2.3":
-			// The names before the files, and one that only ends the same.
-			_, _ = fmt.Fprintf(w, `{"url":"%[1]s/repos/DataDack/cli/releases/9","tag_name": "v1.2.3","name":"DataDack CLI 1.2.3","author":{"url":"%[1]s/users/x"},"assets":[{"url":"%[1]s/repos/DataDack/cli/releases/assets/1","id":1,"name":"old-%[2]s","uploader":{"url":"u"}},{"url": "%[1]s/repos/DataDack/cli/releases/assets/2","id":2,"name": "%[2]s"},{"url":"%[1]s/repos/DataDack/cli/releases/assets/3","name":"checksums.txt"}]}`, srv.URL, file)
-		case "/DataDack/cli/releases/latest":
-			http.Redirect(w, q, "/DataDack/cli/releases/tag/v1.2.3", http.StatusFound)
-		case "/DataDack/cli/releases/tag/v1.2.3":
-		case "/repos/DataDack/cli/releases/assets/2", "/DataDack/cli/releases/download/v1.2.3/" + file:
+		case at + "latest/download/checksums.txt":
+			http.Redirect(w, q, at+"download/v1.2.3/checksums.txt", http.StatusFound)
+		case at + "download/v1.2.3/checksums.txt":
+			_, _ = io.WriteString(w, "11  install.sh\n22  datadack_1.2.3_other_arch.tar.gz\n"+sums)
+		case at + "download/v1.2.3/" + file:
 			_, _ = w.Write(tgz)
-		case "/repos/DataDack/cli/releases/assets/3", "/DataDack/cli/releases/download/v1.2.3/checksums.txt":
-			_, _ = io.WriteString(w, sums)
 		default:
 			w.WriteHeader(404)
 		}
@@ -85,8 +78,7 @@ func install(t *testing.T, r run) (string, string, error) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	script := strings.NewReplacer("API=https://api.github.com", "API="+srv.URL, "WEB=https://github.com", "WEB="+srv.URL,
-		"have gh", "false").Replace(string(raw))
+	script := strings.Replace(string(raw), "RELEASES=https://github.com", "RELEASES="+srv.URL, 1)
 	home := t.TempDir()
 	cmd := exec.Command("sh")
 	cmd.Stdin = strings.NewReader(script) // as in curl … | sh
@@ -98,10 +90,9 @@ func install(t *testing.T, r run) (string, string, error) {
 
 func TestInstall(t *testing.T) {
 	for name, r := range map[string]run{
-		"public":             {},
-		"public, a version":  {env: []string{"DATADACK_VERSION=1.2.3"}},
-		"private":            {private: true, env: []string{"GITHUB_TOKEN=" + token}},
-		"private, a version": {private: true, env: []string{"GH_TOKEN=" + token, "DATADACK_VERSION=v1.2.3"}},
+		"the latest": {},
+		"a version":  {env: []string{"DATADACK_VERSION=1.2.3"}},
+		"with a v":   {env: []string{"DATADACK_VERSION=v1.2.3"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -112,7 +103,7 @@ func TestInstall(t *testing.T) {
 			if got, err := exec.Command(home+"/.local/bin/datadack", "version").Output(); string(got) != "ran version\n" {
 				t.Errorf("%q %v", got, err)
 			}
-			if !strings.Contains(out, "Installing DataDack CLI 1.2.3 (") || !strings.Contains(out, "PATH=") || strings.Contains(out, token) {
+			if !strings.Contains(out, "Installing DataDack CLI 1.2.3 (") || !strings.Contains(out, "PATH=") {
 				t.Errorf("%s", out)
 			}
 			if os.Geteuid() != 0 {
@@ -132,10 +123,8 @@ func TestInstallRefuses(t *testing.T) {
 		say string
 	}{
 		"a damaged file":         {run{damaged: true}, "does not match its checksum"},
-		"private, not signed in": {run{private: true}, "gh auth login"},
-		"private, wrong token":   {run{private: true, env: []string{"GITHUB_TOKEN=other"}}, "may not read DataDack/cli"},
-		"a version there is not": {run{env: []string{"DATADACK_VERSION=9.9.9"}}, "could not download"},
-		"the same, with a login": {run{private: true, env: []string{"GITHUB_TOKEN=" + token, "DATADACK_VERSION=9.9.9"}}, "no release was found"},
+		"no build for this one":  {run{noBuild: true}, "has no build for"},
+		"a version there is not": {run{env: []string{"DATADACK_VERSION=9.9.9"}}, "release 9.9.9 was not found"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
