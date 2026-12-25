@@ -128,7 +128,7 @@ func TestWaysToAskForHelp(t *testing.T) {
 		}
 	}
 	contains(t, u.want(ExitOK).out, "SERVICES", "compute ", "datadack help ")
-	contains(t, u.want(ExitOK, "compute").out, "VIRTUAL MACHINES", "Launch a VM")
+	contains(t, u.want(ExitOK, "compute").out, "\nVMs\n", "\nSSH KEYS\n", "Launch a VM")
 	contains(t, u.want(ExitOK, "help").out, "EXIT STATUS", "ENVIRONMENT")
 	for _, arg := range []string{"version", "--version", "-v"} {
 		if got := u.want(ExitOK, arg).out; got != "DataDack CLI 9.9.9\n" {

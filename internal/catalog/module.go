@@ -18,6 +18,7 @@ import (
 //	waiters.json         which status --wait waits for, where it is not obvious
 //	completions.json     what tab suggests for each input
 //	examples.json        the examples on a command's help page
+//	sections.json        the headings commands are listed under, and their order
 //
 // data/inputs.json explains inputs that mean the same everywhere, such as region.
 //
@@ -48,6 +49,12 @@ type Customization struct {
 type InputCustomization struct {
 	Flag string `json:"flag"`
 	Help string `json:"help"`
+}
+
+// Section is a heading in a list of commands.
+type Section struct {
+	Title    string   `json:"title"`
+	Commands []string `json:"commands"`
 }
 
 // Example is one way to run a command.
@@ -136,7 +143,7 @@ func loadModule(name string) (Group, completions, error) {
 		return g, c, fmt.Errorf("catalogue %sservice.json declares section %q", dir, g.Name)
 	}
 	custom, pages, waits, examples := map[string]Customization{}, map[string]*Paginator{}, map[string]*Waiter{}, map[string][]Example{}
-	for file, v := range map[string]any{"customizations": &custom, "paginators": &pages, "waiters": &waits, "completions": &c, "examples": &examples} {
+	for file, v := range map[string]any{"customizations": &custom, "paginators": &pages, "waiters": &waits, "completions": &c, "examples": &examples, "sections": &g.Sections} {
 		if _, err := readJSON(dir+file+".json", true, v); err != nil {
 			return g, c, err
 		}

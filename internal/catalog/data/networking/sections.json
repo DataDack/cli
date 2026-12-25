@@ -1,0 +1,104 @@
+[
+  {
+    "title": "VPCs",
+    "commands": [
+      "list-vpcs",
+      "get-vpc",
+      "create-vpc",
+      "create-default-vpc",
+      "update-vpc",
+      "delete-vpc",
+      "get-vpc-delete-impact",
+      "get-vpc-firewall-mode",
+      "set-vpc-firewall-mode",
+      "get-vpc-security-group-scoping",
+      "set-vpc-security-group-scoping",
+      "get-vpc-subnet-vnet-mode",
+      "set-vpc-subnet-vnet-mode",
+      "analyze-reachability"
+    ]
+  },
+  {
+    "title": "Subnets",
+    "commands": [
+      "list-subnets",
+      "get-subnet",
+      "create-subnet",
+      "update-subnet",
+      "delete-subnet",
+      "get-subnet-delete-impact"
+    ]
+  },
+  {
+    "title": "Static IPs",
+    "commands": [
+      "list-static-ips",
+      "get-static-ip",
+      "allocate-static-ip",
+      "assign-static-ip",
+      "unassign-static-ip",
+      "release-static-ip"
+    ]
+  },
+  {
+    "title": "Network interfaces",
+    "commands": [
+      "list-network-interfaces",
+      "get-network-interface",
+      "create-network-interface",
+      "update-network-interface",
+      "attach-network-interface",
+      "detach-network-interface",
+      "delete-network-interface"
+    ]
+  },
+  {
+    "title": "Route tables",
+    "commands": [
+      "list-route-tables",
+      "get-route-table",
+      "create-route-table",
+      "set-route-table-associations",
+      "delete-route-table",
+      "list-routes",
+      "create-route",
+      "update-route",
+      "delete-route"
+    ]
+  },
+  {
+    "title": "Routers",
+    "commands": [
+      "list-routers",
+      "get-router",
+      "create-router",
+      "update-router",
+      "delete-router"
+    ]
+  },
+  {
+    "title": "NAT gateways",
+    "commands": [
+      "list-nat-gateways",
+      "get-nat-gateway",
+      "create-nat-gateway",
+      "update-nat-gateway",
+      "attach-nat-gateway-subnets",
+      "detach-nat-gateway-subnet",
+      "delete-nat-gateway"
+    ]
+  },
+  {
+    "title": "VPC peerings",
+    "commands": [
+      "list-vpc-peerings",
+      "get-vpc-peering",
+      "create-vpc-peering",
+      "accept-vpc-peering",
+      "accept-vpc-peering-by-code",
+      "reject-vpc-peering",
+      "reject-vpc-peering-by-code",
+      "delete-vpc-peering"
+    ]
+  }
+]

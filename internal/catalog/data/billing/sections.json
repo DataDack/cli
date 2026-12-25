@@ -1,0 +1,68 @@
+[
+  {
+    "title": "Wallet",
+    "commands": [
+      "get-wallet-balance",
+      "get-promo-wallet",
+      "get-welcome-credit",
+      "start-wallet-top-up",
+      "verify-wallet-top-up",
+      "get-wallet-top-up",
+      "list-wallet-top-ups",
+      "get-wallet-funding",
+      "list-wallet-funding-by-resource",
+      "list-wallet-funding-receipts"
+    ]
+  },
+  {
+    "title": "Invoices and payments",
+    "commands": [
+      "list-invoices",
+      "get-invoice",
+      "list-payments",
+      "list-statements",
+      "list-ledger-entries",
+      "get-ledger-balance"
+    ]
+  },
+  {
+    "title": "Usage and subscriptions",
+    "commands": [
+      "list-subscriptions",
+      "list-usage",
+      "get-usage-report",
+      "get-usage-totals",
+      "list-meters",
+      "list-free-tier-limits"
+    ]
+  },
+  {
+    "title": "Tax registrations",
+    "commands": [
+      "list-tax-registrations",
+      "get-tax-registration",
+      "create-tax-registration",
+      "update-tax-registration",
+      "delete-tax-registration"
+    ]
+  },
+  {
+    "title": "Promo codes",
+    "commands": [
+      "preview-promo-code",
+      "redeem-promo-code",
+      "list-my-promo-codes",
+      "list-promo-grants"
+    ]
+  },
+  {
+    "title": "Referrals",
+    "commands": [
+      "get-my-referral",
+      "preview-referral-code",
+      "apply-referral-code",
+      "list-referees",
+      "list-referral-earnings"
+    ]
+  }
+]

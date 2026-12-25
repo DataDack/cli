@@ -383,3 +383,29 @@ func TestHelpIsWrittenForPeople(t *testing.T) {
 		}
 	}
 }
+
+func TestEveryCommandHasASection(t *testing.T) {
+	groups, err := Enabled()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range groups {
+		left := map[string]bool{}
+		for i := range g.Tools {
+			if g.Tools[i].Supported() {
+				left[g.Tools[i].Command()] = true
+			}
+		}
+		for _, s := range g.Sections {
+			for _, c := range s.Commands {
+				if !left[c] {
+					t.Errorf("%s/sections.json: %s is there twice, or is no command", g.Name, c)
+				}
+				delete(left, c)
+			}
+		}
+		for c := range left {
+			t.Errorf("%s/sections.json: add %s", g.Name, c)
+		}
+	}
+}

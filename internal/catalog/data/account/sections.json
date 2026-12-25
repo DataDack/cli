@@ -1,0 +1,98 @@
+[
+  {
+    "title": "Accounts",
+    "commands": [
+      "list-my-accounts",
+      "list-accounts",
+      "get-account",
+      "update-account",
+      "set-default-account",
+      "get-account-profile",
+      "update-account-address",
+      "convert-account-to-business",
+      "list-account-members",
+      "list-current-account-members"
+    ]
+  },
+  {
+    "title": "Account transfers",
+    "commands": [
+      "start-account-transfer",
+      "get-pending-account-transfer",
+      "confirm-account-transfer",
+      "cancel-account-transfer"
+    ]
+  },
+  {
+    "title": "Organizations",
+    "commands": [
+      "list-my-organizations",
+      "list-organizations",
+      "get-organization",
+      "update-organization",
+      "list-organization-accounts"
+    ]
+  },
+  {
+    "title": "Onboarding and KYC",
+    "commands": [
+      "get-onboarding-status",
+      "get-kyc-progress",
+      "get-onboarding-address",
+      "update-onboarding-address"
+    ]
+  },
+  {
+    "title": "Resources",
+    "commands": [
+      "list-resources",
+      "search-resources",
+      "get-resource",
+      "get-dashboard-summary",
+      "get-compute-status",
+      "list-recent-compute-activity",
+      "create-inventory-resource",
+      "update-inventory-resource",
+      "delete-inventory-resource"
+    ]
+  },
+  {
+    "title": "Resource groups",
+    "commands": [
+      "list-resource-groups",
+      "get-resource-group",
+      "list-resource-group-resources",
+      "create-resource-group",
+      "update-resource-group",
+      "delete-resource-group"
+    ]
+  },
+  {
+    "title": "Tags",
+    "commands": [
+      "tag-resources",
+      "untag-resources",
+      "find-resources-by-tag",
+      "search-tagged-resources",
+      "list-tag-keys",
+      "list-tag-values",
+      "list-taggable-resource-types"
+    ]
+  },
+  {
+    "title": "Quotas",
+    "commands": [
+      "list-quotas",
+      "get-quota-usage",
+      "request-quota-increase",
+      "list-quota-requests"
+    ]
+  },
+  {
+    "title": "Naming",
+    "commands": [
+      "get-naming-policy",
+      "update-naming-policy"
+    ]
+  }
+]

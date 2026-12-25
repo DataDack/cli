@@ -1,0 +1,70 @@
+[
+  {
+    "title": "Security groups",
+    "commands": [
+      "list-security-groups",
+      "get-security-group",
+      "create-security-group",
+      "create-default-security-group",
+      "update-security-group",
+      "delete-security-group",
+      "list-security-group-associations",
+      "list-security-group-references",
+      "list-stale-security-group-references",
+      "get-security-group-limits"
+    ]
+  },
+  {
+    "title": "Security group rules",
+    "commands": [
+      "list-security-group-rules",
+      "add-security-group-rule",
+      "update-security-group-rule",
+      "delete-security-group-rule",
+      "batch-security-group-rules",
+      "replace-inbound-rules",
+      "replace-outbound-rules"
+    ]
+  },
+  {
+    "title": "Copy, export and import",
+    "commands": [
+      "preview-security-group-copy",
+      "copy-security-group",
+      "export-security-group",
+      "preview-security-group-import",
+      "apply-security-group-import"
+    ]
+  },
+  {
+    "title": "Network ACLs",
+    "commands": [
+      "list-network-acls",
+      "get-network-acl",
+      "create-network-acl",
+      "update-network-acl",
+      "delete-network-acl",
+      "list-network-acl-rules",
+      "add-network-acl-rule",
+      "delete-network-acl-rule",
+      "list-network-acl-associations",
+      "associate-network-acl",
+      "disassociate-network-acl"
+    ]
+  },
+  {
+    "title": "IP sets",
+    "commands": [
+      "list-ip-sets",
+      "get-ip-set",
+      "create-ip-set",
+      "update-ip-set",
+      "delete-ip-set",
+      "add-ip-set-entries",
+      "delete-ip-set-entry",
+      "list-managed-ip-sets",
+      "get-managed-ip-set",
+      "list-managed-ip-set-providers"
+    ]
+  }
+]
