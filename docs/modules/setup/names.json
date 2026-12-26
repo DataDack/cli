@@ -5,6 +5,7 @@
     "logout": "Sign out",
     "whoami": "Show who is signed in",
     "configure": "Save settings",
+    "update": "Update the CLI",
     "version": "Show the version",
     "completion": "Set up tab completion"
   }

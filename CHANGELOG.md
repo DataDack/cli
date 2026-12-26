@@ -5,6 +5,19 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.2.0 - 2026-12-27
+
+The CLI keeps itself up to date.
+
+### Added
+
+- `datadack update` installs the latest version, and `datadack update --check` only says if there is one.
+- `datadack update --version 1.2.0` installs one version, older or newer, and stays on it.
+- Automatic updates. When you use the CLI in a terminal, it looks for a new version on GitHub once a day, in the background, and installs it. It never does so in CI or when the output goes to a file or another program.
+- `datadack update --auto notify` only tells you about new versions, and `--auto off` stops looking. `DATADACK_AUTO_UPDATE` does the same for one computer or job.
+
+Versions before this one cannot update themselves. Run the install line once more to get it.
+
 ## 0.1.2 - 2026-12-26
 
 A simpler install command for Windows, and clearer help.

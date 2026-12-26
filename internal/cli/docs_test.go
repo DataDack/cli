@@ -105,7 +105,7 @@ func TestDocsJSON(t *testing.T) {
 	for _, s := range d.Setup {
 		setup = append(setup, s.Name)
 	}
-	if want := []string{"login", "logout", "whoami", "configure", "version", "completion"}; !slices.Equal(setup, want) {
+	if want := []string{"login", "logout", "whoami", "configure", "update", "version", "completion"}; !slices.Equal(setup, want) {
 		t.Errorf("setup commands are %v, want %v", setup, want)
 	}
 }
