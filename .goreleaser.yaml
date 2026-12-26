@@ -32,11 +32,7 @@ checksum:
   extra_files: &installers
     - glob: ./install.sh
     - glob: ./install.ps1
-changelog:
-  use: git
-  format: "{{ .Message }}"
-  filters:
-    exclude: ["^docs", "^chore", "^test", "^ci"]
+# The release's text is its section of CHANGELOG.md, passed by release.yml.
 release:
   github: {owner: DataDack, name: cli}
   name_template: "DataDack CLI {{ .Version }}"

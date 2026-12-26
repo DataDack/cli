@@ -1,0 +1,32 @@
+# Changelog
+
+Every release of the DataDack CLI, newest first. The docs site shows this file,
+so write it for the people who use the CLI. A release adds its section before
+its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
+Changed or Fixed.
+
+## 0.1.1 - 2026-12-25
+
+The CLI is open source, and anyone can install it with one line.
+
+### Changed
+
+- The source code is public under the Apache 2.0 licence.
+- Installing no longer needs a GitHub account or the GitHub CLI. One line downloads the latest release on Linux, macOS and Windows.
+
+## 0.1.0 - 2026-12-25
+
+The first release: 270 commands for compute, networking, firewall, storage, billing, account, and regions and prices.
+
+### Added
+
+- `datadack login` signs you in with your browser. Over SSH, it prints a page to open on your own computer and finishes by itself once you approve.
+- Access keys and Ed25519 signing keys for servers and CI jobs.
+- Tables with colour for people, and JSON, YAML or tab-separated text for scripts. `--query` and `--columns` pick what to show.
+- Ids such as `VM-17`, the same as in the console, in tables and in every option that takes an id.
+- Tab suggestions for commands, options and your own resources in bash, zsh, fish and PowerShell.
+- `--wait` to wait until the work has finished, and `--all` to read every page of a list.
+- A question before anything is deleted or charged. `--yes` skips it.
+- Automatic retries that do not create something twice, on the requests that support it.
+- A help page for every command, also as manual pages on Linux and macOS.
+- Installers for Linux, macOS and Windows that need no admin rights and check every download.
