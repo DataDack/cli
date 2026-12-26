@@ -10,10 +10,10 @@ Manage DataDack Cloud from a terminal or a CI job. One static binary, `datadack`
 curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | sh
 ```
 
-**Windows**, in cmd or PowerShell
+**Windows**, in PowerShell
 
-```
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex"
+```powershell
+irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
 ```
 
 Then open a new terminal and run `datadack login`. Run the same line again to

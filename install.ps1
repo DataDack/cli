@@ -3,6 +3,9 @@
 #   DATADACK_VERSION      version to install, such as 1.2.0 (default: the latest)
 #   DATADACK_INSTALL_DIR  folder for the command
 #                         (default: %LOCALAPPDATA%\Programs\datadack)
+#
+# Windows blocks script files by default. Get-FileHash and Expand-Archive are
+# script files in Windows PowerShell, so .NET does their work here.
 
 function Install-DataDackCli {
     $ErrorActionPreference = 'Stop'
@@ -38,11 +41,19 @@ function Install-DataDackCli {
         $version = $file -replace '^datadack_' -replace "_windows_$arch\.zip$"
         Write-Host "Installing DataDack CLI $version (windows/$arch)"
         Invoke-WebRequest -UseBasicParsing -Uri "$releases/download/v$version/$file" -OutFile (Join-Path $tmp $file)
-        $got = (Get-FileHash -Algorithm SHA256 (Join-Path $tmp $file)).Hash
+        $sha256 = [Security.Cryptography.SHA256]::Create()
+        $zip = [IO.File]::OpenRead((Join-Path $tmp $file))
+        try {
+            $got = [BitConverter]::ToString($sha256.ComputeHash($zip)) -replace '-'
+        } finally {
+            $zip.Dispose()
+            $sha256.Dispose()
+        }
         if ($want -ne $got) { throw "$file does not match its checksum; nothing was installed." }
 
         $new = Join-Path $tmp 'new'
-        Expand-Archive -Path (Join-Path $tmp $file) -DestinationPath $new
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $tmp $file), $new)
 
         $dir = $env:DATADACK_INSTALL_DIR
         if (-not $dir) { $dir = Join-Path $env:LOCALAPPDATA 'Programs\datadack' }
