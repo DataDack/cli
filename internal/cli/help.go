@@ -213,28 +213,42 @@ func (a *App) groupPage(c *cobra.Command, g *catalog.Group) help.Page {
 	return help.Page{Name: path, Summary: g.Title, Sections: slices.Concat(about, sections(c, g), []help.Section{globalOptions(c)})}
 }
 
-// plainPage is for the commands written by hand: login, configure, completion.
-func (a *App) plainPage(c *cobra.Command) help.Page {
-	path := c.CommandPath()
-	p := help.Page{Name: path, Summary: c.Short, Sections: []help.Section{head(path, c.Short)}}
-	synopsis := path
-	var items []help.Block
+func plainOptions(c *cobra.Command) []typedOption {
+	var out []typedOption
 	c.LocalNonPersistentFlags().VisitAll(func(f *pflag.Flag) {
 		if f.Hidden || f.Name == "help" {
 			return
 		}
-		value, note := " <value>", "(string)"
+		o := typedOption{name: "--" + f.Name, usage: "[--" + f.Name + " <value>]", kind: "string", text: sentence(f.Usage)}
 		if f.Value.Type() == "bool" {
-			value, note = "", "(boolean)"
+			o.usage, o.kind = "[--"+f.Name+"]", "boolean"
 		}
-		synopsis += "\n    [--" + f.Name + value + "]"
-		items = append(items, help.Item{Term: "--" + f.Name, Note: note, Body: []help.Block{help.Para(sentence(f.Usage))}})
+		out = append(out, o)
 	})
+	return out
+}
+
+func plainSynopsis(c *cobra.Command) string {
+	s := c.CommandPath()
+	for _, o := range plainOptions(c) {
+		s += "\n    " + o.usage
+	}
 	if c.HasAvailableSubCommands() {
-		synopsis += " <command>"
+		s += " <command>"
+	}
+	return s
+}
+
+// plainPage is for the commands written by hand: login, configure, completion.
+func (a *App) plainPage(c *cobra.Command) help.Page {
+	path := c.CommandPath()
+	p := help.Page{Name: path, Summary: c.Short, Sections: []help.Section{head(path, c.Short)}}
+	var items []help.Block
+	for _, o := range plainOptions(c) {
+		items = append(items, help.Item{Term: o.name, Note: "(" + o.kind + ")", Body: []help.Block{help.Para(o.text)}})
 	}
 	p.Sections = append(p.Sections,
-		help.Section{Title: "SYNOPSIS", Blocks: []help.Block{help.Code(synopsis)}},
+		help.Section{Title: "SYNOPSIS", Blocks: []help.Block{help.Code(plainSynopsis(c))}},
 		help.Section{Title: "DESCRIPTION", Blocks: prose(first(c.Long, c.Short))})
 	if l := commands(c, ""); len(l) > 0 {
 		p.Sections = append(p.Sections, help.Section{Title: "COMMANDS", Blocks: []help.Block{l}})
@@ -315,45 +329,69 @@ func globalOptions(c *cobra.Command) help.Section {
 	return help.Section{Title: "GLOBAL OPTIONS", Blocks: []help.Block{l}}
 }
 
-// toolPage is a catalogue command's page.
-func (a *App) toolPage(c *cobra.Command, t *catalog.Tool) help.Page {
-	path := c.CommandPath()
-	names := inputs(t)
-	sort.SliceStable(names, func(i, j int) bool { return required(t, names[i]) && !required(t, names[j]) })
-	synopsis := []string{path}
-	var items []help.Block
-	for _, in := range names {
-		p, opt, must := t.Input.Properties[in], option(t, in), required(t, in)
-		usage, note := opt+" <value>", "("+kind(p)+")"
+// typedOption is an option as a command's page explains it.
+type typedOption struct {
+	in    string // the catalogue's name for it; "" in a command written by hand
+	name  string // --machine-type-id
+	usage string // in the synopsis: [--zone <value>]
+	kind  string
+	must  bool
+	text  string // of a command written by hand; explainInput has the others
+}
+
+// toolOptions are a catalogue command's inputs, the required ones first.
+func toolOptions(t *catalog.Tool) []typedOption {
+	var out []typedOption
+	for _, in := range inputs(t) {
+		p := t.Input.Properties[in]
+		o := typedOption{in: in, name: option(t, in), kind: kind(p), must: required(t, in)}
+		o.usage = o.name + " <value>"
 		switch {
 		case catalog.IsSecret(in):
-			usage, note = opt, "(prompt or stdin)"
+			o.usage, o.kind = o.name, "prompt or stdin"
 		case p.Type == "boolean":
-			usage = opt
+			o.usage = o.name
 		case p.Type == "array" && !structured(p):
-			usage += " ..."
+			o.usage += " ..."
 		}
-		if must {
-			note += " [required]"
-		} else {
-			usage = "[" + usage + "]"
+		if !o.must {
+			o.usage = "[" + o.usage + "]"
 		}
-		synopsis = append(synopsis, "    "+usage)
-		items = append(items, help.Item{Term: opt, Note: note, Body: explainInput(t, in, p, must)})
+		out = append(out, o)
 	}
-	var own help.List
+	sort.SliceStable(out, func(i, j int) bool { return out[i].must && !out[j].must })
+	return out
+}
+
+// ownOptions are those the CLI adds to a catalogue command, such as --wait, and
+// how they look in its synopsis.
+func ownOptions(c *cobra.Command) (own help.List, usage []string) {
 	c.LocalNonPersistentFlags().VisitAll(func(f *pflag.Flag) {
 		if !slices.Contains([]string{"all", "input", "wait", "wait-timeout", "idempotency-key"}, f.Name) {
 			return
 		}
-		usage := "--" + f.Name
+		u := "--" + f.Name
 		if f.Value.Type() != "bool" {
-			usage += " <value>"
+			u += " <value>"
 		}
-		synopsis = append(synopsis, "    ["+usage+"]")
+		usage = append(usage, "["+u+"]")
 		own = append(own, help.Entry{Name: "--" + f.Name, Text: sentence(f.Usage)})
 	})
+	return own, usage
+}
 
+func toolSynopsis(c *cobra.Command, t *catalog.Tool) string {
+	lines := []string{c.CommandPath()}
+	for _, o := range toolOptions(t) {
+		lines = append(lines, o.usage)
+	}
+	_, own := ownOptions(c)
+	return strings.Join(append(append(lines, own...), "[global options]"), "\n    ")
+}
+
+// describe is a catalogue command's description, with what it asks before it
+// runs.
+func describe(t *catalog.Tool) []help.Block {
 	about := paragraphs(t.Help())
 	if len(about) > 1 && about[0] == help.Para(t.Short()+".") {
 		about = about[1:] // NAME has just said it
@@ -365,10 +403,25 @@ func (a *App) toolPage(c *cobra.Command, t *catalog.Tool) help.Page {
 		last := len(about) - 1 // the note about the charge
 		about[last] = about[last].(help.Para) + " You are asked to confirm first; --yes skips the question."
 	}
+	return about
+}
+
+// toolPage is a catalogue command's page.
+func (a *App) toolPage(c *cobra.Command, t *catalog.Tool) help.Page {
+	path := c.CommandPath()
+	var items []help.Block
+	for _, o := range toolOptions(t) {
+		note := "(" + o.kind + ")"
+		if o.must {
+			note += " [required]"
+		}
+		items = append(items, help.Item{Term: o.name, Note: note, Body: explainInput(t, o.in, t.Input.Properties[o.in], o.must)})
+	}
+	own, _ := ownOptions(c)
 	page := help.Page{Name: path, Summary: t.Short(), Sections: []help.Section{
 		head(path, t.Short()),
-		{Title: "SYNOPSIS", Blocks: []help.Block{help.Code(strings.Join(append(synopsis, "    [global options]"), "\n"))}},
-		{Title: "DESCRIPTION", Blocks: about},
+		{Title: "SYNOPSIS", Blocks: []help.Block{help.Code(toolSynopsis(c, t))}},
+		{Title: "DESCRIPTION", Blocks: describe(t)},
 	}}
 	if len(items) > 0 {
 		page.Sections = append(page.Sections, help.Section{Title: "OPTIONS", Blocks: items})
@@ -415,7 +468,8 @@ func kind(p catalog.Property) string {
 	return p.Type
 }
 
-func explainInput(t *catalog.Tool, in string, p catalog.Property, must bool) []help.Block {
+// inputText says what an input is, without its possible values and fields.
+func inputText(t *catalog.Tool, in string, p catalog.Property, must bool) []help.Block {
 	text := stop(t.InputHelp(in))
 	switch {
 	case catalog.IsSecret(in):
@@ -432,19 +486,34 @@ func explainInput(t *catalog.Tool, in string, p catalog.Property, must bool) []h
 	case lo != "" && lo != "0":
 		body = append(body, help.Para("At least "+lo+"."))
 	}
+	return body
+}
+
+func explainInput(t *catalog.Tool, in string, p catalog.Property, must bool) []help.Block {
+	body := inputText(t, in, p, must)
 	if len(p.Enum) > 0 {
 		body = append(body, help.Para("Possible values:"), help.Bullets(enum(p)))
 	}
-	fields := p
-	if structured(p) {
-		fields = *p.Items
-	}
+	fields := row(p)
 	if len(fields.Properties) > 0 {
 		body = append(body, help.Para("Fields:"))
 		body = append(body, fieldItems(fields)...)
 		body = append(body, help.Para("JSON syntax:"), help.Code(syntax(p, "")))
 	}
 	return body
+}
+
+// row is what holds the fields: one row of a list, or the input itself.
+func row(p catalog.Property) catalog.Property {
+	if structured(p) {
+		return *p.Items
+	}
+	return p
+}
+
+// fieldText says what a field is, or "" when the catalogue does not.
+func fieldText(f catalog.Property) string {
+	return stop(goNames.ReplaceAllString(f.Description, ""))
 }
 
 // fieldItems explains the fields of a JSON input, the needed ones first.
@@ -460,17 +529,13 @@ func fieldItems(p catalog.Property) []help.Block {
 			note = strings.TrimSpace(note + " [required]")
 		}
 		var body []help.Block
-		if d := goNames.ReplaceAllString(f.Description, ""); d != "" {
-			body = append(body, help.Para(stop(d)))
+		if d := fieldText(f); d != "" {
+			body = append(body, help.Para(d))
 		}
 		if len(f.Enum) > 0 {
 			body = append(body, help.Para("One of: "+strings.Join(enum(f), ", ")+"."))
 		}
-		inner := f
-		if structured(f) {
-			inner = *f.Items
-		}
-		body = append(body, fieldItems(inner)...)
+		body = append(body, fieldItems(row(f))...)
 		out = append(out, help.Item{Term: n, Note: note, Body: body})
 	}
 	return out
@@ -544,9 +609,10 @@ func paragraphs(s string) []help.Block {
 			if m == nil {
 				break
 			}
-			add(part[:m[0]+2], firstOne)
+			end := m[0] + strings.Index(part[m[0]:m[1]], ".") + 1 // the letter before the stop may be wider than a byte
+			add(part[:end], firstOne)
 			firstOne = false
-			part = strings.TrimSpace(part[m[0]+2:])
+			part = strings.TrimSpace(part[end:])
 		}
 		add(part, false)
 		if para != "" {
@@ -556,7 +622,8 @@ func paragraphs(s string) []help.Block {
 	return out
 }
 
-func examples(t *catalog.Tool, path string) []help.Block {
+// exampleList is a command's examples, or one made from its required options.
+func exampleList(t *catalog.Tool) []catalog.Example {
 	list := t.Examples
 	if len(list) == 0 {
 		var args []string
@@ -567,8 +634,12 @@ func examples(t *catalog.Tool, path string) []help.Block {
 		}
 		list = []catalog.Example{{Title: t.Short(), Args: strings.Join(args, " ")}}
 	}
+	return list
+}
+
+func examples(t *catalog.Tool, path string) []help.Block {
 	var out []help.Block
-	for _, e := range list {
+	for _, e := range exampleList(t) {
 		out = append(out, help.Para(e.Title+":"), help.Code(commandLines(path, e.Args)))
 	}
 	return out

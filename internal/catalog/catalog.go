@@ -324,6 +324,7 @@ var (
 	iamNote     = regexp.MustCompile(`\s*IAM: ([a-z0-9_:+*.-]*[a-z0-9_*])`)
 	iamTail     = regexp.MustCompile(`\s*IAM: .*$`)
 	permission  = regexp.MustCompile(`^[a-z]+:[a-z]+:[a-z*]+$`)
+	ourAn       = regexp.MustCompile(`\b([Aa]) DataDack ([aeiou])`) // "a DataDack account" is "an account" without the name
 	ourName     = regexp.MustCompile(`\bDataDack (VM|security group|account)`)
 	snakeName   = regexp.MustCompile(`\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b`)
 )
@@ -388,7 +389,8 @@ func (t *Tool) optionNames(s string, others []*Tool) string {
 
 // CleanRefs rewrites tool names in catalogue text to runnable commands.
 func CleanRefs(s string) string {
-	s = ourName.ReplaceAllString(toolRef.ReplaceAllString(s, "$1"), "$1")
+	s = ourAn.ReplaceAllString(toolRef.ReplaceAllString(s, "$1"), "${1}n $2")
+	s = ourName.ReplaceAllString(s, "$1")
 	return bareRef.ReplaceAllStringFunc(s, func(m string) string {
 		t := Lookup(m)
 		if t == nil || !isEnabled(t.Group) {

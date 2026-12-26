@@ -147,9 +147,15 @@ Needs Go 1.26 or newer.
     make install      # the same places as install.sh, from this checkout
     make check        # gofmt, vet and the tests with the race detector
 
+The documentation site is built from the same text as the help pages. After a
+change to a command, its data is made again with the hidden command
+`datadack docs-json`.
+
 ## Release
 
-Tag a commit on `main`:
+Write what is new in `CHANGELOG.md`: a section such as `## 1.2.0 - 2026-12-25`.
+It becomes the text of the release and a part of the docs site, and a tag without
+one is refused. Then tag a commit on `main`:
 
     git switch main && git pull
     git tag v1.2.0 && git push origin v1.2.0
