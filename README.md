@@ -2,6 +2,11 @@
 
 Manage DataDack Cloud from a terminal or a CI job. One static binary, `datadack`.
 
+**Documentation: [docs.datadack.cloud](https://docs.datadack.cloud/cli/)**, with a
+[quickstart](https://docs.datadack.cloud/cli/quickstart/), guides, every
+[command](https://docs.datadack.cloud/cli/commands/) and the
+[changelog](https://docs.datadack.cloud/cli/changelog/).
+
 ## Install
 
 **Linux and macOS**
@@ -42,8 +47,9 @@ those. Pipe it instead: `datadack login --key < keyfile`.
 `datadack login` opens the console. You approve there and pick one account; the
 sign-in works in that account only and ends after 30 days. Over SSH, or with
 `--no-browser`, it prints a page to open on your own computer and finishes by
-itself once you approve there. `datadack logout`, or Security credentials > Connected apps in the
-console, ends it sooner. For another account use another `--profile`.
+itself once you approve there. `datadack logout`, or Security credentials >
+Connected apps in the console, ends it sooner. For another account use another
+`--profile`.
 
 Access keys come from the console, under IAM > Security credentials. In CI set
 `DATADACK_ACCESS_KEY` instead of signing in.
@@ -147,7 +153,7 @@ Needs Go 1.26 or newer.
     make install      # the same places as install.sh, from this checkout
     make check        # gofmt, vet and the tests with the race detector
 
-The documentation site is built from the same text as the help pages. After a
+[The documentation site](https://docs.datadack.cloud/cli/) is built from the same text as the help pages. After a
 change to a command, its data is made again with the hidden command
 `datadack docs-json`.
 
@@ -186,8 +192,8 @@ lays out a service:
 `inputs.json`, beside the folders, explains inputs that mean the same everywhere.
 
 `make sync` refreshes every `service.json` from the platform's MCP tool catalogue
-in a checkout of the platform beside this one (DataDack staff only) (`SOURCE` records the commit). The
-tests then say what a new command still needs: a review if it mentions money, a
+in a checkout of the platform beside this one, which only DataDack staff have
+(`SOURCE` records the commit). The tests then say what a new command still needs: a review if it mentions money, a
 paginator if it is a list, a suggestion for each id, a one-line summary, and help
 for every option in words meant for customers.
 
