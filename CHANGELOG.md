@@ -5,6 +5,19 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.1.2 - 2026-12-26
+
+A simpler install command for Windows, and clearer help.
+
+### Changed
+
+- On Windows, the install command is now `irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex`, run in PowerShell. It no longer needs `-ExecutionPolicy Bypass`.
+
+### Fixed
+
+- Help pages could show a broken rupee sign where a line ended.
+- Help pages said "a account" in some places.
+
 ## 0.1.1 - 2026-12-25
 
 The CLI is open source, and anyone can install it with one line.

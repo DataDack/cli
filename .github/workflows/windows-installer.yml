@@ -1,0 +1,34 @@
+# Installs the latest release with this commit's install.ps1 on Windows, with
+# script files blocked as they are on a new computer.
+name: Windows installer
+on:
+  pull_request:
+    paths: [install.ps1, .github/workflows/windows-installer.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    # Never a self-hosted runner: the repository is public.
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install, then update
+        shell: cmd
+        run: |
+          ${{ matrix.shell }} -NoProfile -ExecutionPolicy Restricted -Command "$ErrorActionPreference = 'Stop'; $PSVersionTable.PSVersion.ToString(); Get-ExecutionPolicy; Get-Content -Raw install.ps1 | iex; Get-Content -Raw install.ps1 | iex; datadack version" || exit /b 1
+      - name: A new terminal finds the command
+        shell: powershell
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\datadack"
+          $path = [Environment]::GetEnvironmentVariable('Path', 'User') -split ';'
+          if (@($path | Where-Object { $_ -eq $dir }).Count -ne 1) { throw "PATH should name $dir once: $path" }
+          & "$dir\datadack.exe" version
+          if ($LASTEXITCODE) { throw 'datadack does not start' }
