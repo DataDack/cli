@@ -1,6 +1,7 @@
 [
   {
     "title": "Get started",
+    "folder": "get-started",
     "guides": [
       "quickstart",
       "install",
@@ -9,6 +10,7 @@
   },
   {
     "title": "Use the CLI",
+    "folder": "use-the-cli",
     "guides": [
       "output",
       "resource-ids",
@@ -20,6 +22,7 @@
   },
   {
     "title": "Work safely",
+    "folder": "work-safely",
     "guides": [
       "confirmations",
       "waiting",
@@ -28,6 +31,7 @@
   },
   {
     "title": "Automate",
+    "folder": "automate",
     "guides": [
       "ci",
       "environment-variables",

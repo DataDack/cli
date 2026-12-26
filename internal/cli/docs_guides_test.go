@@ -10,7 +10,10 @@ import (
 	"testing"
 )
 
-const docsDir = "../../docs"
+const (
+	docsDir    = "../../docs"
+	guideFiles = docsDir + "/guides/*/*.mdx"
+)
 
 func readDocs(t *testing.T, name string, into any) {
 	t.Helper()
@@ -34,35 +37,42 @@ func docsData(t *testing.T) docs {
 
 // The site shows plain names, never raw ones: every command needs one.
 func TestDocsTitles(t *testing.T) {
-	var titles struct {
-		Modules            map[string]string
-		Sections, Commands map[string]map[string]string
-		Setup              map[string]string
-	}
-	readDocs(t, "titles.json", &titles)
 	same := func(what string, named map[string]string, want []string) {
 		t.Helper()
 		seen := map[string]bool{}
 		for _, w := range want {
 			switch title := named[w]; {
 			case title == "":
-				t.Errorf("titles.json: %s %q has no name", what, w)
+				t.Errorf("names.json: %s %q has no name", what, w)
 			case seen[title]:
-				t.Errorf("titles.json: two of %s are called %q", what, title)
+				t.Errorf("names.json: two of %s are called %q", what, title)
 			default:
 				seen[title] = true
 			}
 		}
 		for k := range named {
 			if !slices.Contains(want, k) {
-				t.Errorf("titles.json: %s %q does not exist", what, k)
+				t.Errorf("names.json: %s %q does not exist", what, k)
 			}
 		}
 	}
+	type names struct {
+		Title              string
+		Sections, Commands map[string]string
+	}
 	d := docsData(t)
-	var modules, setup []string
+	var folders []string
+	titles := map[string]string{}
+	read := func(module string, sections, commands []string) {
+		t.Helper()
+		var n names
+		readDocs(t, filepath.Join("modules", module, "names.json"), &n)
+		folders = append(folders, module)
+		titles[module] = n.Title
+		same(module+" section", n.Sections, sections)
+		same(module+" command", n.Commands, commands)
+	}
 	for _, m := range d.Modules {
-		modules = append(modules, m.ID)
 		var sections, commands []string
 		for _, s := range m.Sections {
 			sections = append(sections, s.Title)
@@ -70,29 +80,40 @@ func TestDocsTitles(t *testing.T) {
 		for _, c := range m.Commands {
 			commands = append(commands, c.Name)
 		}
-		same(m.ID+" section", titles.Sections[m.ID], sections)
-		same(m.ID+" command", titles.Commands[m.ID], commands)
+		read(m.ID, sections, commands)
 	}
+	var setup []string
 	for _, s := range d.Setup {
 		setup = append(setup, s.Name)
 	}
-	same("module", titles.Modules, modules)
-	same("setup command", titles.Setup, setup)
+	read("setup", nil, setup)
+	same("module", titles, folders)
+	found, _ := filepath.Glob(filepath.Join(docsDir, "modules", "*"))
+	if len(found) != len(folders) {
+		t.Errorf("docs/modules has %v, want a folder for each of %v", found, folders)
+	}
 }
 
 func TestDocsMenu(t *testing.T) {
 	var menu []struct {
-		Title  string
-		Guides []string
+		Title, Folder string
+		Guides        []string
 	}
-	readDocs(t, "menu.json", &menu)
+	readDocs(t, "guides/menu.json", &menu)
 	var listed, files []string
+	names := map[string]bool{}
 	for _, g := range menu {
-		listed = append(listed, g.Guides...)
+		for _, name := range g.Guides {
+			listed = append(listed, g.Folder+"/"+name)
+			if names[name] {
+				t.Errorf("two guides are called %s, and the address has no folder", name)
+			}
+			names[name] = true
+		}
 	}
-	paths, _ := filepath.Glob(filepath.Join(docsDir, "*.mdx"))
+	paths, _ := filepath.Glob(guideFiles)
 	for _, p := range paths {
-		files = append(files, strings.TrimSuffix(filepath.Base(p), ".mdx"))
+		files = append(files, filepath.Base(filepath.Dir(p))+"/"+strings.TrimSuffix(filepath.Base(p), ".mdx"))
 		b, err := os.ReadFile(p)
 		if err != nil {
 			t.Fatal(err)
@@ -165,7 +186,7 @@ func TestDocsGuides(t *testing.T) {
 			}
 		}
 	}
-	paths, _ := filepath.Glob(filepath.Join(docsDir, "*.mdx"))
+	paths, _ := filepath.Glob(guideFiles)
 	for _, p := range paths {
 		b, err := os.ReadFile(p)
 		if err != nil {

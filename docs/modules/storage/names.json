@@ -1,0 +1,35 @@
+{
+  "title": "Storage",
+  "sections": {
+    "Disks": "Disks",
+    "Snapshots": "Snapshots",
+    "Snapshot schedules": "Snapshot schedules"
+  },
+  "commands": {
+    "list-disks": "List disks",
+    "get-disk": "View a disk",
+    "create-disk": "Create a disk",
+    "update-disk": "Edit a disk",
+    "resize-disk": "Resize a disk",
+    "clone-disk": "Clone a disk",
+    "attach-disk": "Attach a disk",
+    "detach-disk": "Detach a disk",
+    "delete-disk": "Delete a disk",
+    "list-snapshots": "List snapshots",
+    "get-snapshot": "View a snapshot",
+    "create-snapshot": "Create a snapshot",
+    "update-snapshot": "Edit a snapshot",
+    "archive-snapshot": "Archive a snapshot",
+    "revert-vm-to-snapshot": "Revert to a snapshot",
+    "delete-snapshot": "Delete a snapshot",
+    "list-snapshot-schedules": "List snapshot schedules",
+    "get-snapshot-schedule": "View a snapshot schedule",
+    "create-snapshot-schedule": "Create a snapshot schedule",
+    "update-snapshot-schedule": "Edit a snapshot schedule",
+    "delete-snapshot-schedule": "Delete a snapshot schedule",
+    "list-snapshot-schedule-vms": "List VMs on a schedule",
+    "get-vm-snapshot-schedule": "View a VM's schedule",
+    "attach-snapshot-schedule": "Attach a snapshot schedule",
+    "detach-vm-snapshot-schedule": "Detach a snapshot schedule"
+  }
+}

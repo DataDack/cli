@@ -1,0 +1,27 @@
+{
+  "title": "Regions and prices",
+  "sections": {
+    "Regions and zones": "Regions and zones",
+    "Images and machine types": "Images and machine types",
+    "Prices": "Prices",
+    "Services": "Services"
+  },
+  "commands": {
+    "list-regions": "List regions",
+    "list-zones": "List zones for new VMs",
+    "list-availability-zones": "List all availability zones",
+    "list-countries": "List supported countries",
+    "list-vm-images": "List VM images",
+    "list-images": "List OS families",
+    "list-machine-types": "List machine types",
+    "list-vm-prices": "List VM prices",
+    "list-storage-prices": "List disk prices",
+    "list-static-ip-prices": "List static IP prices",
+    "list-nat-gateway-prices": "List NAT gateway prices",
+    "list-load-balancer-prices": "List load balancer prices",
+    "list-bandwidth-prices": "List bandwidth prices",
+    "list-vpn-prices": "List VPN prices",
+    "list-services-catalog": "List services",
+    "list-service-modules": "List console sections"
+  }
+}
