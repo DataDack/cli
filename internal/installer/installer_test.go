@@ -23,7 +23,7 @@ func archive(t *testing.T) []byte {
 	var b bytes.Buffer
 	z := gzip.NewWriter(&b)
 	w := tar.NewWriter(z)
-	for name, body := range map[string]string{"datadack": "#!/bin/sh\necho \"ran $*\"\n", "man/datadack.1": ".TH x\n"} {
+	for name, body := range map[string]string{"datadack": "#!/bin/sh\necho \"ran $*\"\n[ \"$1\" != update ] || echo \"$*\" >\"$HOME/asked\"\n", "man/datadack.1": ".TH x\n"} {
 		if err := w.WriteHeader(&tar.Header{Name: name, Mode: 0o755, Size: int64(len(body))}); err != nil {
 			t.Fatal(err)
 		}
@@ -105,6 +105,11 @@ func TestInstall(t *testing.T) {
 			}
 			if !strings.Contains(out, "Installing DataDack CLI 1.2.3 (") || !strings.Contains(out, "PATH=") {
 				t.Errorf("%s", out)
+			}
+			// A chosen version is not updated by itself.
+			asked, _ := os.ReadFile(home + "/asked")
+			if want := map[bool]string{true: "update --auto notify\n"}[len(r.env) > 0]; string(asked) != want {
+				t.Errorf("asked %q, want %q", asked, want)
 			}
 			if os.Geteuid() != 0 {
 				for _, f := range []string{"man/man1/datadack.1", "bash-completion/completions/datadack"} {

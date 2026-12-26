@@ -91,6 +91,8 @@ main() {
         say "The bash suggestions were not installed."
 
     say "Installed $dir/$BIN"
+    # A chosen version stays. Versions before 0.2.0 do not know the command.
+    if [ -n "${DATADACK_VERSION:-}" ]; then "$dir/$BIN" update --auto notify >/dev/null 2>&1 || true; fi
     say ""
     case ":$PATH:" in
     *":$dir:"*) ;;

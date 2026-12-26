@@ -35,6 +35,8 @@ type Profile struct {
 // Config is config.json.
 type Config struct {
 	Profiles map[string]*Profile `json:"profiles"`
+	// AutoUpdate is on, notify or off; empty is on.
+	AutoUpdate string `json:"auto_update,omitempty"`
 }
 
 var profileName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`)
@@ -79,15 +81,18 @@ func LoadConfig(dir string) (*Config, error) {
 }
 
 // Save writes config.json atomically.
-func (c *Config) Save(dir string) error {
-	raw, err := json.MarshalIndent(c, "", "  ")
+func (c *Config) Save(dir string) error { return SaveJSON(dir, "config.json", c) }
+
+// SaveJSON writes a private file in the CLI's directory atomically.
+func SaveJSON(dir, name string, v any) error {
+	raw, err := json.MarshalIndent(v, "", "  ")
 	if err != nil {
 		return err
 	}
 	if err := privateDir(dir); err != nil {
 		return err
 	}
-	return writeAtomic(filepath.Join(dir, "config.json"), append(raw, '\n'))
+	return writeAtomic(filepath.Join(dir, name), append(raw, '\n'))
 }
 
 // CheckEndpoint normalises an API address. Credentials travel to it, so it is

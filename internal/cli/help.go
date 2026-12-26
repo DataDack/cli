@@ -173,6 +173,7 @@ func (a *App) rootPage(c *cobra.Command) help.Page {
 			{Name: "DATADACK_PROFILE", Text: "The saved profile to use"},
 			{Name: "DATADACK_ENDPOINT", Text: "API address, " + auth.DefaultEndpoint + " by default"},
 			{Name: "DATADACK_CONFIG_DIR", Text: "Settings folder, ~/.datadack by default"},
+			{Name: "DATADACK_AUTO_UPDATE", Text: "What to do about new versions: on, notify or off"},
 			{Name: "DATADACK_PAGER", Text: "Program that shows help, PAGER or less by default; empty for none"},
 			{Name: "NO_COLOR", Text: "Set to anything to turn colours off"},
 		}}},

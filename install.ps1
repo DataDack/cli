@@ -81,6 +81,10 @@ function Install-DataDackCli {
     if (($env:Path -split ';') -notcontains $dir) { $env:Path = "$env:Path;$dir" }
 
     Write-Host "Installed $exe"
+    if ($env:DATADACK_VERSION) {
+        # A chosen version stays. Versions before 0.2.0 do not know the command.
+        try { & $exe update --auto notify 2>&1 | Out-Null } catch { }
+    }
     Write-Host ''
     Write-Host 'To start, run:'
     Write-Host '  datadack login'

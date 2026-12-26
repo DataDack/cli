@@ -21,8 +21,8 @@ curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh |
 irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
 ```
 
-Then open a new terminal and run `datadack login`. Run the same line again to
-update.
+Then open a new terminal and run `datadack login`. After that the CLI
+updates itself; see [Update](#update).
 
 | | Linux and macOS | Windows |
 | --- | --- | --- |
@@ -33,6 +33,18 @@ No admin rights are needed. Every download is checked against the release's
 `checksums.txt`. `DATADACK_VERSION=1.2.0` installs that version, and
 `DATADACK_INSTALL_DIR` chooses another folder. To remove the CLI, run
 `datadack logout` and delete the command.
+
+## Update
+
+    datadack update                   # the latest version, now
+    datadack update --check           # only look
+    datadack update --version 1.2.0   # one version, and stay on it
+    datadack update --auto notify     # on (the default), notify or off
+
+In a terminal the CLI looks for a new version once a day, in the background, and
+installs it. It never does so in CI or when the output is piped, and it
+checks each download as the installer does. `DATADACK_AUTO_UPDATE` wins over
+the saved setting.
 
 ## Sign in
 

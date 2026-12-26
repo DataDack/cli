@@ -23,6 +23,7 @@ import (
 	"github.com/DataDack/cli/internal/brand"
 	"github.com/DataDack/cli/internal/catalog"
 	"github.com/DataDack/cli/internal/output"
+	"github.com/DataDack/cli/internal/update"
 )
 
 // App is one run of the command. Its fields are the outside world, so tests
@@ -47,6 +48,12 @@ type App struct {
 	ReadHidden func() (string, error)
 	// Sleep is used between retries and between --wait checks.
 	Sleep func(ctx context.Context, d time.Duration) error
+	// Releases is where new versions are; empty is GitHub.
+	Releases string
+	// Executable is the file an update replaces.
+	Executable func() (string, error)
+	// Detach starts the daily check for a new version; nil never looks.
+	Detach func(exe string, args ...string) error
 
 	flags struct {
 		profile, endpoint, account, output, query, color string
@@ -91,6 +98,7 @@ func New(version string) *App {
 			b, err := term.ReadPassword(fd)
 			return string(b), err
 		},
+		Executable: update.Executable, Detach: update.Detach,
 	}
 }
 
@@ -99,14 +107,16 @@ func (a *App) Run(ctx context.Context, args []string) int {
 	a.reader = bufio.NewReader(a.In)
 	a.tab = isTab(args)
 	root, err := a.root()
+	var ran *cobra.Command
 	if err == nil {
 		root.SetArgs(wantsHelp(args))
 		root.SetIn(a.reader)
 		root.SetOut(a.Out)
 		root.SetErr(a.Err)
-		err = root.ExecuteContext(ctx)
+		ran, err = root.ExecuteContextC(ctx)
 	}
 	if err == nil {
+		a.afterCommand(ran)
 		return ExitOK
 	}
 	code := ExitUsage // cobra's own errors: an unknown command or flag
@@ -118,6 +128,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 	if ctx.Err() != nil {
 		return 130
 	}
+	a.afterCommand(ran) // a new version may be what helps
 	return code
 }
 
@@ -186,7 +197,7 @@ func (a *App) root() (*cobra.Command, error) {
 		a.groups[c] = &groups[i]
 		root.AddCommand(c)
 	}
-	root.AddCommand(a.loginCmd(), a.logoutCmd(), a.whoamiCmd(), a.configureCmd(), a.versionCmd(), a.manPagesCmd(), a.docsJSONCmd())
+	root.AddCommand(a.loginCmd(), a.logoutCmd(), a.whoamiCmd(), a.configureCmd(), a.updateCmd(), a.versionCmd(), a.manPagesCmd(), a.docsJSONCmd())
 	root.SetCompletionCommandGroupID("setup")
 	root.InitDefaultCompletionCmd()
 	for _, c := range root.Commands() {
