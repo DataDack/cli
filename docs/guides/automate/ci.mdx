@@ -1,0 +1,107 @@
+---
+title: CI pipelines
+description: Run the CLI in GitHub Actions or any script, without a person to answer.
+---
+
+## What changes without a person
+
+1. Give the key in `DATADACK_ACCESS_KEY`. There is no need for `datadack login`, and nothing is written to disk.
+2. Add `--yes` to commands that delete something or charge your wallet. Without it they stop with exit code 9.
+3. Add `--wait` when the next step needs the result.
+4. Give `--output json` or `--output text`, and read only stdout.
+5. Install a fixed version, so that an update cannot change your pipeline.
+
+## Create a key
+
+Create an access key in the console, under IAM > Security credentials, and save it as a secret in your CI system. Give its user only the permissions the job needs. The page of a command names its permission where it is known.
+
+If the key is tied to one account, that account is used. Otherwise also set `DATADACK_ACCOUNT_ID` when you belong to several.
+
+<Note type="warning" title="Keep the key out of the pipeline file">
+  Do not write the key in the file, and do not pass it as an option. The CLI has no option for it.
+  Only the environment variable or stdin works.
+</Note>
+
+## GitHub Actions
+
+Save the key as the repository secret `DATADACK_ACCESS_KEY`. This job reboots a VM when you start it by hand:
+
+```yaml title=".github/workflows/reboot.yml"
+name: Reboot staging
+on: workflow_dispatch
+
+permissions: {}
+
+jobs:
+  reboot:
+    runs-on: ubuntu-latest
+    env:
+      DATADACK_ACCESS_KEY: ${{ secrets.DATADACK_ACCESS_KEY }}
+    steps:
+      - name: Install the DataDack CLI
+        env:
+          DATADACK_VERSION: "0.1.1"
+        run: |
+          curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Check the key
+        run: datadack whoami
+
+      - name: Reboot
+        run: datadack compute vm-power --instance-id VM-17 --action reboot --wait
+```
+
+In a container that runs as root the command goes to `/usr/local/bin`, which is already in the `PATH`.
+
+## Any shell
+
+The same works in every CI system, and in cron. This script launches a VM, waits for it and prints its private IP:
+
+```sh
+#!/bin/sh
+set -eu
+
+: "${DATADACK_ACCESS_KEY:?is not set}"
+
+curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | DATADACK_VERSION=0.1.1 sh
+export PATH="$HOME/.local/bin:$PATH"
+
+id=$(datadack compute create-vm --input vm.json --yes --wait \
+  --idempotency-key "launch-$BUILD_ID" --query id --output text)
+
+datadack compute get-vm --instance-id "$id" --query private_ip --output text
+```
+
+Set `BUILD_ID` to something that is the same when a job is repeated and different for each new job. Then a repeated job does not launch a second VM. See [Safe retries](/cli/retries/).
+
+<Note type="warning" title="This charges your wallet">
+  With `--yes` nobody sees the price first. Check it with
+  [`estimate-vm-cost`](/cli/compute/estimate-vm-cost/) when you write the script.
+</Note>
+
+## React to a failure
+
+The CLI ends with 0 only when the command worked. CI systems stop a job on any other code. To treat some failures differently, look at the code:
+
+```sh
+code=0
+datadack compute delete-vm --instance-id "$VM_ID" --yes || code=$?
+
+case "$code" in
+  0) echo "Terminated" ;;
+  5) echo "Already gone" ;;
+  7) echo "DataDack could not be reached, or the outcome is not known" >&2; exit 1 ;;
+  *) exit "$code" ;;
+esac
+```
+
+All codes are on the [exit codes page](/cli/exit-codes/).
+
+## Good to know
+
+- Use UUIDs in scripts. With an id such as `VM-17` the CLI reads a list first, and the key needs permission for that. See [Resource ids](/cli/resource-ids/).
+- `datadack login` in the browser way does not work in CI.
+- `--input -` and piped secrets use stdin, so they also need `--yes` for commands that ask. See [Input from a file](/cli/input-files/).
+- To find out what a job sends, add `--debug`. It prints no keys.
+- On a runner that keeps its files between jobs, set `DATADACK_CONFIG_DIR` to a folder of the job if you save settings.

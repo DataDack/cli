@@ -1,0 +1,162 @@
+---
+title: Output formats
+description: Print tables, JSON, YAML or text, pick fields, and read long lists to the end.
+---
+
+## Formats
+
+Choose a format with `--output`, or `-o` for short.
+
+| Format  | What you get                                                     | Amounts              |
+| ------- | ---------------------------------------------------------------- | -------------------- |
+| `table` | For people. This is the default.                                 | In ₹                 |
+| `json`  | What the API returned, indented                                  | As the API sent them |
+| `yaml`  | The same as `json`, as YAML                                      | As the API sent them |
+| `text`  | Values separated by tabs, without a heading, for `cut` and `awk` | As the API sent them |
+
+```sh
+datadack compute list-vms --output json
+```
+
+To make another format the default for a [profile](/cli/profiles/), save it:
+
+```sh
+datadack configure --output json
+```
+
+In scripts always give `--output`, so that a saved default cannot change the result.
+
+## Tables
+
+On a terminal a table has a border and is made to fit the window. When the output goes to a file or another program, there is no border, and columns are separated by spaces.
+
+- A table shows at most 9 columns, chosen for you. Long values are cut to 60 characters. Name the fields with `--columns` to see others, or the whole value.
+- When the table is wider than the window, long text is cut first and ends in `…`. Then the last columns are left out, and a message says how many. Ids are never cut.
+- `-` stands for a value that is not there.
+- The region is left out when the zone already tells it.
+- One resource, as from `get-vm`, is shown as one field per line.
+- An empty list prints `Nothing found.` on stderr.
+
+Tables are for reading. In scripts use another format.
+
+## Choose columns
+
+`--columns` takes the API's field names, separated by commas. It works for `table` and `text`.
+
+```sh
+datadack compute list-vms --columns id,name,status,private_ip
+```
+
+To see all the field names, look at the JSON:
+
+```sh
+datadack compute list-vms --query '[0]' --output json
+```
+
+A name that does not exist shows `-`. `json` and `yaml` ignore `--columns`. Use `--query` there.
+
+## Pick part of the result
+
+`--query` prints only a part of the result. It works for every format.
+
+| Query          | What it picks                            |
+| -------------- | ---------------------------------------- |
+| `id`           | A field                                  |
+| `tags.env`     | A field inside a field                   |
+| `[0]`          | The first row                            |
+| `[-1]`         | The last row                             |
+| `[0].name`     | A field of one row                       |
+| `[].id`        | A field of every row                     |
+| `id` on a list | The same as `[].id`                      |
+| `rules[].id`   | A field of every row in the list `rules` |
+
+```sh
+datadack compute get-vm --instance-id VM-17 --query status --output text
+datadack compute list-vms --all --query '[].id' --output text
+```
+
+Put the query in quotes, because shells give `[` and `]` a meaning.
+
+That is the whole syntax. It is not JMESPath or jq: there are no filters, ranges, functions or renamed fields. For those, send JSON to `jq`:
+
+```sh
+datadack compute list-vms --all --output json | jq -r '.[] | select(.status == "stopped") | .name'
+```
+
+Good to know:
+
+- A field or row that does not exist gives `null` in `json` and `yaml`, and nothing in `table` and `text`. It is not an error.
+- With `--query`, ids are always UUIDs, also in tables. See [Resource ids](/cli/resource-ids/).
+- A single amount picked with `--query` is printed as the API sent it, without ₹.
+- A mistake in the query ends with exit code 2, but only after the request was made. Test a query on a command that reads before you use it on one that changes something.
+
+## Long lists
+
+A list shows its first page. When there is more, a message on stderr says so:
+
+```text title="Sample output"
+Showing page 1 of 3 (257 in total); add --all for everything.
+```
+
+`--all` reads every page and joins the rows:
+
+```sh
+datadack compute list-vms --all --output json
+```
+
+Some lists also have `--page` and `--limit`, or `--cursor`. The command's page says which. With `--all`, reading starts at the page you give.
+
+<Note title="Lists inside an object">
+  A few lists come inside an object in `json` and `yaml`, for example under `rules` in
+  `list-security-group-rules`. With `--all` you get only the rows. Use `--query 'rules[].id'`
+  without `--all`, and `--query '[].id'` with it.
+</Note>
+
+One answer can be at most 64 MB, and `--all` reads at most 10,000 pages. Beyond that the CLI stops with an error.
+
+## Text for scripts
+
+`text` prints one line per row, with a tab between values. Always name the columns, so that their order stays the same:
+
+```sh
+datadack compute list-vms --all --output text --columns id,name |
+while IFS="$(printf '\t')" read -r id name; do
+  echo "$name has id $id"
+done
+```
+
+For one resource without `--columns`, each line is a field name, a tab and its value. A missing value in a column is `-`. Tabs and line breaks inside a value become spaces.
+
+## Results and messages
+
+Only the result goes to stdout. Questions, progress, warnings and errors go to stderr, so this file holds only JSON:
+
+```sh
+datadack compute list-vms --all --output json > vms.json
+```
+
+## Amounts
+
+Tables show amounts in ₹ with Indian grouping, such as ₹1,23,456.50. Small prices keep up to six decimals, so an hourly price is not rounded to ₹0.00.
+
+The other formats print the number from the API. Most are in rupees, but these commands answer in paise, a hundredth of a rupee:
+
+- [`list-payments`](/cli/billing/list-payments/)
+- [`start-wallet-top-up`](/cli/billing/start-wallet-top-up/)
+- [`verify-wallet-top-up`](/cli/billing/verify-wallet-top-up/)
+- [`list-wallet-top-ups`](/cli/billing/list-wallet-top-ups/)
+- [`get-wallet-top-up`](/cli/billing/get-wallet-top-up/)
+
+A top-up shown as ₹1,180.00 in a table is `118000` in JSON.
+
+## Colour
+
+Colours are used on a terminal only. `--color on` or `--color off` decides otherwise. Setting `NO_COLOR` to anything turns them off, and so does `TERM=dumb`. `--color on` wins over both.
+
+## See the requests
+
+`--debug` prints one line on stderr for each request, with its method, path, status, time and request id. It never prints keys, bodies or query values. Give the request id to support when you report a problem.
+
+```sh
+datadack compute list-vms --debug
+```

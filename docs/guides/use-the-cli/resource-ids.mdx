@@ -1,0 +1,95 @@
+---
+title: Resource ids
+description: Use the ids from the console, such as VM-17, or the UUIDs that the API returns.
+---
+
+## Two ids for one resource
+
+Most resources have a short id, which the console shows, and a UUID, which the API uses. The CLI takes both:
+
+```sh
+datadack compute get-vm --instance-id VM-17
+datadack compute get-vm --instance-id 5f0c2a1e-0000-4000-8000-000000000017
+```
+
+Capitals do not matter: `vm-17` works too.
+
+The numbers are counted over all DataDack accounts, so yours do not start at 1 and may have gaps.
+
+## Which resources have a short id
+
+| Prefix   | Resource          | List them with                                                                   |
+| -------- | ----------------- | -------------------------------------------------------------------------------- |
+| `VM`     | VM                | [`compute list-vms`](/cli/compute/list-vms/)                                     |
+| `KEY`    | SSH key           | [`compute list-ssh-keys`](/cli/compute/list-ssh-keys/)                           |
+| `PG`     | Placement group   | [`compute list-placement-groups`](/cli/compute/list-placement-groups/)           |
+| `VPC`    | VPC               | [`networking list-vpcs`](/cli/networking/list-vpcs/)                             |
+| `SUBNET` | Subnet            | [`networking list-subnets`](/cli/networking/list-subnets/)                       |
+| `IP`     | Static IP         | [`networking list-static-ips`](/cli/networking/list-static-ips/)                 |
+| `NET`    | Network interface | [`networking list-network-interfaces`](/cli/networking/list-network-interfaces/) |
+| `RTB`    | Route table       | [`networking list-route-tables`](/cli/networking/list-route-tables/)             |
+| `RTR`    | Router            | [`networking list-routers`](/cli/networking/list-routers/)                       |
+| `NAT`    | NAT gateway       | [`networking list-nat-gateways`](/cli/networking/list-nat-gateways/)             |
+| `PEER`   | VPC peering       | [`networking list-vpc-peerings`](/cli/networking/list-vpc-peerings/)             |
+| `SG`     | Security group    | [`firewall list-security-groups`](/cli/firewall/list-security-groups/)           |
+| `ACL`    | Network ACL       | [`firewall list-network-acls`](/cli/firewall/list-network-acls/)                 |
+| `IPSET`  | IP set            | [`firewall list-ip-sets`](/cli/firewall/list-ip-sets/)                           |
+| `DISK`   | Disk              | [`storage list-disks`](/cli/storage/list-disks/)                                 |
+| `SNAP`   | Snapshot          | [`storage list-snapshots`](/cli/storage/list-snapshots/)                         |
+| `SCH`    | Snapshot schedule | [`storage list-snapshot-schedules`](/cli/storage/list-snapshot-schedules/)       |
+
+## Resources without a number
+
+These are known by their UUID or code only: resource groups, accounts, organizations, machine types, images, operations, invoices, wallet top-ups, tax registrations, routes, firewall rules, IP set entries and managed IP sets.
+
+A deleted resource is found only by its UUID, even if it had a number.
+
+## What each format shows
+
+| Output                    | `id` holds | The number                           |
+| ------------------------- | ---------- | ------------------------------------ |
+| `table`                   | `VM-17`    | Part of `id`. The UUID is in `uuid`. |
+| `json`, `yaml`, `text`    | The UUID   | In `tenant_serial`, as `17`          |
+| Any format with `--query` | The UUID   | In `tenant_serial`                   |
+
+Show both in a table:
+
+```sh
+datadack compute list-vms --columns id,uuid,name
+```
+
+Show both in text:
+
+```sh
+datadack compute list-vms --output text --columns id,tenant_serial,name
+```
+
+Only the resource's own `id` is shortened. A field that points to another resource, such as `vpc_id` in a list of subnets, stays a UUID.
+
+## Where you can use them
+
+- In every option that takes the id of such a resource, such as `--vpc-id` and `--security-group-ids`.
+- In an [`--input` file](/cli/input-files/) and in JSON options, in fields named `id` or ending in `_id` or `_ids`.
+
+Two places need something else:
+
+- [`account tag-resources`](/cli/account/tag-resources/) and [`account untag-resources`](/cli/account/untag-resources/) take the `typed_id` from the JSON output of a list.
+- Text inside `tags` is never changed, even if it looks like an id.
+
+## In scripts
+
+To use `VM-17`, the CLI first reads the list of VMs to find the UUID. This costs a request, and the key must be allowed to list VMs. For many calls, or with a key that has few permissions, use the UUID. It is sent as it is.
+
+```sh
+vm=$(datadack compute get-vm --instance-id VM-17 --query id --output text)
+datadack compute list-vm-events --id "$vm"
+```
+
+## If an id is refused
+
+| Message                                                     | Exit code            | What to do                                                                              |
+| ----------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------- |
+| `--instance-id takes an id such as VM-17, not VPC-17`       | 2                    | The id belongs to another kind of resource.                                             |
+| `there is no VM-99 in this account`                         | 5                    | Check the account with `datadack whoami`. For a deleted resource use the UUID.          |
+| `VM-17 could not be looked up; its UUID works without that` | Depends on the cause | The list could not be read, for example because the key may not list VMs. Use the UUID. |
+| `VM-17 names more than one resource; use the UUID`          | 6                    | Use the UUID.                                                                           |

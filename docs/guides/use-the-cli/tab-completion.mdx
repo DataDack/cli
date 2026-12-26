@@ -1,0 +1,97 @@
+---
+title: Tab completion
+description: Press Tab to complete commands, options and values, including the ids of your resources.
+---
+
+## What it suggests
+
+| You type                                                 | Tab offers                                          |
+| -------------------------------------------------------- | --------------------------------------------------- |
+| `datadack `                                              | Services and setup commands                         |
+| `datadack compute `                                      | The commands of Compute                             |
+| `datadack compute create-vm `                            | Its options, the required ones first                |
+| `datadack compute get-vm --instance-id `                 | Your VMs, with name, status and zone                |
+| `datadack compute create-vm --vpc-id VPC-3 --subnet-id ` | The subnets of that VPC                             |
+| `datadack compute vm-power --action `                    | `start`, `stop` and `reboot`                        |
+| `--profile ` or `--account-id `                          | Your saved profiles, or the accounts you can act in |
+
+Options that take JSON offer the files in the folder.
+
+In bash, press Tab twice to see the whole list. Commands and options are then listed under headings.
+
+## Set it up
+
+<Tabs labels={["bash", "zsh", "fish", "PowerShell"]}>
+<Tab>
+
+```sh
+# The installer has done this on Linux and macOS. To load it by hand:
+source <(datadack completion bash)
+```
+
+</Tab>
+<Tab>
+
+```sh
+# Add to ~/.zshrc, after the line with compinit
+source <(datadack completion zsh)
+```
+
+</Tab>
+<Tab>
+
+```sh
+datadack completion fish > ~/.config/fish/completions/datadack.fish
+```
+
+</Tab>
+<Tab>
+
+```powershell
+# Add to your PowerShell profile. To open it: notepad $PROFILE
+datadack completion powershell | Out-String | Invoke-Expression
+```
+
+</Tab>
+</Tabs>
+
+Open a new terminal afterwards.
+
+- **bash** needs the `bash-completion` package. Install it with your system's package manager. The installer puts the script where that package looks for it.
+- **zsh** needs its completion system. If `~/.zshrc` has no `compinit` line, add `autoload -U compinit; compinit` before the line above.
+- **Without descriptions:** add `--no-descriptions` to the `completion` command of any shell.
+
+## Sign in first
+
+Commands, options and fixed choices need no sign-in. Values such as VM ids are read from your account, so [sign in](/cli/sign-in/) first. Tab uses the `--profile`, `--account-id` and other options you have already typed.
+
+A Tab press only reads. It never changes anything and never asks a question.
+
+## Ids
+
+Tab offers ids such as `VM-17`. To get UUIDs instead, type the first character of the UUID, a digit or a letter from `a` to `f`, and press Tab. See [Resource ids](/cli/resource-ids/).
+
+In a list such as `--security-group-ids`, the ones you already gave are left out.
+
+## Limits
+
+- Tab gives up after 4 seconds.
+- Of a list longer than five pages, only the first page is offered. Type the id yourself if it is missing.
+- Values with spaces or special characters are left out.
+- Text you make up yourself, such as a name, gets no suggestions.
+
+## If nothing is suggested
+
+bash and zsh say why in one line:
+
+| Message                                          | What to do                                                             |
+| ------------------------------------------------ | ---------------------------------------------------------------------- |
+| `Sign in to see suggestions`                     | Run `datadack login`.                                                  |
+| `Give --table-id first to see suggestions here.` | These values depend on another option. Type that one first.            |
+| `You belong to several accounts`                 | Add `--account-id`, or [save one](/cli/profiles/).                     |
+| `This key may not list these.`                   | The key lacks the permission to list them.                             |
+| `Nothing to suggest: this account has none.`     | There is no such resource, or none that matches the options before it. |
+| `DataDack did not answer in time.`               | Press Tab again.                                                       |
+| `The suggestions could not be loaded.`           | Run the matching list command to see the error.                        |
+
+If Tab does nothing at all, the script is not loaded. Check the setup above and open a new terminal.

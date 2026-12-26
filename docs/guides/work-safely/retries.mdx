@@ -1,0 +1,82 @@
+---
+title: Safe retries
+description: Learn what the CLI repeats by itself, and how to repeat a change without doing it twice.
+---
+
+## What the CLI repeats
+
+A request is tried up to 4 times. The CLI waits about 0.5, 1 and 2 seconds in between, plus a little extra so that many clients do not come back at once.
+
+| What went wrong                       | A read       | A change that can be repeated safely | Any other change |
+| ------------------------------------- | ------------ | ------------------------------------ | ---------------- |
+| No answer from the API                | Repeated     | Repeated                             | Not repeated     |
+| Too many requests (429)               | Repeated     | Repeated                             | Not repeated     |
+| 502, 503 or 504                       | Repeated     | Repeated                             | Not repeated     |
+| Another server error, such as 500     | Repeated     | Not repeated                         | Not repeated     |
+| Refused, such as 400, 403, 404 or 409 | Not repeated | Not repeated                         | Not repeated     |
+
+- When the API says how long to wait, the CLI waits that long. If that is more than 60 seconds, it stops with exit code 7 instead.
+- When a wait is 3 seconds or longer, a message on stderr says so.
+- An attempt without an answer ends after 2 minutes.
+- If DataDack is still working on the first attempt, the CLI asks again with the same key until it has the answer or runs out of attempts.
+- An expired session is renewed once, without counting as an attempt.
+
+## Idempotency keys
+
+A lost answer does not tell whether the change was made. To solve this, the CLI sends an idempotency key, a random text, with every change. If a command supports it, DataDack sees that a repeated request has the same key and does not make the change twice.
+
+You need not do anything for this. The CLI uses one new key per run, and the same key for all attempts of that run.
+
+### Which commands support it
+
+| Area                | Repeated safely                                                                                                                                                                                                                                  | Not                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Compute             | `create-vm`, `vm-power`, `resize-vm`, `change-vm-billing-cycle`, `reset-vm-password`, `retry-vm-provisioning`, `create-ssh-key`, `create-placement-group`, `attach-vm-security-group`, public IP commands, `retry-operation`, `cancel-operation` | `update-vm`, `set-vm-dns-servers`, `update-placement-group`                                                                            |
+| Networking          | All commands that create, allocate, update, set, attach, assign, accept or reject, and also `unassign-static-ip` and `detach-network-interface`                                                                                                  | `detach-nat-gateway-subnet`, `release-static-ip`                                                                                       |
+| Firewall            | All commands that create, update, add, copy, import, associate or replace                                                                                                                                                                        | `disassociate-network-acl`                                                                                                             |
+| Storage             | `create-disk`, `clone-disk`, `resize-disk`, `detach-disk`, `create-snapshot`, `archive-snapshot`, `revert-vm-to-snapshot`, `create-snapshot-schedule`                                                                                            | `attach-disk`, `update-disk`, `update-snapshot`, `update-snapshot-schedule`, `attach-snapshot-schedule`, `detach-vm-snapshot-schedule` |
+| Billing and Account | None                                                                                                                                                                                                                                             | All changes                                                                                                                            |
+
+Commands that delete something, and `detach-vm-security-group`, are never repeated by the CLI, in any area.
+
+## When the outcome is unknown
+
+Sometimes even the last attempt gets no clear answer. The CLI says so and ends with an [exit code](/cli/exit-codes/) other than 0, most often 7.
+
+If the command supports it, the message holds the key:
+
+```text title="Sample output"
+Error: Service unavailable (503 Unavailable)
+It is not known whether the request took effect. To repeat it safely, add: --idempotency-key cli-RY4KZJT22S7JVK2SG5OATPLYYL
+```
+
+Run the same command with the same options and that key:
+
+```sh
+datadack compute create-vm --input vm.json --idempotency-key cli-RY4KZJT22S7JVK2SG5OATPLYYL
+```
+
+If it does not, look before you repeat it:
+
+```text title="Sample output"
+Error: Internal error (500 Internal, request req-1)
+It is not known whether the request took effect. Check the resource before running this again
+```
+
+```sh
+datadack compute get-vm --instance-id VM-17
+```
+
+After exit code 7 without either message, for example when there were too many requests, still look at the resource before you repeat a change.
+
+## Use your own key
+
+In a script that may run twice, choose the key yourself. Take something that stays the same for one job:
+
+```sh
+datadack compute create-vm --input vm.json --yes --idempotency-key "deploy-$BUILD_ID"
+```
+
+- Use a new key for every different change.
+- Your own key does not make a command safe that does not support it.
+- A new run without the key gets a new one, so it counts as a new request. Running `create-vm` twice launches two VMs.

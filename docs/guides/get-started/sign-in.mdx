@@ -1,0 +1,170 @@
+---
+title: Sign in
+description: Sign in with your browser, an access key or a signing key, and sign out again.
+---
+
+## Choose a way to sign in
+
+| Way                           | Command                                     | Best for                                                |
+| ----------------------------- | ------------------------------------------- | ------------------------------------------------------- |
+| Browser                       | `datadack login`                            | People, on their own computer or over SSH               |
+| Access key                    | `datadack login --key`                      | A server or a tool that runs for a long time            |
+| Signing key                   | `datadack login --signing-key-file key.pem` | The same, when the secret must never leave the computer |
+| Access key in the environment | `DATADACK_ACCESS_KEY`                       | [CI pipelines](/cli/ci/). Nothing is written to disk.   |
+
+`--key`, `--signing-key-file` and `--no-browser` cannot be combined.
+
+## With your browser
+
+```sh
+datadack login
+```
+
+1. Your browser opens the console. If it does not, open the page that the terminal prints.
+2. Approve the sign-in and pick one account.
+3. The terminal shows who you are, the account and the day the sign-in ends.
+
+The sign-in works in that account only and lasts 30 days. Then run `datadack login` again. You have about 14 minutes to approve. Press Ctrl-C to cancel.
+
+To make sure you pick the right account, name it. If you pick another one, nothing is saved.
+
+```sh
+datadack login --account-id ACCOUNT_ID
+```
+
+## On a remote server or over SSH
+
+Over SSH, or on Linux without a desktop, the CLI does not open a browser. It prints a page and a code instead:
+
+```text title="Sample output"
+Open this page in the browser on your own computer:
+
+  https://console.datadack.cloud/oauth/authorize?...
+
+Check that it shows this code: BCDF-2345
+
+Waiting for you to approve it there. Press Ctrl-C to cancel.
+```
+
+1. Open the page on your own computer.
+2. Check that it shows the same code as your terminal. If it does not, do not approve it.
+3. Approve and pick the account. The terminal finishes by itself, with nothing to paste.
+
+Ask for this way yourself with `--no-browser`, for example when the browser that opens is not the one you use:
+
+```sh
+datadack login --no-browser
+```
+
+This needs a terminal. In a script it stops with exit code 2. Use an access key there.
+
+## With an access key
+
+An access key starts with `sk_`. Create one in the console, under IAM > Security credentials. It is shown once.
+
+```sh
+datadack login --key
+```
+
+The CLI asks for the key and does not show what you type. It proves that the key works before it saves anything.
+
+A key is never accepted as the value of an option, because shells and process lists record those. To give it without typing, send it through stdin:
+
+```sh
+datadack login --key < key.txt
+```
+
+If the key is tied to one account, the CLI uses that account. If you belong to several, it lists them. Pass `--account-id` when you sign in, or [save one in the profile](/cli/profiles/).
+
+## With a signing key
+
+A signing key is an Ed25519 key pair. The private key stays on your computer and only a signature is sent. Register the public key in the console, under Security credentials, before you sign in.
+
+```sh
+chmod 600 key.pem
+datadack login --signing-key-file key.pem
+```
+
+- The file holds an Ed25519 private key as PKCS#8 PEM, or as a 32-byte seed in base64.
+- On Linux and macOS the file must not be readable by other users, or the CLI refuses it.
+- The CLI saves its own copy of the key, so it does not read the file again.
+- Your computer's clock must be right, because the time is part of the signature.
+
+## Check who you are
+
+```sh
+datadack whoami
+```
+
+| Field        | Sample value                           |
+| ------------ | -------------------------------------- |
+| `account_id` | `0a0a0a0a-0000-4000-8000-00000000000a` |
+| `endpoint`   | `https://console.datadack.cloud`       |
+| `key_id`     | `sk_abcdefg`                           |
+| `key_kind`   | `access_key`                           |
+| `profile`    | `default`                              |
+| `user`       | `you@example.com`                      |
+
+`key_kind` is `browser`, `access_key` or `signing_key`. `key_id` is the public part and safe to show. This command always contacts DataDack, so it also proves that the sign-in still works.
+
+## Where the sign-in is kept
+
+| Place                                                                                             | Used when                                                                                     |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| The system's keychain: macOS Keychain, Windows Credential Manager, or the Secret Service on Linux | You are at the computer itself and the keychain works. On Linux this needs a desktop session. |
+| A private file in `~/.datadack/credentials`                                                       | Otherwise, and always over SSH                                                                |
+
+Choose it yourself when you sign in:
+
+```sh
+datadack login --credential-store file
+datadack login --credential-store keychain
+```
+
+On Linux and macOS the CLI makes the files with mode `0600` in folders with mode `0700`. If others can read them, it refuses to use them and prints the `chmod` command that fixes it.
+
+A saved sign-in is only ever sent to the endpoint it was made for. If you change the endpoint, sign in again.
+
+## Use several accounts
+
+A browser sign-in is for one account. Keep one [profile](/cli/profiles/) for each:
+
+```sh
+datadack login --profile staging
+datadack login --profile production
+
+datadack compute list-vms --profile staging
+```
+
+## Sign out
+
+```sh
+datadack logout
+datadack logout --profile staging
+```
+
+| You signed in with        | What `logout` does                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------- |
+| Browser                   | Removes the sign-in from this computer and ends it on the server                                  |
+| Access key or signing key | Removes it from this computer. The key itself stays valid. Delete it in the console to revoke it. |
+
+`logout` keeps the profile's account, endpoint and output format. It does not affect `DATADACK_ACCESS_KEY`.
+
+To end a browser sign-in from somewhere else, for example for a lost laptop, open Security credentials > Connected apps in the console. If `logout` cannot reach the server it says so. End the sign-in there too.
+
+Signing in again with the browser in the same profile replaces the old browser sign-in and ends it.
+
+## If signing in fails
+
+These end with [exit code](/cli/exit-codes/) 3, unless noted.
+
+| Message                                      | What to do                                                                                           |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `profile "default" is not signed in`         | Run `datadack login`, or check `--profile` and `DATADACK_PROFILE`.                                   |
+| `your sign-in has ended`                     | It expired or was ended in the console. Run `datadack login`.                                        |
+| `nobody finished the sign-in in the browser` | Run `datadack login` again and approve within 14 minutes.                                            |
+| `sign-in refused`                            | The key may be inactive, expired or deleted. For a signing key also check the clock.                 |
+| `the key of profile ... was saved for ...`   | The endpoint changed. Sign in again, or use another profile.                                         |
+| `that is not a DataDack access key`          | Copy the whole key. It starts with `sk_`. Exit code 2 from `login`, 3 from the environment variable. |
+| `... can be read by other users`             | Run the `chmod` command in the message.                                                              |
+| `the OS keychain did not answer`             | Unlock the keychain, or sign in with `--credential-store file`.                                      |
