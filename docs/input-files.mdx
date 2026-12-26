@@ -1,0 +1,163 @@
+---
+title: Input from a file
+description: Give a command its options as JSON, and pass lists, booleans, files and secrets.
+---
+
+## Put all options in a file
+
+Every command of a service takes `--input` with a JSON file. The file holds one object with the command's options by their API names.
+
+```json title="vpc.json"
+{
+  "name": "web",
+  "region": "ap-south-3",
+  "cidr": "10.0.0.0/16"
+}
+```
+
+```sh
+datadack networking create-vpc --input vpc.json --wait
+```
+
+### Names in the file
+
+The API name is the option without `--` and with `_` instead of `-`: `--machine-type-id` is `machine_type_id`. Two exceptions:
+
+| Option                                                                   | Name in the file                                    |
+| ------------------------------------------------------------------------ | --------------------------------------------------- |
+| `--amount` of [`start-wallet-top-up`](/cli/billing/start-wallet-top-up/) | `credits`                                           |
+| `--admin-password-stdin` and other secrets                               | The name without `-stdin`, such as `admin_password` |
+
+A name the command does not know is refused, and the message lists the names it takes. Nothing is sent.
+
+```text title="Sample output"
+Error: --input: "foo" is not an input of this command (it takes: action, instance_id)
+```
+
+### What cannot be in the file
+
+- The account. Use `--account-id` or a [profile](/cli/profiles/).
+- Options of the CLI itself, such as `--output`, `--wait` and `--yes`.
+
+### Types
+
+Use JSON types: `30` and not `"30"` for a number, `true` for a boolean, `["SG-4", "SG-9"]` for a list. [Ids such as VPC-3](/cli/resource-ids/) work in fields named `id` or ending in `_id` or `_ids`. A field set to `null` counts as not given.
+
+## Change one value
+
+Options on the command line win over the file. This launches the same VM under another name:
+
+```sh
+datadack compute create-vm --input vm.json --name web-2
+```
+
+A list on the command line replaces the list in the file. It does not add to it.
+
+## Read from stdin
+
+Use `-` to read the JSON from another program:
+
+```sh
+jq '.name = "web-3"' vm.json | datadack compute create-vm --input - --yes
+```
+
+<Note type="warning" title="Piped input leaves no way to answer">
+  When stdin is a pipe, the CLI cannot ask you anything. A command that charges your wallet or
+  cannot be undone then needs `--yes`, or it stops with exit code 9. To see the price and confirm,
+  use a file instead.
+</Note>
+
+## Booleans
+
+An option marked (boolean) is true when you give it. For false, write `=false`:
+
+```sh
+datadack compute update-vm --instance-id VM-17 --termination-protection
+datadack compute update-vm --instance-id VM-17 --termination-protection=false
+```
+
+`--termination-protection false`, with a space, is an error.
+
+## Lists
+
+Repeat an option marked (list) for each value. Commas do not separate values.
+
+```sh
+datadack compute set-vm-dns-servers --id VM-17 --servers 1.1.1.1 --servers 8.8.8.8
+```
+
+To send an empty list, give the option an empty value. This takes all subnets off a route table:
+
+```sh
+datadack networking set-route-table-associations --table-id RTB-6 --subnet-ids=
+```
+
+## JSON options
+
+An option marked (JSON) or (JSON list) takes JSON text, or `file://` and a path. The command's page shows its fields.
+
+```sh
+datadack networking update-vpc --id VPC-3 --tags '{"env": "prod"}'
+datadack firewall batch-security-group-rules --id SG-4 --add file://rules.json
+```
+
+```json title="rules.json"
+[
+  {
+    "direction": "inbound",
+    "protocol": "tcp",
+    "port_from": 443,
+    "port_to": 443,
+    "source_type": "cidr",
+    "source_cidr": "0.0.0.0/0",
+    "action": "allow"
+  }
+]
+```
+
+Quotes work differently in cmd and PowerShell, so on Windows `file://` is the safer choice.
+
+## Text from a file
+
+`file://` also works for options marked (string), such as a cloud-init script:
+
+```sh
+datadack compute create-vm --input vm.json --user-data file://cloud-init.yaml
+```
+
+- `file://rules.json` is relative to the current folder. `file:///home/me/rules.json` is a full path, with three slashes.
+- `~` is not replaced.
+- The file is sent as it is, with its line breaks.
+- It works on the command line only. Inside an `--input` file it is plain text.
+- It does not work for lists of text and for numbers.
+
+## Passwords and other secrets
+
+A secret is never the value of an option, because shells and process lists record those. Its option ends in `-stdin`:
+
+```sh
+datadack compute reset-vm-password --id VM-17 --password-stdin
+```
+
+- On a terminal the CLI asks for it and does not show what you type. A required secret is asked for even without the option.
+- Without a terminal it is read from stdin. A line break at the end is removed.
+
+```sh
+datadack compute reset-vm-password --id VM-17 --password-stdin < password.txt
+```
+
+These commands take a secret:
+
+| Command                                                                      | Option                   | Name in the file |
+| ---------------------------------------------------------------------------- | ------------------------ | ---------------- |
+| [`compute create-vm`](/cli/compute/create-vm/), Windows only                 | `--admin-password-stdin` | `admin_password` |
+| [`compute reset-vm-password`](/cli/compute/reset-vm-password/)               | `--password-stdin`       | `password`       |
+| [`account confirm-account-transfer`](/cli/account/confirm-account-transfer/) | `--otp-stdin`            | `otp`            |
+
+A secret may also be in the `--input` file. Then protect that file, and do not commit it.
+
+In a script only one thing can come from stdin: `--input -` or one secret. For an [access key](/cli/sign-in/) use `datadack login --key`.
+
+## What is checked first
+
+Before anything is sent, the CLI checks names, required options, the type of values on the command line and the values of options with a fixed set of choices. A mistake ends with exit code 2. Other rules, such as the length of a name, are checked by the API and end with exit code 1.

@@ -1,0 +1,96 @@
+---
+title: Built-in help
+description: Read the manual, a command's options and examples without leaving the terminal.
+---
+
+## Ask for help
+
+| Command                           | What it shows                                                              |
+| --------------------------------- | -------------------------------------------------------------------------- |
+| `datadack`                        | The services and setup commands                                            |
+| `datadack help`                   | The manual: global options, input, ids, output, environment and exit codes |
+| `datadack compute`                | The commands of a service                                                  |
+| `datadack compute help`           | The same, with a description and the global options                        |
+| `datadack compute create-vm help` | A command's options, examples and related commands                         |
+
+These three show the same page:
+
+```sh
+datadack compute create-vm help
+datadack help compute create-vm
+datadack compute create-vm --help
+```
+
+`-h` works like `--help`. Write the word `help` before the first option. After an option use `--help`.
+
+Help needs no sign-in and no network.
+
+## What a command's page holds
+
+- **Synopsis:** every option at a glance. Those in square brackets are optional.
+- **Options:** the type, the allowed values, and for JSON options the fields and an outline.
+- **Command options:** those the CLI adds, such as `--wait`, `--input` and `--all`.
+- **Examples:** words in capitals are to be replaced.
+- **Permission:** the permission your key needs, for commands where it is known.
+- **See also:** related commands.
+
+The [command reference](/cli/commands/) on this site has the same text.
+
+## Manual pages
+
+On Linux and macOS the installer adds a manual page for every command. Join the words with `-`:
+
+```sh
+man datadack
+man datadack-compute-create-vm
+```
+
+If `man` does not find them, use `help`, which shows the same text. Windows has no manual pages.
+
+## The pager
+
+On a terminal, long help opens in a pager. In `less`, press Space to go on, `/` to search and `q` to leave. A page that fits on the screen is printed.
+
+The CLI uses the first of these that is set:
+
+1. `DATADACK_PAGER`
+2. `PAGER`
+3. `less`
+
+To print help without a pager once, add `--no-pager`. To turn the pager off for good, set the variable to nothing:
+
+```sh
+datadack compute create-vm help --no-pager
+export DATADACK_PAGER=
+```
+
+There is no pager when the output goes to a file or another program:
+
+```sh
+datadack compute create-vm help | grep disk
+```
+
+The pager is only for help. Results are never paged.
+
+## When you mistype
+
+The CLI suggests the nearest command:
+
+```text title="Sample output"
+Error: there is no command "datadack compute lst-vms"
+
+Did you mean:
+  datadack compute list-vms
+
+To see all commands:
+  datadack compute
+```
+
+## Which version
+
+```sh
+datadack version
+datadack version --output json
+```
+
+The second also shows the build details that support may ask for.

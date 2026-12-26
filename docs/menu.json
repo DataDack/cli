@@ -1,0 +1,37 @@
+[
+  {
+    "title": "Get started",
+    "guides": [
+      "quickstart",
+      "install",
+      "sign-in"
+    ]
+  },
+  {
+    "title": "Use the CLI",
+    "guides": [
+      "output",
+      "resource-ids",
+      "input-files",
+      "profiles",
+      "tab-completion",
+      "help"
+    ]
+  },
+  {
+    "title": "Work safely",
+    "guides": [
+      "confirmations",
+      "waiting",
+      "retries"
+    ]
+  },
+  {
+    "title": "Automate",
+    "guides": [
+      "ci",
+      "environment-variables",
+      "exit-codes"
+    ]
+  }
+]

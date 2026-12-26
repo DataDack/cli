@@ -1,0 +1,67 @@
+---
+title: Exit codes
+description: What each exit code means, what to do about it, and how to use it in a script.
+---
+
+## All codes
+
+| Code | Meaning                                        | What to do                                                                                                            |
+| ---- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 0    | Done                                           | Nothing. An empty list is also 0.                                                                                     |
+| 1    | The API refused the request, or another error  | Read the message. It names the field that is wrong, or the file that cannot be read.                                  |
+| 2    | Wrong command, option or input                 | Correct the command. Add `help` after it to see its options.                                                          |
+| 3    | Not signed in, or the key was refused          | Run `datadack login`, or check `DATADACK_ACCESS_KEY`. See [Sign in](/cli/sign-in/).                                   |
+| 4    | Not allowed                                    | Ask an administrator for the permission, or check the account with `datadack whoami`.                                 |
+| 5    | Not found                                      | Check the id and the account. A deleted resource is found only by its UUID.                                           |
+| 6    | Conflict with the resource's present state     | Look at the resource. Another change may be running, or a name may be taken.                                          |
+| 7    | API unreachable, rate limited or failing       | Try again later. After a change, read the message first: it may have taken effect. See [Safe retries](/cli/retries/). |
+| 8    | `--wait` ended in a failure or ran out of time | Look at the resource. The request itself was accepted. See [Waiting for completion](/cli/waiting/).                   |
+| 9    | Not confirmed; nothing was changed             | Answer the question, or add `--yes` in a script. See [Confirmations and charges](/cli/confirmations/).                |
+| 130  | Interrupted, by Ctrl-C or a request to stop    | A change that was already sent may still go on. Look at the resource.                                                 |
+
+The codes are the same on every system and for every command.
+
+## The message
+
+An error goes to stderr. The first line says what went wrong, and the lines after it say what to do. An error from the API ends with its status, its code and a request id:
+
+```text title="Sample output"
+Error: Not found (404 NotFound, request req-1)
+```
+
+Give the request id to support when you ask for help.
+
+## Is it safe to run again
+
+| Code       | After a command that changes something                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| 2, 3, 4, 9 | Yes, once the cause is fixed. The change was not made.                                                        |
+| 1, 5, 6    | Yes, unless the message says that the outcome is not known.                                                   |
+| 7          | Read the message. If it gives an idempotency key, use that. If it says to check the resource, check it first. |
+| 8, 130     | Not before you have looked at the resource.                                                                   |
+
+There is one exception for code 2. A mistake in `--query` is found only after the request was made, so the change did take effect. The message then starts with `--query:`.
+
+## In a script
+
+```sh
+code=0
+status=$(datadack compute get-vm --instance-id "$VM_ID" --query status --output text) || code=$?
+
+case "$code" in
+  0) echo "The VM is $status" ;;
+  3) echo "Sign in again: datadack login" >&2; exit 1 ;;
+  5) echo "There is no such VM" ;;
+  7) echo "DataDack cannot be reached, try again later" >&2; exit 1 ;;
+  *) echo "Failed with code $code" >&2; exit "$code" ;;
+esac
+```
+
+In PowerShell the code is in `$LASTEXITCODE`:
+
+```powershell
+datadack compute get-vm --instance-id VM-17 --query status --output text
+if ($LASTEXITCODE -eq 5) { Write-Host "There is no such VM" }
+```
+
+For use in a pipeline see [CI pipelines](/cli/ci/).

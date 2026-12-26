@@ -1,0 +1,159 @@
+---
+title: Install and update
+description: Install the CLI on Linux, macOS or Windows, keep it up to date, or remove it.
+---
+
+## Install
+
+The CLI is one program, `datadack`. The installer adds it for your user only and needs no admin rights.
+
+<Tabs labels={["Linux and macOS", "Windows"]}>
+<Tab>
+
+```sh
+curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | sh
+```
+
+</Tab>
+<Tab>
+
+```powershell
+irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
+```
+
+</Tab>
+</Tabs>
+
+On Windows, run it in PowerShell, not in cmd. Open a new terminal afterwards and check the version:
+
+```sh
+datadack version
+```
+
+Then [sign in](/cli/sign-in/).
+
+## Supported systems
+
+| System  | Processors                                           |
+| ------- | ---------------------------------------------------- |
+| Linux   | 64-bit Intel and AMD (`amd64`), 64-bit ARM (`arm64`) |
+| macOS   | Intel (`amd64`), Apple silicon (`arm64`)             |
+| Windows | 64-bit Intel and AMD (`amd64`), 64-bit ARM (`arm64`) |
+
+The installer picks the right build. On Linux and macOS it needs `curl` and `tar`. There are no 32-bit builds.
+
+## Where files go
+
+|                      | Linux and macOS                              | As root                                        | Windows                            |
+| -------------------- | -------------------------------------------- | ---------------------------------------------- | ---------------------------------- |
+| Command              | `~/.local/bin`                               | `/usr/local/bin`                               | `%LOCALAPPDATA%\Programs\datadack` |
+| Manual pages         | `~/.local/share/man/man1`                    | `/usr/local/share/man/man1`                    | Not installed                      |
+| Bash suggestions     | `~/.local/share/bash-completion/completions` | `/usr/local/share/bash-completion/completions` | Not installed                      |
+| Settings and sign-in | `~/.datadack`                                | `~/.datadack`                                  | `%USERPROFILE%\.datadack`          |
+
+If `XDG_DATA_HOME` is set, the manual pages and bash suggestions go there instead of `~/.local/share`. Root always uses `/usr/local/share`.
+
+The settings folder is made when you first save something, not by the installer. A sign-in may be in the system's keychain instead. See [Where the sign-in is kept](/cli/sign-in/#where-the-sign-in-is-kept).
+
+### If the command is not found
+
+On Windows the installer adds the folder to your user `PATH`. Open a new terminal to pick it up.
+
+On Linux and macOS the installer tells you when the folder is not in your `PATH`. Add this line to `~/.bashrc` or `~/.zshrc`, then open a new terminal:
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+## Update
+
+Run the install line again. It replaces the command with the latest version and keeps your settings and sign-in. The CLI does not update itself and does not check for new versions.
+
+## Choose a version or folder
+
+Set these variables for the installer:
+
+| Variable               | What it does                                                       | Default             |
+| ---------------------- | ------------------------------------------------------------------ | ------------------- |
+| `DATADACK_VERSION`     | Installs this version, such as `0.1.1`. A leading `v` is accepted. | The latest release  |
+| `DATADACK_INSTALL_DIR` | Puts the command in this folder.                                   | See the table above |
+
+<Tabs labels={["Linux and macOS", "Windows PowerShell"]}>
+<Tab>
+
+```sh
+curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | DATADACK_VERSION=0.1.1 DATADACK_INSTALL_DIR="$HOME/bin" sh
+```
+
+</Tab>
+<Tab>
+
+```powershell
+$env:DATADACK_VERSION = "0.1.1"
+$env:DATADACK_INSTALL_DIR = "$HOME\bin"
+irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
+```
+
+</Tab>
+</Tabs>
+
+On Linux and macOS the variables go before `sh`, not before `curl`. The same way takes you back to an older version. A pre-release is installed only when you name its version. All versions are on the [releases page](https://github.com/DataDack/cli/releases).
+
+`DATADACK_INSTALL_DIR` moves only the command. Manual pages and bash suggestions stay in their usual place.
+
+## What is checked
+
+The installer downloads `checksums.txt` from the release and compares the SHA-256 checksum of the archive with it. If they differ, nothing is installed. On Linux and macOS it also runs the new command once before it replaces the old one.
+
+## Unsigned builds
+
+The builds are not signed by Apple or Microsoft. If your system or your company's policy blocks unsigned programs, it may stop `datadack` or show a warning, most often for an archive downloaded with a browser. The install lines above check the download for you.
+
+## Install by hand
+
+Download the archive for your system and `checksums.txt` from the [releases page](https://github.com/DataDack/cli/releases). Archives are named `datadack_VERSION_SYSTEM_PROCESSOR`, ending in `.tar.gz` for Linux and macOS (where the system is `linux` or `darwin`) and in `.zip` for Windows. Compare the checksum, unpack the archive, and move `datadack` to a folder in your `PATH`. The manual pages are in the `man` folder of the archive.
+
+## Uninstall
+
+Sign out first, so that no sign-in stays behind. Do it for each [profile](/cli/profiles/) you use.
+
+```sh
+datadack logout
+```
+
+Then delete the files.
+
+<Tabs labels={["Linux and macOS", "Windows PowerShell"]}>
+<Tab>
+
+```sh
+rm ~/.local/bin/datadack
+rm -f ~/.local/share/man/man1/datadack.1 ~/.local/share/man/man1/datadack-*.1
+rm -f ~/.local/share/bash-completion/completions/datadack
+rm -rf ~/.datadack
+```
+
+</Tab>
+<Tab>
+
+```powershell
+Remove-Item -Recurse "$env:LOCALAPPDATA\Programs\datadack"
+Remove-Item -Recurse "$HOME\.datadack"
+```
+
+</Tab>
+</Tabs>
+
+The last line of each deletes all your saved profiles. If you added a `datadack completion` line to your shell's startup file, remove that too. On Windows you can also remove the folder from your user `PATH` in the system settings. If you installed as root or chose another folder, delete the files there.
+
+## If the install fails
+
+| Message                                                  | What to do                                                               |
+| -------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `curl is needed` or `tar is needed`                      | Install that tool with your system's package manager.                    |
+| `release ... was not found`                              | Check `DATADACK_VERSION` and that this computer can reach github.com.    |
+| `there is no build for ...`                              | Your processor is not supported.                                         |
+| `... does not match its checksum; nothing was installed` | Run the line again. If it repeats, a proxy may be changing the download. |
+| `... is not writable`                                    | Choose another folder with `DATADACK_INSTALL_DIR`.                       |
+| `the downloaded command does not run here`               | A policy may block programs in the temporary folder.                     |
+| `The manual pages were not installed.`                   | The command works. Use `datadack help` instead of `man`.                 |

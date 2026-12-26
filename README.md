@@ -153,9 +153,9 @@ Needs Go 1.26 or newer.
     make install      # the same places as install.sh, from this checkout
     make check        # gofmt, vet and the tests with the race detector
 
-[The documentation site](https://docs.datadack.cloud/cli/) is built from the same text as the help pages. After a
-change to a command, its data is made again with the hidden command
-`datadack docs-json`.
+The guides on [docs.datadack.cloud](https://docs.datadack.cloud/cli/) are in
+[`docs`](docs). The command pages there are made from the help text, with the
+hidden command `datadack docs-json`.
 
 ## Release
 

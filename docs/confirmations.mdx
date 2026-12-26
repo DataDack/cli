@@ -1,0 +1,121 @@
+---
+title: Confirmations and charges
+description: See what the CLI asks before it deletes something or charges your wallet.
+---
+
+## Two kinds of question
+
+| The command                                  | What you do            |
+| -------------------------------------------- | ---------------------- |
+| Cannot be undone                             | Type the resource's id |
+| Charges your wallet, or changes what you pay | Answer `y`             |
+
+Commands that only read never ask. Other changes, such as renaming a VM, run without a question. The command's page says when it asks.
+
+## Commands that cannot be undone
+
+The CLI shows what will happen and in which account. Type the id exactly as you wrote it in the command:
+
+```sh
+datadack compute delete-vm --instance-id VM-17
+```
+
+```text title="Sample output"
+Terminate a VM
+Account: 0a0a0a0a-0000-4000-8000-00000000000a
+This cannot be undone. Type VM-17 to confirm:
+```
+
+If the answer differs, nothing is changed and the command ends with exit code 9. Capitals count here: after `--instance-id vm-17`, type `vm-17`.
+
+When a command acts on a part of something, such as one route of a route table, type the id of that part. When it has no such id, type the name of the command.
+
+This covers every command that deletes something, and also:
+
+- Taking something off: `detach-disk`, `detach-network-interface`, `detach-vm-security-group`, `detach-nat-gateway-subnet`, `detach-vm-snapshot-schedule`, `disassociate-network-acl`, `unassign-static-ip` and `untag-resources`
+- Giving up an address: `release-static-ip` and `release-vm-public-ip`
+- Replacing firewall rules or how they work: `replace-inbound-rules`, `replace-outbound-rules`, `apply-security-group-import`, `set-vpc-firewall-mode` and `set-vpc-security-group-scoping`
+- Going back or giving up: `revert-vm-to-snapshot`, `cancel-operation`, `reject-vpc-peering` and `reject-vpc-peering-by-code`
+- For the account: `confirm-account-transfer`, `cancel-account-transfer` and `apply-referral-code`
+
+## Commands that charge your wallet
+
+```sh
+datadack compute create-vm --input vm.json
+```
+
+```text title="Sample output"
+Launch a VM
+Account: 0a0a0a0a-0000-4000-8000-00000000000a
+Launching this VM charges your wallet.
+Machine type: ₹1,200.00 + GST ₹216.00 = ₹1,416.00, billed monthly.
+Due now for the rest of this month: ₹228.39.
+A larger boot disk and a static IP cost extra and are not in this price.
+Continue? [y/N]
+```
+
+Only `y` or `yes` goes on. Anything else, or Enter alone, stops with exit code 9.
+
+These commands ask:
+
+| Area       | Commands                                                                                                                                                                                                                                                   |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| VMs        | [`create-vm`](/cli/compute/create-vm/), [`resize-vm`](/cli/compute/resize-vm/), [`change-vm-billing-cycle`](/cli/compute/change-vm-billing-cycle/)                                                                                                         |
+| Public IPs | [`assign-vm-public-ip`](/cli/compute/assign-vm-public-ip/), [`set-vm-public-ip-type`](/cli/compute/set-vm-public-ip-type/), [`allocate-static-ip`](/cli/networking/allocate-static-ip/)                                                                    |
+| Networking | [`create-nat-gateway`](/cli/networking/create-nat-gateway/), [`create-network-interface`](/cli/networking/create-network-interface/)                                                                                                                       |
+| Storage    | [`create-disk`](/cli/storage/create-disk/), [`resize-disk`](/cli/storage/resize-disk/), [`clone-disk`](/cli/storage/clone-disk/), [`create-snapshot`](/cli/storage/create-snapshot/), [`create-snapshot-schedule`](/cli/storage/create-snapshot-schedule/) |
+
+[`start-wallet-top-up`](/cli/billing/start-wallet-top-up/) does not ask. It only makes a payment link, and you pay on the page it gives you.
+
+## The price shown
+
+Only `create-vm` shows a price in the question. It is the price of the machine type with GST. The other commands say what is charged, without a figure.
+
+If the price cannot be fetched, the CLI says so and still asks. Answer `n` if you want to check first:
+
+```sh
+datadack compute estimate-vm-cost --machine-type-id MACHINE_TYPE_ID --billing-cycle monthly
+datadack catalog list-storage-prices
+datadack catalog list-static-ip-prices
+datadack catalog list-nat-gateway-prices
+```
+
+## Skip the question
+
+`--yes`, or `-y`, answers both kinds:
+
+```sh
+datadack compute delete-vm --instance-id VM-17 --yes
+```
+
+<Note type="warning" title="Nothing asks again">
+  With `--yes` the command runs at once, also when it deletes data or charges your wallet. No price
+  is shown. Use it in scripts you have tested, and check the id and the account first.
+</Note>
+
+There is no setting that turns questions off for good.
+
+## Without a terminal
+
+In CI, in cron or when stdin is a pipe, nobody can answer. Such a command then refuses to run unless you add `--yes`. Nothing is sent, and it ends with exit code 9:
+
+```text title="Sample output"
+Error: delete-vm cannot be undone, and there is no terminal to confirm on; add --yes to run it
+```
+
+The same happens when you send stderr to a file, because the question would not be seen.
+
+## See the effect first
+
+Some commands show what a change would do, without doing it:
+
+```sh
+datadack networking get-vpc-delete-impact --vpc-id VPC-3
+datadack networking get-subnet-delete-impact --subnet-id SUBNET-5
+```
+
+To protect a VM from being terminated at all, turn on termination protection:
+
+```sh
+datadack compute update-vm --instance-id VM-17 --termination-protection
+```

@@ -1,0 +1,149 @@
+---
+title: Quickstart
+description: Install the CLI, sign in and launch your first VM.
+---
+
+<Steps>
+
+<Step title="Install">
+
+Paste one line. It needs no admin rights, and every download is checked against the release checksums.
+
+<Tabs labels={["Linux and macOS", "Windows"]}>
+<Tab>
+
+```sh
+curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | sh
+```
+
+</Tab>
+<Tab>
+
+```powershell
+irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
+```
+
+</Tab>
+</Tabs>
+
+On Windows, run it in PowerShell. Then open a new terminal. Run the same line again whenever you want to update. If the terminal does not find `datadack`, see [Install and update](/cli/install/).
+
+</Step>
+
+<Step title="Sign in">
+
+Your browser opens. Approve there and pick the account to work in. The sign-in lasts 30 days.
+
+```sh
+datadack login
+```
+
+<Note title="On a remote server?">
+  The terminal prints a page to open on your own computer, and a code. Check that the page shows the
+  same code, then approve. See [Sign in](/cli/sign-in/).
+</Note>
+
+</Step>
+
+<Step title="Check who you are">
+
+This shows the user, account and key in use.
+
+```sh
+datadack whoami
+```
+
+</Step>
+
+<Step title="List your VMs">
+
+Tables use the ids from the console, such as `VM-17`. You can pass those ids to any command that takes an id.
+
+```sh
+datadack compute list-vms --columns id,name,status,zone
+```
+
+| ID    | NAME        | STATUS  | ZONE        |
+| ----- | ----------- | ------- | ----------- |
+| VM-17 | web         | running | ap-south-3a |
+| VM-18 | worker      | running | ap-south-3a |
+| VM-21 | old-staging | stopped | ap-south-3a |
+
+A new account has no VMs yet, so the terminal says `Nothing found.`
+
+</Step>
+
+<Step title="Launch a VM">
+
+First find what the VM will use, and note the region and zone codes and the ids.
+
+```sh
+# Regions and zones
+datadack catalog list-regions
+datadack catalog list-zones
+
+# Machine types with their prices
+datadack catalog list-vm-prices --all
+
+# Images: use the id of an entry under "versions"
+datadack catalog list-vm-images --all --output json
+
+# Your networks and SSH keys
+datadack networking list-vpcs
+datadack networking list-subnets
+datadack compute list-ssh-keys
+```
+
+No SSH key yet? Save your public key first:
+
+```sh
+datadack compute create-ssh-key --name laptop --public-key "$(cat ~/.ssh/id_ed25519.pub)"
+```
+
+Put the options in a file named `vm.json`. Replace the words in capitals with the UUIDs you found, and use your own VPC, subnet and SSH key ids.
+
+```json title="vm.json"
+{
+  "name": "web",
+  "region": "ap-south-3",
+  "zone": "ap-south-3a",
+  "machine_type_id": "MACHINE_TYPE_ID",
+  "image_id": "IMAGE_ID",
+  "disk_size_gb": 30,
+  "ssh_key_id": "KEY-1",
+  "vpc_id": "VPC-3",
+  "subnet_id": "SUBNET-5",
+  "billing_cycle": "monthly"
+}
+```
+
+- `name`, `region`, `machine_type_id`, `image_id` and `billing_cycle` are required.
+- The machine type must be one offered in the zone you set.
+- Set `disk_size_gb`, at least 10. Without it the boot disk is only as large as the image needs, about 4 GB.
+- For hourly billing set `billing_cycle` to `hourly` and add `"acknowledge_hourly_policy": true`. An hourly VM cannot be terminated before its billing month ends.
+
+Launch it and wait until it runs:
+
+```sh
+datadack compute create-vm --input vm.json --wait
+```
+
+The CLI shows the price of the machine type and asks before it charges your wallet. Type `y` to go on.
+
+<Note type="warning" title="This charges your wallet">
+  Monthly billing charges upfront. A larger boot disk and a static IP cost extra and are not in the
+  price shown. See [Confirmations and charges](/cli/confirmations/).
+</Note>
+
+You can also type the options one by one and press Tab to fill in the ids. Every option is listed on the [Launch a VM page](/cli/compute/create-vm/).
+
+</Step>
+
+</Steps>
+
+## Next steps
+
+- [Input from a file](/cli/input-files/): how `vm.json` works for every command.
+- [Tab completion](/cli/tab-completion/): let the terminal suggest ids.
+- [Output formats](/cli/output/): JSON, YAML and text for scripts.
+- [CI pipelines](/cli/ci/): run the CLI without a person.

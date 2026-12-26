@@ -1,0 +1,108 @@
+---
+title: Profiles
+description: Keep a separate sign-in, account, endpoint and output format for each way you work.
+---
+
+## What a profile holds
+
+| Setting                   | Saved by                                               |
+| ------------------------- | ------------------------------------------------------ |
+| Sign-in                   | `datadack login`                                       |
+| Account                   | `datadack login`, or `datadack configure --account-id` |
+| Endpoint, the API address | `datadack login`, or `datadack configure --endpoint`   |
+| Output format             | `datadack configure --output`                          |
+
+Without a name, the profile `default` is used. Many people need only that one.
+
+## Add and use a profile
+
+A profile is made the first time you save something in it:
+
+```sh
+datadack login --profile staging
+datadack compute list-vms --profile staging
+```
+
+To use it for a whole terminal session:
+
+```sh
+export DATADACK_PROFILE=staging
+```
+
+A name has 1 to 64 letters, digits, `-` or `_`, and starts with a letter or a digit.
+
+## Save settings
+
+With options, `configure` saves only those and asks nothing:
+
+```sh
+datadack configure --profile staging --output json
+datadack configure --profile staging --account-id ACCOUNT_ID
+```
+
+Without options it asks for the endpoint, the output format and the account, and then offers to save an access key. Press Enter to keep the value in brackets. This needs a terminal. In a script it stops with exit code 2.
+
+```sh
+datadack configure
+```
+
+`--credential-store keychain` or `--credential-store file` says where that access key goes. See [Sign in](/cli/sign-in/#where-the-sign-in-is-kept).
+
+<Note title="A browser sign-in is for one account">
+  Saving another account id does not widen it. Sign in with another profile for each account.
+</Note>
+
+## Which value wins
+
+The first one that is set is used:
+
+| Setting  | 1                           | 2                     | 3                                                    | 4                                                    |
+| -------- | --------------------------- | --------------------- | ---------------------------------------------------- | ---------------------------------------------------- |
+| Profile  | `--profile`                 | `DATADACK_PROFILE`    | `default`                                            |                                                      |
+| Sign-in  | `--profile`'s saved sign-in | `DATADACK_ACCESS_KEY` | The saved sign-in of `DATADACK_PROFILE` or `default` |                                                      |
+| Account  | `--account-id`              | `DATADACK_ACCOUNT_ID` | The profile's account                                | The account the key is tied to, or your only account |
+| Endpoint | `--endpoint`                | `DATADACK_ENDPOINT`   | The profile's endpoint                               | `https://console.datadack.cloud`                     |
+| Output   | `--output`                  | The profile's format  | `table`                                              |                                                      |
+
+When `DATADACK_ACCESS_KEY` is in use, the profile's account is skipped, because it belongs to the profile's own sign-in. The profile's endpoint and output format still count.
+
+Only `--profile` on the command line puts a saved sign-in before `DATADACK_ACCESS_KEY`. `DATADACK_PROFILE` does not.
+
+If you belong to several accounts and none is set, the command stops with exit code 2 and lists them.
+
+## Where it is saved
+
+Settings are in `~/.datadack/config.json`, or in the folder that `DATADACK_CONFIG_DIR` names. The file holds no secrets:
+
+```json title="Sample config.json"
+{
+  "profiles": {
+    "default": {
+      "endpoint": "https://console.datadack.cloud",
+      "account_id": "0a0a0a0a-0000-4000-8000-00000000000a",
+      "credential_kind": "access_key",
+      "credential_id": "sk_abcdefg",
+      "credential_store": "keychain"
+    },
+    "staging": {
+      "output": "json"
+    }
+  }
+}
+```
+
+The sign-in itself is in the keychain or a private file. On Linux and macOS the settings folder must not be readable by other users. If you point `DATADACK_CONFIG_DIR` at an existing folder, run `chmod 700` on it first.
+
+## Remove a profile
+
+Sign out, which keeps the other settings:
+
+```sh
+datadack logout --profile staging
+```
+
+There is no command to delete the settings. To remove the profile completely, sign out first and then delete its entry from `config.json`.
+
+## About the endpoint
+
+You need another endpoint only if DataDack gives you one. It is a scheme and a host without a path, and must use `https`. `http` is allowed for this computer only. A saved sign-in is never sent to another endpoint, so sign in again after you change it.
