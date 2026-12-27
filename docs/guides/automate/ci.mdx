@@ -40,7 +40,7 @@ jobs:
     steps:
       - name: Install the DataDack CLI
         env:
-          DATADACK_VERSION: "0.3.0"
+          DATADACK_VERSION: "0.3.1"
         run: |
           curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
@@ -64,7 +64,7 @@ set -eu
 
 : "${DATADACK_ACCESS_KEY:?is not set}"
 
-curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | DATADACK_VERSION=0.3.0 sh
+curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | DATADACK_VERSION=0.3.1 sh
 export PATH="$HOME/.local/bin:$PATH"
 
 id=$(ddc compute create-vm --input vm.json --yes --wait \

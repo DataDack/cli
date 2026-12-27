@@ -49,7 +49,7 @@ The installer picks the right build. On Linux and macOS it needs `curl` and `tar
 | Command              | `~/.local/bin`                               | `/usr/local/bin`                               | `%LOCALAPPDATA%\Programs\datadack` |
 | Manual pages         | `~/.local/share/man/man1`                    | `/usr/local/share/man/man1`                    | Not installed                      |
 | Bash suggestions     | `~/.local/share/bash-completion/completions` | `/usr/local/share/bash-completion/completions` | Not installed                      |
-| Settings and sign-in | `~/.datadack`                                | `~/.datadack`                                  | `%USERPROFILE%\.datadack`          |
+| Settings and sign-in | `~/.ddc`                                     | `~/.ddc`                                       | `%USERPROFILE%\.ddc`               |
 
 If `XDG_DATA_HOME` is set, the manual pages and bash suggestions go there instead of `~/.local/share`. Root always uses `/usr/local/share`.
 
@@ -104,7 +104,7 @@ This installs that version, older or newer, and changes `on` to `notify`, so tha
 
 Before version 0.3.0 the command was called `datadack`. Where it was installed it still works, beside `ddc`, so scripts on that computer need no change. A new install has only `ddc`: change the name in CI jobs that install the latest version.
 
-Your settings, sign-in and the `DATADACK_*` variables did not change. If you load Tab suggestions from a startup file, as for zsh, change the name there too.
+Since version 0.3.1 your settings and sign-in are in `~/.ddc`. The first command moves them there from `~/.datadack`. The `DATADACK_*` variables kept their names. If you load Tab suggestions from a startup file, as for zsh, change the name there too.
 
 ## Choose a version or folder
 
@@ -112,21 +112,21 @@ Set these variables for the installer:
 
 | Variable               | What it does                                                       | Default             |
 | ---------------------- | ------------------------------------------------------------------ | ------------------- |
-| `DATADACK_VERSION`     | Installs this version, such as `0.3.0`. A leading `v` is accepted. | The latest release  |
+| `DATADACK_VERSION`     | Installs this version, such as `0.3.1`. A leading `v` is accepted. | The latest release  |
 | `DATADACK_INSTALL_DIR` | Puts the command in this folder.                                   | See the table above |
 
 <Tabs labels={["Linux and macOS", "Windows PowerShell"]}>
 <Tab>
 
 ```sh
-curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | DATADACK_VERSION=0.3.0 DATADACK_INSTALL_DIR="$HOME/bin" sh
+curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | DATADACK_VERSION=0.3.1 DATADACK_INSTALL_DIR="$HOME/bin" sh
 ```
 
 </Tab>
 <Tab>
 
 ```powershell
-$env:DATADACK_VERSION = "0.3.0"
+$env:DATADACK_VERSION = "0.3.1"
 $env:DATADACK_INSTALL_DIR = "$HOME\bin"
 irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
 ```
@@ -167,7 +167,7 @@ Then delete the files.
 rm -f ~/.local/bin/ddc ~/.local/bin/datadack
 rm -f ~/.local/share/man/man1/ddc.1 ~/.local/share/man/man1/ddc-*.1
 rm -f ~/.local/share/bash-completion/completions/ddc ~/.local/share/bash-completion/completions/datadack
-rm -rf ~/.datadack
+rm -rf ~/.ddc
 ```
 
 </Tab>
@@ -175,7 +175,7 @@ rm -rf ~/.datadack
 
 ```powershell
 Remove-Item -Recurse "$env:LOCALAPPDATA\Programs\datadack"
-Remove-Item -Recurse "$HOME\.datadack"
+Remove-Item -Recurse "$HOME\.ddc"
 ```
 
 </Tab>

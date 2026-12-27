@@ -11,7 +11,7 @@ description: Every variable that the CLI and its installer read, and what it cha
 | `DATADACK_ACCOUNT_ID`  | The account to act in                                                              | The profile's account, or the one the key is tied to        |
 | `DATADACK_PROFILE`     | The saved [profile](/cli/profiles/) to use                                         | `default`                                                   |
 | `DATADACK_ENDPOINT`    | The API address                                                                    | The profile's endpoint, or `https://console.datadack.cloud` |
-| `DATADACK_CONFIG_DIR`  | The folder for settings and sign-ins that are kept in files                        | `~/.datadack`                                               |
+| `DATADACK_CONFIG_DIR`  | The folder for settings and sign-ins that are kept in files                        | `~/.ddc`                                                    |
 | `DATADACK_AUTO_UPDATE` | What to do about [new versions](/cli/install/#update): `on`, `notify` or `off`     | The saved setting, or `on`                                  |
 | `DATADACK_PAGER`       | The program that shows [help](/cli/help/). Empty for none.                         | `PAGER`, or `less`                                          |
 
@@ -40,7 +40,7 @@ These are read by the [install script](/cli/install/), not by `ddc`.
 
 | Variable               | What it does                                                                      | Default                                                                                     |
 | ---------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `DATADACK_VERSION`     | The version to install, such as `0.3.0`                                           | The latest release                                                                          |
+| `DATADACK_VERSION`     | The version to install, such as `0.3.1`                                           | The latest release                                                                          |
 | `DATADACK_INSTALL_DIR` | The folder for the command                                                        | `~/.local/bin`, `/usr/local/bin` for root, or `%LOCALAPPDATA%\Programs\datadack` on Windows |
 | `XDG_DATA_HOME`        | The folder for manual pages and bash suggestions on Linux and macOS, not for root | `~/.local/share`                                                                            |
 
