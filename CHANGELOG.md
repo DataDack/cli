@@ -5,6 +5,18 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.3.1 - 2026-12-27
+
+Settings are in a folder with the new name.
+
+### Changed
+
+- Settings and sign-ins that are kept in files are now in `~/.ddc` instead of `~/.datadack`. The first command you run moves the folder, so you stay signed in. `DATADACK_CONFIG_DIR` still chooses another one.
+
+### Fixed
+
+- On Windows, an update now also renews the copy with the old name, `datadack`.
+
 ## 0.3.0 - 2026-12-27
 
 The command is now `ddc`, short for DataDack Cloud.

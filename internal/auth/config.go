@@ -49,7 +49,13 @@ func CheckProfileName(name string) error {
 	return nil
 }
 
-// Dir is the CLI's directory: $DATADACK_CONFIG_DIR, or ~/.datadack.
+const (
+	dirName    = ".ddc"
+	oldDirName = ".datadack" // before 0.3.1
+)
+
+// Dir is the CLI's directory: $DATADACK_CONFIG_DIR, or ~/.ddc. Until MoveDir has
+// moved it, that is the old one when there is one.
 func Dir() (string, error) {
 	if d := os.Getenv("DATADACK_CONFIG_DIR"); d != "" {
 		return filepath.Abs(d)
@@ -58,7 +64,29 @@ func Dir() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("finding your home directory: %w", err)
 	}
-	return filepath.Join(home, ".datadack"), nil
+	dir, old := filepath.Join(home, dirName), filepath.Join(home, oldDirName)
+	if _, err := os.Lstat(dir); errors.Is(err, fs.ErrNotExist) {
+		if st, err := os.Lstat(old); err == nil && st.IsDir() {
+			return old, nil
+		}
+	}
+	return dir, nil
+}
+
+// MoveDir renames the old directory, sign-ins included, to the new name. dir is
+// what Dir returned. When it cannot, the old one stays in use.
+func MoveDir(dir string) (string, bool) {
+	if filepath.Base(dir) != oldDirName {
+		return dir, false
+	}
+	to := filepath.Join(filepath.Dir(dir), dirName)
+	if err := os.Rename(dir, to); err != nil {
+		if _, err := os.Lstat(to); err == nil {
+			return to, false // another command was first
+		}
+		return dir, false
+	}
+	return to, true
 }
 
 // LoadConfig reads config.json; a missing file is an empty config.

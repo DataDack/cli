@@ -30,16 +30,18 @@ jobs:
       - run: go test ./internal/update
       - name: Update from 0.1.1 to the latest release
         run: |
-          exe=ddc
-          if [ "$RUNNER_OS" = Windows ]; then exe=ddc.exe; fi
+          exe=ddc old=datadack
+          if [ "$RUNNER_OS" = Windows ]; then exe=ddc.exe old=datadack.exe; fi
           go build -ldflags "-X main.version=0.1.1" -o "build/$exe" ./cmd/cli
           export DATADACK_CONFIG_DIR="$PWD/cfg"
           for how in "" --background; do
             rm -rf at && mkdir at && cp "build/$exe" "at/$exe"
+            cp "build/$exe" "at/$old" # the old name, a copy as on Windows
             "at/$exe" version | grep -x "DataDack CLI 0.1.1"
             "at/$exe" update $how
             "at/$exe" version
             ! "at/$exe" version | grep -x "DataDack CLI 0.1.1" || { echo "::error::it was not updated ($how)"; exit 1; }
+            ! "at/$old" version | grep -x "DataDack CLI 0.1.1" || { echo "::error::the old name was not updated ($how)"; exit 1; }
             ls -A at
           done
           grep '"updated"' cfg/update.json

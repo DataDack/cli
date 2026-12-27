@@ -325,3 +325,62 @@ func TestKeepsTheOldName(t *testing.T) {
 		t.Error("the old command was replaced")
 	}
 }
+
+func TestMovesTheSettings(t *testing.T) {
+	l := newLaptop(t)
+	delete(l.env, "DATADACK_CONFIG_DIR")
+	t.Setenv("DATADACK_CONFIG_DIR", "")
+	t.Setenv("HOME", l.home)
+	l.pipe = true // scripts too
+	was, is := filepath.Join(l.home, ".datadack"), filepath.Join(l.home, ".ddc")
+	if err := os.MkdirAll(filepath.Join(was, "credentials"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	for f, text := range map[string]string{"config.json": `{"profiles":{"default":{"output":"yaml"}}}`, "credentials/x": "secret"} {
+		if err := os.WriteFile(filepath.Join(was, f), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	other := filepath.Join(l.home, "bin", "datadack") // a copy, as on Windows
+	if err := os.WriteFile(other, []byte("#!/bin/sh\necho DataDack CLI 0.2.0\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	// Trying a new command, as an update does, reads the settings where they are.
+	contains(t, l.run(ExitOK, "version"), "version: 0.2.0")
+	l.run(ExitOK, "completion", "bash")
+	if _, err := os.Stat(is); err == nil {
+		t.Fatal("a trial run moved the settings")
+	}
+	contains(t, l.run(ExitOK, "configure", "--account-id", "acc-9"), "now in "+is)
+	if _, err := os.Stat(was); err == nil {
+		t.Error("the old folder is still there")
+	}
+	raw, _ := os.ReadFile(filepath.Join(is, "config.json"))
+	contains(t, string(raw), "yaml", "acc-9")
+	if raw, _ := os.ReadFile(filepath.Join(is, "credentials/x")); string(raw) != "secret" {
+		t.Error("the sign-in did not move")
+	}
+	if raw, _ := os.ReadFile(other); string(raw) != "old" { // what l.exe holds
+		t.Errorf("the other name is still the old version: %q", raw)
+	}
+	if out := l.run(ExitOK, "configure", "--account-id", "acc-9"); strings.Contains(out, "now in") {
+		t.Errorf("told twice: %s", out)
+	}
+	// An old command that ran once more does not win over the new folder.
+	if err := os.Mkdir(was, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	contains(t, l.run(ExitOK, "version"), "version: 0.2.0")
+}
+
+func TestNewSettingsFolder(t *testing.T) {
+	l := newLaptop(t)
+	delete(l.env, "DATADACK_CONFIG_DIR")
+	t.Setenv("DATADACK_CONFIG_DIR", "")
+	t.Setenv("HOME", l.home)
+	l.run(ExitOK, "configure", "--account-id", "acc-1")
+	if _, err := os.Stat(filepath.Join(l.home, ".ddc", "config.json")); err != nil {
+		t.Error(err)
+	}
+}
