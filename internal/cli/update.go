@@ -83,6 +83,30 @@ func (a *App) shareDir() string {
 	return filepath.Join(home, ".local", "share")
 }
 
+// takeNewName moves a command installed as datadack to its new name.
+func (a *App) takeNewName(ctx context.Context) error {
+	exe, err := a.Executable()
+	if err != nil {
+		return err
+	}
+	done, err := update.TakeNewName(ctx, exe, a.shareDir())
+	if errors.Is(err, fs.ErrPermission) {
+		return a.mayNotChange(exe)
+	}
+	if done {
+		a.say("The command is now called %s. The old name, %s, still works.", brand.Binary, brand.OldBinary)
+	}
+	return err
+}
+
+func (a *App) mayNotChange(exe string) error {
+	msg := fmt.Sprintf("you may not change %s", exe)
+	if runtime.GOOS != "windows" && os.Geteuid() != 0 {
+		msg += "\nIf it was installed for everyone, run: sudo " + filepath.Base(exe) + " update"
+	}
+	return errors.New(msg)
+}
+
 func (a *App) install(ctx context.Context, r update.Release) error {
 	exe, err := a.Executable()
 	if err != nil {
@@ -90,11 +114,7 @@ func (a *App) install(ctx context.Context, r update.Release) error {
 	}
 	err = a.releases().Install(ctx, r, exe, a.shareDir())
 	if errors.Is(err, fs.ErrPermission) {
-		msg := fmt.Sprintf("you may not change %s", exe)
-		if runtime.GOOS != "windows" && os.Geteuid() != 0 {
-			msg += "\nIf it was installed for everyone, run: sudo " + brand.Binary + " update"
-		}
-		return errors.New(msg)
+		return a.mayNotChange(exe)
 	}
 	return err
 }
@@ -190,6 +210,11 @@ func (a *App) saveAutoUpdate(mode string) error {
 }
 
 func (a *App) update(ctx context.Context, version string, check bool) error {
+	if !check {
+		if err := a.takeNewName(ctx); err != nil {
+			return fail(ExitError, err)
+		}
+	}
 	r, err := a.releases().Find(ctx, version)
 	if err != nil {
 		return updateError(err)
@@ -257,6 +282,8 @@ func (a *App) afterCommand(c *cobra.Command) {
 		!update.Released(a.Version) || c == nil || c.Name() == "update" && c.Parent() == c.Root() {
 		return
 	}
+	// When it may not be changed, "datadack update" says what to do.
+	_ = a.takeNewName(context.WithoutCancel(c.Context()))
 	mode := a.autoUpdate()
 	if mode == autoOff {
 		return

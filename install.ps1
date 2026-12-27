@@ -35,10 +35,14 @@ function Install-DataDackCli {
             throw "The release was not found at $releases`n$($_.Exception.Message)"
         }
         # The list of files also says which version is the latest.
-        $line = Get-Content $sums | Where-Object { $_ -match "\sdatadack_(.+)_windows_$arch\.zip$" } | Select-Object -First 1
+        # Releases before 0.3.0 only have the old name, datadack.
+        foreach ($name in 'ddc', 'datadack') {
+            $line = Get-Content $sums | Where-Object { $_ -match "\s${name}_(.+)_windows_$arch\.zip$" } | Select-Object -First 1
+            if ($line) { break }
+        }
         if (-not $line) { throw "This release has no build for windows/$arch." }
         $want, $file = $line -split '\s+', 2
-        $version = $file -replace '^datadack_' -replace "_windows_$arch\.zip$"
+        $version = $file -replace "^${name}_" -replace "_windows_$arch\.zip$"
         Write-Host "Installing DataDack CLI $version (windows/$arch)"
         Invoke-WebRequest -UseBasicParsing -Uri "$releases/download/v$version/$file" -OutFile (Join-Path $tmp $file)
         $sha256 = [Security.Cryptography.SHA256]::Create()
@@ -58,18 +62,25 @@ function Install-DataDackCli {
         $dir = $env:DATADACK_INSTALL_DIR
         if (-not $dir) { $dir = Join-Path $env:LOCALAPPDATA 'Programs\datadack' }
         New-Item -ItemType Directory -Force -Path $dir | Out-Null
-        $exe = Join-Path $dir 'datadack.exe'
-        # Windows lets a running program be renamed, not overwritten.
-        $old = "$exe.old"
-        Remove-Item -Force $old -ErrorAction SilentlyContinue
-        if (Test-Path $exe) { Move-Item -Force $exe $old }
-        try {
-            Copy-Item (Join-Path $new 'datadack.exe') $exe
-        } catch {
-            if (Test-Path $old) { Move-Item -Force $old $exe }
-            throw
+        $exe = Join-Path $dir "$name.exe"
+        $targets = @($exe)
+        # Someone who had the old name keeps it.
+        $before = Join-Path $dir 'datadack.exe'
+        $renamed = $name -ne 'datadack' -and (Test-Path $before)
+        if ($renamed) { $targets += $before }
+        foreach ($target in $targets) {
+            # Windows lets a running program be renamed, not overwritten.
+            $old = "$target.old"
+            Remove-Item -Force $old -ErrorAction SilentlyContinue
+            if (Test-Path $target) { Move-Item -Force $target $old }
+            try {
+                Copy-Item (Join-Path $new "$name.exe") $target
+            } catch {
+                if (Test-Path $old) { Move-Item -Force $old $target }
+                throw
+            }
+            Remove-Item -Force $old -ErrorAction SilentlyContinue
         }
-        Remove-Item -Force $old -ErrorAction SilentlyContinue
     } finally {
         Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
     }
@@ -81,13 +92,14 @@ function Install-DataDackCli {
     if (($env:Path -split ';') -notcontains $dir) { $env:Path = "$env:Path;$dir" }
 
     Write-Host "Installed $exe"
+    if ($renamed) { Write-Host 'The command is now called ddc. The old name, datadack, still works.' }
     if ($env:DATADACK_VERSION) {
         # A chosen version stays. Versions before 0.2.0 do not know the command.
         try { & $exe update --auto notify 2>&1 | Out-Null } catch { }
     }
     Write-Host ''
     Write-Host 'To start, run:'
-    Write-Host '  datadack login'
+    Write-Host "  $name login"
 }
 
 Install-DataDackCli

@@ -407,5 +407,5 @@ func TestEndedSignInSaysSo(t *testing.T) {
 		t.Errorf("exit %d", r.code)
 	}
 	contains(t, r.err, "your sign-in has ended: access was revoked")
-	contains(t, r.err, "datadack login")
+	contains(t, r.err, "ddc login")
 }

@@ -1,6 +1,7 @@
 # DataDack CLI
 
-Manage DataDack Cloud from a terminal or a CI job. One static binary, `datadack`.
+Manage DataDack Cloud from a terminal or a CI job. One static binary, `ddc`
+(short for DataDack Cloud; before 0.3.0 it was `datadack`).
 
 **Documentation: [docs.datadack.cloud](https://docs.datadack.cloud/cli/)**, with a
 [quickstart](https://docs.datadack.cloud/cli/quickstart/), guides, every
@@ -21,7 +22,7 @@ curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh |
 irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
 ```
 
-Then open a new terminal and run `datadack login`. After that the CLI
+Then open a new terminal and run `ddc login`. After that the CLI
 updates itself; see [Update](#update).
 
 | | Linux and macOS | Windows |
@@ -32,14 +33,14 @@ updates itself; see [Update](#update).
 No admin rights are needed. Every download is checked against the release's
 `checksums.txt`. `DATADACK_VERSION=1.2.0` installs that version, and
 `DATADACK_INSTALL_DIR` chooses another folder. To remove the CLI, run
-`datadack logout` and delete the command.
+`ddc logout` and delete the command.
 
 ## Update
 
-    datadack update                   # the latest version, now
-    datadack update --check           # only look
-    datadack update --version 1.2.0   # one version, and stay on it
-    datadack update --auto notify     # on (the default), notify or off
+    ddc update                   # the latest version, now
+    ddc update --check           # only look
+    ddc update --version 1.2.0   # one version, and stay on it
+    ddc update --auto notify     # on (the default), notify or off
 
 In a terminal the CLI looks for a new version once a day, in the background, and
 installs it. It never does so in CI or when the output is piped, and it
@@ -48,18 +49,18 @@ the saved setting.
 
 ## Sign in
 
-    datadack login                                # opens your browser; you pick the account
-    datadack login --key                          # asks for the sk_ key, hidden
-    datadack login --signing-key-file key.pem     # or an Ed25519 signing key
-    datadack whoami
+    ddc login                                # opens your browser; you pick the account
+    ddc login --key                          # asks for the sk_ key, hidden
+    ddc login --signing-key-file key.pem     # or an Ed25519 signing key
+    ddc whoami
 
 A key is never accepted as a flag value, because shells and process lists record
-those. Pipe it instead: `datadack login --key < keyfile`.
+those. Pipe it instead: `ddc login --key < keyfile`.
 
-`datadack login` opens the console. You approve there and pick one account; the
+`ddc login` opens the console. You approve there and pick one account; the
 sign-in works in that account only and ends after 30 days. Over SSH, or with
 `--no-browser`, it prints a page to open on your own computer and finishes by
-itself once you approve there. `datadack logout`, or Security credentials >
+itself once you approve there. `ddc logout`, or Security credentials >
 Connected apps in the console, ends it sooner. For another account use another
 `--profile`.
 
@@ -70,16 +71,16 @@ The sign-in goes to the OS keychain when there is one, otherwise to a 0600 file 
 `~/.datadack/credentials` (choose with `--credential-store keychain|file`). A
 saved one is only ever sent to the endpoint it was made for.
 
-`datadack configure` saves an endpoint, account and output format. Use
+`ddc configure` saves an endpoint, account and output format. Use
 `--profile NAME` to keep several.
 
 ## Use
 
-    datadack compute list-vms
-    datadack compute list-vms --all -o json --query '[].id'
-    datadack networking create-vpc --name web --region ap-south-3 --cidr 10.0.0.0/16 --wait
-    datadack compute vm-power --instance-id ID --action stop --wait
-    datadack compute create-vm --input vm.json
+    ddc compute list-vms
+    ddc compute list-vms --all -o json --query '[].id'
+    ddc networking create-vpc --name web --region ap-south-3 --cidr 10.0.0.0/16 --wait
+    ddc compute vm-power --instance-id ID --action stop --wait
+    ddc compute create-vm --input vm.json
 
 Object inputs take JSON or `file://PATH`; `--input FILE` (or `-`) gives
 all inputs as one JSON object, and flags win over it.
@@ -107,10 +108,10 @@ all inputs as one JSON object, and flags win over it.
 
 ## Help
 
-    datadack help                       # the manual
-    datadack compute                    # a module's commands
-    datadack compute create-vm help     # a command's options and examples
-    man datadack-compute-create-vm      # the same, on Linux and macOS
+    ddc help                       # the manual
+    ddc compute                    # a module's commands
+    ddc compute create-vm help     # a command's options and examples
+    man ddc-compute-create-vm      # the same, on Linux and macOS
 
 `--help` works too. Help opens in `DATADACK_PAGER`, `PAGER` or `less`; `--no-pager`
 prints it.
@@ -118,14 +119,14 @@ prints it.
 ## Tab suggestions
 
 The installer sets up bash, which needs the `bash-completion` package. For another
-shell load `datadack completion zsh|fish|powershell` from its startup file.
+shell load `ddc completion zsh|fish|powershell` from its startup file.
 
 Tab suggests modules, commands, flags (required ones first) and values:
 
-    datadack compute <Tab>                             # the module's commands
-    datadack compute create-vm <Tab>                   # its flags
-    datadack compute get-vm --instance-id <Tab>        # your VMs, with name and status
-    datadack compute create-vm --vpc-id ID --subnet-id <Tab>   # subnets of that VPC
+    ddc compute <Tab>                             # the module's commands
+    ddc compute create-vm <Tab>                   # its flags
+    ddc compute get-vm --instance-id <Tab>        # your VMs, with name and status
+    ddc compute create-vm --vpc-id ID --subnet-id <Tab>   # subnets of that VPC
 
 Values are read from the API with your saved key, so sign in first. A tab press
 only ever reads, never prompts, and gives up after 4 seconds.
@@ -139,6 +140,7 @@ only ever reads, never prompts, and gives up after 4 seconds.
 | `DATADACK_PROFILE` | saved profile to use |
 | `DATADACK_ENDPOINT` | API address, default `https://console.datadack.cloud` |
 | `DATADACK_CONFIG_DIR` | settings directory, default `~/.datadack` |
+| `DATADACK_AUTO_UPDATE` | what to do about new versions: `on`, `notify` or `off` |
 | `DATADACK_PAGER` | program that shows help; empty for none |
 
 ## Exit codes
@@ -161,13 +163,13 @@ only ever reads, never prompts, and gives up after 4 seconds.
 
 Needs Go 1.26 or newer.
 
-    make build        # bin/datadack
+    make build        # bin/ddc
     make install      # the same places as install.sh, from this checkout
     make check        # gofmt, vet and the tests with the race detector
 
 The guides on [docs.datadack.cloud](https://docs.datadack.cloud/cli/) are in
 [`docs`](docs). The command pages there are made from the help text, with the
-hidden command `datadack docs-json`.
+hidden command `ddc docs-json`.
 
 ## Release
 

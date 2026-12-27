@@ -17,7 +17,7 @@ import (
 
 // Page is one help page.
 type Page struct {
-	Name     string // as typed: "datadack compute create-vm"
+	Name     string // as typed: "ddc compute create-vm"
 	Summary  string
 	Sections []Section
 }
@@ -59,7 +59,7 @@ type (
 // Entry is a line of a List.
 type Entry struct{ Name, Text string }
 
-// ManName is the page's name for man: datadack-compute-create-vm.
+// ManName is the page's name for man: ddc-compute-create-vm.
 func (p Page) ManName() string { return strings.ReplaceAll(p.Name, " ", "-") }
 
 const (

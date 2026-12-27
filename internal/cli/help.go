@@ -23,8 +23,8 @@ import (
 // Help. Every command has one page, shown by "help" after it, by --help and by
 // man. A module or the bare command typed on its own shows the short page.
 
-// wantsHelp turns "datadack compute help" and "datadack help compute" into
-// "datadack compute --help". Only the words before the first option count, so a
+// wantsHelp turns "ddc compute help" and "ddc help compute" into
+// "ddc compute --help". Only the words before the first option count, so a
 // value that happens to be "help" is left alone.
 func wantsHelp(args []string) []string {
 	n := slices.IndexFunc(args, func(s string) bool { return strings.HasPrefix(s, "-") })

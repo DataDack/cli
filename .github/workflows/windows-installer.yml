@@ -23,12 +23,14 @@ jobs:
       - name: Install, then update
         shell: cmd
         run: |
-          ${{ matrix.shell }} -NoProfile -ExecutionPolicy Restricted -Command "$ErrorActionPreference = 'Stop'; $PSVersionTable.PSVersion.ToString(); Get-ExecutionPolicy; Get-Content -Raw install.ps1 | iex; Get-Content -Raw install.ps1 | iex; datadack version" || exit /b 1
+          ${{ matrix.shell }} -NoProfile -ExecutionPolicy Restricted -Command "$ErrorActionPreference = 'Stop'; $PSVersionTable.PSVersion.ToString(); Get-ExecutionPolicy; Get-Content -Raw install.ps1 | iex; Get-Content -Raw install.ps1 | iex; $c = @(Get-Command ddc, datadack -ErrorAction SilentlyContinue)[0].Name; & $c version" || exit /b 1
       - name: A new terminal finds the command
         shell: powershell
         run: |
           $dir = "$env:LOCALAPPDATA\Programs\datadack"
           $path = [Environment]::GetEnvironmentVariable('Path', 'User') -split ';'
           if (@($path | Where-Object { $_ -eq $dir }).Count -ne 1) { throw "PATH should name $dir once: $path" }
-          & "$dir\datadack.exe" version
-          if ($LASTEXITCODE) { throw 'datadack does not start' }
+          # The latest release may be from before the command was called ddc.
+          $exe = @('ddc', 'datadack' | ForEach-Object { "$dir\$_.exe" } | Where-Object { Test-Path $_ })[0]
+          & $exe version
+          if ($LASTEXITCODE) { throw "$exe does not start" }

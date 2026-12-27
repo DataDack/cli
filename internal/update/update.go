@@ -135,15 +135,18 @@ func (s Source) Find(ctx context.Context, version string) (Release, error) {
 	if runtime.GOOS == "windows" {
 		end = "_" + runtime.GOOS + "_" + runtime.GOARCH + ".zip"
 	}
-	// The list of files also says which version is the latest.
-	for _, line := range strings.Split(string(raw), "\n") {
-		f := strings.Fields(line)
-		if len(f) != 2 {
-			continue
-		}
-		v, ok := strings.CutPrefix(f[1], brand.Binary+"_")
-		if v, ok2 := strings.CutSuffix(v, end); ok && ok2 && Valid(v) && (version == "" || v == version) {
-			return Release{Version: v, file: f[1], sum: f[0]}, nil
+	// The list of files also says which version is the latest. Releases before
+	// 0.3.0 only have the old name.
+	for _, name := range []string{brand.Binary, brand.OldBinary} {
+		for _, line := range strings.Split(string(raw), "\n") {
+			f := strings.Fields(line)
+			if len(f) != 2 {
+				continue
+			}
+			v, ok := strings.CutPrefix(f[1], name+"_")
+			if v, ok2 := strings.CutSuffix(v, end); ok && ok2 && Valid(v) && (version == "" || v == version) {
+				return Release{Version: v, file: f[1], sum: f[0]}, nil
+			}
 		}
 	}
 	return Release{}, fmt.Errorf("the release has no build for %s/%s", runtime.GOOS, runtime.GOARCH)
@@ -233,6 +236,66 @@ func extras(ctx context.Context, exe, share string, pages map[string][]byte) {
 	}
 }
 
+// TakeNewName gives a command that is still installed as datadack its new name,
+// beside it, and keeps the old one working. It reports whether it did: not when
+// the command has the new name, or a file of that name is already there.
+func TakeNewName(ctx context.Context, exe, share string) (bool, error) {
+	dir, ext := filepath.Dir(exe), filepath.Ext(exe)
+	to := filepath.Join(dir, brand.Binary+ext)
+	if filepath.Base(exe) != brand.OldBinary+ext || exists(to) {
+		return false, nil
+	}
+	raw, err := os.ReadFile(exe)
+	if err != nil {
+		return false, err
+	}
+	tmp, err := os.CreateTemp(dir, "."+brand.Binary+"-*"+ext)
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = os.Remove(tmp.Name()) }()
+	_, err = tmp.Write(raw)
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Chmod(tmp.Name(), 0o755) //nolint:gosec // a command
+	}
+	if err == nil {
+		err = os.Rename(tmp.Name(), to)
+	}
+	if err != nil {
+		return false, err
+	}
+	// The old name becomes a link, so both are always the same version. Windows
+	// gives links to administrators only; there it stays a command of its own.
+	if runtime.GOOS != "windows" {
+		link := tmp.Name() + ".link"
+		if os.Symlink(brand.Binary, link) == nil && os.Rename(link, exe) != nil {
+			_ = os.Remove(link)
+		}
+	}
+	if share == "" {
+		return true, nil
+	}
+	man := filepath.Join(share, "man", "man1")
+	if exists(filepath.Join(man, brand.Binary+".1")) { // the update brought the new pages
+		old, _ := filepath.Glob(filepath.Join(man, brand.OldBinary+"-*.1"))
+		for _, p := range append(old, filepath.Join(man, brand.OldBinary+".1")) {
+			_ = os.Remove(p)
+		}
+	}
+	tab := filepath.Join(share, "bash-completion", "completions")
+	if exists(filepath.Join(tab, brand.OldBinary)) {
+		if script, err := exec.CommandContext(ctx, to, "completion", "bash").Output(); err == nil {
+			for _, name := range []string{brand.Binary, brand.OldBinary} {
+				_ = os.WriteFile(filepath.Join(tab, name), script, 0o644) //nolint:gosec // as above
+			}
+		}
+	}
+	return true, nil
+}
+
 func exists(p string) bool {
 	_, err := os.Stat(p)
 	return err == nil
@@ -244,7 +307,7 @@ func unpack(name string, raw []byte) ([]byte, map[string][]byte, error) {
 	pages := map[string][]byte{}
 	take := func(file string, r io.Reader) error {
 		page := path.Dir(file) == "man" && path.Ext(file) == ".1"
-		if file != brand.Binary && file != brand.Binary+".exe" && !page {
+		if name := strings.TrimSuffix(file, ".exe"); name != brand.Binary && name != brand.OldBinary && !page {
 			return nil
 		}
 		b, err := io.ReadAll(io.LimitReader(r, maxDownload+1))

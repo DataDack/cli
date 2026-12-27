@@ -42,7 +42,7 @@ func everyCommand(t *testing.T, visit func(*App, *cobra.Command)) {
 }
 
 func TestEveryPage(t *testing.T) {
-	roff := regexp.MustCompile(`^(\.(TH|SH|PP|RS|RE|nf|fi|nh|ad|ds|IP|TP|PD)( |$)|\\&|\\fB|datadack)`)
+	roff := regexp.MustCompile(`^(\.(TH|SH|PP|RS|RE|nf|fi|nh|ad|ds|IP|TP|PD)( |$)|\\&|\\fB|ddc)`)
 	everyCommand(t, func(a *App, c *cobra.Command) {
 		p := a.helpPage(c)
 		text := p.Text(80, false)
@@ -121,13 +121,13 @@ func (a *App) toolCmdForTest(t *catalog.Tool) *cobra.Command {
 func TestWaysToAskForHelp(t *testing.T) {
 	u := newPlatform(t).user(t)
 	want := u.want(ExitOK, "compute", "create-vm", "--help").out
-	contains(t, want, "datadack compute create-vm - Launch a VM", "[--zone <value>]", "--name (string) [required]", "• monthly")
+	contains(t, want, "ddc compute create-vm - Launch a VM", "[--zone <value>]", "--name (string) [required]", "• monthly")
 	for _, args := range [][]string{{"compute", "create-vm", "help"}, {"help", "compute", "create-vm"}, {"compute", "create-vm", "-h"}, {"compute", "create-vm", "help", "--no-pager"}, {"help", "compute", "create-vm", "--no-pager"}} {
 		if got := u.want(ExitOK, args...).out; got != want {
 			t.Errorf("%v shows another page", args)
 		}
 	}
-	contains(t, u.want(ExitOK).out, "SERVICES", "compute ", "datadack help ")
+	contains(t, u.want(ExitOK).out, "SERVICES", "compute ", "ddc help ")
 	contains(t, u.want(ExitOK, "compute").out, "\nVMs\n", "\nSSH KEYS\n", "Launch a VM")
 	contains(t, u.want(ExitOK, "help").out, "EXIT STATUS", "ENVIRONMENT")
 	for _, arg := range []string{"version", "--version", "-v"} {
@@ -135,7 +135,7 @@ func TestWaysToAskForHelp(t *testing.T) {
 			t.Errorf("%s: %q", arg, got)
 		}
 	}
-	contains(t, u.want(ExitUsage, "versoin").err, "Did you mean:\n  datadack version\n")
+	contains(t, u.want(ExitUsage, "versoin").err, "Did you mean:\n  ddc version\n")
 	contains(t, u.want(ExitOK, "version", "-o", "json").out, `"platform"`, `"catalogue"`)
 	if got := wantsHelp([]string{"compute", "update-vm", "--name", "help"}); got[3] != "help" {
 		t.Errorf("a value was taken for a question: %v", got)
@@ -145,7 +145,7 @@ func TestWaysToAskForHelp(t *testing.T) {
 func TestErrorsAndColour(t *testing.T) {
 	u := newPlatform(t).user(t)
 	r := u.want(ExitUsage, "compute", "create-vm", "--name", "x")
-	if want := "Error: these options are required: --billing-cycle, --image-id, --machine-type-id, --region\n\nTo see the options:\n  datadack compute create-vm help\n"; r.err != want {
+	if want := "Error: these options are required: --billing-cycle, --image-id, --machine-type-id, --region\n\nTo see the options:\n  ddc compute create-vm help\n"; r.err != want {
 		t.Errorf("%q", r.err)
 	}
 	contains(t, u.want(ExitUsage, "compute", "nope", "--color", "on").err, "\x1b[1;31mError:\x1b[0m")
@@ -183,7 +183,7 @@ func TestPager(t *testing.T) {
 func TestManPages(t *testing.T) {
 	u := newPlatform(t).user(t)
 	dir := t.TempDir()
-	stale, other := filepath.Join(dir, "datadack-gone.1"), filepath.Join(dir, "git.1")
+	stale, other := filepath.Join(dir, "ddc-gone.1"), filepath.Join(dir, "git.1")
 	for _, f := range []string{stale, other} {
 		if err := os.WriteFile(f, nil, 0o644); err != nil {
 			t.Fatal(err)
@@ -196,9 +196,9 @@ func TestManPages(t *testing.T) {
 	if _, err := os.Stat(other); err != nil {
 		t.Error("somebody else's page was removed")
 	}
-	raw, err := os.ReadFile(filepath.Join(dir, "datadack-compute-create-vm.1"))
+	raw, err := os.ReadFile(filepath.Join(dir, "ddc-compute-create-vm.1"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	contains(t, string(raw), `.TH "DATADACK\-COMPUTE\-CREATE\-VM" "1"`, ".SH OPTIONS")
+	contains(t, string(raw), `.TH "DDC\-COMPUTE\-CREATE\-VM" "1"`, ".SH OPTIONS")
 }

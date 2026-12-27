@@ -30,8 +30,8 @@ jobs:
       - run: go test ./internal/update
       - name: Update from 0.1.1 to the latest release
         run: |
-          exe=datadack
-          if [ "$RUNNER_OS" = Windows ]; then exe=datadack.exe; fi
+          exe=ddc
+          if [ "$RUNNER_OS" = Windows ]; then exe=ddc.exe; fi
           go build -ldflags "-X main.version=0.1.1" -o "build/$exe" ./cmd/cli
           export DATADACK_CONFIG_DIR="$PWD/cfg"
           for how in "" --background; do
