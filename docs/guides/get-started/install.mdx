@@ -5,7 +5,7 @@ description: Install the CLI on Linux, macOS or Windows, keep it up to date, or 
 
 ## Install
 
-The CLI is one program, `datadack`. The installer adds it for your user only and needs no admin rights.
+The CLI is one program, `ddc`. The installer adds it for your user only and needs no admin rights.
 
 <Tabs labels={["Linux and macOS", "Windows"]}>
 <Tab>
@@ -27,7 +27,7 @@ irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
 On Windows, run it in PowerShell, not in cmd. Open a new terminal afterwards and check the version:
 
 ```sh
-datadack version
+ddc version
 ```
 
 Then [sign in](/cli/sign-in/).
@@ -49,11 +49,11 @@ The installer picks the right build. On Linux and macOS it needs `curl` and `tar
 | Command              | `~/.local/bin`                               | `/usr/local/bin`                               | `%LOCALAPPDATA%\Programs\datadack` |
 | Manual pages         | `~/.local/share/man/man1`                    | `/usr/local/share/man/man1`                    | Not installed                      |
 | Bash suggestions     | `~/.local/share/bash-completion/completions` | `/usr/local/share/bash-completion/completions` | Not installed                      |
-| Settings and sign-in | `~/.datadack`                                | `~/.datadack`                                  | `%USERPROFILE%\.datadack`          |
+| Settings and sign-in | `~/.ddc`                                     | `~/.ddc`                                       | `%USERPROFILE%\.ddc`               |
 
 If `XDG_DATA_HOME` is set, the manual pages and bash suggestions go there instead of `~/.local/share`. Root always uses `/usr/local/share`.
 
-The settings folder is made when you first save something, not by the installer. A sign-in may be in the system's keychain instead. See [Where the sign-in is kept](/cli/sign-in/#where-the-sign-in-is-kept).
+The settings folder is made when the CLI first saves something, such as a sign-in or the time it last looked for a new version. A sign-in may be in the system's keychain instead. See [Where the sign-in is kept](/cli/sign-in/#where-the-sign-in-is-kept).
 
 ### If the command is not found
 
@@ -67,7 +67,44 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ## Update
 
-Run the install line again. It replaces the command with the latest version and keeps your settings and sign-in. The CLI does not update itself and does not check for new versions.
+The CLI updates itself. When you use it in a terminal, it looks for a new version on GitHub once a day, in the background, and installs it. Your settings and sign-in stay. The next command tells you that it was updated.
+
+It does not do this in CI, or while the output goes to a file or another program.
+
+To update now, or only look:
+
+```sh
+ddc update
+ddc update --check
+```
+
+Versions before 0.2.0 have no `update` command. Run the install line again to replace them.
+
+### Choose what happens
+
+| Setting                    | What it does                                   |
+| -------------------------- | ---------------------------------------------- |
+| `ddc update --auto on`     | Installs new versions. This is the default.    |
+| `ddc update --auto notify` | Only tells you about a new version, once a day |
+| `ddc update --auto off`    | Does not look for new versions                 |
+
+The variable `DATADACK_AUTO_UPDATE` takes the same values and wins over the saved setting.
+
+If the CLI was installed as root, it cannot replace itself and tells you instead. Run `sudo ddc update`.
+
+### Stay on one version
+
+```sh
+ddc update --version 0.3.0
+```
+
+This installs that version, older or newer, and changes `on` to `notify`, so that it stays. The same happens when you choose a version with the installer.
+
+## If you used datadack
+
+Before version 0.3.0 the command was called `datadack`. Where it was installed it still works, beside `ddc`, so scripts on that computer need no change. A new install has only `ddc`: change the name in CI jobs that install the latest version.
+
+Since version 0.3.1 your settings and sign-in are in `~/.ddc`. The first command moves them there from `~/.datadack`. The `DATADACK_*` variables kept their names. If you load Tab suggestions from a startup file, as for zsh, change the name there too.
 
 ## Choose a version or folder
 
@@ -75,21 +112,21 @@ Set these variables for the installer:
 
 | Variable               | What it does                                                       | Default             |
 | ---------------------- | ------------------------------------------------------------------ | ------------------- |
-| `DATADACK_VERSION`     | Installs this version, such as `0.1.1`. A leading `v` is accepted. | The latest release  |
+| `DATADACK_VERSION`     | Installs this version, such as `0.3.1`. A leading `v` is accepted. | The latest release  |
 | `DATADACK_INSTALL_DIR` | Puts the command in this folder.                                   | See the table above |
 
 <Tabs labels={["Linux and macOS", "Windows PowerShell"]}>
 <Tab>
 
 ```sh
-curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | DATADACK_VERSION=0.1.1 DATADACK_INSTALL_DIR="$HOME/bin" sh
+curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | DATADACK_VERSION=0.3.1 DATADACK_INSTALL_DIR="$HOME/bin" sh
 ```
 
 </Tab>
 <Tab>
 
 ```powershell
-$env:DATADACK_VERSION = "0.1.1"
+$env:DATADACK_VERSION = "0.3.1"
 $env:DATADACK_INSTALL_DIR = "$HOME\bin"
 irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
 ```
@@ -103,22 +140,22 @@ On Linux and macOS the variables go before `sh`, not before `curl`. The same way
 
 ## What is checked
 
-The installer downloads `checksums.txt` from the release and compares the SHA-256 checksum of the archive with it. If they differ, nothing is installed. On Linux and macOS it also runs the new command once before it replaces the old one.
+The installer downloads `checksums.txt` from the release and compares the SHA-256 checksum of the archive with it. If they differ, nothing is installed. On Linux and macOS it also runs the new command once before it replaces the old one. `ddc update` and automatic updates make the same checks, on every system.
 
 ## Unsigned builds
 
-The builds are not signed by Apple or Microsoft. If your system or your company's policy blocks unsigned programs, it may stop `datadack` or show a warning, most often for an archive downloaded with a browser. The install lines above check the download for you.
+The builds are not signed by Apple or Microsoft. If your system or your company's policy blocks unsigned programs, it may stop `ddc` or show a warning, most often for an archive downloaded with a browser. The install lines above check the download for you.
 
 ## Install by hand
 
-Download the archive for your system and `checksums.txt` from the [releases page](https://github.com/DataDack/cli/releases). Archives are named `datadack_VERSION_SYSTEM_PROCESSOR`, ending in `.tar.gz` for Linux and macOS (where the system is `linux` or `darwin`) and in `.zip` for Windows. Compare the checksum, unpack the archive, and move `datadack` to a folder in your `PATH`. The manual pages are in the `man` folder of the archive.
+Download the archive for your system and `checksums.txt` from the [releases page](https://github.com/DataDack/cli/releases). Archives are named `datadack_VERSION_SYSTEM_PROCESSOR`, ending in `.tar.gz` for Linux and macOS (where the system is `linux` or `darwin`) and in `.zip` for Windows. Compare the checksum, unpack the archive, and move `ddc` to a folder in your `PATH`. The manual pages are in the `man` folder of the archive.
 
 ## Uninstall
 
 Sign out first, so that no sign-in stays behind. Do it for each [profile](/cli/profiles/) you use.
 
 ```sh
-datadack logout
+ddc logout
 ```
 
 Then delete the files.
@@ -127,10 +164,10 @@ Then delete the files.
 <Tab>
 
 ```sh
-rm ~/.local/bin/datadack
-rm -f ~/.local/share/man/man1/datadack.1 ~/.local/share/man/man1/datadack-*.1
-rm -f ~/.local/share/bash-completion/completions/datadack
-rm -rf ~/.datadack
+rm -f ~/.local/bin/ddc ~/.local/bin/datadack
+rm -f ~/.local/share/man/man1/ddc.1 ~/.local/share/man/man1/ddc-*.1
+rm -f ~/.local/share/bash-completion/completions/ddc ~/.local/share/bash-completion/completions/datadack
+rm -rf ~/.ddc
 ```
 
 </Tab>
@@ -138,13 +175,13 @@ rm -rf ~/.datadack
 
 ```powershell
 Remove-Item -Recurse "$env:LOCALAPPDATA\Programs\datadack"
-Remove-Item -Recurse "$HOME\.datadack"
+Remove-Item -Recurse "$HOME\.ddc"
 ```
 
 </Tab>
 </Tabs>
 
-The last line of each deletes all your saved profiles. If you added a `datadack completion` line to your shell's startup file, remove that too. On Windows you can also remove the folder from your user `PATH` in the system settings. If you installed as root or chose another folder, delete the files there.
+The last line of each deletes all your saved profiles. If you added a `ddc completion` line to your shell's startup file, remove that too. On Windows you can also remove the folder from your user `PATH` in the system settings. If you installed as root or chose another folder, delete the files there.
 
 ## If the install fails
 
@@ -156,4 +193,4 @@ The last line of each deletes all your saved profiles. If you added a `datadack 
 | `... does not match its checksum; nothing was installed` | Run the line again. If it repeats, a proxy may be changing the download. |
 | `... is not writable`                                    | Choose another folder with `DATADACK_INSTALL_DIR`.                       |
 | `the downloaded command does not run here`               | A policy may block programs in the temporary folder.                     |
-| `The manual pages were not installed.`                   | The command works. Use `datadack help` instead of `man`.                 |
+| `The manual pages were not installed.`                   | The command works. Use `ddc help` instead of `man`.                      |

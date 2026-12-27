@@ -5,11 +5,11 @@ description: Run the CLI in GitHub Actions or any script, without a person to an
 
 ## What changes without a person
 
-1. Give the key in `DATADACK_ACCESS_KEY`. There is no need for `datadack login`, and nothing is written to disk.
+1. Give the key in `DATADACK_ACCESS_KEY`. There is no need for `ddc login`, and nothing is written to disk.
 2. Add `--yes` to commands that delete something or charge your wallet. Without it they stop with exit code 9.
 3. Add `--wait` when the next step needs the result.
 4. Give `--output json` or `--output text`, and read only stdout.
-5. Install a fixed version, so that an update cannot change your pipeline.
+5. Install a fixed version, so that a new one cannot change your pipeline. The CLI does not update itself in CI.
 
 ## Create a key
 
@@ -40,16 +40,16 @@ jobs:
     steps:
       - name: Install the DataDack CLI
         env:
-          DATADACK_VERSION: "0.1.1"
+          DATADACK_VERSION: "0.3.1"
         run: |
           curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Check the key
-        run: datadack whoami
+        run: ddc whoami
 
       - name: Reboot
-        run: datadack compute vm-power --instance-id VM-17 --action reboot --wait
+        run: ddc compute vm-power --instance-id VM-17 --action reboot --wait
 ```
 
 In a container that runs as root the command goes to `/usr/local/bin`, which is already in the `PATH`.
@@ -64,13 +64,13 @@ set -eu
 
 : "${DATADACK_ACCESS_KEY:?is not set}"
 
-curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | DATADACK_VERSION=0.1.1 sh
+curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | DATADACK_VERSION=0.3.1 sh
 export PATH="$HOME/.local/bin:$PATH"
 
-id=$(datadack compute create-vm --input vm.json --yes --wait \
+id=$(ddc compute create-vm --input vm.json --yes --wait \
   --idempotency-key "launch-$BUILD_ID" --query id --output text)
 
-datadack compute get-vm --instance-id "$id" --query private_ip --output text
+ddc compute get-vm --instance-id "$id" --query private_ip --output text
 ```
 
 Set `BUILD_ID` to something that is the same when a job is repeated and different for each new job. Then a repeated job does not launch a second VM. See [Safe retries](/cli/retries/).
@@ -86,7 +86,7 @@ The CLI ends with 0 only when the command worked. CI systems stop a job on any o
 
 ```sh
 code=0
-datadack compute delete-vm --instance-id "$VM_ID" --yes || code=$?
+ddc compute delete-vm --instance-id "$VM_ID" --yes || code=$?
 
 case "$code" in
   0) echo "Terminated" ;;
@@ -101,7 +101,7 @@ All codes are on the [exit codes page](/cli/exit-codes/).
 ## Good to know
 
 - Use UUIDs in scripts. With an id such as `VM-17` the CLI reads a list first, and the key needs permission for that. See [Resource ids](/cli/resource-ids/).
-- `datadack login` in the browser way does not work in CI.
+- `ddc login` in the browser way does not work in CI.
 - `--input -` and piped secrets use stdin, so they also need `--yes` for commands that ask. See [Input from a file](/cli/input-files/).
 - To find out what a job sends, add `--debug`. It prints no keys.
 - On a runner that keeps its files between jobs, set `DATADACK_CONFIG_DIR` to a folder of the job if you save settings.

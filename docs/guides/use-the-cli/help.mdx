@@ -5,20 +5,20 @@ description: Read the manual, a command's options and examples without leaving t
 
 ## Ask for help
 
-| Command                           | What it shows                                                              |
-| --------------------------------- | -------------------------------------------------------------------------- |
-| `datadack`                        | The services and setup commands                                            |
-| `datadack help`                   | The manual: global options, input, ids, output, environment and exit codes |
-| `datadack compute`                | The commands of a service                                                  |
-| `datadack compute help`           | The same, with a description and the global options                        |
-| `datadack compute create-vm help` | A command's options, examples and related commands                         |
+| Command                      | What it shows                                                              |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| `ddc`                        | The services and setup commands                                            |
+| `ddc help`                   | The manual: global options, input, ids, output, environment and exit codes |
+| `ddc compute`                | The commands of a service                                                  |
+| `ddc compute help`           | The same, with a description and the global options                        |
+| `ddc compute create-vm help` | A command's options, examples and related commands                         |
 
 These three show the same page:
 
 ```sh
-datadack compute create-vm help
-datadack help compute create-vm
-datadack compute create-vm --help
+ddc compute create-vm help
+ddc help compute create-vm
+ddc compute create-vm --help
 ```
 
 `-h` works like `--help`. Write the word `help` before the first option. After an option use `--help`.
@@ -41,8 +41,8 @@ The [command reference](/cli/commands/) on this site has the same text.
 On Linux and macOS the installer adds a manual page for every command. Join the words with `-`:
 
 ```sh
-man datadack
-man datadack-compute-create-vm
+man ddc
+man ddc-compute-create-vm
 ```
 
 If `man` does not find them, use `help`, which shows the same text. Windows has no manual pages.
@@ -60,14 +60,14 @@ The CLI uses the first of these that is set:
 To print help without a pager once, add `--no-pager`. To turn the pager off for good, set the variable to nothing:
 
 ```sh
-datadack compute create-vm help --no-pager
+ddc compute create-vm help --no-pager
 export DATADACK_PAGER=
 ```
 
 There is no pager when the output goes to a file or another program:
 
 ```sh
-datadack compute create-vm help | grep disk
+ddc compute create-vm help | grep disk
 ```
 
 The pager is only for help. Results are never paged.
@@ -77,20 +77,20 @@ The pager is only for help. Results are never paged.
 The CLI suggests the nearest command:
 
 ```text title="Sample output"
-Error: there is no command "datadack compute lst-vms"
+Error: there is no command "ddc compute lst-vms"
 
 Did you mean:
-  datadack compute list-vms
+  ddc compute list-vms
 
 To see all commands:
-  datadack compute
+  ddc compute
 ```
 
 ## Which version
 
 ```sh
-datadack version
-datadack version --output json
+ddc version
+ddc version --output json
 ```
 
 The second also shows the build details that support may ask for.

@@ -132,7 +132,7 @@ func TestDocsMenu(t *testing.T) {
 var (
 	docsFence       = regexp.MustCompile("(?ms)^```([a-z]*)[^\n]*\n(.*?)^```")
 	docsInline      = regexp.MustCompile("`([^`\n]+)`")
-	docsCommandLine = regexp.MustCompile(`(?:^|[\s"($])(?:ddc|datadack)((?: [a-z][a-z-]*)*)([^|;&)\n]*)`)
+	docsCommandLine = regexp.MustCompile(`(?:^|[\s"($])ddc((?: [a-z][a-z-]*)*)([^|;&)\n]*)`)
 	docsOptionName  = regexp.MustCompile(`(?:^|\s)(--[a-z][a-z-]*)`)
 )
 

@@ -17,7 +17,7 @@ Commands that only read never ask. Other changes, such as renaming a VM, run wit
 The CLI shows what will happen and in which account. Type the id exactly as you wrote it in the command:
 
 ```sh
-datadack compute delete-vm --instance-id VM-17
+ddc compute delete-vm --instance-id VM-17
 ```
 
 ```text title="Sample output"
@@ -41,7 +41,7 @@ This covers every command that deletes something, and also:
 ## Commands that charge your wallet
 
 ```sh
-datadack compute create-vm --input vm.json
+ddc compute create-vm --input vm.json
 ```
 
 ```text title="Sample output"
@@ -74,10 +74,10 @@ Only `create-vm` shows a price in the question. It is the price of the machine t
 If the price cannot be fetched, the CLI says so and still asks. Answer `n` if you want to check first:
 
 ```sh
-datadack compute estimate-vm-cost --machine-type-id MACHINE_TYPE_ID --billing-cycle monthly
-datadack catalog list-storage-prices
-datadack catalog list-static-ip-prices
-datadack catalog list-nat-gateway-prices
+ddc compute estimate-vm-cost --machine-type-id MACHINE_TYPE_ID --billing-cycle monthly
+ddc catalog list-storage-prices
+ddc catalog list-static-ip-prices
+ddc catalog list-nat-gateway-prices
 ```
 
 ## Skip the question
@@ -85,7 +85,7 @@ datadack catalog list-nat-gateway-prices
 `--yes`, or `-y`, answers both kinds:
 
 ```sh
-datadack compute delete-vm --instance-id VM-17 --yes
+ddc compute delete-vm --instance-id VM-17 --yes
 ```
 
 <Note type="warning" title="Nothing asks again">
@@ -110,12 +110,12 @@ The same happens when you send stderr to a file, because the question would not 
 Some commands show what a change would do, without doing it:
 
 ```sh
-datadack networking get-vpc-delete-impact --vpc-id VPC-3
-datadack networking get-subnet-delete-impact --subnet-id SUBNET-5
+ddc networking get-vpc-delete-impact --vpc-id VPC-3
+ddc networking get-subnet-delete-impact --subnet-id SUBNET-5
 ```
 
 To protect a VM from being terminated at all, turn on termination protection:
 
 ```sh
-datadack compute update-vm --instance-id VM-17 --termination-protection
+ddc compute update-vm --instance-id VM-17 --termination-protection
 ```
