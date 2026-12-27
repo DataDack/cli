@@ -16,7 +16,7 @@ Every command of a service takes `--input` with a JSON file. The file holds one 
 ```
 
 ```sh
-datadack networking create-vpc --input vpc.json --wait
+ddc networking create-vpc --input vpc.json --wait
 ```
 
 ### Names in the file
@@ -48,7 +48,7 @@ Use JSON types: `30` and not `"30"` for a number, `true` for a boolean, `["SG-4"
 Options on the command line win over the file. This launches the same VM under another name:
 
 ```sh
-datadack compute create-vm --input vm.json --name web-2
+ddc compute create-vm --input vm.json --name web-2
 ```
 
 A list on the command line replaces the list in the file. It does not add to it.
@@ -58,7 +58,7 @@ A list on the command line replaces the list in the file. It does not add to it.
 Use `-` to read the JSON from another program:
 
 ```sh
-jq '.name = "web-3"' vm.json | datadack compute create-vm --input - --yes
+jq '.name = "web-3"' vm.json | ddc compute create-vm --input - --yes
 ```
 
 <Note type="warning" title="Piped input leaves no way to answer">
@@ -72,8 +72,8 @@ jq '.name = "web-3"' vm.json | datadack compute create-vm --input - --yes
 An option marked (boolean) is true when you give it. For false, write `=false`:
 
 ```sh
-datadack compute update-vm --instance-id VM-17 --termination-protection
-datadack compute update-vm --instance-id VM-17 --termination-protection=false
+ddc compute update-vm --instance-id VM-17 --termination-protection
+ddc compute update-vm --instance-id VM-17 --termination-protection=false
 ```
 
 `--termination-protection false`, with a space, is an error.
@@ -83,13 +83,13 @@ datadack compute update-vm --instance-id VM-17 --termination-protection=false
 Repeat an option marked (list) for each value. Commas do not separate values.
 
 ```sh
-datadack compute set-vm-dns-servers --id VM-17 --servers 1.1.1.1 --servers 8.8.8.8
+ddc compute set-vm-dns-servers --id VM-17 --servers 1.1.1.1 --servers 8.8.8.8
 ```
 
 To send an empty list, give the option an empty value. This takes all subnets off a route table:
 
 ```sh
-datadack networking set-route-table-associations --table-id RTB-6 --subnet-ids=
+ddc networking set-route-table-associations --table-id RTB-6 --subnet-ids=
 ```
 
 ## JSON options
@@ -97,8 +97,8 @@ datadack networking set-route-table-associations --table-id RTB-6 --subnet-ids=
 An option marked (JSON) or (JSON list) takes JSON text, or `file://` and a path. The command's page shows its fields.
 
 ```sh
-datadack networking update-vpc --id VPC-3 --tags '{"env": "prod"}'
-datadack firewall batch-security-group-rules --id SG-4 --add file://rules.json
+ddc networking update-vpc --id VPC-3 --tags '{"env": "prod"}'
+ddc firewall batch-security-group-rules --id SG-4 --add file://rules.json
 ```
 
 ```json title="rules.json"
@@ -122,7 +122,7 @@ Quotes work differently in cmd and PowerShell, so on Windows `file://` is the sa
 `file://` also works for options marked (string), such as a cloud-init script:
 
 ```sh
-datadack compute create-vm --input vm.json --user-data file://cloud-init.yaml
+ddc compute create-vm --input vm.json --user-data file://cloud-init.yaml
 ```
 
 - `file://rules.json` is relative to the current folder. `file:///home/me/rules.json` is a full path, with three slashes.
@@ -136,14 +136,14 @@ datadack compute create-vm --input vm.json --user-data file://cloud-init.yaml
 A secret is never the value of an option, because shells and process lists record those. Its option ends in `-stdin`:
 
 ```sh
-datadack compute reset-vm-password --id VM-17 --password-stdin
+ddc compute reset-vm-password --id VM-17 --password-stdin
 ```
 
 - On a terminal the CLI asks for it and does not show what you type. A required secret is asked for even without the option.
 - Without a terminal it is read from stdin. A line break at the end is removed.
 
 ```sh
-datadack compute reset-vm-password --id VM-17 --password-stdin < password.txt
+ddc compute reset-vm-password --id VM-17 --password-stdin < password.txt
 ```
 
 These commands take a secret:
@@ -156,7 +156,7 @@ These commands take a secret:
 
 A secret may also be in the `--input` file. Then protect that file, and do not commit it.
 
-In a script only one thing can come from stdin: `--input -` or one secret. For an [access key](/cli/sign-in/) use `datadack login --key`.
+In a script only one thing can come from stdin: `--input -` or one secret. For an [access key](/cli/sign-in/) use `ddc login --key`.
 
 ## What is checked first
 

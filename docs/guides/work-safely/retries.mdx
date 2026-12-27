@@ -53,7 +53,7 @@ It is not known whether the request took effect. To repeat it safely, add: --ide
 Run the same command with the same options and that key:
 
 ```sh
-datadack compute create-vm --input vm.json --idempotency-key cli-RY4KZJT22S7JVK2SG5OATPLYYL
+ddc compute create-vm --input vm.json --idempotency-key cli-RY4KZJT22S7JVK2SG5OATPLYYL
 ```
 
 If it does not, look before you repeat it:
@@ -64,7 +64,7 @@ It is not known whether the request took effect. Check the resource before runni
 ```
 
 ```sh
-datadack compute get-vm --instance-id VM-17
+ddc compute get-vm --instance-id VM-17
 ```
 
 After exit code 7 without either message, for example when there were too many requests, still look at the resource before you repeat a change.
@@ -74,7 +74,7 @@ After exit code 7 without either message, for example when there were too many r
 In a script that may run twice, choose the key yourself. Take something that stays the same for one job:
 
 ```sh
-datadack compute create-vm --input vm.json --yes --idempotency-key "deploy-$BUILD_ID"
+ddc compute create-vm --input vm.json --yes --idempotency-key "deploy-$BUILD_ID"
 ```
 
 - Use a new key for every different change.

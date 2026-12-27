@@ -5,16 +5,17 @@ description: Every variable that the CLI and its installer read, and what it cha
 
 ## Settings of the CLI
 
-| Variable              | What it does                                                                       | Default                                                     |
-| --------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `DATADACK_ACCESS_KEY` | An `sk_` access key to use instead of a saved sign-in. Nothing is written to disk. | None                                                        |
-| `DATADACK_ACCOUNT_ID` | The account to act in                                                              | The profile's account, or the one the key is tied to        |
-| `DATADACK_PROFILE`    | The saved [profile](/cli/profiles/) to use                                         | `default`                                                   |
-| `DATADACK_ENDPOINT`   | The API address                                                                    | The profile's endpoint, or `https://console.datadack.cloud` |
-| `DATADACK_CONFIG_DIR` | The folder for settings and sign-ins that are kept in files                        | `~/.datadack`                                               |
-| `DATADACK_PAGER`      | The program that shows [help](/cli/help/). Empty for none.                         | `PAGER`, or `less`                                          |
+| Variable               | What it does                                                                       | Default                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `DATADACK_ACCESS_KEY`  | An `sk_` access key to use instead of a saved sign-in. Nothing is written to disk. | None                                                        |
+| `DATADACK_ACCOUNT_ID`  | The account to act in                                                              | The profile's account, or the one the key is tied to        |
+| `DATADACK_PROFILE`     | The saved [profile](/cli/profiles/) to use                                         | `default`                                                   |
+| `DATADACK_ENDPOINT`    | The API address                                                                    | The profile's endpoint, or `https://console.datadack.cloud` |
+| `DATADACK_CONFIG_DIR`  | The folder for settings and sign-ins that are kept in files                        | `~/.datadack`                                               |
+| `DATADACK_AUTO_UPDATE` | What to do about [new versions](/cli/install/#update): `on`, `notify` or `off`     | The saved setting, or `on`                                  |
+| `DATADACK_PAGER`       | The program that shows [help](/cli/help/). Empty for none.                         | `PAGER`, or `less`                                          |
 
-There is no variable for the output format. Use `--output`, or save it with `datadack configure --output json`.
+There is no variable for the output format. Use `--output`, or save it with `ddc configure --output json`.
 
 ## What wins over what
 
@@ -31,13 +32,15 @@ An empty variable counts as not set, except for `DATADACK_PAGER`.
 | `DATADACK_PAGER`      | `--no-pager`             |
 | `NO_COLOR`            | `--color on`             |
 
+`DATADACK_AUTO_UPDATE` wins over the setting saved with `ddc update --auto`.
+
 ## For the installer
 
-These are read by the [install script](/cli/install/), not by `datadack`.
+These are read by the [install script](/cli/install/), not by `ddc`.
 
 | Variable               | What it does                                                                      | Default                                                                                     |
 | ---------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `DATADACK_VERSION`     | The version to install, such as `0.1.1`                                           | The latest release                                                                          |
+| `DATADACK_VERSION`     | The version to install, such as `0.3.0`                                           | The latest release                                                                          |
 | `DATADACK_INSTALL_DIR` | The folder for the command                                                        | `~/.local/bin`, `/usr/local/bin` for root, or `%LOCALAPPDATA%\Programs\datadack` on Windows |
 | `XDG_DATA_HOME`        | The folder for manual pages and bash suggestions on Linux and macOS, not for root | `~/.local/share`                                                                            |
 
@@ -45,16 +48,16 @@ These are read by the [install script](/cli/install/), not by `datadack`.
 
 The CLI also looks at these, which other programs use too:
 
-| Variable                     | What it changes                                                                                 |
-| ---------------------------- | ----------------------------------------------------------------------------------------------- |
-| `NO_COLOR`                   | Set to anything to turn colours off                                                             |
-| `TERM`                       | `dumb` turns colours off                                                                        |
-| `PAGER`                      | The program that shows help when `DATADACK_PAGER` is not set                                    |
-| `LESS`                       | Options for `less`. When it is not set, the CLI uses `FRX`.                                     |
-| `SSH_CONNECTION`, `SSH_TTY`  | Over SSH, `datadack login` prints a page to open elsewhere, and a new sign-in is kept in a file |
-| `DISPLAY`, `WAYLAND_DISPLAY` | On Linux, when neither is set, the same applies                                                 |
-| `DBUS_SESSION_BUS_ADDRESS`   | On Linux, when it is not set, a new sign-in is kept in a file                                   |
-| `HTTPS_PROXY`, `NO_PROXY`    | The proxy for requests to DataDack, and the hosts to reach without it                           |
+| Variable                     | What it changes                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| `NO_COLOR`                   | Set to anything to turn colours off                                                        |
+| `TERM`                       | `dumb` turns colours off                                                                   |
+| `PAGER`                      | The program that shows help when `DATADACK_PAGER` is not set                               |
+| `LESS`                       | Options for `less`. When it is not set, the CLI uses `FRX`.                                |
+| `SSH_CONNECTION`, `SSH_TTY`  | Over SSH, `ddc login` prints a page to open elsewhere, and a new sign-in is kept in a file |
+| `DISPLAY`, `WAYLAND_DISPLAY` | On Linux, when neither is set, the same applies                                            |
+| `DBUS_SESSION_BUS_ADDRESS`   | On Linux, when it is not set, a new sign-in is kept in a file                              |
+| `HTTPS_PROXY`, `NO_PROXY`    | The proxy for requests to DataDack and for updates, and the hosts to reach without it      |
 
 ## Set a variable
 

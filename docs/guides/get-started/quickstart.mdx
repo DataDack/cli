@@ -26,7 +26,7 @@ irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
 </Tab>
 </Tabs>
 
-On Windows, run it in PowerShell. Then open a new terminal. Run the same line again whenever you want to update. If the terminal does not find `datadack`, see [Install and update](/cli/install/).
+On Windows, run it in PowerShell. Then open a new terminal. Run the same line again whenever you want to update. If the terminal does not find `ddc`, see [Install and update](/cli/install/).
 
 </Step>
 
@@ -35,7 +35,7 @@ On Windows, run it in PowerShell. Then open a new terminal. Run the same line ag
 Your browser opens. Approve there and pick the account to work in. The sign-in lasts 30 days.
 
 ```sh
-datadack login
+ddc login
 ```
 
 <Note title="On a remote server?">
@@ -50,7 +50,7 @@ datadack login
 This shows the user, account and key in use.
 
 ```sh
-datadack whoami
+ddc whoami
 ```
 
 </Step>
@@ -60,7 +60,7 @@ datadack whoami
 Tables use the ids from the console, such as `VM-17`. You can pass those ids to any command that takes an id.
 
 ```sh
-datadack compute list-vms --columns id,name,status,zone
+ddc compute list-vms --columns id,name,status,zone
 ```
 
 | ID    | NAME        | STATUS  | ZONE        |
@@ -79,25 +79,25 @@ First find what the VM will use, and note the region and zone codes and the ids.
 
 ```sh
 # Regions and zones
-datadack catalog list-regions
-datadack catalog list-zones
+ddc catalog list-regions
+ddc catalog list-zones
 
 # Machine types with their prices
-datadack catalog list-vm-prices --all
+ddc catalog list-vm-prices --all
 
 # Images: use the id of an entry under "versions"
-datadack catalog list-vm-images --all --output json
+ddc catalog list-vm-images --all --output json
 
 # Your networks and SSH keys
-datadack networking list-vpcs
-datadack networking list-subnets
-datadack compute list-ssh-keys
+ddc networking list-vpcs
+ddc networking list-subnets
+ddc compute list-ssh-keys
 ```
 
 No SSH key yet? Save your public key first:
 
 ```sh
-datadack compute create-ssh-key --name laptop --public-key "$(cat ~/.ssh/id_ed25519.pub)"
+ddc compute create-ssh-key --name laptop --public-key "$(cat ~/.ssh/id_ed25519.pub)"
 ```
 
 Put the options in a file named `vm.json`. Replace the words in capitals with the UUIDs you found, and use your own VPC, subnet and SSH key ids.
@@ -125,7 +125,7 @@ Put the options in a file named `vm.json`. Replace the words in capitals with th
 Launch it and wait until it runs:
 
 ```sh
-datadack compute create-vm --input vm.json --wait
+ddc compute create-vm --input vm.json --wait
 ```
 
 The CLI shows the price of the machine type and asks before it charges your wallet. Type `y` to go on.

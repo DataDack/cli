@@ -15,13 +15,13 @@ Choose a format with `--output`, or `-o` for short.
 | `text`  | Values separated by tabs, without a heading, for `cut` and `awk` | As the API sent them |
 
 ```sh
-datadack compute list-vms --output json
+ddc compute list-vms --output json
 ```
 
 To make another format the default for a [profile](/cli/profiles/), save it:
 
 ```sh
-datadack configure --output json
+ddc configure --output json
 ```
 
 In scripts always give `--output`, so that a saved default cannot change the result.
@@ -44,13 +44,13 @@ Tables are for reading. In scripts use another format.
 `--columns` takes the API's field names, separated by commas. It works for `table` and `text`.
 
 ```sh
-datadack compute list-vms --columns id,name,status,private_ip
+ddc compute list-vms --columns id,name,status,private_ip
 ```
 
 To see all the field names, look at the JSON:
 
 ```sh
-datadack compute list-vms --query '[0]' --output json
+ddc compute list-vms --query '[0]' --output json
 ```
 
 A name that does not exist shows `-`. `json` and `yaml` ignore `--columns`. Use `--query` there.
@@ -71,8 +71,8 @@ A name that does not exist shows `-`. `json` and `yaml` ignore `--columns`. Use 
 | `rules[].id`   | A field of every row in the list `rules` |
 
 ```sh
-datadack compute get-vm --instance-id VM-17 --query status --output text
-datadack compute list-vms --all --query '[].id' --output text
+ddc compute get-vm --instance-id VM-17 --query status --output text
+ddc compute list-vms --all --query '[].id' --output text
 ```
 
 Put the query in quotes, because shells give `[` and `]` a meaning.
@@ -80,7 +80,7 @@ Put the query in quotes, because shells give `[` and `]` a meaning.
 That is the whole syntax. It is not JMESPath or jq: there are no filters, ranges, functions or renamed fields. For those, send JSON to `jq`:
 
 ```sh
-datadack compute list-vms --all --output json | jq -r '.[] | select(.status == "stopped") | .name'
+ddc compute list-vms --all --output json | jq -r '.[] | select(.status == "stopped") | .name'
 ```
 
 Good to know:
@@ -101,7 +101,7 @@ Showing page 1 of 3 (257 in total); add --all for everything.
 `--all` reads every page and joins the rows:
 
 ```sh
-datadack compute list-vms --all --output json
+ddc compute list-vms --all --output json
 ```
 
 Some lists also have `--page` and `--limit`, or `--cursor`. The command's page says which. With `--all`, reading starts at the page you give.
@@ -119,7 +119,7 @@ One answer can be at most 64 MB, and `--all` reads at most 10,000 pages. Beyond 
 `text` prints one line per row, with a tab between values. Always name the columns, so that their order stays the same:
 
 ```sh
-datadack compute list-vms --all --output text --columns id,name |
+ddc compute list-vms --all --output text --columns id,name |
 while IFS="$(printf '\t')" read -r id name; do
   echo "$name has id $id"
 done
@@ -132,7 +132,7 @@ For one resource without `--columns`, each line is a field name, a tab and its v
 Only the result goes to stdout. Questions, progress, warnings and errors go to stderr, so this file holds only JSON:
 
 ```sh
-datadack compute list-vms --all --output json > vms.json
+ddc compute list-vms --all --output json > vms.json
 ```
 
 ## Amounts
@@ -158,5 +158,5 @@ Colours are used on a terminal only. `--color on` or `--color off` decides other
 `--debug` prints one line on stderr for each request, with its method, path, status, time and request id. It never prints keys, bodies or query values. Give the request id to support when you report a problem.
 
 ```sh
-datadack compute list-vms --debug
+ddc compute list-vms --debug
 ```

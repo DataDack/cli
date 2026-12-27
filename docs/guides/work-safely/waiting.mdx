@@ -8,8 +8,8 @@ description: Make a command wait until the work has finished, and learn whether 
 Launching a VM or creating a VPC takes a while. Normally the command returns as soon as the work has been accepted. With `--wait` it returns when the work has finished:
 
 ```sh
-datadack compute create-vm --input vm.json --wait
-datadack compute vm-power --instance-id VM-17 --action stop --wait
+ddc compute create-vm --input vm.json --wait
+ddc compute vm-power --instance-id VM-17 --action stop --wait
 ```
 
 Every command that changes something takes `--wait`. Commands that read do not.
@@ -29,7 +29,7 @@ At the end it prints the resource as it is now on stdout. After a delete it prin
 15 minutes, unless you say otherwise. `--wait-timeout` takes a number with a unit, such as `90s`, `30m` or `1h30m`:
 
 ```sh
-datadack compute create-vm --input vm.json --wait --wait-timeout 30m
+ddc compute create-vm --input vm.json --wait --wait-timeout 30m
 ```
 
 `--wait-timeout` does nothing without `--wait`.
@@ -73,16 +73,16 @@ The request itself was accepted in all these cases. The CLI therefore still prin
 The work carries on at DataDack. Only the waiting ends. Look at the resource, or at the account's operations:
 
 ```sh
-datadack compute get-vm --instance-id VM-22
-datadack compute list-operations
-datadack compute get-operation --id OPERATION_ID
+ddc compute get-vm --instance-id VM-22
+ddc compute list-operations
+ddc compute get-operation --id OPERATION_ID
 ```
 
 To stop work that has started, or to run a failed operation again from where it stopped:
 
 ```sh
-datadack compute cancel-operation --id OPERATION_ID
-datadack compute retry-operation --operation-id OPERATION_ID --wait
+ddc compute cancel-operation --id OPERATION_ID
+ddc compute retry-operation --operation-id OPERATION_ID --wait
 ```
 
 If a VM ended in status `failed`, see [`retry-vm-provisioning`](/cli/compute/retry-vm-provisioning/).
@@ -92,7 +92,7 @@ If a VM ended in status `failed`, see [`retry-vm-provisioning`](/cli/compute/ret
 Save the id even if the waiting fails:
 
 ```sh
-id=$(datadack compute create-vm --input vm.json --yes --wait --query id --output text)
+id=$(ddc compute create-vm --input vm.json --yes --wait --query id --output text)
 code=$?
 if [ "$code" -eq 8 ]; then
   echo "VM $id was requested but is not running yet" >&2

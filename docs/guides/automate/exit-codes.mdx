@@ -10,8 +10,8 @@ description: What each exit code means, what to do about it, and how to use it i
 | 0    | Done                                           | Nothing. An empty list is also 0.                                                                                     |
 | 1    | The API refused the request, or another error  | Read the message. It names the field that is wrong, or the file that cannot be read.                                  |
 | 2    | Wrong command, option or input                 | Correct the command. Add `help` after it to see its options.                                                          |
-| 3    | Not signed in, or the key was refused          | Run `datadack login`, or check `DATADACK_ACCESS_KEY`. See [Sign in](/cli/sign-in/).                                   |
-| 4    | Not allowed                                    | Ask an administrator for the permission, or check the account with `datadack whoami`.                                 |
+| 3    | Not signed in, or the key was refused          | Run `ddc login`, or check `DATADACK_ACCESS_KEY`. See [Sign in](/cli/sign-in/).                                        |
+| 4    | Not allowed                                    | Ask an administrator for the permission, or check the account with `ddc whoami`.                                      |
 | 5    | Not found                                      | Check the id and the account. A deleted resource is found only by its UUID.                                           |
 | 6    | Conflict with the resource's present state     | Look at the resource. Another change may be running, or a name may be taken.                                          |
 | 7    | API unreachable, rate limited or failing       | Try again later. After a change, read the message first: it may have taken effect. See [Safe retries](/cli/retries/). |
@@ -46,11 +46,11 @@ There is one exception for code 2. A mistake in `--query` is found only after th
 
 ```sh
 code=0
-status=$(datadack compute get-vm --instance-id "$VM_ID" --query status --output text) || code=$?
+status=$(ddc compute get-vm --instance-id "$VM_ID" --query status --output text) || code=$?
 
 case "$code" in
   0) echo "The VM is $status" ;;
-  3) echo "Sign in again: datadack login" >&2; exit 1 ;;
+  3) echo "Sign in again: ddc login" >&2; exit 1 ;;
   5) echo "There is no such VM" ;;
   7) echo "DataDack cannot be reached, try again later" >&2; exit 1 ;;
   *) echo "Failed with code $code" >&2; exit "$code" ;;
@@ -60,7 +60,7 @@ esac
 In PowerShell the code is in `$LASTEXITCODE`:
 
 ```powershell
-datadack compute get-vm --instance-id VM-17 --query status --output text
+ddc compute get-vm --instance-id VM-17 --query status --output text
 if ($LASTEXITCODE -eq 5) { Write-Host "There is no such VM" }
 ```
 

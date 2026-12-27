@@ -5,12 +5,12 @@ description: Keep a separate sign-in, account, endpoint and output format for ea
 
 ## What a profile holds
 
-| Setting                   | Saved by                                               |
-| ------------------------- | ------------------------------------------------------ |
-| Sign-in                   | `datadack login`                                       |
-| Account                   | `datadack login`, or `datadack configure --account-id` |
-| Endpoint, the API address | `datadack login`, or `datadack configure --endpoint`   |
-| Output format             | `datadack configure --output`                          |
+| Setting                   | Saved by                                     |
+| ------------------------- | -------------------------------------------- |
+| Sign-in                   | `ddc login`                                  |
+| Account                   | `ddc login`, or `ddc configure --account-id` |
+| Endpoint, the API address | `ddc login`, or `ddc configure --endpoint`   |
+| Output format             | `ddc configure --output`                     |
 
 Without a name, the profile `default` is used. Many people need only that one.
 
@@ -19,8 +19,8 @@ Without a name, the profile `default` is used. Many people need only that one.
 A profile is made the first time you save something in it:
 
 ```sh
-datadack login --profile staging
-datadack compute list-vms --profile staging
+ddc login --profile staging
+ddc compute list-vms --profile staging
 ```
 
 To use it for a whole terminal session:
@@ -36,14 +36,14 @@ A name has 1 to 64 letters, digits, `-` or `_`, and starts with a letter or a di
 With options, `configure` saves only those and asks nothing:
 
 ```sh
-datadack configure --profile staging --output json
-datadack configure --profile staging --account-id ACCOUNT_ID
+ddc configure --profile staging --output json
+ddc configure --profile staging --account-id ACCOUNT_ID
 ```
 
 Without options it asks for the endpoint, the output format and the account, and then offers to save an access key. Press Enter to keep the value in brackets. This needs a terminal. In a script it stops with exit code 2.
 
 ```sh
-datadack configure
+ddc configure
 ```
 
 `--credential-store keychain` or `--credential-store file` says where that access key goes. See [Sign in](/cli/sign-in/#where-the-sign-in-is-kept).
@@ -98,7 +98,7 @@ The sign-in itself is in the keychain or a private file. On Linux and macOS the 
 Sign out, which keeps the other settings:
 
 ```sh
-datadack logout --profile staging
+ddc logout --profile staging
 ```
 
 There is no command to delete the settings. To remove the profile completely, sign out first and then delete its entry from `config.json`.

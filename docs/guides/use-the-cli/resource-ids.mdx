@@ -8,8 +8,8 @@ description: Use the ids from the console, such as VM-17, or the UUIDs that the 
 Most resources have a short id, which the console shows, and a UUID, which the API uses. The CLI takes both:
 
 ```sh
-datadack compute get-vm --instance-id VM-17
-datadack compute get-vm --instance-id 5f0c2a1e-0000-4000-8000-000000000017
+ddc compute get-vm --instance-id VM-17
+ddc compute get-vm --instance-id 5f0c2a1e-0000-4000-8000-000000000017
 ```
 
 Capitals do not matter: `vm-17` works too.
@@ -55,13 +55,13 @@ A deleted resource is found only by its UUID, even if it had a number.
 Show both in a table:
 
 ```sh
-datadack compute list-vms --columns id,uuid,name
+ddc compute list-vms --columns id,uuid,name
 ```
 
 Show both in text:
 
 ```sh
-datadack compute list-vms --output text --columns id,tenant_serial,name
+ddc compute list-vms --output text --columns id,tenant_serial,name
 ```
 
 Only the resource's own `id` is shortened. A field that points to another resource, such as `vpc_id` in a list of subnets, stays a UUID.
@@ -81,8 +81,8 @@ Two places need something else:
 To use `VM-17`, the CLI first reads the list of VMs to find the UUID. This costs a request, and the key must be allowed to list VMs. For many calls, or with a key that has few permissions, use the UUID. It is sent as it is.
 
 ```sh
-vm=$(datadack compute get-vm --instance-id VM-17 --query id --output text)
-datadack compute list-vm-events --id "$vm"
+vm=$(ddc compute get-vm --instance-id VM-17 --query id --output text)
+ddc compute list-vm-events --id "$vm"
 ```
 
 ## If an id is refused
@@ -90,6 +90,6 @@ datadack compute list-vm-events --id "$vm"
 | Message                                                     | Exit code            | What to do                                                                              |
 | ----------------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------------- |
 | `--instance-id takes an id such as VM-17, not VPC-17`       | 2                    | The id belongs to another kind of resource.                                             |
-| `there is no VM-99 in this account`                         | 5                    | Check the account with `datadack whoami`. For a deleted resource use the UUID.          |
+| `there is no VM-99 in this account`                         | 5                    | Check the account with `ddc whoami`. For a deleted resource use the UUID.               |
 | `VM-17 could not be looked up; its UUID works without that` | Depends on the cause | The list could not be read, for example because the key may not list VMs. Use the UUID. |
 | `VM-17 names more than one resource; use the UUID`          | 6                    | Use the UUID.                                                                           |

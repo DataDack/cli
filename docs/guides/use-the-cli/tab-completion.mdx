@@ -5,15 +5,15 @@ description: Press Tab to complete commands, options and values, including the i
 
 ## What it suggests
 
-| You type                                                 | Tab offers                                          |
-| -------------------------------------------------------- | --------------------------------------------------- |
-| `datadack `                                              | Services and setup commands                         |
-| `datadack compute `                                      | The commands of Compute                             |
-| `datadack compute create-vm `                            | Its options, the required ones first                |
-| `datadack compute get-vm --instance-id `                 | Your VMs, with name, status and zone                |
-| `datadack compute create-vm --vpc-id VPC-3 --subnet-id ` | The subnets of that VPC                             |
-| `datadack compute vm-power --action `                    | `start`, `stop` and `reboot`                        |
-| `--profile ` or `--account-id `                          | Your saved profiles, or the accounts you can act in |
+| You type                                            | Tab offers                                          |
+| --------------------------------------------------- | --------------------------------------------------- |
+| `ddc `                                              | Services and setup commands                         |
+| `ddc compute `                                      | The commands of Compute                             |
+| `ddc compute create-vm `                            | Its options, the required ones first                |
+| `ddc compute get-vm --instance-id `                 | Your VMs, with name, status and zone                |
+| `ddc compute create-vm --vpc-id VPC-3 --subnet-id ` | The subnets of that VPC                             |
+| `ddc compute vm-power --action `                    | `start`, `stop` and `reboot`                        |
+| `--profile ` or `--account-id `                     | Your saved profiles, or the accounts you can act in |
 
 Options that take JSON offer the files in the folder.
 
@@ -26,7 +26,7 @@ In bash, press Tab twice to see the whole list. Commands and options are then li
 
 ```sh
 # The installer has done this on Linux and macOS. To load it by hand:
-source <(datadack completion bash)
+source <(ddc completion bash)
 ```
 
 </Tab>
@@ -34,14 +34,14 @@ source <(datadack completion bash)
 
 ```sh
 # Add to ~/.zshrc, after the line with compinit
-source <(datadack completion zsh)
+source <(ddc completion zsh)
 ```
 
 </Tab>
 <Tab>
 
 ```sh
-datadack completion fish > ~/.config/fish/completions/datadack.fish
+ddc completion fish > ~/.config/fish/completions/ddc.fish
 ```
 
 </Tab>
@@ -49,7 +49,7 @@ datadack completion fish > ~/.config/fish/completions/datadack.fish
 
 ```powershell
 # Add to your PowerShell profile. To open it: notepad $PROFILE
-datadack completion powershell | Out-String | Invoke-Expression
+ddc completion powershell | Out-String | Invoke-Expression
 ```
 
 </Tab>
@@ -86,7 +86,7 @@ bash and zsh say why in one line:
 
 | Message                                          | What to do                                                             |
 | ------------------------------------------------ | ---------------------------------------------------------------------- |
-| `Sign in to see suggestions`                     | Run `datadack login`.                                                  |
+| `Sign in to see suggestions`                     | Run `ddc login`.                                                       |
 | `Give --table-id first to see suggestions here.` | These values depend on another option. Type that one first.            |
 | `You belong to several accounts`                 | Add `--account-id`, or [save one](/cli/profiles/).                     |
 | `This key may not list these.`                   | The key lacks the permission to list them.                             |

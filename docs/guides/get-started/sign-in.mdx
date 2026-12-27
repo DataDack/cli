@@ -5,31 +5,31 @@ description: Sign in with your browser, an access key or a signing key, and sign
 
 ## Choose a way to sign in
 
-| Way                           | Command                                     | Best for                                                |
-| ----------------------------- | ------------------------------------------- | ------------------------------------------------------- |
-| Browser                       | `datadack login`                            | People, on their own computer or over SSH               |
-| Access key                    | `datadack login --key`                      | A server or a tool that runs for a long time            |
-| Signing key                   | `datadack login --signing-key-file key.pem` | The same, when the secret must never leave the computer |
-| Access key in the environment | `DATADACK_ACCESS_KEY`                       | [CI pipelines](/cli/ci/). Nothing is written to disk.   |
+| Way                           | Command                                | Best for                                                |
+| ----------------------------- | -------------------------------------- | ------------------------------------------------------- |
+| Browser                       | `ddc login`                            | People, on their own computer or over SSH               |
+| Access key                    | `ddc login --key`                      | A server or a tool that runs for a long time            |
+| Signing key                   | `ddc login --signing-key-file key.pem` | The same, when the secret must never leave the computer |
+| Access key in the environment | `DATADACK_ACCESS_KEY`                  | [CI pipelines](/cli/ci/). Nothing is written to disk.   |
 
 `--key`, `--signing-key-file` and `--no-browser` cannot be combined.
 
 ## With your browser
 
 ```sh
-datadack login
+ddc login
 ```
 
 1. Your browser opens the console. If it does not, open the page that the terminal prints.
 2. Approve the sign-in and pick one account.
 3. The terminal shows who you are, the account and the day the sign-in ends.
 
-The sign-in works in that account only and lasts 30 days. Then run `datadack login` again. You have about 14 minutes to approve. Press Ctrl-C to cancel.
+The sign-in works in that account only and lasts 30 days. Then run `ddc login` again. You have about 14 minutes to approve. Press Ctrl-C to cancel.
 
 To make sure you pick the right account, name it. If you pick another one, nothing is saved.
 
 ```sh
-datadack login --account-id ACCOUNT_ID
+ddc login --account-id ACCOUNT_ID
 ```
 
 ## On a remote server or over SSH
@@ -53,7 +53,7 @@ Waiting for you to approve it there. Press Ctrl-C to cancel.
 Ask for this way yourself with `--no-browser`, for example when the browser that opens is not the one you use:
 
 ```sh
-datadack login --no-browser
+ddc login --no-browser
 ```
 
 This needs a terminal. In a script it stops with exit code 2. Use an access key there.
@@ -63,7 +63,7 @@ This needs a terminal. In a script it stops with exit code 2. Use an access key 
 An access key starts with `sk_`. Create one in the console, under IAM > Security credentials. It is shown once.
 
 ```sh
-datadack login --key
+ddc login --key
 ```
 
 The CLI asks for the key and does not show what you type. It proves that the key works before it saves anything.
@@ -71,7 +71,7 @@ The CLI asks for the key and does not show what you type. It proves that the key
 A key is never accepted as the value of an option, because shells and process lists record those. To give it without typing, send it through stdin:
 
 ```sh
-datadack login --key < key.txt
+ddc login --key < key.txt
 ```
 
 If the key is tied to one account, the CLI uses that account. If you belong to several, it lists them. Pass `--account-id` when you sign in, or [save one in the profile](/cli/profiles/).
@@ -82,7 +82,7 @@ A signing key is an Ed25519 key pair. The private key stays on your computer and
 
 ```sh
 chmod 600 key.pem
-datadack login --signing-key-file key.pem
+ddc login --signing-key-file key.pem
 ```
 
 - The file holds an Ed25519 private key as PKCS#8 PEM, or as a 32-byte seed in base64.
@@ -93,7 +93,7 @@ datadack login --signing-key-file key.pem
 ## Check who you are
 
 ```sh
-datadack whoami
+ddc whoami
 ```
 
 | Field        | Sample value                           |
@@ -117,8 +117,8 @@ datadack whoami
 Choose it yourself when you sign in:
 
 ```sh
-datadack login --credential-store file
-datadack login --credential-store keychain
+ddc login --credential-store file
+ddc login --credential-store keychain
 ```
 
 On Linux and macOS the CLI makes the files with mode `0600` in folders with mode `0700`. If others can read them, it refuses to use them and prints the `chmod` command that fixes it.
@@ -130,17 +130,17 @@ A saved sign-in is only ever sent to the endpoint it was made for. If you change
 A browser sign-in is for one account. Keep one [profile](/cli/profiles/) for each:
 
 ```sh
-datadack login --profile staging
-datadack login --profile production
+ddc login --profile staging
+ddc login --profile production
 
-datadack compute list-vms --profile staging
+ddc compute list-vms --profile staging
 ```
 
 ## Sign out
 
 ```sh
-datadack logout
-datadack logout --profile staging
+ddc logout
+ddc logout --profile staging
 ```
 
 | You signed in with        | What `logout` does                                                                                |
@@ -160,9 +160,9 @@ These end with [exit code](/cli/exit-codes/) 3, unless noted.
 
 | Message                                      | What to do                                                                                           |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `profile "default" is not signed in`         | Run `datadack login`, or check `--profile` and `DATADACK_PROFILE`.                                   |
-| `your sign-in has ended`                     | It expired or was ended in the console. Run `datadack login`.                                        |
-| `nobody finished the sign-in in the browser` | Run `datadack login` again and approve within 14 minutes.                                            |
+| `profile "default" is not signed in`         | Run `ddc login`, or check `--profile` and `DATADACK_PROFILE`.                                        |
+| `your sign-in has ended`                     | It expired or was ended in the console. Run `ddc login`.                                             |
+| `nobody finished the sign-in in the browser` | Run `ddc login` again and approve within 14 minutes.                                                 |
 | `sign-in refused`                            | The key may be inactive, expired or deleted. For a signing key also check the clock.                 |
 | `the key of profile ... was saved for ...`   | The endpoint changed. Sign in again, or use another profile.                                         |
 | `that is not a DataDack access key`          | Copy the whole key. It starts with `sk_`. Exit code 2 from `login`, 3 from the environment variable. |

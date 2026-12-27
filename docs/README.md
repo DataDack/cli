@@ -80,7 +80,7 @@ Each folder has a `names.json`: the plain names the site shows for the module, i
 sections and its commands, such as "Launch a VM" for `create-vm`. Every command
 needs one.
 
-The rest of a command's page is the text of `datadack help`, which is in
+The rest of a command's page is the text of `ddc help`, which is in
 [`internal/catalog/data`](../internal/catalog/data). Those pages, and the
 changelog from [`CHANGELOG.md`](../CHANGELOG.md), show the latest release, so they
 change with the next one. Guides change as soon as they are merged: merge text
