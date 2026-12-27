@@ -18,12 +18,12 @@ import (
 	"testing"
 )
 
-func archive(t *testing.T) []byte {
+func archive(t *testing.T, name string) []byte {
 	t.Helper()
 	var b bytes.Buffer
 	z := gzip.NewWriter(&b)
 	w := tar.NewWriter(z)
-	for name, body := range map[string]string{"datadack": "#!/bin/sh\necho \"ran $*\"\n[ \"$1\" != update ] || echo \"$*\" >\"$HOME/asked\"\n", "man/datadack.1": ".TH x\n"} {
+	for name, body := range map[string]string{name: "#!/bin/sh\necho \"ran $*\"\n[ \"$1\" != update ] || echo \"$*\" >\"$HOME/asked\"\n", "man/" + name + ".1": ".TH x\n"} {
 		if err := w.WriteHeader(&tar.Header{Name: name, Mode: 0o755, Size: int64(len(body))}); err != nil {
 			t.Fatal(err)
 		}
@@ -36,6 +36,8 @@ func archive(t *testing.T) []byte {
 
 type run struct {
 	damaged, noBuild bool
+	oldRelease       bool // from before the command was called ddc
+	had              bool // the old command is installed
 	env              []string
 }
 
@@ -50,9 +52,16 @@ func install(t *testing.T, r run) (string, string, error) {
 			t.Skip(err)
 		}
 	}
-	file := fmt.Sprintf("datadack_1.2.3_%s_%s.tar.gz", runtime.GOOS, runtime.GOARCH)
-	tgz := archive(t)
+	name := "ddc"
+	if r.oldRelease {
+		name = "datadack"
+	}
+	file := fmt.Sprintf("%s_1.2.3_%s_%s.tar.gz", name, runtime.GOOS, runtime.GOARCH)
+	tgz := archive(t, name)
 	sums := fmt.Sprintf("%x  %s\n", sha256.Sum256(tgz), file)
+	if !r.oldRelease { // a new release has both names
+		sums = fmt.Sprintf("33  datadack_1.2.3_%s_%s.tar.gz\n", runtime.GOOS, runtime.GOARCH) + sums
+	}
 	if r.damaged {
 		tgz = append(tgz, 0)
 	}
@@ -80,6 +89,15 @@ func install(t *testing.T, r run) (string, string, error) {
 	}
 	script := strings.Replace(string(raw), "RELEASES=https://github.com", "RELEASES="+srv.URL, 1)
 	home := t.TempDir()
+	if r.had {
+		for _, f := range []string{"bin/datadack", "share/man/man1/datadack.1", "share/man/man1/datadack-x.1", "share/bash-completion/completions/datadack"} {
+			p := filepath.Join(home, ".local", f)
+			_ = os.MkdirAll(filepath.Dir(p), 0o755)
+			if err := os.WriteFile(p, []byte("old"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
 	cmd := exec.Command("sh")
 	cmd.Stdin = strings.NewReader(script) // as in curl … | sh
 	cmd.Env = append([]string{"HOME=" + home, "PATH=" + os.Getenv("PATH"), "TMPDIR=" + t.TempDir(),
@@ -100,7 +118,7 @@ func TestInstall(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%v\n%s", err, out)
 			}
-			if got, err := exec.Command(home+"/.local/bin/datadack", "version").Output(); string(got) != "ran version\n" {
+			if got, err := exec.Command(home+"/.local/bin/ddc", "version").Output(); string(got) != "ran version\n" {
 				t.Errorf("%q %v", got, err)
 			}
 			if !strings.Contains(out, "Installing DataDack CLI 1.2.3 (") || !strings.Contains(out, "PATH=") {
@@ -112,7 +130,7 @@ func TestInstall(t *testing.T) {
 				t.Errorf("asked %q, want %q", asked, want)
 			}
 			if os.Geteuid() != 0 {
-				for _, f := range []string{"man/man1/datadack.1", "bash-completion/completions/datadack"} {
+				for _, f := range []string{"man/man1/ddc.1", "bash-completion/completions/ddc"} {
 					if _, err := os.Stat(filepath.Join(home, ".local/share", f)); err != nil {
 						t.Error(err)
 					}
@@ -137,9 +155,40 @@ func TestInstallRefuses(t *testing.T) {
 			if err == nil || !strings.Contains(out, c.say) {
 				t.Errorf("%v\n%s", err, out)
 			}
-			if _, err := os.Stat(home + "/.local/bin/datadack"); err == nil {
+			if _, err := os.Stat(home + "/.local/bin/ddc"); err == nil {
 				t.Error("it was installed all the same")
 			}
 		})
+	}
+}
+
+func TestInstallOverTheOldName(t *testing.T) {
+	home, out, err := install(t, run{had: true})
+	if err != nil || !strings.Contains(out, "now called ddc") {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if to, err := os.Readlink(home + "/.local/bin/datadack"); to != "ddc" {
+		t.Errorf("datadack leads to %q %v", to, err)
+	}
+	if got, err := exec.Command(home+"/.local/bin/datadack", "version").Output(); string(got) != "ran version\n" {
+		t.Errorf("%q %v", got, err)
+	}
+	if os.Geteuid() != 0 {
+		if left, _ := filepath.Glob(home + "/.local/share/man/man1/datadack*"); len(left) > 0 {
+			t.Errorf("old pages are left: %v", left)
+		}
+		if raw, _ := os.ReadFile(home + "/.local/share/bash-completion/completions/datadack"); string(raw) != "ran completion bash\n" {
+			t.Errorf("suggestions of the old name: %q", raw)
+		}
+	}
+}
+
+func TestInstallAnOldRelease(t *testing.T) {
+	home, out, err := install(t, run{oldRelease: true, env: []string{"DATADACK_VERSION=1.2.3"}})
+	if err != nil || !strings.Contains(out, "  datadack login") {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if _, err := os.Stat(home + "/.local/bin/datadack"); err != nil {
+		t.Error(err)
 	}
 }

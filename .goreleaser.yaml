@@ -4,7 +4,9 @@ version: 2
 project_name: datadack-cli
 env:
   # Same as internal/brand/brand.go; a test fails when they differ.
-  - BINARY=datadack
+  - BINARY=ddc
+  # 0.2.0 looks for archives with this name when it updates itself.
+  - OLD_BINARY=datadack
 before:
   hooks:
     - go mod verify
@@ -12,7 +14,8 @@ before:
     - go run ./cmd/cli man-pages --dir man
     - sh -c "scripts/third-party-licenses.sh > THIRD_PARTY_LICENSES"
 builds:
-  - id: cli
+  - &build
+    id: cli
     main: ./cmd/cli
     binary: "{{ .Env.BINARY }}"
     env: [CGO_ENABLED=0]
@@ -20,13 +23,23 @@ builds:
     ldflags: ["-s -w -X main.version={{ .Version }}"]
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
+  - <<: *build
+    id: old-name
+    binary: "{{ .Env.OLD_BINARY }}"
 archives:
-  - name_template: "{{ .Env.BINARY }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+  - &archive
+    id: cli
+    ids: [cli]
+    name_template: "{{ .Env.BINARY }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     formats: [tar.gz]
     format_overrides:
       - goos: windows
         formats: [zip]
     files: [README.md, LICENSE, NOTICE, THIRD_PARTY_LICENSES, man/*]
+  - <<: *archive
+    id: old-name
+    ids: [old-name]
+    name_template: "{{ .Env.OLD_BINARY }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
 checksum:
   name_template: checksums.txt
   extra_files: &installers
@@ -52,4 +65,4 @@ release:
     irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
     ```
 
-    Then open a new terminal and run `datadack login`.
+    Then open a new terminal and run `ddc login`.

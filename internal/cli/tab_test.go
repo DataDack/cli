@@ -40,7 +40,7 @@ func TestBashDrawsTheList(t *testing.T) {
 			compopt() { :; }
 			COLUMNS=60
 			`+setup+`
-			__datadack_format_comp_descriptions 6
+			__ddc_format_comp_descriptions 6
 			printf '%s\n' "${COMPREPLY[@]}"`)
 		out, err := cmd.CombinedOutput()
 		if err != nil {

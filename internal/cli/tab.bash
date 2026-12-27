@@ -1,7 +1,7 @@
 
 # DataDack's own look for the list bash shows after the second Tab. A suggestion
 # is "value<TAB>text", or "value<TAB>heading<TAB>text" when DATADACK_TAB is set.
-__datadack_format_comp_descriptions()
+__ddc_format_comp_descriptions()
 {
     local tab=$'\t' longest=$1 indent="" listing="" heading comp desc room i
     local -a lines=() headings=()
@@ -83,14 +83,15 @@ __datadack_format_comp_descriptions()
     COMPREPLY=("${lines[@]}")
 }
 
-__datadack_tab()
+__ddc_tab()
 {
     local -x DATADACK_TAB=bash
-    __start_datadack "$@"
+    __start_ddc "$@"
 }
 
+# datadack is the old name.
 if [[ $(type -t compopt) == builtin ]]; then
-    complete -o default -F __datadack_tab datadack
+    complete -o default -F __ddc_tab ddc datadack
 else
-    complete -o default -o nospace -F __datadack_tab datadack
+    complete -o default -o nospace -F __ddc_tab ddc datadack
 fi

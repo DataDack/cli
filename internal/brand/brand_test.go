@@ -15,4 +15,7 @@ func TestReleaseConfigUsesTheSameName(t *testing.T) {
 	if !strings.Contains(string(raw), "- BINARY="+Binary+"\n") {
 		t.Errorf(".goreleaser.yaml: set BINARY=%s", Binary)
 	}
+	if !strings.Contains(string(raw), "- OLD_BINARY="+OldBinary+"\n") {
+		t.Errorf(".goreleaser.yaml: set OLD_BINARY=%s", OldBinary)
+	}
 }

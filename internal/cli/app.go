@@ -1,4 +1,4 @@
-// Package cli is the datadack command.
+// Package cli is the ddc command.
 package cli
 
 import (

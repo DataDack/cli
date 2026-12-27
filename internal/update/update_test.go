@@ -35,7 +35,7 @@ func TestNewer(t *testing.T) {
 func TestUnpackZip(t *testing.T) {
 	var b bytes.Buffer
 	w := zip.NewWriter(&b)
-	for _, n := range []string{"README.md", "datadack.exe", "man/datadack.1", "man/../../evil.1"} {
+	for _, n := range []string{"README.md", "ddc.exe", "man/ddc.1", "man/../../evil.1"} {
 		f, err := w.Create(n)
 		if err != nil {
 			t.Fatal(err)
@@ -44,7 +44,7 @@ func TestUnpackZip(t *testing.T) {
 	}
 	_ = w.Close()
 	command, pages, err := unpack("x.zip", b.Bytes())
-	if err != nil || string(command) != "datadack.exe" || len(pages) != 1 || pages["datadack.1"] == nil {
+	if err != nil || string(command) != "ddc.exe" || len(pages) != 1 || pages["ddc.1"] == nil {
 		t.Errorf("%q %v %v", command, pages, err)
 	}
 	if _, _, err := unpack("x.tar.gz", b.Bytes()); err == nil {

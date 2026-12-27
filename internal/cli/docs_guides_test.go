@@ -132,7 +132,7 @@ func TestDocsMenu(t *testing.T) {
 var (
 	docsFence       = regexp.MustCompile("(?ms)^```([a-z]*)[^\n]*\n(.*?)^```")
 	docsInline      = regexp.MustCompile("`([^`\n]+)`")
-	docsCommandLine = regexp.MustCompile(`(?:^|[\s"($])datadack((?: [a-z][a-z-]*)*)([^|;&)\n]*)`)
+	docsCommandLine = regexp.MustCompile(`(?:^|[\s"($])(?:ddc|datadack)((?: [a-z][a-z-]*)*)([^|;&)\n]*)`)
 	docsOptionName  = regexp.MustCompile(`(?:^|\s)(--[a-z][a-z-]*)`)
 )
 
@@ -143,7 +143,7 @@ func TestDocsGuides(t *testing.T) {
 	for _, g := range d.GlobalOptions {
 		everywhere[g.Name] = true
 	}
-	// What can follow "datadack", with its own options.
+	// What can follow "ddc", with its own options.
 	known := map[string]map[string]bool{"": {}}
 	all := map[string]bool{}
 	add := func(line string, options []docsOption, own []docsEntry) {
@@ -176,12 +176,12 @@ func TestDocsGuides(t *testing.T) {
 			line = strings.TrimSuffix(strings.TrimPrefix(line, " help"), " help")
 			options, ok := known[line]
 			if !ok {
-				t.Errorf("%s: there is no command %q", file, "datadack"+line)
+				t.Errorf("%s: there is no command %q", file, "ddc"+line)
 				continue
 			}
 			for _, o := range docsOptionName.FindAllStringSubmatch(rest, -1) {
 				if !options[o[1]] && !everywhere[o[1]] {
-					t.Errorf("%s: %q has no option %s", file, "datadack"+line, o[1])
+					t.Errorf("%s: %q has no option %s", file, "ddc"+line, o[1])
 				}
 			}
 		}

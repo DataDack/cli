@@ -7,7 +7,8 @@
 set -eu
 
 RELEASES=https://github.com/DataDack/cli/releases
-BIN=datadack
+BIN=ddc
+OLD=datadack # its name before 0.3.0
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
@@ -46,8 +47,11 @@ main() {
     if [ -n "$version" ]; then from=download/v$version; fi
     fetch "$from" checksums.txt || die "release ${version:-latest} was not found at $RELEASES"
     # The list of files also says which version is the latest.
-    file=$(awk -v end="_${os}_$arch.tar.gz" -v start="${BIN}_" '
-        index($2, start) == 1 && substr($2, length($2) - length(end) + 1) == end { print $2; exit }' "$tmp/checksums.txt")
+    for BIN in "$BIN" "$OLD"; do
+        file=$(awk -v end="_${os}_$arch.tar.gz" -v start="${BIN}_" '
+            index($2, start) == 1 && substr($2, length($2) - length(end) + 1) == end { print $2; exit }' "$tmp/checksums.txt")
+        [ -z "$file" ] || break
+    done
     [ -n "$file" ] || die "this release has no build for $os/$arch"
     version=${file#"${BIN}_"}
     version=${version%"_${os}_$arch.tar.gz"}
@@ -89,6 +93,14 @@ main() {
     { mkdir -p "$share/bash-completion/completions" &&
         "$dir/$BIN" completion bash >"$share/bash-completion/completions/$BIN"; } 2>/dev/null ||
         say "The bash suggestions were not installed."
+
+    # Someone who had the old name keeps it, as a link to the new one.
+    if [ "$BIN" != "$OLD" ] && [ -f "$dir/$OLD" ] && [ ! -L "$dir/$OLD" ]; then
+        { ln -s "$BIN" "$dir/.$OLD.new" && mv -f "$dir/.$OLD.new" "$dir/$OLD"; } || die "$dir/$OLD could not be replaced"
+        rm -f "$share/man/man1/$OLD.1" "$share/man/man1/$OLD"-*.1
+        cp "$share/bash-completion/completions/$BIN" "$share/bash-completion/completions/$OLD" 2>/dev/null || true
+        say "The command is now called $BIN. The old name, $OLD, still works."
+    fi
 
     say "Installed $dir/$BIN"
     # A chosen version stays. Versions before 0.2.0 do not know the command.

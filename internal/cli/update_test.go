@@ -39,9 +39,9 @@ func newLaptop(t *testing.T) *laptop {
 		t.Skip("the new command is a shell script here")
 	}
 	l := &laptop{t: t, home: t.TempDir(), version: "0.2.0", latest: "0.3.0", env: map[string]string{}}
-	l.exe = filepath.Join(l.home, "bin", "datadack")
+	l.exe = filepath.Join(l.home, "bin", "ddc")
 	for p, body := range map[string]string{
-		l.exe: "old", l.share("man/man1/datadack.1"): "old", l.share("bash-completion/completions/datadack"): "old",
+		l.exe: "old", l.share("man/man1/ddc.1"): "old", l.share("bash-completion/completions/ddc"): "old",
 	} {
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 			t.Fatal(err)
@@ -59,7 +59,11 @@ func newLaptop(t *testing.T) *laptop {
 		}
 		for _, v := range []string{l.latest, "0.1.0"} {
 			raw := l.archive(v)
-			file := fmt.Sprintf("datadack_%s_%s_%s.tar.gz", v, runtime.GOOS, runtime.GOARCH)
+			name := "ddc"
+			if v == "0.1.0" {
+				name = "datadack" // as it was
+			}
+			file := fmt.Sprintf("%s_%s_%s_%s.tar.gz", name, v, runtime.GOOS, runtime.GOARCH)
 			switch r.URL.Path {
 			case "/download/v" + v + "/checksums.txt":
 				_, _ = fmt.Fprintf(w, "11  install.sh\n%x  %s\n", sha256.Sum256(raw), file)
@@ -89,7 +93,7 @@ func (l *laptop) archive(v string) []byte {
 	var b bytes.Buffer
 	z := gzip.NewWriter(&b)
 	w := tar.NewWriter(z)
-	for _, f := range [][2]string{{"README.md", "x"}, {"datadack", "#!/bin/sh\necho \"DataDack CLI " + says + " $1\"\n"}, {"man/datadack.1", "new page"}} {
+	for _, f := range [][2]string{{"README.md", "x"}, {"ddc", "#!/bin/sh\necho \"DataDack CLI " + says + " $1\"\n"}, {"man/ddc.1", "new page"}} {
 		_ = w.WriteHeader(&tar.Header{Name: f[0], Mode: 0o755, Size: int64(len(f[1])), Typeflag: tar.TypeReg})
 		_, _ = io.WriteString(w, f[1])
 	}
@@ -147,12 +151,12 @@ func (l *laptop) aDayLater() {
 
 func TestUpdate(t *testing.T) {
 	l := newLaptop(t)
-	contains(t, l.run(ExitOK, "update", "--check"), "0.3.0 is available", "datadack update")
+	contains(t, l.run(ExitOK, "update", "--check"), "0.3.0 is available", "ddc update")
 	contains(t, l.run(ExitOK, "update", "--check", "-o", "json"), `"update_available": true`, `"latest": "0.3.0"`)
 	l.installed("old")
 	contains(t, l.run(ExitOK, "update"), "0.2.0 to 0.3.0", "Done", changelog)
 	l.installed("DataDack CLI 0.3.0")
-	for p, want := range map[string]string{"man/man1/datadack.1": "new page", "bash-completion/completions/datadack": "0.3.0 completion"} {
+	for p, want := range map[string]string{"man/man1/ddc.1": "new page", "bash-completion/completions/ddc": "0.3.0 completion"} {
 		if raw, _ := os.ReadFile(l.share(p)); !strings.Contains(string(raw), want) {
 			t.Errorf("%s is %q", p, raw)
 		}
@@ -197,7 +201,7 @@ func TestUpdateRefuses(t *testing.T) {
 	if os.Geteuid() != 0 {
 		dir := filepath.Dir(l.exe)
 		_ = os.Chmod(dir, 0o555)
-		contains(t, l.run(ExitError, "update"), "sudo datadack update")
+		contains(t, l.run(ExitError, "update"), "sudo ddc update")
 		_ = os.Chmod(dir, 0o755)
 	}
 	l.installed("old")
@@ -231,7 +235,7 @@ func TestUpdateNotice(t *testing.T) {
 	l.run(ExitOK, "update", "--auto", "notify")
 	l.run(ExitOK, "update", "--background")
 	l.installed("old")
-	contains(t, l.run(ExitOK, "version"), "0.3.0 is available", "datadack update")
+	contains(t, l.run(ExitOK, "version"), "0.3.0 is available", "ddc update")
 	if out := l.run(ExitOK, "version"); strings.Contains(out, "available") {
 		t.Errorf("told twice in a day: %s", out)
 	}
@@ -256,5 +260,68 @@ func TestNoAutomaticUpdate(t *testing.T) {
 				t.Errorf("%v %q", l.started, out)
 			}
 		})
+	}
+}
+
+// oldName makes the laptop one that 0.2.0 has just updated.
+func (l *laptop) oldName() string {
+	l.t.Helper()
+	old := filepath.Join(l.home, "bin", "datadack")
+	for from, to := range map[string]string{l.exe: old,
+		l.share("bash-completion/completions/ddc"): l.share("bash-completion/completions/datadack")} {
+		if err := os.Rename(from, to); err != nil {
+			l.t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(old, []byte("#!/bin/sh\necho \"new $1\"\n"), 0o755); err != nil {
+		l.t.Fatal(err)
+	}
+	if err := os.WriteFile(l.share("man/man1/datadack-compute.1"), nil, 0o644); err != nil {
+		l.t.Fatal(err)
+	}
+	l.exe, l.version = old, l.latest
+	return old
+}
+
+func TestTakesTheNewName(t *testing.T) {
+	for _, args := range [][]string{{"version"}, {"update"}} {
+		l := newLaptop(t)
+		old := l.oldName()
+		contains(t, l.run(ExitOK, args...), "now called ddc", "datadack, still works")
+		if to, err := os.Readlink(old); to != "ddc" {
+			t.Errorf("the old name leads to %q %v", to, err)
+		}
+		l.exe = filepath.Join(l.home, "bin", "ddc") // what the link leads to
+		l.installed("new $1")
+		for _, n := range []string{"ddc", "datadack"} {
+			if raw, _ := os.ReadFile(l.share("bash-completion/completions/" + n)); string(raw) != "new completion\n" {
+				t.Errorf("suggestions of %s: %q", n, raw)
+			}
+		}
+		if left, _ := filepath.Glob(l.share("man/man1/datadack*")); len(left) > 0 {
+			t.Errorf("old pages are left: %v", left)
+		}
+		if out := l.run(ExitOK, "version"); strings.Contains(out, "now called") {
+			t.Errorf("told twice: %s", out)
+		}
+	}
+}
+
+func TestKeepsTheOldName(t *testing.T) {
+	l := newLaptop(t)
+	old := l.oldName()
+	l.pipe = true // a script
+	l.run(ExitOK, "version")
+	l.pipe = false
+	ddc := filepath.Join(l.home, "bin", "ddc")
+	if err := os.WriteFile(ddc, []byte("another program"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	l.run(ExitOK, "version")
+	if raw, _ := os.ReadFile(ddc); string(raw) != "another program" {
+		t.Error("another program was overwritten")
+	}
+	if _, err := os.Readlink(old); err == nil {
+		t.Error("the old command was replaced")
 	}
 }

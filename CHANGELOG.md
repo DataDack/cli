@@ -5,6 +5,17 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.3.0 - 2026-12-27
+
+The command is now `ddc`, short for DataDack Cloud.
+
+### Changed
+
+- You type `ddc` instead of `datadack`, as in `ddc compute list-vms`. Manual pages have the new name too, as in `man ddc-compute-list-vms`.
+- If you already have the CLI, `datadack` keeps working beside `ddc`, so your scripts do not break. Version 0.2.0 moves to the new name when it updates itself. For older versions, run the install line once more.
+- A new install has only `ddc`. In a CI job that installs the latest version, change `datadack` to `ddc`.
+- Your settings and sign-in stay as they are, in `~/.datadack`. The variables, such as `DATADACK_ACCESS_KEY`, keep their names.
+
 ## 0.2.0 - 2026-12-27
 
 The CLI keeps itself up to date.
