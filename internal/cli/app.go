@@ -184,7 +184,11 @@ func (a *App) root() (*cobra.Command, error) {
 	}
 	root.PersistentPreRunE = func(c *cobra.Command, _ []string) error {
 		a.profileSet = c.Flags().Changed("profile")
-		return a.settings()
+		if err := a.settings(); err != nil {
+			return err
+		}
+		a.moveSettings(c)
+		return nil
 	}
 
 	root.AddGroup(&cobra.Group{ID: "services", Title: "Services:"}, &cobra.Group{ID: "setup", Title: "Setup:"})
@@ -267,6 +271,30 @@ func (a *App) settings() error {
 		return usage(fmt.Errorf("--color is auto, on or off, not %q", a.flags.color))
 	}
 	return nil
+}
+
+// moveSettings gives the settings folder its new name. An update and the
+// installers try "version" and "completion" of a command that may not stay, so
+// those two leave the folder to the command that is there.
+func (a *App) moveSettings(c *cobra.Command) {
+	for c.HasParent() && c.Parent().HasParent() {
+		c = c.Parent()
+	}
+	if a.Getenv("DATADACK_CONFIG_DIR") != "" || c.Name() == "version" || c.Name() == "completion" {
+		return
+	}
+	dir, moved := auth.MoveDir(a.dir)
+	a.dir = dir
+	if !moved {
+		return
+	}
+	a.say("Your settings and sign-in are now in %s.", dir)
+	// A command of the other name that is older would look in the old folder.
+	if a.Executable != nil {
+		if exe, err := a.Executable(); err == nil {
+			update.MatchOtherName(exe)
+		}
+	}
 }
 
 // current is the profile in use; a new one is empty and not yet saved.

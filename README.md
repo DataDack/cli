@@ -68,7 +68,7 @@ Access keys come from the console, under IAM > Security credentials. In CI set
 `DATADACK_ACCESS_KEY` instead of signing in.
 
 The sign-in goes to the OS keychain when there is one, otherwise to a 0600 file in
-`~/.datadack/credentials` (choose with `--credential-store keychain|file`). A
+`~/.ddc/credentials` (choose with `--credential-store keychain|file`). A
 saved one is only ever sent to the endpoint it was made for.
 
 `ddc configure` saves an endpoint, account and output format. Use
@@ -139,7 +139,7 @@ only ever reads, never prompts, and gives up after 4 seconds.
 | `DATADACK_ACCOUNT_ID` | account to act in; a key tied to one account needs none |
 | `DATADACK_PROFILE` | saved profile to use |
 | `DATADACK_ENDPOINT` | API address, default `https://console.datadack.cloud` |
-| `DATADACK_CONFIG_DIR` | settings directory, default `~/.datadack` |
+| `DATADACK_CONFIG_DIR` | settings directory, default `~/.ddc` |
 | `DATADACK_AUTO_UPDATE` | what to do about new versions: `on`, `notify` or `off` |
 | `DATADACK_PAGER` | program that shows help; empty for none |
 

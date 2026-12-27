@@ -213,8 +213,46 @@ func (s Source) Install(ctx context.Context, r Release, exe, share string) error
 	if err := replace(tmp.Name(), exe); err != nil {
 		return err
 	}
+	MatchOtherName(exe)
 	extras(ctx, exe, share, pages)
 	return nil
+}
+
+// MatchOtherName makes the command's other name the same version, where it is a
+// copy and not a link, as on Windows. Another program of that name is left alone.
+func MatchOtherName(exe string) {
+	dir, ext := filepath.Dir(exe), filepath.Ext(exe)
+	name := brand.OldBinary
+	if strings.TrimSuffix(filepath.Base(exe), ext) == brand.OldBinary {
+		name = brand.Binary
+	}
+	other := filepath.Join(dir, name+ext)
+	st, err := os.Lstat(other)
+	if err != nil || !st.Mode().IsRegular() {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, other, "version").Output()
+	if err != nil || !strings.HasPrefix(string(out), "DataDack CLI ") {
+		return
+	}
+	raw, err := os.ReadFile(exe)
+	if err != nil {
+		return
+	}
+	tmp, err := os.CreateTemp(dir, "."+brand.Binary+"-*"+ext)
+	if err != nil {
+		return
+	}
+	defer func() { _ = os.Remove(tmp.Name()) }()
+	_, err = tmp.Write(raw)
+	if cerr := tmp.Close(); err != nil || cerr != nil {
+		return
+	}
+	if os.Chmod(tmp.Name(), st.Mode().Perm()) == nil {
+		_ = replace(tmp.Name(), other)
+	}
 }
 
 // extras renews what the installer added. It is a help, not a need.
