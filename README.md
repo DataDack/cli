@@ -13,13 +13,13 @@ Manage DataDack Cloud from a terminal or a CI job. One static binary, `ddc`
 **Linux and macOS**
 
 ```sh
-curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | sh
+curl -fsSL https://cli.datadack.cloud/install.sh | sh
 ```
 
 **Windows**, in PowerShell
 
 ```powershell
-irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
+irm https://cli.datadack.cloud/install.ps1 | iex
 ```
 
 Then open a new terminal and run `ddc login`. After that the CLI

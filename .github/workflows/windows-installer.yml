@@ -34,3 +34,15 @@ jobs:
           $exe = @('ddc', 'datadack' | ForEach-Object { "$dir\$_.exe" } | Where-Object { Test-Path $_ })[0]
           & $exe version
           if ($LASTEXITCODE) { throw "$exe does not start" }
+  address:
+    # The line people are told to use.
+    runs-on: windows-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - shell: cmd
+        run: |
+          ${{ matrix.shell }} -NoProfile -ExecutionPolicy Restricted -Command "$ErrorActionPreference = 'Stop'; irm https://cli.datadack.cloud/install.ps1 | iex; ddc version" || exit /b 1
