@@ -39,7 +39,7 @@ section breaks no link and no two guides may have the same name.
 
 A guide starts with its title and a one-line description, and is Markdown after
 that. Links to other pages are paths on the site: `/cli/output/`,
-`/cli/compute/create-vm/`. The title of a code block goes after its language:
+`/reference/compute/create-vm/`. The title of a code block goes after its language:
 ` ```sh title="Sample" `. Three things go beyond Markdown:
 
 ```mdx
