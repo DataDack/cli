@@ -25,7 +25,7 @@ The API name is the option without `--` and with `_` instead of `-`: `--machine-
 
 | Option                                                                   | Name in the file                                    |
 | ------------------------------------------------------------------------ | --------------------------------------------------- |
-| `--amount` of [`start-wallet-top-up`](/cli/billing/start-wallet-top-up/) | `credits`                                           |
+| `--amount` of [`start-wallet-top-up`](/reference/billing/start-wallet-top-up/) | `credits`                                           |
 | `--admin-password-stdin` and other secrets                               | The name without `-stdin`, such as `admin_password` |
 
 A name the command does not know is refused, and the message lists the names it takes. Nothing is sent.
@@ -150,9 +150,9 @@ These commands take a secret:
 
 | Command                                                                      | Option                   | Name in the file |
 | ---------------------------------------------------------------------------- | ------------------------ | ---------------- |
-| [`compute create-vm`](/cli/compute/create-vm/), Windows only                 | `--admin-password-stdin` | `admin_password` |
-| [`compute reset-vm-password`](/cli/compute/reset-vm-password/)               | `--password-stdin`       | `password`       |
-| [`account confirm-account-transfer`](/cli/account/confirm-account-transfer/) | `--otp-stdin`            | `otp`            |
+| [`compute create-vm`](/reference/compute/create-vm/), Windows only                 | `--admin-password-stdin` | `admin_password` |
+| [`compute reset-vm-password`](/reference/compute/reset-vm-password/)               | `--password-stdin`       | `password`       |
+| [`account confirm-account-transfer`](/reference/account/confirm-account-transfer/) | `--otp-stdin`            | `otp`            |
 
 A secret may also be in the `--input` file. Then protect that file, and do not commit it.
 

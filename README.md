@@ -5,7 +5,7 @@ Manage DataDack Cloud from a terminal or a CI job. One static binary, `ddc`
 
 **Documentation: [docs.datadack.cloud](https://docs.datadack.cloud/cli/)**, with a
 [quickstart](https://docs.datadack.cloud/cli/quickstart/), guides, every
-[command](https://docs.datadack.cloud/cli/commands/) and the
+[command](https://docs.datadack.cloud/reference/) and the
 [changelog](https://docs.datadack.cloud/cli/changelog/).
 
 ## Install
