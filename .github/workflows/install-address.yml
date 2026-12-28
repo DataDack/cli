@@ -1,0 +1,48 @@
+# https://cli.datadack.cloud, the short address of the installers, on GitHub
+# Pages. It serves install.sh and install.ps1 of the latest release, so it runs
+# after each release and never shows a script that is only on main.
+name: Install address
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["site/**", .github/workflows/install-address.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: install-address
+  cancel-in-progress: false
+jobs:
+  publish:
+    # Never a self-hosted runner: the repository is public.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: https://cli.datadack.cloud
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Take the installers of the latest release
+        run: |
+          cd site
+          for f in install.sh install.ps1 checksums.txt; do
+            curl -fsSL --retry 3 -O "https://github.com/DataDack/cli/releases/latest/download/$f"
+          done
+          grep -E '  install\.(sh|ps1)$' checksums.txt > sums
+          [ "$(wc -l < sums)" = 2 ]
+          sha256sum -c sums
+          rm sums checksums.txt
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
