@@ -42,7 +42,7 @@ jobs:
         env:
           DATADACK_VERSION: "0.3.1"
         run: |
-          curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | sh
+          curl -fsSL https://cli.datadack.cloud/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Check the key
@@ -64,7 +64,7 @@ set -eu
 
 : "${DATADACK_ACCESS_KEY:?is not set}"
 
-curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | DATADACK_VERSION=0.3.1 sh
+curl -fsSL https://cli.datadack.cloud/install.sh | DATADACK_VERSION=0.3.1 sh
 export PATH="$HOME/.local/bin:$PATH"
 
 id=$(ddc compute create-vm --input vm.json --yes --wait \

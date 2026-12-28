@@ -56,13 +56,13 @@ release:
     Linux and macOS:
 
     ```
-    curl -fsSL https://github.com/DataDack/cli/releases/latest/download/install.sh | sh
+    curl -fsSL https://cli.datadack.cloud/install.sh | sh
     ```
 
     Windows, in PowerShell:
 
     ```
-    irm https://github.com/DataDack/cli/releases/latest/download/install.ps1 | iex
+    irm https://cli.datadack.cloud/install.ps1 | iex
     ```
 
     Then open a new terminal and run `ddc login`.
