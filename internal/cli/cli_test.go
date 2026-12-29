@@ -357,6 +357,28 @@ func TestWait(t *testing.T) {
 	u.want(ExitOK, "networking", "delete-vpc", "--id", "v", "--yes", "--wait")
 }
 
+func TestLoginAsksForIDAndSecret(t *testing.T) {
+	p := newPlatform(t)
+	u := p.user(t)
+	u.env["DATADACK_ACCESS_KEY"], u.env["DATADACK_ENDPOINT"] = "", ""
+	u.interactive = true
+	login := []string{"login", "--key", "--endpoint", p.URL, "--credential-store", "file"}
+	for _, c := range []struct {
+		id, secret string
+		code       int
+		says       string
+	}{
+		{"AKIA123", key, ExitUsage, "not an access key ID"},
+		{key[:10], key[:10], ExitUsage, "that is the key's ID"},
+		{"sk_fffffff", key, ExitUsage, "belongs to the key " + key[:10]},
+		{key[:10], key, ExitOK, "Signed in"},
+		{key, "", ExitOK, "Signed in"},
+	} {
+		u.in, u.hidden = c.id+"\n", c.secret
+		contains(t, u.want(c.code, login...).err, "Access key ID:", c.says)
+	}
+}
+
 func TestLoginSaveUseLogout(t *testing.T) {
 	p := newPlatform(t)
 	p.on("GET /api/v1/compute/instances?limit=100&page=1", ok(`[]`))

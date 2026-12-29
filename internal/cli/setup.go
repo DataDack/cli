@@ -87,13 +87,9 @@ Print JSON unless told otherwise:
 			if ans, err = a.ask("Sign in with an access key now? [y/N]"); err != nil || !yes(ans) {
 				return nil
 			}
-			key, err := a.readSecret("Access key", "")
+			cred, err := a.readAccessKey("")
 			if err != nil {
 				return err
-			}
-			cred, err := auth.NewAccessKey(key)
-			if err != nil {
-				return usage(err)
 			}
 			return a.signIn(c, cred, p.Endpoint, store)
 		},
@@ -110,7 +106,7 @@ func (a *App) loginCmd() *cobra.Command {
 		Short: "Sign in with your browser, an access key or a signing key",
 		Long: `Sign in and save the sign-in for this profile.
 
-Your browser opens, and you approve and pick the account there. The sign-in is for that account only and lasts 30 days. For another account, sign in with another --profile. Over SSH a page to open on your own computer is shown instead.
+Your browser opens, and you approve and pick the account there. The sign-in is for that account only and lasts 24 hours. For another account, sign in with another --profile. Over SSH a page to open on your own computer is shown instead.
 
 A key is never taken as an option's value, because that would leave it in your shell history. In CI, set DATADACK_ACCESS_KEY instead of signing in.`,
 		Example: named(`Sign in with your browser:
@@ -137,12 +133,8 @@ Sign in with an Ed25519 signing key:
 			}
 			var cred auth.Credential
 			if key {
-				s, err := a.readSecret("Access key", "--key")
-				if err != nil {
+				if cred, err = a.readAccessKey("--key"); err != nil {
 					return err
-				}
-				if cred, err = auth.NewAccessKey(s); err != nil {
-					return usage(err)
 				}
 			} else {
 				if err := privateKeyFile(signingFile); err != nil {
@@ -160,7 +152,7 @@ Sign in with an Ed25519 signing key:
 		},
 	}
 	c.Flags().BoolVar(&noBrowser, "no-browser", false, "sign in from a browser on another computer")
-	c.Flags().BoolVar(&key, "key", false, "sign in with an sk_ access key, read from a prompt or stdin")
+	c.Flags().BoolVar(&key, "key", false, "sign in with an access key: asks for its ID and secret, or reads the secret from stdin")
 	c.Flags().StringVar(&signingFile, "signing-key-file", "", "sign in with the Ed25519 private key in this file")
 	c.Flags().StringVar(&store, "credential-store", "", storeHelp)
 	return c
