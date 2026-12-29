@@ -25,7 +25,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
+          go-version: stable # the version in go.mod is only the oldest that works
+          check-latest: true
           cache: false
       - run: go test ./internal/update
       - name: Update from 0.1.1 to the latest release
