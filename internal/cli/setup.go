@@ -8,6 +8,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
@@ -286,6 +287,36 @@ func (a *App) whoamiCmd() *cobra.Command {
 			return a.print(map[string]any{
 				"profile": profile, "endpoint": a.client.Endpoint, "account_id": account, "user": t.Email(),
 				"key_kind": a.session.Credential.Kind(), "key_id": a.session.Credential.ID(),
+			}, nil)
+		},
+	}
+}
+
+// tokenCmd lets another program on this computer, such as Terraform, act as a
+// saved profile without reading the key.
+func (a *App) tokenCmd() *cobra.Command {
+	return &cobra.Command{
+		Use: "token", GroupID: "setup", Args: cobra.NoArgs,
+		Short: "Print a short-lived token for another program",
+		Long: `Print a short-lived token for the API, with the account and endpoint it is for. Programs such as the DataDack Terraform provider run this command to use your sign-in without seeing your key.
+
+Whoever has the token can act as you until it expires, so keep it out of logs and files.`,
+		Example: named(`Print a token for the profile "staging":
+  {cmd} token --profile staging --output json`),
+		RunE: func(c *cobra.Command, _ []string) error {
+			if err := a.connect(); err != nil {
+				return err
+			}
+			t, err := a.session.Token(c.Context(), true)
+			if err != nil {
+				return a.sessionError(err)
+			}
+			account, err := a.resolveAccount(c.Context())
+			if err != nil {
+				return err
+			}
+			return a.print(map[string]any{
+				"access_token": t.Value, "expires_at": t.Expires.UTC().Format(time.RFC3339), "account_id": account, "endpoint": a.client.Endpoint,
 			}, nil)
 		},
 	}

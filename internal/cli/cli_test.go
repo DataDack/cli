@@ -357,6 +357,26 @@ func TestWait(t *testing.T) {
 	u.want(ExitOK, "networking", "delete-vpc", "--id", "v", "--yes", "--wait")
 }
 
+func TestToken(t *testing.T) {
+	p := newPlatform(t)
+	u := p.user(t)
+	u.env["DATADACK_ACCESS_KEY"], u.env["DATADACK_ENDPOINT"] = "", ""
+	u.want(ExitAuth, "token", "--profile", "work")
+	u.in = key + "\n"
+	u.want(ExitOK, "login", "--key", "--profile", "work", "--endpoint", p.URL, "--credential-store", "file")
+	// The helper that fails on a printed secret is left out: this command's
+	// job is to print the token.
+	var out, errs bytes.Buffer
+	a := &App{Version: "9.9.9", In: strings.NewReader(""), Out: &out, Err: &errs, Getenv: func(k string) string { return u.env[k] }}
+	if code := a.Run(context.Background(), []string{"token", "--profile", "work", "--output", "json"}); code != ExitOK {
+		t.Fatalf("exit %d: %s", code, errs.String())
+	}
+	contains(t, out.String(), `"access_token": "`+token+`"`, `"account_id": "acc-1"`, `"endpoint": "`+p.URL+`"`, `"expires_at": "20`)
+	if strings.Contains(out.String(), key) || strings.Contains(errs.String(), token) {
+		t.Errorf("a secret is where it should not be:\n%s%s", out.String(), errs.String())
+	}
+}
+
 func TestLoginAsksForIDAndSecret(t *testing.T) {
 	p := newPlatform(t)
 	u := p.user(t)

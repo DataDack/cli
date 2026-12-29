@@ -4,6 +4,7 @@
     "login": "Sign in",
     "logout": "Sign out",
     "whoami": "Show who is signed in",
+    "token": "Token for another program",
     "configure": "Save settings",
     "update": "Update the CLI",
     "version": "Show the version",

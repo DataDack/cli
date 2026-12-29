@@ -201,7 +201,7 @@ func (a *App) root() (*cobra.Command, error) {
 		a.groups[c] = &groups[i]
 		root.AddCommand(c)
 	}
-	root.AddCommand(a.loginCmd(), a.logoutCmd(), a.whoamiCmd(), a.configureCmd(), a.updateCmd(), a.versionCmd(), a.manPagesCmd(), a.docsJSONCmd())
+	root.AddCommand(a.loginCmd(), a.logoutCmd(), a.whoamiCmd(), a.tokenCmd(), a.configureCmd(), a.updateCmd(), a.versionCmd(), a.manPagesCmd(), a.docsJSONCmd())
 	root.SetCompletionCommandGroupID("setup")
 	root.InitDefaultCompletionCmd()
 	for _, c := range root.Commands() {
