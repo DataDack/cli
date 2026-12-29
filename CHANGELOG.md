@@ -5,6 +5,19 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.3.3 - 2026-12-29
+
+A browser sign-in now lasts 24 hours, and `ddc login --key` asks for the key's ID and secret.
+
+### Changed
+
+- A browser sign-in ends 24 hours after you approve it, instead of 30 days. This also goes for the sign-ins you already have. For scripts and CI use an access key or a signing key.
+- `ddc login --key` asks for the access key ID and then the secret access key, as the console shows them. Reading the secret from a file or a pipe works as before.
+
+### Fixed
+
+- Giving the key's ID instead of its secret now says so.
+
 ## 0.3.2 - 2026-12-29
 
 A change is no longer sent twice when the connection drops.

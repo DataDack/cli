@@ -50,15 +50,15 @@ the saved setting.
 ## Sign in
 
     ddc login                                # opens your browser; you pick the account
-    ddc login --key                          # asks for the sk_ key, hidden
+    ddc login --key                          # asks for the access key ID and secret
     ddc login --signing-key-file key.pem     # or an Ed25519 signing key
     ddc whoami
 
 A key is never accepted as a flag value, because shells and process lists record
-those. Pipe it instead: `ddc login --key < keyfile`.
+those. Pipe the secret instead: `ddc login --key < keyfile`.
 
 `ddc login` opens the console. You approve there and pick one account; the
-sign-in works in that account only and ends after 30 days. Over SSH, or with
+sign-in works in that account only and ends after 24 hours. Over SSH, or with
 `--no-browser`, it prints a page to open on your own computer and finishes by
 itself once you approve there. `ddc logout`, or Security credentials >
 Connected apps in the console, ends it sooner. For another account use another

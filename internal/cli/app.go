@@ -484,6 +484,38 @@ func (a *App) ask(prompt string) (string, error) {
 	return strings.TrimSpace(line), nil
 }
 
+// readAccessKey asks a person for the key's ID and its secret, as the console
+// shows them. The secret holds the ID, so stdin needs the secret only.
+func (a *App) readAccessKey(flag string) (auth.AccessKey, error) {
+	none := auth.AccessKey{}
+	id := ""
+	if a.Interactive {
+		var err error
+		if id, err = a.ask("Access key ID:"); err != nil {
+			return none, err
+		}
+		if k, err := auth.NewAccessKey(id); err == nil { // the secret, pasted here
+			a.hide(id)
+			return k, nil
+		}
+		if !auth.IsAccessKeyID(id) {
+			return none, usage(errors.New("that is not an access key ID: it is sk_ and 7 more characters, shown in the console under Security credentials"))
+		}
+	}
+	s, err := a.readSecret("Secret access key", flag)
+	if err != nil {
+		return none, err
+	}
+	k, err := auth.NewAccessKey(s)
+	if err != nil {
+		return none, usage(err)
+	}
+	if id != "" && k.ID() != id {
+		return none, usage(fmt.Errorf("that secret belongs to the key %s, not to %s", k.ID(), id))
+	}
+	return k, nil
+}
+
 // readSecret reads one secret: a hidden prompt for a person, else stdin.
 func (a *App) readSecret(what, flag string) (string, error) {
 	var s string

@@ -67,10 +67,18 @@ type AccessKey struct{ secret string }
 // NewAccessKey checks the key's shape. The error never repeats the input.
 func NewAccessKey(s string) (AccessKey, error) {
 	s = strings.TrimSpace(s)
+	if IsAccessKeyID(s) {
+		return AccessKey{}, errors.New("that is the key's ID: use its secret, the longer sk_ value shown once when you create the key")
+	}
 	if !strings.HasPrefix(s, accessKeyPrefix) || len(s) < accessKeyPublicLen+16 || strings.ContainsAny(s, " \t\r\n") {
 		return AccessKey{}, errors.New("that is not a DataDack access key: it starts with sk_ and is shown once when you create it")
 	}
 	return AccessKey{s}, nil
+}
+
+// IsAccessKeyID reports whether s looks like the public part of an access key.
+func IsAccessKeyID(s string) bool {
+	return strings.HasPrefix(s, accessKeyPrefix) && len(s) == accessKeyPublicLen
 }
 
 // Kind is access_key.
