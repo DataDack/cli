@@ -5,6 +5,14 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.3.5 - 2026-12-29
+
+A security update. Please update with `ddc update`.
+
+### Fixed
+
+- The CLI is built with the newest Go, which has security fixes that earlier releases missed.
+
 ## 0.3.4 - 2026-12-29
 
 Other programs, such as the coming Terraform provider, can use your sign-in.
