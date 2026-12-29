@@ -360,7 +360,11 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 	req := api.Request{Method: r.Method, Path: r.Path, Headers: r.Headers, Body: r.Body, Account: account, Write: !t.ReadOnly}
 	if req.Write {
 		req.SafeToRetry = account != "" && catalog.HonoursIdempotency(r.Method, r.Path)
-		req.IdempotencyKey = first(k.idemKey, api.NewIdempotencyKey())
+		req.IdempotencyKey = k.idemKey
+		if req.SafeToRetry && k.idemKey == "" {
+			// Made here, so that explain can print it.
+			req.IdempotencyKey = api.NewIdempotencyKey()
+		}
 	}
 	resp, err := a.client.Do(ctx, req)
 	if err != nil {

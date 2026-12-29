@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -83,8 +84,8 @@ func TestWritesRetryOnlyWhereSafe(t *testing.T) {
 		if ae.Unsure != (status != 429) {
 			t.Errorf("%d: unsure %v", status, ae.Unsure)
 		}
-		if (*got)[0].Header.Get("Idempotency-Key") == "" {
-			t.Error("every write carries a key")
+		if (*got)[0].Header.Get("Idempotency-Key") != "" {
+			t.Error("a write that is not safe to repeat must not carry a key")
 		}
 	}
 	s, got := answers(t, nil, 503, 429)
@@ -158,6 +159,29 @@ func TestDebugAndErrorsHoldNoSecrets(t *testing.T) {
 	var ne *NetworkError
 	if !errors.As(err, &ne) || !ne.Unsure || strings.Contains(err.Error(), "private") {
 		t.Errorf("%v", err)
+	}
+}
+
+// Go's HTTP client repeats a request by itself when it carries a retry key and
+// its connection drops. A write that is not safe to repeat must not carry one.
+func TestUnsafeWriteIsSentOnceWhenTheConnectionDrops(t *testing.T) {
+	var sent atomic.Int32
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "POST" {
+			sent.Add(1)
+			panic(http.ErrAbortHandler)
+		}
+		_, _ = w.Write([]byte(`{"data":{}}`))
+	}))
+	defer s.Close()
+	c := client(s.URL)
+	if _, err := c.Do(context.Background(), Request{Method: "GET", Path: "/x"}); err != nil { // leaves a connection to reuse
+		t.Fatal(err)
+	}
+	_, err := c.Do(context.Background(), Request{Method: "POST", Path: "/x", Write: true})
+	var ne *NetworkError
+	if !errors.As(err, &ne) || !ne.Unsure || sent.Load() != 1 {
+		t.Errorf("sent %d times, %v", sent.Load(), err)
 	}
 }
 

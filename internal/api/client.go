@@ -77,8 +77,8 @@ type Request struct {
 	Headers      map[string]string
 	Body         []byte
 	Account      string
-	// Write: the call changes something. It carries IdempotencyKey, and is
-	// retried only when SafeToRetry says the server honours the key.
+	// Write: the call changes something. It is retried only when SafeToRetry
+	// says the server honours the key. Then it also gets an IdempotencyKey.
 	Write          bool
 	SafeToRetry    bool
 	IdempotencyKey string
@@ -154,7 +154,9 @@ func NewIdempotencyKey() string { return "cli-" + rand.Text() }
 
 // Do sends a request with the client's token, retrying where that is safe.
 func (c *Client) Do(ctx context.Context, r Request) (*Response, error) {
-	if r.Write && r.IdempotencyKey == "" {
+	// Only where the API honours it: Go's HTTP client itself repeats a request
+	// that carries this header when the connection drops.
+	if r.Write && r.SafeToRetry && r.IdempotencyKey == "" {
 		r.IdempotencyKey = NewIdempotencyKey()
 	}
 	canRetry := !r.Write || r.SafeToRetry

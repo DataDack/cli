@@ -5,6 +5,14 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.3.2 - 2026-12-29
+
+A change is no longer sent twice when the connection drops.
+
+### Fixed
+
+- Some changes, such as attaching a disk, could reach DataDack twice when the connection dropped at the wrong moment. They are now sent once, and the CLI tells you if it does not know whether the change took effect.
+
 ## 0.3.1 - 2026-12-27
 
 Settings are in a folder with the new name.
