@@ -5,6 +5,14 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.3.4 - 2026-12-29
+
+Other programs, such as the coming Terraform provider, can use your sign-in.
+
+### Added
+
+- `ddc token` prints a short-lived token with its account and endpoint, for a program that acts as one of your profiles. The program never sees your key.
+
 ## 0.3.3 - 2026-12-29
 
 A browser sign-in now lasts 24 hours, and `ddc login --key` asks for the key's ID and secret.
