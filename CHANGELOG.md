@@ -5,6 +5,22 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.3.6 - 2026-12-30
+
+A monthly VM stays until its billing month ends, and an hourly VM can be terminated at any time.
+
+### Added
+
+- `ddc compute schedule-vm-deletion` has a VM terminated at the end of its billing month, before the next month is charged. `ddc compute cancel-vm-deletion` takes that back.
+
+### Changed
+
+- `--acknowledge-hourly-policy` is no longer needed. It is still accepted, and ignored.
+
+### Fixed
+
+- The help said that an hourly VM cannot be terminated before its billing month ends. That is the rule for monthly VMs.
+
 ## 0.3.5 - 2026-12-29
 
 A security update. Please update with `ddc update`.

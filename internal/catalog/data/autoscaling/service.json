@@ -32,7 +32,8 @@
     "type": "object",
     "properties": {
      "acknowledge_hourly_policy": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "No longer needed, and ignored: an hourly VM can be deleted at any time."
      },
      "billing_cycle": {
       "type": "string"
@@ -259,7 +260,8 @@
      "template": {
       "properties": {
        "acknowledge_hourly_policy": {
-        "type": "boolean"
+        "type": "boolean",
+        "description": "No longer needed, and ignored: an hourly VM can be deleted at any time."
        },
        "billing_cycle": {
         "type": "string"
@@ -1727,7 +1729,7 @@
      },
      "acknowledge_hourly_policy": {
       "type": "boolean",
-      "description": "Must be true when moving to hourly: the user accepts that an hourly VM can't be terminated until its billing month ends."
+      "description": "No longer needed, and ignored: an hourly VM can be deleted at any time."
      },
      "apply_to_running": {
       "type": "boolean",

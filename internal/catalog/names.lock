@@ -104,6 +104,7 @@ catalog list-zones
 compute assign-vm-public-ip --id --replace --static-ip-id --type
 compute attach-vm-security-group --instance-id --security-group-id
 compute cancel-operation --id
+compute cancel-vm-deletion --instance-id
 compute change-vm-billing-cycle --billing-cycle --instance-id
 compute create-placement-group --name --partition-count --region --strategy --tags
 compute create-ssh-key --name --public-key
@@ -133,6 +134,7 @@ compute reset-vm-password --id --password-stdin
 compute resize-vm --instance-id --machine-type-id
 compute retry-operation --operation-id
 compute retry-vm-provisioning --id
+compute schedule-vm-deletion --instance-id
 compute set-vm-dns-servers --id --servers
 compute set-vm-public-ip-type --id --type
 compute update-placement-group --id --name --revision

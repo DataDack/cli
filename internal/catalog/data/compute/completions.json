@@ -105,6 +105,16 @@
         "resource": "vm"
       }
     },
+    "schedule-vm-deletion": {
+      "instance_id": {
+        "resource": "vm"
+      }
+    },
+    "cancel-vm-deletion": {
+      "instance_id": {
+        "resource": "vm"
+      }
+    },
     "detach-vm-security-group": {
       "instance_id": {
         "resource": "vm"

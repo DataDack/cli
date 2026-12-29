@@ -120,7 +120,7 @@ Put the options in a file named `vm.json`. Replace the words in capitals with th
 - `name`, `region`, `machine_type_id`, `image_id` and `billing_cycle` are required.
 - The machine type must be one offered in the zone you set.
 - Set `disk_size_gb`, at least 10. Without it the boot disk is only as large as the image needs, about 4 GB.
-- For hourly billing set `billing_cycle` to `hourly` and add `"acknowledge_hourly_policy": true`. An hourly VM cannot be terminated before its billing month ends.
+- A monthly VM stays until its billing month ends; support can delete it earlier. For hourly billing set `billing_cycle` to `hourly`: that VM can be terminated at any time.
 
 Launch it and wait until it runs:
 

@@ -123,7 +123,7 @@
   },
   {
    "name": "create-vm",
-   "description": "Launch a DataDack VM. This charges the account's wallet - monthly billing debits the full month upfront; hourly billing meters each hour and needs acknowledge_hourly_policy true (an hourly VM can't be terminated before its billing month ends). Quote it first with datadack-estimate-vm-cost. Get machine_type_id from datadack-list-vm-prices (in the same zone), image_id from datadack-list-vm-images, and network ids from datadack-list-vpcs / -subnets / -security-groups. Always pass disk_size_gb - left out, the boot disk is only the image minimum (about 4 GB). For SSH access pass ssh_key_id (datadack-create-ssh-key) rather than putting keys in user_data; user_data currently fails provisioning outside ap-south-3a. The platform names the VM's host itself (vm- plus 12 characters, also its public DNS name). The VM starts provisioning; poll datadack-get-vm for its status.",
+   "description": "Launch a DataDack VM. This charges the account's wallet - monthly billing debits the full month upfront; hourly billing meters each hour. A monthly VM can't be deleted before its billing month ends without support, so tell the person before choosing monthly; an hourly VM can be deleted at any time. Quote it first with datadack-estimate-vm-cost. Get machine_type_id from datadack-list-vm-prices (in the same zone), image_id from datadack-list-vm-images, and network ids from datadack-list-vpcs / -subnets / -security-groups. Always pass disk_size_gb - left out, the boot disk is only the image minimum (about 4 GB). For SSH access pass ssh_key_id (datadack-create-ssh-key) rather than putting keys in user_data; user_data currently fails provisioning outside ap-south-3a. The platform names the VM's host itself (vm- plus 12 characters, also its public DNS name). The VM starts provisioning; poll datadack-get-vm for its status.",
    "input": {
     "type": "object",
     "properties": {
@@ -161,7 +161,7 @@
      },
      "acknowledge_hourly_policy": {
       "type": "boolean",
-      "description": "Must be true for hourly billing: the user accepts that an hourly VM can't be terminated until its billing month ends."
+      "description": "No longer needed, and ignored: an hourly VM can be deleted at any time."
      },
      "resource_group_id": {
       "type": "string",
@@ -277,7 +277,7 @@
   },
   {
    "name": "delete-vm",
-   "description": "Terminate (delete) a DataDack VM. This cannot be undone; the boot disk goes too if the VM was created with delete_on_termination. A VM with termination protection on is refused - turn it off with datadack-update-vm first. Hourly VMs can't be terminated before their billing month ends.",
+   "description": "Terminate (delete) a DataDack VM. This cannot be undone; the boot disk goes too if the VM was created with delete_on_termination. A VM with termination protection on is refused - turn it off with datadack-update-vm first. An hourly VM can be deleted at any time. A monthly VM is refused until its billing month ends: offer datadack-schedule-vm-deletion, or DataDack support for an earlier deletion.",
    "input": {
     "type": "object",
     "properties": {
@@ -299,6 +299,66 @@
    "request": {
     "method": "DELETE",
     "url": "/api/v1/compute/instances/{instance_id}",
+    "pick": "data"
+   },
+   "method": "DELETE",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "schedule-vm-deletion",
+   "description": "Have a DataDack VM deleted at the end of its billing month (the last day of the month, IST), before the next month is charged. The VM and its boot disk cannot be recovered after that. datadack-cancel-vm-deletion takes it back until then. A VM with termination protection on is refused.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "VM instance id from datadack-list-vms."
+     }
+    },
+    "required": [
+     "instance_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/compute/instances/{instance_id}/scheduled-deletion",
+    "pick": "data"
+   },
+   "method": "POST",
+   "read_only": false,
+   "destructive": true
+  },
+  {
+   "name": "cancel-vm-deletion",
+   "description": "Cancel a deletion scheduled with datadack-schedule-vm-deletion: the VM stays and its billing renews as usual.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "account_id": {
+      "type": "string",
+      "description": "DataDack account id (from list-my-accounts). Optional when you belong to one account."
+     },
+     "instance_id": {
+      "type": "string",
+      "description": "VM instance id from datadack-list-vms."
+     }
+    },
+    "required": [
+     "instance_id"
+    ],
+    "additionalProperties": false
+   },
+   "account": true,
+   "request": {
+    "method": "DELETE",
+    "url": "/api/v1/compute/instances/{instance_id}/scheduled-deletion",
     "pick": "data"
    },
    "method": "DELETE",

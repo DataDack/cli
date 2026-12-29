@@ -9,6 +9,8 @@
       "vm-power",
       "resize-vm",
       "delete-vm",
+      "schedule-vm-deletion",
+      "cancel-vm-deletion",
       "estimate-vm-cost",
       "change-vm-billing-cycle",
       "reset-vm-password",
