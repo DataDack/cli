@@ -1529,7 +1529,7 @@
   },
   {
    "name": "get-kyc-progress",
-   "description": "Whether the signed-in user has an unfinished identity verification (KYC) they can resume - in_progress, its status, the step it stopped at (TERMS, DIGILOCKER or FACE) and when it started - plus last_failure (a coarse reason such as identity_already_used, demographic_mismatch, mobile_not_linked_to_aadhaar or expired) when the latest attempt failed. Verification itself happens in the console; this only reports on it.",
+   "description": "Whether the signed-in user has an unfinished identity verification (KYC) they can resume - in_progress, its status, the step it stopped at (TERMS, DIGILOCKER or FACE) and when it started - plus last_failure (the exact reason, such as identity_already_used, date_of_birth_mismatch, documents_not_shared, documents_not_received, mobile_not_linked_to_aadhaar or expired, and the document it is about) when the latest attempt failed. Verification itself happens in the console; this only reports on it.",
    "input": {
     "type": "object",
     "properties": {},

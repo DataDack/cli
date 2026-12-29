@@ -15,6 +15,8 @@
     "vm-power": "Start, stop or reboot",
     "resize-vm": "Resize a VM",
     "delete-vm": "Terminate a VM",
+    "schedule-vm-deletion": "Terminate a VM at month end",
+    "cancel-vm-deletion": "Cancel a planned deletion",
     "estimate-vm-cost": "Estimate the cost",
     "change-vm-billing-cycle": "Change the billing cycle",
     "reset-vm-password": "Reset a Windows password",

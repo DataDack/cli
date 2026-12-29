@@ -17,13 +17,13 @@
   "create-vm": {
     "summary": "Launch a VM",
     "paid": "Launching this VM charges your wallet.",
-    "description": "Launch a VM. Monthly billing charges the full month upfront. Hourly billing charges each hour, needs acknowledge_hourly_policy, and the VM cannot be terminated before its billing month ends. See the price first with estimate-vm-cost. Find the machine type with list-vm-prices, in the zone the VM will run in, the image with list-vm-images, and the networks with list-vpcs and list-subnets. Set disk_size_gb: without it the boot disk is only as large as the image needs, about 4 GB. For SSH access pass ssh_key_id, from create-ssh-key. The platform chooses the VM's host name. The VM is ready when its status is running; add --wait to wait for that.",
+    "description": "Launch a VM. Monthly billing charges the rest of the month upfront, and the VM stays until its billing month ends; support can delete it earlier. Hourly billing charges each hour, and the VM can be terminated at any time. See the price first with estimate-vm-cost. Find the machine type with list-vm-prices, in the zone the VM will run in, the image with list-vm-images, and the networks with list-vpcs and list-subnets. Set disk_size_gb: without it the boot disk is only as large as the image needs, about 4 GB. For SSH access pass ssh_key_id, from create-ssh-key. The platform chooses the VM's host name. The VM is ready when its status is running; add --wait to wait for that.",
     "inputs": {
       "acknowledge_hourly_policy": {
-        "help": "Needed for hourly billing. You accept that an hourly VM cannot be terminated until its billing month ends."
+        "help": "No longer needed, and ignored. An hourly VM can be terminated at any time."
       },
       "billing_cycle": {
-        "help": "hourly charges each hour; monthly charges the full month upfront."
+        "help": "hourly charges each hour; monthly charges the rest of the month upfront."
       },
       "image_id": {
         "help": "Image version id, from list-vm-images."
@@ -72,7 +72,16 @@
   "delete-vm": {
     "summary": "Terminate a VM",
     "not_paid": "ends billing",
-    "description": "Terminate a VM. This cannot be undone. The boot disk is deleted too if the VM was created with --delete-on-termination. A VM with termination protection is refused; turn it off with update-vm first. An hourly VM cannot be terminated before its billing month ends."
+    "description": "Terminate a VM. This cannot be undone. The boot disk is deleted too if the VM was created with --delete-on-termination. A VM with termination protection is refused; turn it off with update-vm first. An hourly VM can be terminated at any time. A monthly VM stays until its billing month ends: schedule-vm-deletion has it deleted then, and support can delete it earlier."
+  },
+  "schedule-vm-deletion": {
+    "summary": "Terminate a VM at the end of its billing month",
+    "not_paid": "ends billing",
+    "description": "Have a VM deleted on the last day of the month, before the next month is charged. The VM and its boot disk cannot be recovered after that. cancel-vm-deletion takes it back until then. A VM with termination protection is refused; turn it off with update-vm first."
+  },
+  "cancel-vm-deletion": {
+    "summary": "Keep a VM that was going to be terminated",
+    "description": "Cancel a deletion made with schedule-vm-deletion. The VM stays, and its billing renews as usual."
   },
   "detach-vm-security-group": {
     "summary": "Detach a security group from a VM"
