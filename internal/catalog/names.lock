@@ -49,6 +49,74 @@ account update-naming-policy --naming-convention
 account update-onboarding-address --city --country --line1 --line2 --postal-code --state
 account update-organization --billing-address --billing-email --id --name --status
 account update-resource-group --description --id --name --tags
+api-gateway add-api-usage-plan-key --api-key-id --usage-plan-id
+api-gateway add-api-usage-plan-stage --api-id --stage-name --usage-plan-id
+api-gateway create-api-authorizer --api-id --authorizer-credentials-arn --authorizer-payload-format-version --authorizer-type --enable-simple-responses --function --identity-source --identity-validation-expression --jwt --name --result-ttl
+api-gateway create-api-deployment --api-id --description --stage-name
+api-gateway create-api-domain-name --domain-name --domain-name-configurations --region
+api-gateway create-api-integration --api-id --connection-id --connection-type --content-handling-strategy --credentials-arn --description --integration-method --integration-subtype --integration-type --name --passthrough-behavior --payload-format-version --request-parameters --request-templates --response-parameters --template-selection-expression --timeout-ms --tls-config --uri
+api-gateway create-api-key --customer-id --description --enabled --name --value
+api-gateway create-api-mapping --api-id --api-mapping-key --domain-name --stage
+api-gateway create-api-model --api-id --content-type --description --name --schema
+api-gateway create-api-route --api-id --api-key-required --authorization-scopes --authorization-type --authorizer-id --integration-id --model-selection-expression --operation-name --request-models --request-parameters --route-key --route-response-selection-expression
+api-gateway create-api-stage --access-log --api-id --auto-deploy --client-certificate-id --deployment-id --description --route-throttles --stage-name --stage-variables --throttle
+api-gateway create-api-usage-plan --description --name --product-code --quota --throttle
+api-gateway create-http-api --api-key-selection-expression --cors --description --disabled --endpoint-type --ip-address-type --name --protocol-type --region --route-key --route-selection-expression --routes --security-policy --stages --target --version
+api-gateway delete-api-authorizer --api-id --authorizer-id
+api-gateway delete-api-deployment --api-id --deployment-id
+api-gateway delete-api-domain-name --domain-name
+api-gateway delete-api-integration --api-id --integration-id
+api-gateway delete-api-key --id
+api-gateway delete-api-mapping --api-mapping-id --domain-name
+api-gateway delete-api-model --api-id --model-id
+api-gateway delete-api-route --api-id --route-id
+api-gateway delete-api-stage --api-id --stage-name
+api-gateway delete-api-usage-plan --id
+api-gateway delete-http-api --id
+api-gateway export-http-api --id --max-results --next-token
+api-gateway get-api-authorizer --api-id --authorizer-id
+api-gateway get-api-deployment --api-id --deployment-id
+api-gateway get-api-domain-name --domain-name
+api-gateway get-api-integration --api-id --integration-id
+api-gateway get-api-key --id
+api-gateway get-api-key-value --id --max-results --next-token
+api-gateway get-api-mapping --api-mapping-id --domain-name
+api-gateway get-api-model --api-id --model-id
+api-gateway get-api-route --api-id --route-id
+api-gateway get-api-stage --api-id --stage-name
+api-gateway get-api-usage-plan --id
+api-gateway get-http-api --id
+api-gateway get-http-api-filter --api-id --max-results --next-token
+api-gateway import-http-api --body --description --endpoint-type --fail-on-warnings --ip-address-type --name --protocol-type --region --security-policy
+api-gateway list-api-authorizers --api-id --max-results --next-token
+api-gateway list-api-deployments --api-id --max-results --next-token
+api-gateway list-api-domain-names --max-results --next-token
+api-gateway list-api-integrations --api-id --max-results --next-token
+api-gateway list-api-keys --max-results --next-token
+api-gateway list-api-mappings --domain-name --max-results --next-token
+api-gateway list-api-models --api-id --max-results --next-token
+api-gateway list-api-routes --api-id --max-results --next-token
+api-gateway list-api-stages --api-id --max-results --next-token
+api-gateway list-api-tags --resource
+api-gateway list-api-usage-plan-keys --max-results --next-token --usage-plan-id
+api-gateway list-api-usage-plan-stages --max-results --next-token --usage-plan-id
+api-gateway list-api-usage-plans --max-results --next-token
+api-gateway list-http-apis --max-results --next-token
+api-gateway remove-api-usage-plan-key --entry-id --usage-plan-id
+api-gateway remove-api-usage-plan-stage --entry-id --usage-plan-id
+api-gateway set-http-api-filter --api-id --block-threshold --default-mode --ip-rules --rules
+api-gateway tag-api-resource --resource --tags
+api-gateway untag-api-resource --resource --tag-keys
+api-gateway update-api-authorizer --api-id --authorizer-credentials-arn --authorizer-id --authorizer-payload-format-version --authorizer-type --enable-simple-responses --function --identity-source --identity-validation-expression --jwt --name --result-ttl
+api-gateway update-api-domain-name --domain-name --domain-name-configurations
+api-gateway update-api-integration --api-id --connection-type --credentials-arn --description --integration-id --integration-method --integration-type --name --passthrough-behavior --payload-format-version --request-parameters --request-templates --response-parameters --timeout-ms --uri
+api-gateway update-api-key --customer-id --description --enabled --id --name
+api-gateway update-api-mapping --api-id --api-mapping-id --api-mapping-key --domain-name --stage
+api-gateway update-api-model --api-id --content-type --description --model-id --name --schema
+api-gateway update-api-route --api-id --api-key-required --authorization-scopes --authorization-type --authorizer-id --integration-id --operation-name --request-models --request-parameters --route-id --route-key
+api-gateway update-api-stage --access-log --api-id --auto-deploy --client-certificate-id --deployment-id --description --route-throttles --stage-name --stage-variables --throttle
+api-gateway update-api-usage-plan --description --id --name --product-code --quota --throttle
+api-gateway update-http-api --api-key-selection-expression --cors --description --disabled --endpoint-type --id --ip-address-type --name --route-selection-expression --security-policy --version
 automations create-agent --body
 automations create-workflow --body
 automations create-workflow-credential --data --metadata --name --type

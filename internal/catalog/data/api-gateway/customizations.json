@@ -1,0 +1,1244 @@
+{
+  "list-api-keys": {
+    "summary": "List API keys",
+    "description": "List the API keys of the account, which callers of your APIs send. The values are masked; see one with get-api-key-value.",
+    "inputs": {
+      "max_results": {
+        "help": "Rows to return, up to 200. 25 when left out."
+      },
+      "next_token": {
+        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+      }
+    }
+  },
+  "create-api-key": {
+    "summary": "Create an API key",
+    "description": "Create a key for a caller of your APIs, who sends it in the header X-Api-Key. The answer has the full value; you can see it again with get-api-key-value.\n\nA key works only on routes with --api-key-required, and only for the stages of the usage plans it is in: add it with create-api-usage-plan-key. It is not an access key to your account.",
+    "inputs": {
+      "name": {
+        "help": "Name of the key."
+      },
+      "description": {
+        "help": "What the key is for."
+      },
+      "value": {
+        "help": "A value of your own. One is generated when left out, which is safer. Use file://PATH to keep it out of the shell history."
+      },
+      "enabled": {
+        "help": "Whether the key works. true by default."
+      },
+      "customerId": {
+        "help": "A reference of your own, such as a customer number."
+      }
+    }
+  },
+  "delete-api-key": {
+    "summary": "Delete an API key",
+    "description": "Delete an API key and take it out of its usage plans. It is refused from the next request on.",
+    "inputs": {
+      "api_key_id": {
+        "help": "Id of the API key, from list-api-keys.",
+        "flag": "id"
+      }
+    }
+  },
+  "get-api-key": {
+    "summary": "Show one API key",
+    "description": "Show one API key with its value masked. See the value with get-api-key-value.",
+    "inputs": {
+      "api_key_id": {
+        "help": "Id of the API key, from list-api-keys.",
+        "flag": "id"
+      }
+    }
+  },
+  "update-api-key": {
+    "summary": "Rename an API key, or turn it on or off",
+    "description": "Change an API key. What you leave out stays as it is. The value cannot change: create a new key instead.",
+    "inputs": {
+      "api_key_id": {
+        "help": "Id of the API key, from list-api-keys.",
+        "flag": "id"
+      },
+      "name": {
+        "help": "New name."
+      },
+      "description": {
+        "help": "New description."
+      },
+      "enabled": {
+        "help": "false refuses the key from the next request on, true accepts it again."
+      },
+      "customerId": {
+        "help": "A reference of your own, such as a customer number."
+      }
+    }
+  },
+  "get-api-key-value": {
+    "summary": "Show the secret value of an API key",
+    "description": "Show the full value of an API key. Anyone who has it can use the key.",
+    "inputs": {
+      "api_key_id": {
+        "help": "Id of the API key, from list-api-keys.",
+        "flag": "id"
+      },
+      "max_results": {
+        "help": "Has no effect on this command."
+      },
+      "next_token": {
+        "help": "Has no effect on this command."
+      }
+    }
+  },
+  "list-http-apis": {
+    "summary": "List APIs",
+    "description": "List the APIs of the account, newest first, with their id, address (apiEndpoint) and settings.",
+    "inputs": {
+      "max_results": {
+        "help": "Rows to return, up to 200. 25 when left out."
+      },
+      "next_token": {
+        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+      }
+    }
+  },
+  "create-http-api": {
+    "summary": "Create an API",
+    "description": "Create an API: a web address whose routes call your functions and other web servers. The answer has the address as apiEndpoint. An API comes with the stage $default, which always serves the routes as they are.\n\nCreate the routes in the same call with --routes, or add them later: first an integration with create-api-integration, then a route to it with create-api-route. A change can take about five minutes to reach the people who call the API.",
+    "inputs": {
+      "name": {
+        "help": "Name of the API."
+      },
+      "protocolType": {
+        "help": "HTTP by default. REST is served in the same way. WEBSOCKET is stored, but WebSocket routes are not served yet."
+      },
+      "description": {
+        "help": "What the API is for."
+      },
+      "version": {
+        "help": "A version label of your own."
+      },
+      "routeSelectionExpression": {
+        "help": "How a route is chosen. Stored and shown, but it changes nothing yet."
+      },
+      "apiKeySelectionExpression": {
+        "help": "Where the API key is read from. Stored and shown, but it changes nothing yet. Callers send it in the header X-Api-Key."
+      },
+      "disableExecuteApiEndpoint": {
+        "help": "Refuse every request to the API. false by default.",
+        "flag": "disabled"
+      },
+      "corsConfiguration": {
+        "help": "Lets web pages of other sites call the API. Without it, browsers refuse that.",
+        "flag": "cors",
+        "fields": {
+          "allowOrigins": "Sites whose pages may call the API, such as https://shop.example.com, or * for all.",
+          "allowMethods": "Methods a page may use, in capitals, or * for all.",
+          "allowHeaders": "Headers a page may send, or * for all.",
+          "exposeHeaders": "Headers of the answer that a page may read.",
+          "maxAge": "Seconds a browser may remember this. 0 by default.",
+          "allowCredentials": "Whether a page may send cookies. false by default."
+        }
+      },
+      "target": {
+        "help": "Address of a web server for one first route, such as https://example.com. For a function, use --routes. Not used together with --routes."
+      },
+      "routeKey": {
+        "help": "Method and path of the route for --target, such as \"ANY /{proxy+}\", which matches every path. Without it, the route matches only the path /."
+      },
+      "region": {
+        "help": "Region to note on the API. It does not change where the API runs."
+      },
+      "routes": {
+        "help": "Routes to create with the API, each with its integration.",
+        "fields": {
+          "routeKey": "Method and path, such as \"POST /orders\" or \"ANY /{proxy+}\". Use this, or method and path.",
+          "method": "Method in capitals, or ANY.",
+          "path": "Path, starting with /.",
+          "target": "What answers: the name of a function, or the address of a web server. A route without it is not served.",
+          "integrationType": "AWS_PROXY for a function, HTTP_PROXY (default) for a web server, or MOCK."
+        }
+      },
+      "stages": {
+        "help": "Stages to create with the API, in place of $default.",
+        "fields": {
+          "stageName": "Letters, digits, - and _, or $default.",
+          "autoDeploy": "Whether the stage always serves the routes as they are. true by default."
+        }
+      },
+      "endpointType": {
+        "help": "REGIONAL by default. Stored and shown, but it changes nothing yet. An API is always public, also with PRIVATE."
+      },
+      "ipAddressType": {
+        "help": "ipv4 by default. Stored and shown, but it changes nothing yet."
+      },
+      "securityPolicy": {
+        "help": "Oldest TLS version to accept, TLS_1_2 by default. Stored and shown, but it changes nothing yet."
+      }
+    }
+  },
+  "import-http-api": {
+    "summary": "Create an API from an OpenAPI document",
+    "description": "Create a new API from an OpenAPI 3 document in JSON. Each method of a path becomes a route. What answers a route is read from the extra field that export-http-api writes for it; a route without that field is not served until you give it an integration.\n\nOnly routes to web servers are ready after an import. For a route to a function, run update-api-integration with --integration-type AWS_PROXY once. Sign-in rules, CORS and schemas in the document are not read.",
+    "inputs": {
+      "body": {
+        "help": "The OpenAPI document, as JSON. YAML is not accepted. Use file://PATH to read it from a file."
+      },
+      "name": {
+        "help": "Name of the API. The title in the document when left out."
+      },
+      "region": {
+        "help": "Region to note on the API. It does not change where the API runs."
+      },
+      "failOnWarnings": {
+        "help": "Create nothing when a part of the document cannot be read. Without it, such parts are skipped and named in warnings."
+      },
+      "protocolType": {
+        "help": "HTTP (default) or REST. Both are served in the same way."
+      },
+      "description": {
+        "help": "What the API is for."
+      },
+      "endpointType": {
+        "help": "REGIONAL by default. Stored and shown, but it changes nothing yet. An API is always public, also with PRIVATE."
+      },
+      "ipAddressType": {
+        "help": "ipv4 by default. Stored and shown, but it changes nothing yet."
+      },
+      "securityPolicy": {
+        "help": "Oldest TLS version to accept, TLS_1_2 by default. Stored and shown, but it changes nothing yet."
+      }
+    }
+  },
+  "delete-http-api": {
+    "summary": "Delete an API and everything in it",
+    "description": "Delete an API with its routes, integrations, authorizers, stages and deployments. Its address stops answering. Functions, API keys and usage plans are kept.",
+    "inputs": {
+      "api_id": {
+        "help": "Id of the API, from list-http-apis.",
+        "flag": "id"
+      }
+    }
+  },
+  "get-http-api": {
+    "summary": "Show one API",
+    "description": "Show one API with its address (apiEndpoint) and CORS policy.",
+    "inputs": {
+      "api_id": {
+        "help": "Id of the API, from list-http-apis.",
+        "flag": "id"
+      }
+    }
+  },
+  "update-http-api": {
+    "summary": "Change an API's name, CORS policy or other settings",
+    "description": "Change the settings of an API. What you leave out stays as it is. A CORS policy can be replaced here, but not removed.",
+    "inputs": {
+      "api_id": {
+        "help": "Id of the API, from list-http-apis.",
+        "flag": "id"
+      },
+      "name": {
+        "help": "New name."
+      },
+      "description": {
+        "help": "New description."
+      },
+      "version": {
+        "help": "A version label of your own."
+      },
+      "routeSelectionExpression": {
+        "help": "How a route is chosen. Stored and shown, but it changes nothing yet."
+      },
+      "apiKeySelectionExpression": {
+        "help": "Where the API key is read from. Stored and shown, but it changes nothing yet."
+      },
+      "disableExecuteApiEndpoint": {
+        "help": "true refuses every request to the API, false serves it again.",
+        "flag": "disabled"
+      },
+      "corsConfiguration": {
+        "help": "New CORS policy. It replaces the whole policy the API has.",
+        "flag": "cors",
+        "fields": {
+          "allowOrigins": "Sites whose pages may call the API, such as https://shop.example.com, or * for all.",
+          "allowMethods": "Methods a page may use, in capitals, or * for all.",
+          "allowHeaders": "Headers a page may send, or * for all.",
+          "exposeHeaders": "Headers of the answer that a page may read.",
+          "maxAge": "Seconds a browser may remember this. 0 by default.",
+          "allowCredentials": "Whether a page may send cookies. false by default."
+        }
+      },
+      "endpointType": {
+        "help": "REGIONAL, EDGE or PRIVATE. Stored and shown, but it changes nothing yet. An API is always public, also with PRIVATE."
+      },
+      "ipAddressType": {
+        "help": "ipv4 or dualstack. Stored and shown, but it changes nothing yet."
+      },
+      "securityPolicy": {
+        "help": "Oldest TLS version to accept. Stored and shown, but it changes nothing yet."
+      }
+    }
+  },
+  "list-api-authorizers": {
+    "summary": "List an API's authorizers",
+    "description": "List the authorizers of an API, which decide who may call its routes.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "max_results": {
+        "help": "Rows to return, up to 200. 25 when left out."
+      },
+      "next_token": {
+        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+      }
+    }
+  },
+  "create-api-authorizer": {
+    "summary": "Add an authorizer to an API",
+    "description": "Add an authorizer: a sign-in service whose tokens are accepted, or a function that decides. It does nothing until a route names it: set --authorization-type and --authorizer-id with create-api-route or update-api-route.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "name": {
+        "help": "Name of the authorizer. Each can be used once in an API."
+      },
+      "authorizerType": {
+        "help": "JWT checks tokens of a sign-in service. REQUEST asks a function of yours. TOKEN does the same, and also hands it the token on its own."
+      },
+      "identitySource": {
+        "help": "Where a request carries its proof, such as '$request.header.Authorization' or '$request.querystring.token'. A request without it is refused. JWT and TOKEN take exactly one; for JWT it is the header Authorization when left out."
+      },
+      "jwtConfiguration": {
+        "help": "For JWT: whose tokens to accept. Give both fields; without an audience every token is refused.",
+        "flag": "jwt",
+        "fields": {
+          "issuer": "Address of the sign-in service, as its tokens name it. It must be a public https address that offers OpenID Connect discovery, and sign with RS256, RS384 or RS512.",
+          "audience": "Whom a token must be for. One of them is enough."
+        }
+      },
+      "authorizerUri": {
+        "help": "For REQUEST and TOKEN: name of the function to ask, in your account. It must answer within 10 seconds.",
+        "flag": "function"
+      },
+      "authorizerPayloadFormatVersion": {
+        "help": "Format of what the function gets, 1.0 or 2.0. 2.0 by default."
+      },
+      "enableSimpleResponses": {
+        "help": "Let the function answer {\"isAuthorized\": true} or false. Works with format 2.0. Without it, the function must answer with a principalId and an IAM policy."
+      },
+      "authorizerResultTtlInSeconds": {
+        "help": "Seconds to remember a decision. Stored and shown, but it changes nothing yet. The authorizer is asked on every request.",
+        "flag": "result-ttl"
+      },
+      "authorizerCredentialsArn": {
+        "help": "Credentials for the call. Stored and shown, but it changes nothing yet."
+      },
+      "identityValidationExpression": {
+        "help": "Pattern the proof must match. Stored and shown, but it changes nothing yet."
+      }
+    }
+  },
+  "delete-api-authorizer": {
+    "summary": "Delete an authorizer",
+    "description": "Delete an authorizer of an API. It is refused while a route names it. If a stage serves a deployment whose routes still name it, those routes stop working.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "authorizer_id": {
+        "help": "Id of the authorizer, from list-api-authorizers."
+      }
+    }
+  },
+  "get-api-authorizer": {
+    "summary": "Show one authorizer",
+    "description": "Show one authorizer of an API.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "authorizer_id": {
+        "help": "Id of the authorizer, from list-api-authorizers."
+      }
+    }
+  },
+  "update-api-authorizer": {
+    "summary": "Change an authorizer",
+    "description": "Change an authorizer. What you leave out stays as it is. The change counts for every stage at once, also for one that serves a deployment.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "authorizer_id": {
+        "help": "Id of the authorizer, from list-api-authorizers."
+      },
+      "name": {
+        "help": "Name of the authorizer. Each can be used once in an API."
+      },
+      "authorizerType": {
+        "help": "JWT checks tokens of a sign-in service. REQUEST asks a function of yours. TOKEN does the same, and also hands it the token on its own."
+      },
+      "identitySource": {
+        "help": "Where a request carries its proof, such as '$request.header.Authorization' or '$request.querystring.token'. A request without it is refused. JWT and TOKEN take exactly one; for JWT it is the header Authorization when left out."
+      },
+      "jwtConfiguration": {
+        "help": "For JWT: whose tokens to accept. It replaces both fields.",
+        "flag": "jwt",
+        "fields": {
+          "issuer": "Address of the sign-in service, as its tokens name it. It must be a public https address that offers OpenID Connect discovery, and sign with RS256, RS384 or RS512.",
+          "audience": "Whom a token must be for. One of them is enough."
+        }
+      },
+      "authorizerUri": {
+        "help": "For REQUEST and TOKEN: name of the function to ask, in your account. It must answer within 10 seconds.",
+        "flag": "function"
+      },
+      "authorizerPayloadFormatVersion": {
+        "help": "Format of what the function gets, 1.0 or 2.0. 2.0 by default."
+      },
+      "enableSimpleResponses": {
+        "help": "Let the function answer {\"isAuthorized\": true} or false. Works with format 2.0. Without it, the function must answer with a principalId and an IAM policy."
+      },
+      "authorizerResultTtlInSeconds": {
+        "help": "Seconds to remember a decision. Stored and shown, but it changes nothing yet. The authorizer is asked on every request.",
+        "flag": "result-ttl"
+      },
+      "authorizerCredentialsArn": {
+        "help": "Credentials for the call. Stored and shown, but it changes nothing yet."
+      },
+      "identityValidationExpression": {
+        "help": "Pattern the proof must match. Stored and shown, but it changes nothing yet."
+      }
+    }
+  },
+  "list-api-deployments": {
+    "summary": "List an API's deployments",
+    "description": "List the deployments of an API, newest first. A deployment holds the routes and integrations as they were when it was made.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "max_results": {
+        "help": "Rows to return, up to 200. 25 when left out."
+      },
+      "next_token": {
+        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+      }
+    }
+  },
+  "create-api-deployment": {
+    "summary": "Save the routes as they are, and serve them",
+    "description": "Make a deployment: the routes and integrations as they are now. With --stage-name, that stage serves it at once and no longer follows later changes. Without it, nothing changes for callers until you give the deployment to a stage with update-api-stage.\n\nA stage without a deployment, such as $default on a new API, serves every change by itself and needs none.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "description": {
+        "help": "What is in this deployment."
+      },
+      "stageName": {
+        "help": "Stage that serves it from now on, from list-api-stages.",
+        "flag": "stage-name"
+      }
+    }
+  },
+  "delete-api-deployment": {
+    "summary": "Delete a deployment",
+    "description": "Delete a deployment of an API. It is refused while a stage serves it.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "deployment_id": {
+        "help": "Id of the deployment, from list-api-deployments."
+      }
+    }
+  },
+  "get-api-deployment": {
+    "summary": "Show one deployment",
+    "description": "Show when a deployment was made, with its description and status.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "deployment_id": {
+        "help": "Id of the deployment, from list-api-deployments."
+      }
+    }
+  },
+  "export-http-api": {
+    "summary": "Show an API as an OpenAPI document",
+    "description": "Show the routes of an API and what answers them, as an OpenAPI 3 document. It is not a full copy: the $default route, sign-in rules, API key rules, CORS and stages are not in it, and import-http-api skips routes for ANY method.",
+    "inputs": {
+      "api_id": {
+        "help": "Id of the API, from list-http-apis.",
+        "flag": "id"
+      },
+      "max_results": {
+        "help": "Has no effect on this command."
+      },
+      "next_token": {
+        "help": "Has no effect on this command."
+      }
+    }
+  },
+  "list-api-integrations": {
+    "summary": "List an API's integrations",
+    "description": "List the integrations of an API: the functions and web servers that answer its routes.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "max_results": {
+        "help": "Rows to return, up to 200. 25 when left out."
+      },
+      "next_token": {
+        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+      }
+    }
+  },
+  "create-api-integration": {
+    "summary": "Add a function or web server to an API",
+    "description": "Add an integration: a function or a web server that answers requests. Then send routes to it with create-api-route.\n\nA web server gets the path as it was asked for, with the name of the stage if there is one, and the host name of the API in the header Host. Give it a public address.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "integrationType": {
+        "help": "What answers. AWS_PROXY calls a function, HTTP_PROXY passes the request to a web server, MOCK answers 200 with an empty body. AWS works like AWS_PROXY, and HTTP like HTTP_PROXY."
+      },
+      "integrationUri": {
+        "help": "Name of a function in your account, or the address of a web server, such as https://app.example.com. Only the host and port of an address are used: the path comes from the request. ${stageVariables.NAME} is replaced by that variable of the stage. Leave it out for MOCK.",
+        "flag": "uri"
+      },
+      "integrationMethod": {
+        "help": "Method for the backend. Stored and shown, but it changes nothing yet. The method of the request is used."
+      },
+      "description": {
+        "help": "What the integration is for."
+      },
+      "connectionType": {
+        "help": "INTERNET, which is the default. VPC_LINK is refused."
+      },
+      "payloadFormatVersion": {
+        "help": "1.0 or 2.0. Stored and shown, but it changes nothing yet."
+      },
+      "timeoutInMillis": {
+        "help": "Longest wait for an answer, in milliseconds. Stored and shown, but it changes nothing yet.",
+        "flag": "timeout-ms"
+      },
+      "requestParameters": {
+        "help": "Changes to the request. Stored and shown, but it changes nothing yet."
+      },
+      "responseParameters": {
+        "help": "Changes to the answer. Stored and shown, but it changes nothing yet."
+      },
+      "requestTemplates": {
+        "help": "Templates for the request, by content type. Stored and shown, but it changes nothing yet."
+      },
+      "passthroughBehavior": {
+        "help": "What to do with a body that has no template. Stored and shown, but it changes nothing yet."
+      },
+      "credentialsArn": {
+        "help": "Credentials for the call. Stored and shown, but it changes nothing yet."
+      },
+      "name": {
+        "help": "Name of the integration. The function or address when left out."
+      },
+      "integrationSubtype": {
+        "help": "Subtype. Stored and shown, but it changes nothing yet."
+      },
+      "connectionId": {
+        "help": "Has no effect; it is not stored."
+      },
+      "templateSelectionExpression": {
+        "help": "How a template is chosen. Stored and shown, but it changes nothing yet."
+      },
+      "contentHandlingStrategy": {
+        "help": "How text and binary bodies are converted. Stored and shown, but it changes nothing yet."
+      },
+      "tlsConfig": {
+        "help": "TLS settings for the backend. Stored and shown, but it changes nothing yet.",
+        "fields": {
+          "serverNameToVerify": "Name to expect in the certificate."
+        }
+      }
+    }
+  },
+  "delete-api-integration": {
+    "summary": "Delete an integration",
+    "description": "Delete an integration of an API. It is refused while a route goes to it. The function or web server itself is not touched.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "integration_id": {
+        "help": "Id of the integration, from list-api-integrations."
+      }
+    }
+  },
+  "get-api-integration": {
+    "summary": "Show one integration",
+    "description": "Show one integration of an API.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "integration_id": {
+        "help": "Id of the integration, from list-api-integrations."
+      }
+    }
+  },
+  "update-api-integration": {
+    "summary": "Change an integration",
+    "description": "Change an integration. What you leave out stays as it is. A stage that serves a deployment gets the change with the next deployment.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "integration_id": {
+        "help": "Id of the integration, from list-api-integrations."
+      },
+      "integrationType": {
+        "help": "What answers. AWS_PROXY calls a function, HTTP_PROXY passes the request to a web server, MOCK answers 200 with an empty body. AWS works like AWS_PROXY, and HTTP like HTTP_PROXY."
+      },
+      "integrationUri": {
+        "help": "Name of a function in your account, or the address of a web server, such as https://app.example.com. Only the host and port of an address are used: the path comes from the request. ${stageVariables.NAME} is replaced by that variable of the stage. Leave it out for MOCK.",
+        "flag": "uri"
+      },
+      "integrationMethod": {
+        "help": "Method for the backend. Stored and shown, but it changes nothing yet. The method of the request is used."
+      },
+      "description": {
+        "help": "What the integration is for."
+      },
+      "connectionType": {
+        "help": "INTERNET, which is the default. VPC_LINK is refused."
+      },
+      "payloadFormatVersion": {
+        "help": "1.0 or 2.0. Stored and shown, but it changes nothing yet."
+      },
+      "timeoutInMillis": {
+        "help": "Longest wait for an answer, in milliseconds. Stored and shown, but it changes nothing yet.",
+        "flag": "timeout-ms"
+      },
+      "requestParameters": {
+        "help": "Changes to the request. Stored and shown, but it changes nothing yet."
+      },
+      "responseParameters": {
+        "help": "Changes to the answer. Stored and shown, but it changes nothing yet."
+      },
+      "requestTemplates": {
+        "help": "Templates for the request, by content type. Stored and shown, but it changes nothing yet."
+      },
+      "passthroughBehavior": {
+        "help": "What to do with a body that has no template. Stored and shown, but it changes nothing yet."
+      },
+      "credentialsArn": {
+        "help": "Credentials for the call. Stored and shown, but it changes nothing yet."
+      },
+      "name": {
+        "help": "Name of the integration."
+      }
+    }
+  },
+  "list-api-models": {
+    "leave_out": "a model is stored but requests are never checked against it"
+  },
+  "create-api-model": {
+    "leave_out": "a model is stored but requests are never checked against it"
+  },
+  "delete-api-model": {
+    "leave_out": "a model is stored but requests are never checked against it"
+  },
+  "get-api-model": {
+    "leave_out": "a model is stored but requests are never checked against it"
+  },
+  "update-api-model": {
+    "leave_out": "a model is stored but requests are never checked against it"
+  },
+  "list-api-routes": {
+    "summary": "List an API's routes",
+    "description": "List the routes of an API, newest first, with the integration that answers each and who may call it.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "max_results": {
+        "help": "Rows to return, up to 200. 25 when left out."
+      },
+      "next_token": {
+        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+      }
+    }
+  },
+  "create-api-route": {
+    "summary": "Add a route to an API",
+    "description": "Add a route: which requests go to which integration, and who may send them. When several routes match a request, the most exact one answers. To catch all other paths, use the route key \"ANY /{proxy+}\". A stage that serves a deployment gets the route with the next deployment.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "routeKey": {
+        "help": "A method in capitals, or ANY, and a path, such as \"POST /orders/{id}\". {id} stands for one part of the path, and {proxy+} at the end for all the rest. $default is accepted too, but matches only the path / so far."
+      },
+      "target": {
+        "help": "Integration that answers, from list-api-integrations. A route without one is not served.",
+        "flag": "integration-id"
+      },
+      "operationName": {
+        "help": "Name of the operation in an exported OpenAPI document."
+      },
+      "authorizationType": {
+        "help": "Who may call the route. NONE is everyone. AWS_IAM is requests signed with an access key of your account. JWT and CUSTOM ask the authorizer in --authorizer-id: JWT for one of type JWT, CUSTOM for one of type REQUEST or TOKEN."
+      },
+      "authorizerId": {
+        "help": "Authorizer to ask, from list-api-authorizers. JWT and CUSTOM need one."
+      },
+      "authorizationScopes": {
+        "help": "Scopes for JWT. A token must have at least one of them."
+      },
+      "apiKeyRequired": {
+        "help": "Callers must send an API key in the header X-Api-Key. The key must be in a usage plan that has the stage."
+      },
+      "requestParameters": {
+        "help": "Parameters of the request, each with true when it is required. Stored and shown, but it changes nothing yet. Requests are not checked against it."
+      },
+      "requestModels": {
+        "help": "Model name for each content type. Stored and shown, but it changes nothing yet. Requests are not checked against it."
+      },
+      "modelSelectionExpression": {
+        "help": "Has no effect; it is not stored."
+      },
+      "routeResponseSelectionExpression": {
+        "help": "Has no effect; it is not stored."
+      }
+    }
+  },
+  "delete-api-route": {
+    "summary": "Delete a route",
+    "description": "Delete a route of an API. Its integration is kept. A stage that serves a deployment keeps the route until it gets another deployment.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "route_id": {
+        "help": "Id of the route, from list-api-routes."
+      }
+    }
+  },
+  "get-api-route": {
+    "summary": "Show one route",
+    "description": "Show one route of an API.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "route_id": {
+        "help": "Id of the route, from list-api-routes."
+      }
+    }
+  },
+  "update-api-route": {
+    "summary": "Change a route",
+    "description": "Change a route. What you leave out stays as it is. A stage that serves a deployment gets the change with the next deployment.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "route_id": {
+        "help": "Id of the route, from list-api-routes."
+      },
+      "routeKey": {
+        "help": "A method in capitals, or ANY, and a path, such as \"POST /orders/{id}\". {id} stands for one part of the path, and {proxy+} at the end for all the rest."
+      },
+      "target": {
+        "help": "New integration, from list-api-integrations. \"\" takes it away, and the route is no longer served.",
+        "flag": "integration-id"
+      },
+      "operationName": {
+        "help": "Name of the operation in an exported OpenAPI document."
+      },
+      "authorizationType": {
+        "help": "Who may call the route. NONE is everyone. AWS_IAM is requests signed with an access key of your account. JWT and CUSTOM ask the authorizer in --authorizer-id: JWT for one of type JWT, CUSTOM for one of type REQUEST or TOKEN."
+      },
+      "authorizerId": {
+        "help": "Authorizer to ask, from list-api-authorizers. \"\" takes it away."
+      },
+      "authorizationScopes": {
+        "help": "Scopes for JWT. A token must have at least one of them."
+      },
+      "apiKeyRequired": {
+        "help": "Callers must send an API key in the header X-Api-Key. The key must be in a usage plan that has the stage."
+      },
+      "requestParameters": {
+        "help": "Parameters of the request, each with true when it is required. Stored and shown, but it changes nothing yet. Requests are not checked against it."
+      },
+      "requestModels": {
+        "help": "Model name for each content type. Stored and shown, but it changes nothing yet. Requests are not checked against it."
+      }
+    }
+  },
+  "list-api-stages": {
+    "summary": "List an API's stages",
+    "description": "List the stages of an API with the deployment each serves, its variables and its limits.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "max_results": {
+        "help": "Rows to return, up to 200. 25 when left out."
+      },
+      "next_token": {
+        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+      }
+    }
+  },
+  "create-api-stage": {
+    "summary": "Add a stage to an API",
+    "description": "Add a stage: a version of an API with its own variables and limits. Its name is the first part of the path, so the stage test answers at the API's address followed by /test/. The stage $default answers without a name in the path; an API with one single stage serves that one there.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "stageName": {
+        "help": "Letters, digits, - and _, up to 128, or $default. It cannot be changed later.",
+        "flag": "stage-name"
+      },
+      "description": {
+        "help": "What the stage is for."
+      },
+      "deploymentId": {
+        "help": "Deployment to serve, from list-api-deployments. The stage then keeps serving it, whatever --auto-deploy says."
+      },
+      "autoDeploy": {
+        "help": "Always serve the routes as they are. true by default. A stage with false and no deployment serves nothing."
+      },
+      "stageVariables": {
+        "help": "Variables as a JSON object, such as {\"host\": \"test.example.com\"}. The --uri of an integration can use them as ${stageVariables.host}."
+      },
+      "defaultRouteSettings": {
+        "help": "Limit for each route on its own. More requests are answered with 429. No limit when left out.",
+        "flag": "throttle",
+        "fields": {
+          "throttlingRateLimit": "Requests a second. 0 together with a burst refuses every request.",
+          "throttlingBurstLimit": "Requests at once. 1 when it is left out or 0.",
+          "detailedMetricsEnabled": "Detailed metrics. Stored and shown, but it changes nothing yet.",
+          "loggingLevel": "OFF, ERROR or INFO. Stored and shown, but it changes nothing yet.",
+          "dataTraceEnabled": "Logging of full requests. Stored and shown, but it changes nothing yet."
+        }
+      },
+      "routeSettings": {
+        "help": "Other limits for some routes, as a JSON object with the route key as the name, such as {\"POST /orders\": {\"throttlingRateLimit\": 5, \"throttlingBurstLimit\": 10}}.",
+        "flag": "route-throttles"
+      },
+      "accessLogSettings": {
+        "help": "Access log. Stored and shown, but it changes nothing yet.",
+        "flag": "access-log",
+        "fields": {
+          "destinationArn": "Where to write it.",
+          "format": "What to write."
+        }
+      },
+      "clientCertificateId": {
+        "help": "Client certificate. Stored and shown, but it changes nothing yet."
+      }
+    }
+  },
+  "delete-api-stage": {
+    "summary": "Delete a stage",
+    "description": "Delete a stage of an API. Its address stops answering; the deployments are kept. It is refused while a usage plan has the stage.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "stage_name": {
+        "help": "Name of the stage, from list-api-stages."
+      }
+    }
+  },
+  "get-api-stage": {
+    "summary": "Show one stage",
+    "description": "Show one stage of an API with its deployment, variables and limits.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "stage_name": {
+        "help": "Name of the stage, from list-api-stages."
+      }
+    }
+  },
+  "update-api-stage": {
+    "summary": "Change a stage, or go back to an older deployment",
+    "description": "Change a stage. What you leave out stays as it is. To go back, give the id of an older deployment. To serve the routes as they are again, use --deployment-id \"\" --auto-deploy.",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "stage_name": {
+        "help": "Name of the stage, from list-api-stages."
+      },
+      "description": {
+        "help": "What the stage is for."
+      },
+      "deploymentId": {
+        "help": "Deployment to serve, from list-api-deployments. \"\" takes it away, and the stage follows --auto-deploy again."
+      },
+      "autoDeploy": {
+        "help": "Always serve the routes as they are. It counts only while the stage has no deployment."
+      },
+      "stageVariables": {
+        "help": "Variables as a JSON object. They replace all variables the stage has."
+      },
+      "defaultRouteSettings": {
+        "help": "Limit for each route on its own. A field you leave out stays as it is; set both limits to 0 to remove the limit.",
+        "flag": "throttle",
+        "fields": {
+          "throttlingRateLimit": "Requests a second. 0 together with a burst refuses every request.",
+          "throttlingBurstLimit": "Requests at once. 1 when it is left out or 0.",
+          "detailedMetricsEnabled": "Detailed metrics. Stored and shown, but it changes nothing yet.",
+          "loggingLevel": "OFF, ERROR or INFO. Stored and shown, but it changes nothing yet.",
+          "dataTraceEnabled": "Logging of full requests. Stored and shown, but it changes nothing yet."
+        }
+      },
+      "routeSettings": {
+        "help": "Other limits for some routes, as a JSON object with the route key as the name. They replace all such limits of the stage.",
+        "flag": "route-throttles"
+      },
+      "accessLogSettings": {
+        "help": "Access log. Stored and shown, but it changes nothing yet.",
+        "flag": "access-log",
+        "fields": {
+          "destinationArn": "Where to write it.",
+          "format": "What to write."
+        }
+      },
+      "clientCertificateId": {
+        "help": "Client certificate. Stored and shown, but it changes nothing yet."
+      }
+    }
+  },
+  "get-http-api-waf": {
+    "summary": "Show an API's request filter",
+    "description": "Show which requests to an API are checked and refused. An answer without rules means that nothing is.",
+    "command": "get-http-api-filter",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "max_results": {
+        "help": "Has no effect on this command."
+      },
+      "next_token": {
+        "help": "Has no effect on this command."
+      }
+    }
+  },
+  "put-http-api-waf": {
+    "summary": "Set which requests to an API are refused",
+    "description": "Set the request filter of an API (a web application firewall). It looks at the address a request comes from, and at the path, query and headers of a request for known attacks, not at the body.\n\nThis replaces the whole filter; see the one you have with get-http-api-waf. Nothing is checked until you turn on a rule in --rules or give an address in --ip-rules, and nothing is refused until a mode is block.",
+    "command": "set-http-api-filter",
+    "inputs": {
+      "api_id": {
+        "flag": "api-id",
+        "help": "Id of the API, from list-http-apis."
+      },
+      "defaultMode": {
+        "help": "What a rule without its own mode does: block counts towards refusing the request, log refuses nothing. log by default."
+      },
+      "blockThreshold": {
+        "help": "Points at which a request is refused. Each rule that matches in block mode adds its score. 5 by default, which one serious attack reaches."
+      },
+      "rules": {
+        "help": "Rules to turn on, as a JSON object, such as {\"sqli-union\": {\"enabled\": true, \"mode\": \"block\", \"score\": 5}}. mode and score can be left out. The rules are: recon-sensitive-path, recon-scanner-ua, recon-enumeration, bot-forged-crawler, bot-datacenter-browser, protocol-smuggling, protocol-double-encoded, protocol-null-byte, protocol-shellshock, traversal-dotdot, traversal-system-file, inject-jndi, inject-ssti, inject-command, inject-prototype, inject-deserialise, sqli-tautology, sqli-union, sqli-stacked, sqli-timing, sqli-schema-read, sqli-comment, xss-script-tag, xss-event-handler, xss-vector-tag, xss-script-protocol, bot-automation-ua, bot-no-user-agent, bot-headless-browser, bot-browser-impersonation, bot-fetch-metadata-mismatch."
+      },
+      "ipRules": {
+        "help": "Addresses to let in or keep out. An address that one rule allows passes, whatever the other rules say.",
+        "fields": {
+          "cidr": "An address or a range, such as 203.0.113.0/24.",
+          "action": "allow or deny. log and block are refused, although they are listed here.",
+          "mode": "For deny: block refuses the request, log lets it through. The default mode when left out."
+        }
+      }
+    }
+  },
+  "list-api-domain-names": {
+    "leave_out": "a custom domain name is stored but never served"
+  },
+  "create-api-domain-name": {
+    "leave_out": "a custom domain name is stored but never served"
+  },
+  "delete-api-domain-name": {
+    "leave_out": "a custom domain name is stored but never served"
+  },
+  "get-api-domain-name": {
+    "leave_out": "a custom domain name is stored but never served"
+  },
+  "update-api-domain-name": {
+    "leave_out": "a custom domain name is stored but never served"
+  },
+  "list-api-mappings": {
+    "leave_out": "a custom domain name is stored but never served"
+  },
+  "create-api-mapping": {
+    "leave_out": "a custom domain name is stored but never served"
+  },
+  "delete-api-mapping": {
+    "leave_out": "a custom domain name is stored but never served"
+  },
+  "get-api-mapping": {
+    "leave_out": "a custom domain name is stored but never served"
+  },
+  "update-api-mapping": {
+    "leave_out": "a custom domain name is stored but never served"
+  },
+  "untag-api-resource": {
+    "summary": "Remove tags from an API or a stage",
+    "description": "Remove tags from an API or a stage.",
+    "inputs": {
+      "resource_arn": {
+        "help": "/apis/API_ID for an API, or /apis/API_ID/stages/STAGE_NAME for a stage.",
+        "flag": "resource"
+      },
+      "tagKeys": {
+        "help": "Name of a tag to remove."
+      }
+    }
+  },
+  "list-api-tags": {
+    "summary": "List the tags of an API or a stage",
+    "description": "List the tags of an API or a stage.",
+    "inputs": {
+      "resource_arn": {
+        "help": "/apis/API_ID for an API, or /apis/API_ID/stages/STAGE_NAME for a stage.",
+        "flag": "resource"
+      }
+    }
+  },
+  "tag-api-resource": {
+    "summary": "Add tags to an API or a stage",
+    "description": "Add tags to an API or a stage. A tag with the same name gets the new value; the others stay.",
+    "inputs": {
+      "resource_arn": {
+        "help": "/apis/API_ID for an API, or /apis/API_ID/stages/STAGE_NAME for a stage.",
+        "flag": "resource"
+      },
+      "tags": {
+        "help": "Tags as a JSON object, such as {\"env\": \"prod\"}."
+      }
+    }
+  },
+  "list-api-usage-plans": {
+    "summary": "List usage plans",
+    "description": "List the usage plans of the account with their limits.",
+    "inputs": {
+      "max_results": {
+        "help": "Rows to return, up to 200. 25 when left out."
+      },
+      "next_token": {
+        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+      }
+    }
+  },
+  "create-api-usage-plan": {
+    "summary": "Create a usage plan",
+    "description": "Create a usage plan: which API keys work for which stages, and how much each key may use them. Then add stages with create-api-usage-plan-api and keys with create-api-usage-plan-key. Its limits count for routes with --api-key-required. More requests are answered with 429.",
+    "inputs": {
+      "name": {
+        "help": "Name of the plan."
+      },
+      "description": {
+        "help": "What the plan is for."
+      },
+      "throttle": {
+        "help": "How fast each key may send requests. No limit when left out.",
+        "fields": {
+          "rateLimit": "Requests a second. 0 is no limit.",
+          "burstLimit": "Requests at once. 1 when it is left out or 0."
+        }
+      },
+      "quota": {
+        "help": "How many requests each key has in a period. No limit when left out.",
+        "fields": {
+          "limit": "Requests in a period. 0 is no limit.",
+          "period": "Days, weeks from Monday and months all start at 00:00 UTC. MONTH by default.",
+          "offset": "Requests to take off the limit in the first period only."
+        }
+      },
+      "productCode": {
+        "help": "Product code. Stored and shown, but it changes nothing yet."
+      }
+    }
+  },
+  "delete-api-usage-plan": {
+    "summary": "Delete a usage plan",
+    "description": "Delete a usage plan. Its keys no longer work for its stages, unless another plan has both. The keys themselves are kept.",
+    "inputs": {
+      "usage_plan_id": {
+        "help": "Id of the usage plan, from list-api-usage-plans.",
+        "flag": "id"
+      }
+    }
+  },
+  "get-api-usage-plan": {
+    "summary": "Show one usage plan",
+    "description": "Show one usage plan with its limits. No throttle or quota in the answer means no limit.",
+    "inputs": {
+      "usage_plan_id": {
+        "help": "Id of the usage plan, from list-api-usage-plans.",
+        "flag": "id"
+      }
+    }
+  },
+  "update-api-usage-plan": {
+    "summary": "Change a usage plan's name or limits",
+    "description": "Change a usage plan. What you leave out stays as it is, but --throttle and --quota each replace all their fields.",
+    "inputs": {
+      "usage_plan_id": {
+        "help": "Id of the usage plan, from list-api-usage-plans.",
+        "flag": "id"
+      },
+      "name": {
+        "help": "New name."
+      },
+      "description": {
+        "help": "New description."
+      },
+      "throttle": {
+        "help": "How fast each key may send requests. Set rateLimit to 0 to remove the limit.",
+        "fields": {
+          "rateLimit": "Requests a second. 0 is no limit.",
+          "burstLimit": "Requests at once. 1 when it is left out or 0."
+        }
+      },
+      "quota": {
+        "help": "How many requests each key has in a period. Set limit to 0 to remove the limit.",
+        "fields": {
+          "limit": "Requests in a period. 0 is no limit.",
+          "period": "Days, weeks from Monday and months all start at 00:00 UTC. MONTH by default.",
+          "offset": "Requests to take off the limit in the first period only."
+        }
+      },
+      "productCode": {
+        "help": "Product code. Stored and shown, but it changes nothing yet."
+      }
+    }
+  },
+  "list-api-usage-plan-apis": {
+    "summary": "List the stages of a usage plan",
+    "description": "List the stages that the keys of a usage plan work for.",
+    "inputs": {
+      "usage_plan_id": {
+        "help": "Id of the usage plan, from list-api-usage-plans."
+      },
+      "max_results": {
+        "help": "Rows to return, up to 200. 25 when left out."
+      },
+      "next_token": {
+        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+      }
+    },
+    "command": "list-api-usage-plan-stages"
+  },
+  "create-api-usage-plan-api": {
+    "summary": "Add a stage to a usage plan",
+    "description": "Add a stage of an API to a usage plan, so that the keys in the plan work for it.",
+    "command": "add-api-usage-plan-stage",
+    "inputs": {
+      "usage_plan_id": {
+        "help": "Id of the usage plan, from list-api-usage-plans."
+      },
+      "apiId": {
+        "help": "Id of the API, from list-http-apis."
+      },
+      "stage": {
+        "help": "Name of the stage, from list-api-stages.",
+        "flag": "stage-name"
+      }
+    }
+  },
+  "delete-api-usage-plan-api": {
+    "summary": "Take a stage out of a usage plan",
+    "description": "Take a stage out of a usage plan. The keys of the plan no longer work for it.",
+    "command": "remove-api-usage-plan-stage",
+    "inputs": {
+      "usage_plan_id": {
+        "help": "Id of the usage plan, from list-api-usage-plans."
+      },
+      "entry_id": {
+        "help": "Id of the entry, from list-api-usage-plan-apis. It is not the id of the API."
+      }
+    }
+  },
+  "list-api-usage-plan-keys": {
+    "summary": "List the API keys of a usage plan",
+    "description": "List the API keys in a usage plan.",
+    "inputs": {
+      "usage_plan_id": {
+        "help": "Id of the usage plan, from list-api-usage-plans."
+      },
+      "max_results": {
+        "help": "Rows to return, up to 200. 25 when left out."
+      },
+      "next_token": {
+        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+      }
+    }
+  },
+  "create-api-usage-plan-key": {
+    "summary": "Add an API key to a usage plan",
+    "description": "Add an API key to a usage plan, so that it works for the stages of the plan. A key in several plans with the same stage has to stay within the limits of each.",
+    "command": "add-api-usage-plan-key",
+    "inputs": {
+      "usage_plan_id": {
+        "help": "Id of the usage plan, from list-api-usage-plans."
+      },
+      "apiKeyId": {
+        "help": "Id of the API key, from list-api-keys."
+      }
+    }
+  },
+  "delete-api-usage-plan-key": {
+    "summary": "Take an API key out of a usage plan",
+    "description": "Take an API key out of a usage plan. The key is kept, but no longer works for the stages of the plan.",
+    "command": "remove-api-usage-plan-key",
+    "inputs": {
+      "usage_plan_id": {
+        "help": "Id of the usage plan, from list-api-usage-plans."
+      },
+      "plan_key_id": {
+        "help": "Id of the entry, from list-api-usage-plan-keys. It is not the id of the key.",
+        "flag": "entry-id"
+      }
+    }
+  }
+}
