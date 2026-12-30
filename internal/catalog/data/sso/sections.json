@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Applications",
+    "commands": [
+      "list-sso-applications",
+      "get-sso-application",
+      "create-sso-application",
+      "delete-sso-application"
+    ]
+  },
+  {
+    "title": "Environments",
+    "commands": [
+      "list-sso-configurations",
+      "create-sso-configuration",
+      "get-sso-configuration",
+      "get-sso-env",
+      "get-sso-theme",
+      "get-sso-metadata",
+      "get-sso-policies"
+    ]
+  },
+  {
+    "title": "Suggestions from a website",
+    "commands": [
+      "detect-sso-site",
+      "detect-sso-brand"
+    ]
+  }
+]

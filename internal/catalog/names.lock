@@ -230,6 +230,32 @@ firewall update-ip-set --description --id --name
 firewall update-network-acl --id --name
 firewall update-security-group --description --id --name
 firewall update-security-group-rule --action --description --direction --port-from --port-to --protocol --rule-id --security-group-id --source-cidr --source-ip-set-id --source-sg-id --source-type
+gameservers add-game-to-server --disk-mb --game --game-server-id --game-version --memory-mb --name
+gameservers game-power --game-id --game-server-id --state
+gameservers get-game-console-ticket --game-id --game-server-id
+gameservers get-game-files-ticket --game-id --game-server-id
+gameservers get-game-server --id
+gameservers get-game-server-cost --id
+gameservers list-game-plans
+gameservers list-game-server-games --game-server-id
+gameservers list-game-servers
+gameservers list-games
+gameservers order-game-server --billing-cycle --dedicated-ip --extra-disk-gb --game --game-version --load-balancer --name --plan --resource-group-id --subnet-id --zone-id
+gameservers quote-game-server --dedicated-ip --extra-disk-gb --load-balancer --plan --zone-id
+gameservers remove-game-from-server --game-id --game-server-id
+gameservers resize-game-server-disk --id --size-gb
+gameservers suspend-game-server --id
+gameservers terminate-game-server --force --id
+gameservers update-game-server --id --name
+gameservers upgrade-game-server --id --machine-type-id --plan
+hosting cancel-hosting-account --force --id --reason --request-key
+hosting change-hosting-password --id --password-stdin --request-key
+hosting change-hosting-plan --id --plan --request-key
+hosting get-hosting-account --id
+hosting get-hosting-panel-login --id
+hosting list-hosting-accounts --status
+hosting list-hosting-plans
+hosting order-hosting-account --billing-cycle --domain --password-stdin --plan --request-key --username
 iam add-group-member --group-id --user-id
 iam assign-role --role-id --user-id
 iam attach-policy --policy-id --principal-id --principal-type
@@ -290,6 +316,32 @@ iam update-policy --description --document --id --name
 iam update-role --description --id --name
 iam update-user --date-of-birth --id --name --secondary-email
 iam update-user-access-key --active --id --name --user-id
+integrations create-integration-trigger --config --connected-account-id --platform --workflow-id
+integrations delete-integration-trigger --id
+integrations detect-github-repo-framework --connection-id --owner --ref --repo --root-dir
+integrations disconnect-account --id
+integrations disconnect-github --connection-id --uninstall
+integrations get-integration-trigger --id
+integrations get-integration-trigger-by-workflow --workflow-id
+integrations get-integration-trigger-event --event-id --trigger-id
+integrations get-integration-trigger-setup --id
+integrations get-meta-connection-info --product
+integrations list-connected-accounts --provider
+integrations list-github-branches --connection-id --owner --repo
+integrations list-github-connections
+integrations list-github-repos --connection-id --search
+integrations list-integration-platforms
+integrations list-integration-provider-events --platform
+integrations list-integration-providers
+integrations list-integration-trigger-events --trigger-id
+integrations list-integration-triggers
+integrations list-integrations
+integrations list-whatsapp-phone-numbers --trigger-id
+integrations list-whatsapp-templates --trigger-id
+integrations register-whatsapp-phone-number --pin --trigger-id
+integrations send-meta-test-message --message --to --trigger-id
+integrations set-integration-trigger-active --active --id --on
+integrations update-integration-trigger --changes --id
 load-balancing attach-load-balancer-security-group --load-balancer-id --security-group-id
 load-balancing attach-load-balancer-subnet --load-balancer-id --subnet-id
 load-balancing create-listener --certificate-id --load-balancer-id --port --protocol --target-group-id
@@ -381,6 +433,22 @@ networking update-route --destination-cidr --route-id --table-id --target-id --t
 networking update-router --enable-snat --id --name
 networking update-subnet --id --name
 networking update-vpc --cidr --edge-mode --enable-dns --id --name --nat-realization --resource-group-id --tags
+sso create-sso-application --company-name --description --educational-platform --icon-url --industry --name --support-email --website-url
+sso create-sso-configuration --application-id --environment --variables
+sso delete-sso-application --id
+sso detect-sso-brand --url
+sso detect-sso-site --url
+sso get-sso-application --id
+sso get-sso-configuration --id
+sso get-sso-env --id
+sso get-sso-metadata --id
+sso get-sso-policies --id
+sso get-sso-theme --id
+sso list-sso-applications
+sso list-sso-configurations --application-id
+sso update-sso-application --application-id --company-name --description --educational-platform --icon-url --industry --name --support-email --website-url
+sso update-sso-brand --application-id --billing-email --color-background --color-border --color-muted --color-primary --color-surface --color-text --font-body --font-display --legal-name --link-billing --link-help --link-privacy --link-terms --logo-alt --logo-url --phone --postal-address --product-name --support-email
+sso update-sso-configuration --configuration-id --mode --section --values
 storage archive-snapshot --id
 storage attach-disk --device-name --id --instance-id
 storage attach-snapshot-schedule --id --instance-id
@@ -406,3 +474,18 @@ storage revert-vm-to-snapshot --id
 storage update-disk --delete-on-termination --description --id --multi-attach --name
 storage update-snapshot --description --id --name
 storage update-snapshot-schedule --days-of-week --description --frequency --id --interval-hours --name --retention-count --retention-days --status --time-of-day --timezone
+support cancel-ticket-meeting --meeting-id --note --status --ticket-id
+support comment-on-ticket --canned-id --message --ticket-id
+support get-support-catalog
+support get-support-meeting-eligibility
+support get-ticket --id
+support get-ticket-metrics --scope
+support get-ticket-timeline --id
+support list-ticket-attachments --ticket-id
+support list-ticket-comments --ticket-id
+support list-ticket-meetings --ticket-id
+support list-tickets --limit --page --search --status
+support open-ticket --category --cc-emails --description --priority --resource --service --subject --tags
+support rate-ticket --comment --id --rating
+support reopen-ticket --id --reason
+support request-ticket-meeting --preferred-slots --reason --ticket-id --timezone --type

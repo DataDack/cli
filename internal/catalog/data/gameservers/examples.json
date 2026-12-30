@@ -1,0 +1,62 @@
+{
+  "order-game-server": [
+    {
+      "title": "Order a server with Minecraft on it, billed monthly",
+      "args": "--name survival --plan gs-2c --billing-cycle monthly --game minecraft --game-version 1.21.8"
+    },
+    {
+      "title": "Order an empty server, billed by the hour",
+      "args": "--name arena --plan gs-4c --billing-cycle hourly"
+    }
+  ],
+  "quote-game-server": [
+    {
+      "title": "See the price of a plan with 100 GB more disk",
+      "args": "--plan gs-4c --extra-disk-gb 100"
+    }
+  ],
+  "list-games": [
+    {
+      "title": "Show only the names and versions",
+      "args": "--columns slug,name,version,min_memory_mb"
+    }
+  ],
+  "add-game-to-server": [
+    {
+      "title": "Install a second game with 4 GB of memory",
+      "args": "--game-server-id GAME_SERVER_ID --game minecraft --game-version 1.21.8 --name creative --memory-mb 4096"
+    }
+  ],
+  "game-power": [
+    {
+      "title": "Start a game",
+      "args": "--game-server-id GAME_SERVER_ID --game-id GAME_ID --state running"
+    },
+    {
+      "title": "Stop a game",
+      "args": "--game-server-id GAME_SERVER_ID --game-id GAME_ID --state stopped"
+    }
+  ],
+  "upgrade-game-server": [
+    {
+      "title": "Move a server to the next plan",
+      "args": "--id GAME_SERVER_ID --plan gs-4c"
+    }
+  ],
+  "resize-game-server-disk": [
+    {
+      "title": "Make the disk 200 GB",
+      "args": "--id GAME_SERVER_ID --size-gb 200"
+    }
+  ],
+  "terminate-game-server": [
+    {
+      "title": "Terminate a server",
+      "args": "--id GAME_SERVER_ID"
+    },
+    {
+      "title": "Terminate it before its paid month is over, without a refund",
+      "args": "--id GAME_SERVER_ID --force"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "list-tickets": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-ticket-comments": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-ticket-meetings": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-ticket-attachments": {
+    "style": "page",
+    "input": "page"
+  }
+}

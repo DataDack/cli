@@ -1,0 +1,25 @@
+[
+  {
+    "title": "Hosting accounts",
+    "commands": [
+      "list-hosting-accounts",
+      "get-hosting-account",
+      "order-hosting-account",
+      "change-hosting-plan",
+      "cancel-hosting-account"
+    ]
+  },
+  {
+    "title": "Sign-in",
+    "commands": [
+      "get-hosting-panel-login",
+      "change-hosting-password"
+    ]
+  },
+  {
+    "title": "Plans",
+    "commands": [
+      "list-hosting-plans"
+    ]
+  }
+]

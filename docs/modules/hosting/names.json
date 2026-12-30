@@ -1,0 +1,18 @@
+{
+  "title": "Web hosting",
+  "sections": {
+    "Hosting accounts": "Hosting accounts",
+    "Sign-in": "Sign-in",
+    "Plans": "Plans"
+  },
+  "commands": {
+    "list-hosting-accounts": "List hosting accounts",
+    "get-hosting-account": "View a hosting account",
+    "order-hosting-account": "Order web hosting",
+    "change-hosting-plan": "Change the plan",
+    "cancel-hosting-account": "Cancel web hosting",
+    "get-hosting-panel-login": "Open the control panel",
+    "change-hosting-password": "Change the password",
+    "list-hosting-plans": "List plans"
+  }
+}

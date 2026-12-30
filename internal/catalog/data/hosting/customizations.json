@@ -1,0 +1,121 @@
+{
+  "list-hosting-plans": {
+    "summary": "List the web hosting plans",
+    "description": "List the hosting plans with their limits and prices. A limit of -1 means unlimited. Only monthly billing can be ordered.",
+    "money": {
+      "monthly": "rupees",
+      "quarterly": "rupees",
+      "annual": "rupees",
+      "setup_fee": "rupees"
+    }
+  },
+  "list-hosting-accounts": {
+    "summary": "List your hosting accounts",
+    "description": "List your web hosting accounts with their domain, plan and status. Terminated ones are shown only with --status terminated.",
+    "inputs": {
+      "status": {
+        "help": "Show only this status: pending, active, suspended, failed or terminated."
+      }
+    }
+  },
+  "get-hosting-account": {
+    "summary": "Show a hosting account",
+    "description": "Show a hosting account: its status, domain, plan, name servers and disk use. For a new account it also shows setup_password, the first password. That password is shown only once after the account becomes ACTIVE, so save it. Point your domain at the name servers shown here.",
+    "inputs": {
+      "id": {
+        "help": "Id of the hosting account, from list-hosting-accounts."
+      }
+    }
+  },
+  "order-hosting-account": {
+    "summary": "Order a web hosting account",
+    "paid": "Ordering this hosting account charges your wallet for the rest of the month now.",
+    "description": "Order a web hosting account. The rest of the month is charged upfront. The account is ready when its status is ACTIVE; check it with get-hosting-account, because --wait does not work here. The answer holds the first password; save it. --plan and --request-key are needed.",
+    "inputs": {
+      "plan_sku": {
+        "flag": "plan",
+        "help": "Required. Plan, from list-hosting-plans."
+      },
+      "cycle": {
+        "flag": "billing-cycle",
+        "help": "Only monthly, which is used when left out."
+      },
+      "domain": {
+        "help": "Domain of the site, such as example.com. It must not be hosted here already. Leave it out to start with a temporary address."
+      },
+      "username": {
+        "help": "Name to sign in with, letters and digits, at most 16. Made from the domain when left out."
+      },
+      "password": {
+        "help": "First password: at least 12 characters, with three of small letters, capitals, digits and symbols. One is made for you when left out."
+      },
+      "idempotency_key": {
+        "flag": "request-key",
+        "help": "Required. A text of your own that names this request, such as order-1. Repeating a request with the same text does not do it twice, so use a new text for each new request."
+      }
+    }
+  },
+  "change-hosting-plan": {
+    "summary": "Move a hosting account to another plan",
+    "paid": "The price difference for the rest of the month is charged to your wallet now, or returned to it for a cheaper plan.",
+    "description": "Move a hosting account to another plan. The account must be ACTIVE. The price difference for the rest of the month is settled first; without enough money in the wallet nothing changes. The new limits apply a little later. --plan and --request-key are needed.",
+    "inputs": {
+      "id": {
+        "help": "Id of the hosting account, from list-hosting-accounts."
+      },
+      "plan_sku": {
+        "flag": "plan",
+        "help": "Required. New plan, from list-hosting-plans."
+      },
+      "idempotency_key": {
+        "flag": "request-key",
+        "help": "Required. A text of your own that names this request, such as plan-1. Repeating a request with the same text does not do it twice, so use a new text for each new request."
+      }
+    }
+  },
+  "change-hosting-password": {
+    "summary": "Change the password of a hosting account",
+    "description": "Change the password of a hosting account. The answer shows the new password, only once, so save it. It works after about a minute. Do not add --wait, which would show the account instead of the password. --request-key is needed.",
+    "inputs": {
+      "id": {
+        "help": "Id of the hosting account, from list-hosting-accounts."
+      },
+      "password": {
+        "help": "New password: at least 12 characters, with three of small letters, capitals, digits and symbols. One is made for you when left out."
+      },
+      "idempotency_key": {
+        "flag": "request-key",
+        "help": "Required. A text of your own that names this request, such as password-1. Repeating a request with the same text does not do it twice, so use a new text for each new request."
+      }
+    }
+  },
+  "get-hosting-panel-login": {
+    "summary": "Get a one-time link into the hosting control panel",
+    "description": "Get a link that opens the control panel of a hosting account without a password. It works once and for a short time, and anyone who has it can sign in: keep it secret. The account must be ACTIVE.",
+    "inputs": {
+      "id": {
+        "help": "Id of the hosting account, from list-hosting-accounts."
+      }
+    }
+  },
+  "cancel-hosting-account": {
+    "summary": "Cancel a hosting account and delete its sites",
+    "not_paid": "ends billing",
+    "description": "Cancel a hosting account. Its websites, databases and mailboxes are deleted for good. Nothing can be restored. Until its paid month is over this is refused with the error BillingMonthNotOver, unless you add --force. With --force it is deleted at once, nothing can be restored, and the money you paid is not refunded. If you have questions, contact support first, with open-ticket. The billing month ends with the calendar month, Indian time. --request-key is needed.",
+    "inputs": {
+      "id": {
+        "help": "Id of the hosting account, from list-hosting-accounts."
+      },
+      "reason": {
+        "help": "Why you cancel. Optional."
+      },
+      "force": {
+        "help": "Cancel it although its paid month is not over. Everything is deleted for good and cannot be restored, and the money is not refunded. Contact support first if you have questions."
+      },
+      "idempotency_key": {
+        "flag": "request-key",
+        "help": "Required. A text of your own that names this request, such as cancel-1. Repeating a request with the same text does not do it twice, so use a new text for each new request."
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "list-integration-triggers": {
+    "style": "page",
+    "input": "page",
+    "rows": "items"
+  },
+  "list-integration-triggers-by-workflow": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-integration-trigger-events": {
+    "style": "page",
+    "input": "page",
+    "rows": "items"
+  },
+  "list-whatsapp-phone-numbers": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-whatsapp-templates": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-github-connections": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-github-repos": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-github-branches": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-integrations-catalog": {
+    "style": "page",
+    "input": "page",
+    "rows": "items"
+  },
+  "list-integration-providers": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-integration-provider-events": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-integration-platforms": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-connected-accounts": {
+    "style": "page",
+    "input": "page"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "resources": {
+    "trigger": {
+      "list": "list-integration-triggers",
+      "id": "id",
+      "label": [
+        "integration_name",
+        "status"
+      ]
+    },
+    "event": {
+      "list": "list-integration-trigger-events",
+      "id": "id",
+      "label": [
+        "event_type",
+        "received_at"
+      ]
+    },
+    "workflow": {
+      "list": "list-workflows",
+      "id": "id",
+      "label": [
+        "name",
+        "status"
+      ],
+      "rows": "items"
+    },
+    "platform": {
+      "list": "list-integrations-catalog",
+      "id": "key",
+      "label": [
+        "label"
+      ]
+    },
+    "connected-account": {
+      "list": "list-connected-accounts",
+      "id": "id",
+      "label": [
+        "provider",
+        "account_email"
+      ]
+    },
+    "github-connection": {
+      "list": "list-github-connections",
+      "id": "installation_id",
+      "label": [
+        "github_login"
+      ]
+    }
+  },
+  "commands": {
+    "get-integration-trigger": {
+      "id": {
+        "resource": "trigger"
+      }
+    },
+    "update-integration-trigger": {
+      "id": {
+        "resource": "trigger"
+      }
+    },
+    "set-integration-trigger-active": {
+      "id": {
+        "resource": "trigger"
+      }
+    },
+    "delete-integration-trigger": {
+      "id": {
+        "resource": "trigger"
+      }
+    },
+    "get-integration-trigger-setup": {
+      "id": {
+        "resource": "trigger"
+      }
+    },
+    "list-integration-trigger-events": {
+      "id": {
+        "resource": "trigger"
+      }
+    },
+    "list-whatsapp-phone-numbers": {
+      "id": {
+        "resource": "trigger"
+      }
+    },
+    "list-whatsapp-templates": {
+      "id": {
+        "resource": "trigger"
+      }
+    },
+    "get-integration-trigger-event": {
+      "id": {
+        "resource": "trigger"
+      },
+      "event": {
+        "resource": "event",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "list-integration-triggers-by-workflow": {
+      "workflow_id": {
+        "resource": "workflow"
+      }
+    },
+    "create-integration-trigger": {
+      "workflow_id": {
+        "resource": "workflow"
+      },
+      "integration_name": {
+        "resource": "platform"
+      },
+      "connected_account_id": {
+        "resource": "connected-account"
+      }
+    },
+    "list-integration-provider-events": {
+      "provider": {
+        "resource": "platform"
+      }
+    },
+    "disconnect-account": {
+      "id": {
+        "resource": "connected-account"
+      }
+    },
+    "disconnect-github": {
+      "installation_id": {
+        "resource": "github-connection"
+      }
+    },
+    "list-github-repos": {
+      "installation_id": {
+        "resource": "github-connection"
+      }
+    },
+    "list-github-branches": {
+      "installation_id": {
+        "resource": "github-connection"
+      }
+    },
+    "detect-github-repo-framework": {
+      "installation_id": {
+        "resource": "github-connection"
+      }
+    },
+    "register-whatsapp-phone-number": {
+      "integration_id": {
+        "resource": "trigger"
+      }
+    },
+    "send-whatsapp-test-message": {
+      "integration_id": {
+        "resource": "trigger"
+      }
+    }
+  }
+}

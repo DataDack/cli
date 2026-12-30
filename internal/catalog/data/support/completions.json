@@ -1,0 +1,80 @@
+{
+  "resources": {
+    "ticket": {
+      "list": "list-tickets",
+      "id": "id",
+      "label": [
+        "case_number",
+        "subject",
+        "status"
+      ]
+    },
+    "meeting": {
+      "list": "list-ticket-meetings",
+      "id": "id",
+      "label": [
+        "meeting_type",
+        "status",
+        "scheduled_at"
+      ]
+    }
+  },
+  "commands": {
+    "get-ticket": {
+      "id": {
+        "resource": "ticket"
+      }
+    },
+    "list-ticket-comments": {
+      "id": {
+        "resource": "ticket"
+      }
+    },
+    "comment-on-ticket": {
+      "id": {
+        "resource": "ticket"
+      }
+    },
+    "get-ticket-timeline": {
+      "id": {
+        "resource": "ticket"
+      }
+    },
+    "reopen-ticket": {
+      "id": {
+        "resource": "ticket"
+      }
+    },
+    "rate-ticket": {
+      "id": {
+        "resource": "ticket"
+      }
+    },
+    "list-ticket-attachments": {
+      "ticket_id": {
+        "resource": "ticket"
+      }
+    },
+    "list-ticket-meetings": {
+      "ticket_id": {
+        "resource": "ticket"
+      }
+    },
+    "request-ticket-meeting": {
+      "ticket_id": {
+        "resource": "ticket"
+      }
+    },
+    "close-ticket-meeting": {
+      "ticket_id": {
+        "resource": "ticket"
+      },
+      "meeting_id": {
+        "resource": "meeting",
+        "with": {
+          "ticket_id": "ticket_id"
+        }
+      }
+    }
+  }
+}

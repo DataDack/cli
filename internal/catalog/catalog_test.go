@@ -240,6 +240,8 @@ var noSuggestion = map[string]string{
 	"national_id":                     "typed by the person",
 	"razorpay_payment_id":             "from the payment gateway",
 	"resource_id":                     "any kind of resource",
+	"config_id":                       "environments are listed per application",
+	"canned_id":                       "for support staff",
 }
 
 // Every id of an enabled module can be found with tab, so a new command cannot

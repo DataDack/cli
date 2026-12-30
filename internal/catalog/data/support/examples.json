@@ -1,0 +1,40 @@
+{
+  "open-ticket": [
+    {
+      "title": "Ask about a VM",
+      "args": "--subject \"VM does not start\" --description \"It stopped at 10:00 and does not start again.\" --category technical --service compute --resource VM_ID"
+    },
+    {
+      "title": "Write the description in a file",
+      "args": "--subject \"Question about my invoice\" --description file://question.txt --category billing"
+    }
+  ],
+  "comment-on-ticket": [
+    {
+      "title": "Reply on a ticket",
+      "args": "--ticket-id TICKET_ID --message '{\"body\": \"It works again, thank you.\"}'"
+    }
+  ],
+  "list-tickets": [
+    {
+      "title": "List the tickets that wait for your answer",
+      "args": "--status waiting_user"
+    },
+    {
+      "title": "Search all your tickets",
+      "args": "--search invoice --all"
+    }
+  ],
+  "request-ticket-meeting": [
+    {
+      "title": "Ask for a call and offer two times",
+      "args": "--ticket-id TICKET_ID --reason \"Plan our move to new VMs\" --preferred-slots 2027-01-15T11:00:00+05:30 --preferred-slots 2027-01-16T15:00:00+05:30 --timezone Asia/Kolkata"
+    }
+  ],
+  "close-ticket-meeting": [
+    {
+      "title": "Cancel a meeting",
+      "args": "--ticket-id TICKET_ID --meeting-id MEETING_ID --status cancelled --note \"Solved already\""
+    }
+  ]
+}

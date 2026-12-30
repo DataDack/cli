@@ -1,0 +1,38 @@
+{
+  "title": "Integrations",
+  "sections": {
+    "Triggers": "Triggers",
+    "Services": "Services",
+    "Connected accounts": "Connected accounts",
+    "GitHub": "GitHub",
+    "WhatsApp, Instagram and Threads": "WhatsApp, Instagram and Threads"
+  },
+  "commands": {
+    "list-integration-triggers": "List triggers",
+    "get-integration-trigger": "View a trigger",
+    "get-integration-trigger-by-workflow": "View a workflow's trigger",
+    "create-integration-trigger": "Create a trigger",
+    "update-integration-trigger": "Edit a trigger",
+    "set-integration-trigger-active": "Turn a trigger on or off",
+    "delete-integration-trigger": "Delete a trigger",
+    "get-integration-trigger-setup": "View the setup steps",
+    "list-integration-trigger-events": "List received events",
+    "get-integration-trigger-event": "View an event",
+    "list-integrations": "List services",
+    "list-integration-platforms": "List service names",
+    "list-integration-providers": "See which sign-ins are available",
+    "list-integration-provider-events": "List a service's events",
+    "list-connected-accounts": "List connected accounts",
+    "disconnect-account": "Disconnect an account",
+    "list-github-connections": "List GitHub connections",
+    "disconnect-github": "Disconnect GitHub",
+    "list-github-repos": "List repositories",
+    "list-github-branches": "List branches",
+    "detect-github-repo-framework": "Detect the framework",
+    "get-meta-connection-info": "Check a Meta connection",
+    "list-whatsapp-phone-numbers": "List WhatsApp numbers",
+    "list-whatsapp-templates": "List WhatsApp templates",
+    "register-whatsapp-phone-number": "Register a WhatsApp number",
+    "send-meta-test-message": "Send a test message"
+  }
+}

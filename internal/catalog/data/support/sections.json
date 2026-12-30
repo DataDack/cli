@@ -1,0 +1,37 @@
+[
+  {
+    "title": "Tickets",
+    "commands": [
+      "list-tickets",
+      "get-ticket",
+      "open-ticket",
+      "reopen-ticket",
+      "rate-ticket",
+      "get-ticket-metrics"
+    ]
+  },
+  {
+    "title": "Messages and files",
+    "commands": [
+      "list-ticket-comments",
+      "comment-on-ticket",
+      "get-ticket-timeline",
+      "list-ticket-attachments"
+    ]
+  },
+  {
+    "title": "Meetings",
+    "commands": [
+      "list-ticket-meetings",
+      "request-ticket-meeting",
+      "cancel-ticket-meeting",
+      "get-support-meeting-eligibility"
+    ]
+  },
+  {
+    "title": "Support plan",
+    "commands": [
+      "get-support-catalog"
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "create-sso-application": [
+    {
+      "title": "Create an application for a website",
+      "args": "--name \"Example Shop\" --website-url https://example.com --support-email help@example.com"
+    }
+  ],
+  "create-sso-configuration": [
+    {
+      "title": "Add a production environment",
+      "args": "--application-id APPLICATION_ID --environment production"
+    },
+    {
+      "title": "Add it with its first variables from a file",
+      "args": "--application-id APPLICATION_ID --environment production --variables file://variables.json"
+    }
+  ],
+  "detect-sso-site": [
+    {
+      "title": "Read the details of a website",
+      "args": "--url https://example.com"
+    }
+  ]
+}
