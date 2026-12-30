@@ -1,7 +1,7 @@
 {
   "list-agents": {
     "style": "page",
-    "input": "page",
+    "input": "p",
     "rows": "items"
   },
   "list-agent-versions": {
@@ -27,7 +27,7 @@
   },
   "list-workflows": {
     "style": "page",
-    "input": "page",
+    "input": "p",
     "rows": "items"
   },
   "list-workflow-executions": {

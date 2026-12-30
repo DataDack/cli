@@ -45,6 +45,8 @@ type Tool struct {
 	custom  Customization
 	waiter  *Waiter
 	suggest map[string]Suggestion
+	// KeyInBody: the Idempotency-Key goes in the request as an input.
+	KeyInBody bool `json:"-"`
 }
 
 // Schema is the part of a tool's JSON schema the CLI uses.

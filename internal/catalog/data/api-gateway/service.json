@@ -476,7 +476,7 @@
     "properties": {
      "body": {
       "type": "string",
-      "description": "The OpenAPI document, as a JSON or YAML string."
+      "description": "The OpenAPI document, as a JSON string."
      },
      "name": {
       "type": "string",
@@ -2555,7 +2555,7 @@
   },
   {
    "name": "put-http-api-waf",
-   "description": "Replace an API's firewall policy: defaultMode log or block, blockThreshold, rules keyed by built-in rule id ({enabled, mode, score}) and ipRules ({cidr, action allow/log/block, mode}). The whole policy is overwritten; read it first with get-http-api-waf. Invalid rules are refused. api_id from list-http-apis.",
+   "description": "Replace an API's firewall policy: defaultMode log or block, blockThreshold, rules keyed by built-in rule id ({enabled, mode, score}) and ipRules ({cidr, action allow/deny, mode}). The whole policy is overwritten; read it first with get-http-api-waf. Invalid rules are refused. api_id from list-http-apis.",
    "input": {
     "type": "object",
     "properties": {
@@ -2617,8 +2617,7 @@
          "type": "string",
          "enum": [
           "allow",
-          "log",
-          "block"
+          "deny"
          ]
         },
         "mode": {

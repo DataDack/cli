@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -74,6 +75,10 @@ func describe(p *Property, path, help string) bool {
 	}
 	return ok
 }
+
+// bodyKey is the input of the few operations that want their Idempotency-Key
+// in the request itself.
+const bodyKey = "idempotency_key"
 
 // Section is a heading in a list of commands.
 type Section struct {
@@ -182,6 +187,12 @@ func loadModule(name string) (Group, completions, error) {
 		known[t.Name] = true
 		t.Group, t.custom, t.Pages, t.waiter, t.suggest = name, custom[t.Name], pages[t.Name], waits[t.Name], c.Commands[t.Name]
 		t.Examples = examples[t.Name]
+		if _, has := t.Input.Properties[bodyKey]; has {
+			// The CLI makes one itself, or takes --idempotency-key.
+			t.KeyInBody = true
+			delete(t.Input.Properties, bodyKey)
+			t.Input.Required = slices.DeleteFunc(t.Input.Required, func(r string) bool { return r == bodyKey })
+		}
 		for in, c := range t.custom.Inputs {
 			p := t.Input.Properties[in]
 			for path, help := range c.Fields {

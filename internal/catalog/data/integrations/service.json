@@ -12,6 +12,14 @@
      "account_id": {
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Rows to return, 20 by default."
+     },
+     "offset": {
+      "type": "integer",
+      "description": "Rows to skip."
      }
     }
    },
@@ -19,7 +27,11 @@
    "request": {
     "method": "GET",
     "url": "/api/v1/integrations/triggers",
-    "pick": "data"
+    "pick": "data",
+    "query": {
+     "limit": "{limit}",
+     "offset": "{offset}"
+    }
    },
    "read_only": true,
    "destructive": false,
@@ -292,6 +304,14 @@
      "account_id": {
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Rows to return, 50 by default."
+     },
+     "offset": {
+      "type": "integer",
+      "description": "Rows to skip."
      }
     },
     "required": [
@@ -302,7 +322,11 @@
    "request": {
     "method": "GET",
     "url": "/api/v1/integrations/triggers/{id}/events",
-    "pick": "data"
+    "pick": "data",
+    "query": {
+     "limit": "{limit}",
+     "offset": "{offset}"
+    }
    },
    "read_only": true,
    "destructive": false,
@@ -472,6 +496,14 @@
      "account_id": {
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "page": {
+      "type": "integer",
+      "description": "Page to read, from 1."
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Rows per page, 10 by default."
      }
     },
     "required": [
@@ -484,7 +516,9 @@
     "url": "/api/v1/managedapps/github/repos",
     "query": {
      "installation_id": "{installation_id}",
-     "q": "{q}"
+     "q": "{q}",
+     "page": "{page}",
+     "limit": "{limit}"
     },
     "pick": "data"
    },
@@ -512,11 +546,20 @@
      "account_id": {
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "page": {
+      "type": "integer",
+      "description": "Page to read, from 1."
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Rows per page, 10 by default."
      }
     },
     "required": [
      "owner",
-     "repo"
+     "repo",
+     "installation_id"
     ]
    },
    "method": "GET",
@@ -524,7 +567,9 @@
     "method": "GET",
     "url": "/api/v1/managedapps/github/repos/{owner}/{repo}/branches",
     "query": {
-     "installation_id": "{installation_id}"
+     "installation_id": "{installation_id}",
+     "page": "{page}",
+     "limit": "{limit}"
     },
     "pick": "data"
    },

@@ -34,6 +34,8 @@
     "commands": [
       "list-workflow-credentials",
       "get-workflow-credential",
+      "create-workflow-credential",
+      "update-workflow-credential",
       "delete-workflow-credential"
     ]
   },
@@ -42,6 +44,7 @@
     "commands": [
       "list-workflow-templates",
       "get-workflow-template",
+      "create-workflow-template",
       "create-workflow-from-template",
       "save-workflow-as-template",
       "delete-workflow-template"

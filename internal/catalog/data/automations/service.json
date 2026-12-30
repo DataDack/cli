@@ -12,6 +12,14 @@
      "account_id": {
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "page": {
+      "type": "integer",
+      "description": "Page to read, from 1."
+     },
+     "page_size": {
+      "type": "integer",
+      "description": "Rows per page, 20 by default."
      }
     }
    },
@@ -19,7 +27,11 @@
    "request": {
     "method": "GET",
     "url": "/v1/workflows/agents",
-    "pick": "data"
+    "pick": "data",
+    "query": {
+     "p": "{page}",
+     "page_size": "{page_size}"
+    }
    },
    "read_only": true,
    "destructive": false,
@@ -248,12 +260,14 @@
     "type": "object",
     "properties": {
      "data": {
-      "type": "string",
-      "format": "byte"
+      "type": "object",
+      "description": "The credential's secret fields, as its type asks for them. Stored encrypted.",
+      "additionalProperties": {}
      },
      "metadata": {
-      "type": "string",
-      "format": "byte"
+      "type": "object",
+      "description": "Optional fields that are not secret.",
+      "additionalProperties": {}
      },
      "name": {
       "type": "string"
@@ -269,8 +283,7 @@
     "required": [
      "name",
      "type",
-     "data",
-     "metadata"
+     "data"
     ]
    },
    "method": "POST",
@@ -359,12 +372,14 @@
       "description": "id (path)"
      },
      "data": {
-      "type": "string",
-      "format": "byte"
+      "type": "object",
+      "description": "The credential's secret fields, as its type asks for them. Stored encrypted.",
+      "additionalProperties": {}
      },
      "metadata": {
-      "type": "string",
-      "format": "byte"
+      "type": "object",
+      "description": "Optional fields that are not secret.",
+      "additionalProperties": {}
      },
      "name": {
       "type": "string"
@@ -381,8 +396,7 @@
      "id",
      "name",
      "type",
-     "data",
-     "metadata"
+     "data"
     ]
    },
    "method": "PUT",
@@ -499,8 +513,9 @@
       "type": "string"
      },
      "content": {
-      "type": "string",
-      "format": "byte"
+      "type": "object",
+      "description": "The workflow document: its nodes and edges.",
+      "additionalProperties": {}
      },
      "description": {
       "type": "string"
@@ -530,9 +545,6 @@
      "name",
      "description",
      "category",
-     "tags",
-     "author",
-     "thumbnail_url",
      "content"
     ]
    },
@@ -1010,8 +1022,9 @@
       "type": "string"
      },
      "content": {
-      "type": "string",
-      "format": "byte"
+      "type": "object",
+      "description": "Ignored: the workflow's own document is saved.",
+      "additionalProperties": {}
      },
      "description": {
       "type": "string"
@@ -1041,11 +1054,7 @@
      "slug",
      "name",
      "description",
-     "category",
-     "tags",
-     "author",
-     "thumbnail_url",
-     "content"
+     "category"
     ]
    },
    "method": "POST",

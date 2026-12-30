@@ -79,7 +79,11 @@
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
      }
-    }
+    },
+    "required": [
+     "plan_sku",
+     "idempotency_key"
+    ]
    },
    "method": "POST",
    "request": {
@@ -180,7 +184,9 @@
      }
     },
     "required": [
-     "id"
+     "id",
+     "plan_sku",
+     "idempotency_key"
     ]
    },
    "method": "PATCH",
@@ -219,7 +225,8 @@
      }
     },
     "required": [
-     "id"
+     "id",
+     "idempotency_key"
     ]
    },
    "method": "POST",
@@ -263,7 +270,8 @@
      }
     },
     "required": [
-     "id"
+     "id",
+     "idempotency_key"
     ]
    },
    "method": "POST",

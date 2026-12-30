@@ -1,7 +1,15 @@
 {
   "list-integration-triggers": {
     "summary": "List your integration triggers",
-    "description": "List your triggers. A trigger starts a workflow when something happens on another service, such as a push on GitHub or a message on Slack. The 20 changed last come first; --all shows every one. The settings can hold secrets you entered; keep the answer safe."
+    "description": "List your triggers. A trigger starts a workflow when something happens on another service, such as a push on GitHub or a message on Slack. The 20 changed last come first; --all shows every one. The settings can hold secrets you entered; keep the answer safe.",
+    "inputs": {
+      "limit": {
+        "help": "Rows per page. 20 by default."
+      },
+      "offset": {
+        "help": "Rows to skip. Use --all for every row."
+      }
+    }
   },
   "get-integration-trigger": {
     "summary": "Show an integration trigger",
@@ -101,6 +109,12 @@
       "id": {
         "flag": "trigger-id",
         "help": "Id of the trigger, from list-integration-triggers."
+      },
+      "limit": {
+        "help": "Rows per page. 50 by default."
+      },
+      "offset": {
+        "help": "Rows to skip. Use --all for every row."
       }
     }
   },
@@ -178,7 +192,7 @@
   },
   "list-github-repos": {
     "summary": "List repositories of a GitHub connection",
-    "description": "List repositories a GitHub connection can read, the latest changed first. Only the first 10 are shown; use --search to find another.",
+    "description": "List repositories a GitHub connection can read, the latest changed first. The first 10 are shown; --all shows every one.",
     "inputs": {
       "installation_id": {
         "flag": "connection-id",
@@ -187,12 +201,18 @@
       "q": {
         "flag": "search",
         "help": "Show repositories with this text in their name."
+      },
+      "page": {
+        "help": "Page to read, from 1. Use --all for every page."
+      },
+      "limit": {
+        "help": "Rows per page. 10 by default."
       }
     }
   },
   "list-github-branches": {
     "summary": "List branches of a GitHub repository",
-    "description": "List branches of a GitHub repository. Only the first 10 are shown. --connection-id is needed.",
+    "description": "List branches of a GitHub repository, 10 at a time. Read on with --page.",
     "inputs": {
       "owner": {
         "help": "GitHub user or organization that owns the repository."
@@ -202,7 +222,13 @@
       },
       "installation_id": {
         "flag": "connection-id",
-        "help": "Required. Id of the GitHub connection, from list-github-connections."
+        "help": "Id of the GitHub connection, from list-github-connections."
+      },
+      "page": {
+        "help": "Page to read, from 1."
+      },
+      "limit": {
+        "help": "Rows per page. 10 by default."
       }
     }
   },

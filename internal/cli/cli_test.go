@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -476,7 +477,7 @@ func TestPagesInTheAnswer(t *testing.T) {
 		}, []string{"api-gateway", "list-http-apis", "--query", "[].apiId"}},
 		{"a page number", []string{
 			"GET /v1/workflows/agents", `{"data":{"items":[{"id":"a"}],"page":1,"page_size":1,"total":2}}`,
-			"GET /v1/workflows/agents?page=2", `{"data":{"items":[{"id":"b"}],"page":2,"page_size":1,"total":2}}`,
+			"GET /v1/workflows/agents?p=2", `{"data":{"items":[{"id":"b"}],"page":2,"page_size":1,"total":2}}`,
 		}, []string{"automations", "list-agents", "--query", "[].id"}},
 		{"rows to skip", []string{
 			"GET /api/v1/integrations/triggers", `{"data":{"items":[{"id":"a"}],"total":2}}`,
@@ -514,8 +515,15 @@ func TestWaitFindsTheResource(t *testing.T) {
 	u.want(ExitOK, "domains", "clear-hostname-redirect", "--hostname", "a.example.com", "--yes", "--wait")
 	// A password that only this answer has is not lost.
 	p.on("POST /api/v1/hosting/accounts/h/password", ok(`{"password":"made-for-you"}`))
+	defer func() { // the key the server wants in the body is made for the person
+		if !slices.ContainsFunc(p.got, func(r request) bool {
+			return strings.HasSuffix(r.Path, "/password") && strings.Contains(r.Body, `"idempotency_key":"`)
+		}) {
+			t.Errorf("no key was sent: %v", p.got)
+		}
+	}()
 	p.on("GET /api/v1/hosting/accounts/h", ok(`{"id":"h","status":"PENDING"}`), ok(`{"id":"h","status":"ACTIVE"}`))
-	if r := u.want(ExitOK, "hosting", "change-hosting-password", "--id", "h", "--request-key", "k", "--yes", "--wait", "--query", "[status, password]", "--output", "json"); !strings.Contains(r.out, "ACTIVE") || !strings.Contains(r.out, "made-for-you") {
+	if r := u.want(ExitOK, "hosting", "change-hosting-password", "--id", "h", "--yes", "--wait", "--output", "json"); !strings.Contains(r.out, "ACTIVE") || !strings.Contains(r.out, "made-for-you") {
 		t.Errorf("%q %s", r.out, r.err)
 	}
 }

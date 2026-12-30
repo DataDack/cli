@@ -38,6 +38,9 @@
     "update-agent": "Replace an agent",
     "delete-agent": "Delete an agent",
     "list-agent-versions": "List an agent's versions",
-    "list-agent-models": "List AI models"
+    "list-agent-models": "List AI models",
+    "create-workflow-credential": "Create a credential",
+    "update-workflow-credential": "Replace a credential",
+    "create-workflow-template": "Create a template"
   }
 }

@@ -64,7 +64,7 @@
   "promote-workflow-to-template": [
     {
       "title": "Save a workflow as a template",
-      "args": "--id WORKFLOW_ID --slug daily-report --name 'Daily report' --description 'Sends a report every day' --category reports --tags report --author none --content none --thumbnail-url none"
+      "args": "--id WORKFLOW_ID --slug daily-report --name 'Daily report' --description 'Sends a report every day' --category reports --tags report"
     }
   ],
   "create-agent": [

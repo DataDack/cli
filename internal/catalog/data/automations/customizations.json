@@ -1,7 +1,15 @@
 {
   "list-agents": {
     "summary": "List your AI agents",
-    "description": "List your AI agents with their status and version. The 20 changed last come first; --all shows every one."
+    "description": "List your AI agents with their status and version. The 20 changed last come first; --all shows every one.",
+    "inputs": {
+      "page": {
+        "help": "Page to read, from 1. Use --all for every page."
+      },
+      "page_size": {
+        "help": "Rows per page. 20 by default."
+      }
+    }
   },
   "create-agent": {
     "summary": "Create an AI agent",
@@ -232,10 +240,43 @@
     }
   },
   "create-workflow-credential": {
-    "leave_out": "the secret is sent as text, not as a JSON object, and workflows then skip it"
+    "summary": "Create a credential for workflows",
+    "description": "Store a credential that workflows use to reach another service. It is stored encrypted and never shown again. Give its id in credential_ids when you deploy with deploy-workflow.",
+    "inputs": {
+      "name": {
+        "help": "Name of the credential."
+      },
+      "type": {
+        "help": "Type of the credential, as the node in the workflow names it."
+      },
+      "data": {
+        "help": "The credential's secret fields as a JSON object, as the service asks for them. Use file://PATH to keep them out of your shell history."
+      },
+      "metadata": {
+        "help": "Fields that are not secret, as a JSON object."
+      }
+    }
   },
   "update-workflow-credential": {
-    "leave_out": "the secret is sent as text, not as a JSON object, and workflows then skip it"
+    "summary": "Replace a credential for workflows",
+    "description": "Replace the name, type and secret fields of a credential. Workflows that are deployed keep the old one until you deploy them again.",
+    "inputs": {
+      "id": {
+        "help": "Id of the credential, from list-workflow-credentials."
+      },
+      "name": {
+        "help": "Name of the credential."
+      },
+      "type": {
+        "help": "Type of the credential, as the node in the workflow names it."
+      },
+      "data": {
+        "help": "The credential's secret fields as a JSON object, as the service asks for them. Use file://PATH to keep them out of your shell history."
+      },
+      "metadata": {
+        "help": "Fields that are not secret, as a JSON object."
+      }
+    }
   },
   "list-workflow-credential-models": {
     "leave_out": "always answers an empty list"
@@ -247,7 +288,34 @@
     "leave_out": "the chosen version is stored but never used"
   },
   "create-workflow-template": {
-    "leave_out": "the content is sent as text, and no workflow can be made from such a template; promote-workflow-to-template works"
+    "summary": "Create a template from a workflow document",
+    "description": "Create a template that you can start new workflows from. A template with the same --slug is replaced. To make one from a workflow you have, use promote-workflow-to-template.",
+    "inputs": {
+      "slug": {
+        "help": "Short name for the template, such as daily-report."
+      },
+      "name": {
+        "help": "Name of the template."
+      },
+      "description": {
+        "help": "What the template is for."
+      },
+      "category": {
+        "help": "Category to list it under."
+      },
+      "tags": {
+        "help": "Tags to find it by."
+      },
+      "author": {
+        "help": "Not used."
+      },
+      "thumbnail_url": {
+        "help": "Not used."
+      },
+      "content": {
+        "help": "The workflow document as JSON, with its nodes and edges. Use file://PATH to read it from a file."
+      }
+    }
   },
   "list-workflow-templates": {
     "summary": "List your workflow templates",
@@ -283,7 +351,7 @@
   "promote-workflow-to-template": {
     "command": "save-workflow-as-template",
     "summary": "Save a workflow as a template",
-    "description": "Save a workflow as a template that you can start new workflows from. A template with the same --slug is replaced.\n\nThe content comes from the workflow. --author, --content and --thumbnail-url must be given but are not used: write any text.",
+    "description": "Save a workflow as a template that you can start new workflows from. A template with the same --slug is replaced.",
     "inputs": {
       "id": {
         "help": "Id of the workflow, from list-workflows."
@@ -304,13 +372,13 @@
         "help": "Tags to find it by."
       },
       "author": {
-        "help": "Not used. Write any text, such as none."
+        "help": "Not used."
       },
       "content": {
-        "help": "Not used. Write any text, such as none."
+        "help": "Not used."
       },
       "thumbnail_url": {
-        "help": "Not used. Write any text, such as none."
+        "help": "Not used."
       }
     }
   }

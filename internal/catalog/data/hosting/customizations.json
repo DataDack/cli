@@ -30,7 +30,7 @@
   "order-hosting-account": {
     "summary": "Order a web hosting account",
     "paid": "Ordering this hosting account charges your wallet for the rest of the month now.",
-    "description": "Order a web hosting account. The rest of the month is charged upfront. The account is ready when its status is ACTIVE; check it with get-hosting-account, or add --wait. The answer holds the first password; save it. --plan and --request-key are needed.",
+    "description": "Order a web hosting account. The rest of the month is charged upfront. The account is ready when its status is ACTIVE; check it with get-hosting-account, or add --wait. The answer holds the first password; save it.",
     "inputs": {
       "plan_sku": {
         "flag": "plan",
@@ -48,17 +48,13 @@
       },
       "password": {
         "help": "First password: at least 12 characters, with three of small letters, capitals, digits and symbols. One is made for you when left out."
-      },
-      "idempotency_key": {
-        "flag": "request-key",
-        "help": "Required. A text of your own that names this request, such as order-1. Repeating a request with the same text does not do it twice, so use a new text for each new request."
       }
     }
   },
   "change-hosting-plan": {
     "summary": "Move a hosting account to another plan",
     "paid": "The price difference for the rest of the month is charged to your wallet now, or returned to it for a cheaper plan.",
-    "description": "Move a hosting account to another plan. The account must be ACTIVE. The price difference for the rest of the month is settled first; without enough money in the wallet nothing changes. The new limits apply a little later. --plan and --request-key are needed.",
+    "description": "Move a hosting account to another plan. The account must be ACTIVE. The price difference for the rest of the month is settled first; without enough money in the wallet nothing changes. The new limits apply a little later.",
     "inputs": {
       "id": {
         "help": "Id of the hosting account, from list-hosting-accounts."
@@ -66,26 +62,18 @@
       "plan_sku": {
         "flag": "plan",
         "help": "Required. New plan, from list-hosting-plans."
-      },
-      "idempotency_key": {
-        "flag": "request-key",
-        "help": "Required. A text of your own that names this request, such as plan-1. Repeating a request with the same text does not do it twice, so use a new text for each new request."
       }
     }
   },
   "change-hosting-password": {
     "summary": "Change the password of a hosting account",
-    "description": "Change the password of a hosting account. The answer shows the new password, only once, so save it. It works after about a minute. --request-key is needed.",
+    "description": "Change the password of a hosting account. The answer shows the new password, only once, so save it. It works after about a minute.",
     "inputs": {
       "id": {
         "help": "Id of the hosting account, from list-hosting-accounts."
       },
       "password": {
         "help": "New password: at least 12 characters, with three of small letters, capitals, digits and symbols. One is made for you when left out."
-      },
-      "idempotency_key": {
-        "flag": "request-key",
-        "help": "Required. A text of your own that names this request, such as password-1. Repeating a request with the same text does not do it twice, so use a new text for each new request."
       }
     }
   },
@@ -101,7 +89,7 @@
   "cancel-hosting-account": {
     "summary": "Cancel a hosting account and delete its sites",
     "not_paid": "ends billing",
-    "description": "Cancel a hosting account. Its websites, databases and mailboxes are deleted for good. Nothing can be restored. Until its paid month is over this is refused with the error BillingMonthNotOver, unless you add --force. With --force it is deleted at once, nothing can be restored, and the money you paid is not refunded. If you have questions, contact support first, with open-ticket. The billing month ends with the calendar month, Indian time. --request-key is needed.",
+    "description": "Cancel a hosting account. Its websites, databases and mailboxes are deleted for good. Nothing can be restored. Until its paid month is over this is refused with the error BillingMonthNotOver, unless you add --force. With --force it is deleted at once, nothing can be restored, and the money you paid is not refunded. If you have questions, contact support first, with open-ticket. The billing month ends with the calendar month, Indian time.",
     "inputs": {
       "id": {
         "help": "Id of the hosting account, from list-hosting-accounts."
@@ -111,10 +99,6 @@
       },
       "force": {
         "help": "Cancel it although its paid month is not over. Everything is deleted for good and cannot be restored, and the money is not refunded. Contact support first if you have questions."
-      },
-      "idempotency_key": {
-        "flag": "request-key",
-        "help": "Required. A text of your own that names this request, such as cancel-1. Repeating a request with the same text does not do it twice, so use a new text for each new request."
       }
     }
   }

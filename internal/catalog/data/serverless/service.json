@@ -1095,7 +1095,7 @@
   },
   {
    "name": "deploy-function-draft",
-   "description": "Publish the draft as a new version. Repacks the draft, publishes a version, and clears the draft.",
+   "description": "Put the draft online: its files replace the function's code ($LATEST), and the draft is cleared. It does not publish a version; use publish-function-version for that.",
    "input": {
     "type": "object",
     "properties": {

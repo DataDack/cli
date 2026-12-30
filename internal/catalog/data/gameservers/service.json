@@ -290,9 +290,7 @@
       "description": "Billing cycle; must have a price on the plan.",
       "enum": [
        "hourly",
-       "monthly",
-       "quarterly",
-       "annual"
+       "monthly"
       ]
      },
      "name": {

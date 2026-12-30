@@ -348,6 +348,12 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 	if args, err = a.lookup(ctx).inputs(t, args); err != nil {
 		return err
 	}
+	if t.KeyInBody {
+		if k.idemKey == "" {
+			k.idemKey = api.NewIdempotencyKey()
+		}
+		args["idempotency_key"] = k.idemKey
+	}
 	r, err := catalog.Build(t.Request, args)
 	if err != nil {
 		return usage(err)
@@ -359,7 +365,7 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 	}
 	req := api.Request{Method: r.Method, Path: r.Path, Headers: r.Headers, Body: r.Body, Account: account, Write: !t.ReadOnly}
 	if req.Write {
-		req.SafeToRetry = account != "" && catalog.HonoursIdempotency(r.Method, r.Path)
+		req.SafeToRetry = account != "" && (t.KeyInBody || catalog.HonoursIdempotency(r.Method, r.Path))
 		req.IdempotencyKey = k.idemKey
 		if req.SafeToRetry && k.idemKey == "" {
 			// Made here, so that explain can print it.
@@ -554,7 +560,7 @@ func nextPage(t *catalog.Tool, meta api.Meta, answer any, had int, q url.Values)
 	case meta.Pages > max(meta.Page, 1):
 		q.Set("page", strconv.Itoa(max(meta.Page, 1)+1))
 	case meta.Pages == 0 && number("page") > 0 && number("total") > had: // in the answer, not in the envelope
-		q.Set("page", strconv.Itoa(number("page")+1))
+		q.Set(t.Pages.Input, strconv.Itoa(number("page")+1))
 	default:
 		return false
 	}

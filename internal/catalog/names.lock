@@ -137,7 +137,7 @@ automations get-workflow-template --slug
 automations invoke-workflow --body --id
 automations list-agent-models
 automations list-agent-versions --id
-automations list-agents
+automations list-agents --page --page-size
 automations list-all-workflow-executions
 automations list-workflow-credential-models --id
 automations list-workflow-credential-resources --id --resource
@@ -391,14 +391,14 @@ gameservers suspend-game-server --id
 gameservers terminate-game-server --force --id
 gameservers update-game-server --id --name
 gameservers upgrade-game-server --id --machine-type-id --plan
-hosting cancel-hosting-account --force --id --reason --request-key
-hosting change-hosting-password --id --password-stdin --request-key
-hosting change-hosting-plan --id --plan --request-key
+hosting cancel-hosting-account --force --id --reason
+hosting change-hosting-password --id --password-stdin
+hosting change-hosting-plan --id --plan
 hosting get-hosting-account --id
 hosting get-hosting-panel-login --id
 hosting list-hosting-accounts --status
 hosting list-hosting-plans
-hosting order-hosting-account --billing-cycle --domain --password-stdin --plan --request-key --username
+hosting order-hosting-account --billing-cycle --domain --password-stdin --plan --username
 iam add-group-member --group-id --user-id
 iam assign-role --role-id --user-id
 iam attach-policy --policy-id --principal-id --principal-type
@@ -470,14 +470,14 @@ integrations get-integration-trigger-event --event-id --trigger-id
 integrations get-integration-trigger-setup --id
 integrations get-meta-connection-info --product
 integrations list-connected-accounts --provider
-integrations list-github-branches --connection-id --owner --repo
+integrations list-github-branches --connection-id --limit --owner --page --repo
 integrations list-github-connections
-integrations list-github-repos --connection-id --search
+integrations list-github-repos --connection-id --limit --page --search
 integrations list-integration-platforms
 integrations list-integration-provider-events --platform
 integrations list-integration-providers
-integrations list-integration-trigger-events --trigger-id
-integrations list-integration-triggers
+integrations list-integration-trigger-events --limit --offset --trigger-id
+integrations list-integration-triggers --limit --offset
 integrations list-integrations
 integrations list-whatsapp-phone-numbers --trigger-id
 integrations list-whatsapp-templates --trigger-id

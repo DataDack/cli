@@ -49,7 +49,7 @@
       },
       "cycle": {
         "flag": "billing-cycle",
-        "help": "hourly or monthly. quarterly and annual are refused."
+        "help": "hourly or monthly."
       },
       "name": {
         "help": "Name of the game server, 2-64 characters. The game installed with it gets the same name."

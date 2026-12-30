@@ -156,6 +156,11 @@
       "id": {
         "resource": "workflow"
       }
+    },
+    "update-workflow-credential": {
+      "id": {
+        "resource": "credential"
+      }
     }
   }
 }
