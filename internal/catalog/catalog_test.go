@@ -279,6 +279,9 @@ var noSuggestion = map[string]string{
 	"device_id":                       "copied from an event",
 	"before_id":                       "copied from the last answer",
 	"list-managed-app-cloudtrail-events operation_id": "copied from an event",
+	"list-cloudtrail-events trace_id":                 "read from an event",
+	"list-cloudtrail-events request_id":               "read from an event",
+	"list-cloudtrail-events device_id":                "list-cloudtrail-filter-values lists them",
 }
 
 // Every id of an enabled module can be found with tab, so a new command cannot

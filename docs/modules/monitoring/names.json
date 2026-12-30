@@ -1,0 +1,41 @@
+{
+  "title": "Monitoring",
+  "sections": {
+    "Alarms": "Alarms",
+    "Alert channels": "Alert channels",
+    "Jira": "Jira",
+    "Metrics": "Metrics",
+    "CloudTrail": "CloudTrail"
+  },
+  "commands": {
+    "list-alarms": "List alarms",
+    "get-alarm": "View an alarm",
+    "create-alarm": "Create an alarm",
+    "update-alarm": "Replace an alarm's settings",
+    "delete-alarm": "Delete an alarm",
+    "enable-alarm": "Turn on an alarm",
+    "disable-alarm": "Turn off an alarm",
+    "get-alarm-history": "View an alarm's history",
+    "list-alarm-history": "List all state changes",
+    "list-alert-channels": "List alert channels",
+    "create-alert-channel": "Create an alert channel",
+    "update-alert-channel": "Edit an alert channel",
+    "delete-alert-channel": "Delete an alert channel",
+    "test-alert-channel": "Test an alert channel",
+    "test-alert-channel-settings": "Test settings before saving",
+    "list-alert-notifications": "List sent alerts",
+    "list-jira-connections": "List connected Jira sites",
+    "disconnect-jira": "Disconnect a Jira site",
+    "list-jira-projects": "List Jira projects",
+    "list-jira-issue-types": "List Jira issue types",
+    "list-jira-labels": "List Jira labels",
+    "put-metric-data": "Publish metric values",
+    "query-metrics": "View a metric",
+    "list-cloudtrail-events": "List events",
+    "get-cloudtrail-event": "View an event",
+    "get-cloudtrail-event-chain": "View related events",
+    "get-cloudtrail-summary": "View a summary",
+    "list-cloudtrail-filter-values": "List filter values",
+    "list-denied-requests": "List denied requests"
+  }
+}

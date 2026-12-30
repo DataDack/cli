@@ -1,0 +1,194 @@
+{
+  "resources": {
+    "gateway": {
+      "list": "list-client-vpn-gateways",
+      "id": "id",
+      "serial": "VPN",
+      "label": [
+        "name",
+        "type",
+        "status"
+      ]
+    },
+    "user": {
+      "list": "list-vpn-users",
+      "id": "id",
+      "label": [
+        "name",
+        "address",
+        "status"
+      ]
+    },
+    "customer-gateway": {
+      "list": "list-customer-gateways",
+      "id": "id",
+      "label": [
+        "name",
+        "public_ip"
+      ]
+    },
+    "connection": {
+      "list": "list-vpn-connections",
+      "id": "id",
+      "label": [
+        "name",
+        "status"
+      ]
+    },
+    "vendor": {
+      "list": "list-vpn-vendors",
+      "id": "id",
+      "label": [
+        "name"
+      ]
+    }
+  },
+  "commands": {
+    "list-client-vpn-gateways": {
+      "vpc_id": {
+        "resource": "networking/vpc"
+      }
+    },
+    "create-client-vpn-gateway": {
+      "vpc_id": {
+        "resource": "networking/vpc"
+      },
+      "nat_gateway_id": {
+        "resource": "networking/nat-gateway",
+        "with": {
+          "vpc_id": "vpc_id"
+        }
+      },
+      "nat_subnet_id": {
+        "resource": "networking/subnet",
+        "with": {
+          "vpc_id": "vpc_id"
+        }
+      }
+    },
+    "get-client-vpn-gateway": {
+      "id": {
+        "resource": "gateway"
+      }
+    },
+    "update-client-vpn-gateway": {
+      "id": {
+        "resource": "gateway"
+      }
+    },
+    "delete-client-vpn-gateway": {
+      "id": {
+        "resource": "gateway"
+      }
+    },
+    "refresh-client-vpn-gateway": {
+      "id": {
+        "resource": "gateway"
+      }
+    },
+    "retry-client-vpn-gateway": {
+      "id": {
+        "resource": "gateway"
+      }
+    },
+    "set-client-vpn-networks": {
+      "id": {
+        "resource": "gateway"
+      }
+    },
+    "list-vpn-users": {
+      "id": {
+        "resource": "gateway"
+      }
+    },
+    "create-vpn-user": {
+      "id": {
+        "resource": "gateway"
+      }
+    },
+    "get-client-vpn-usage": {
+      "id": {
+        "resource": "gateway"
+      }
+    },
+    "get-vpn-user-configuration": {
+      "id": {
+        "resource": "gateway"
+      },
+      "client_id": {
+        "resource": "user",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "update-vpn-user": {
+      "id": {
+        "resource": "gateway"
+      },
+      "client_id": {
+        "resource": "user",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "delete-vpn-user": {
+      "id": {
+        "resource": "gateway"
+      },
+      "client_id": {
+        "resource": "user",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "get-customer-gateway": {
+      "id": {
+        "resource": "customer-gateway"
+      }
+    },
+    "update-customer-gateway": {
+      "id": {
+        "resource": "customer-gateway"
+      }
+    },
+    "delete-customer-gateway": {
+      "id": {
+        "resource": "customer-gateway"
+      }
+    },
+    "create-vpn-connection": {
+      "customer_gateway_id": {
+        "resource": "customer-gateway"
+      },
+      "vpn_gateway_id": {
+        "resource": "gateway"
+      }
+    },
+    "get-vpn-connection": {
+      "id": {
+        "resource": "connection"
+      }
+    },
+    "update-vpn-connection": {
+      "id": {
+        "resource": "connection"
+      }
+    },
+    "delete-vpn-connection": {
+      "id": {
+        "resource": "connection"
+      }
+    },
+    "get-vpn-connection-configuration": {
+      "id": {
+        "resource": "connection"
+      },
+      "vendor": {
+        "resource": "vendor"
+      }
+    }
+  }
+}

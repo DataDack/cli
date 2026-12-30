@@ -1,0 +1,26 @@
+{
+  "list-vpn-vendors": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-vpn-gateway-types": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-client-vpn-gateways": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-vpn-users": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-customer-gateways": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-vpn-connections": {
+    "style": "page",
+    "input": "page"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "title": "Dedicated servers",
+  "sections": {
+    "Your servers": "Your servers",
+    "Order a server": "Order a server",
+    "Requests": "Requests",
+    "Changes and renewal": "Changes and renewal"
+  },
+  "commands": {
+    "list-dedicated-servers": "List dedicated servers",
+    "get-dedicated-server": "View a dedicated server",
+    "update-dedicated-server": "Rename a dedicated server",
+    "get-dedicated-server-credentials": "View the passwords",
+    "terminate-dedicated-server": "Give back a server",
+    "list-dedicated-server-models": "List models",
+    "list-dedicated-os": "List operating systems",
+    "list-dedicated-parts": "List memory and disks",
+    "list-dedicated-addons": "List add-ons",
+    "list-dedicated-terms": "List terms",
+    "get-dedicated-settings": "View delivery time and limits",
+    "quote-dedicated-server": "Get a price",
+    "request-dedicated-server": "Order a server",
+    "list-dedicated-requests": "List requests",
+    "get-dedicated-request": "View a request",
+    "cancel-dedicated-request": "Cancel a request",
+    "add-dedicated-server-addons": "Ask for add-ons",
+    "change-dedicated-server-parts": "Ask for other parts",
+    "renew-dedicated-server": "Extend the term",
+    "set-dedicated-server-renewal": "Choose the renewal"
+  }
+}

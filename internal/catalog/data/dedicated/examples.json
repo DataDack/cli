@@ -1,0 +1,46 @@
+{
+  "quote-dedicated-server": [
+    {
+      "title": "See the price for one month",
+      "args": "--model-id MODEL_ID --os-id OS_ID"
+    },
+    {
+      "title": "See the price with two extra parts, for a year",
+      "args": "--model-id MODEL_ID --os-id OS_ID --term-months 12 --parts '[{\"catalog_id\":\"PART_ID\",\"quantity\":2}]'"
+    }
+  ],
+  "request-dedicated-server": [
+    {
+      "title": "Order a server",
+      "args": "--name db-1 --model-id MODEL_ID --os-id OS_ID"
+    },
+    {
+      "title": "Order one with an add-on, and keep it after its term",
+      "args": "--name db-1 --model-id MODEL_ID --os-id OS_ID --term-months 12 --renewal-mode auto --addons '[{\"catalog_id\":\"ADDON_ID\"}]'"
+    }
+  ],
+  "list-dedicated-requests": [
+    {
+      "title": "See the requests our team has not checked yet",
+      "args": "--status pending_review"
+    }
+  ],
+  "change-dedicated-server-parts": [
+    {
+      "title": "Swap a part for a larger one",
+      "args": "--server-id SERVER_ID --parts '[{\"catalog_id\":\"PART_ID\",\"replaces_item_id\":\"ITEM_ID\"}]'"
+    }
+  ],
+  "add-dedicated-server-addons": [
+    {
+      "title": "Add an add-on twice",
+      "args": "--server-id SERVER_ID --addons '[{\"catalog_id\":\"ADDON_ID\",\"quantity\":2}]'"
+    }
+  ],
+  "renew-dedicated-server": [
+    {
+      "title": "Commit to one more year",
+      "args": "--id SERVER_ID --months 12"
+    }
+  ]
+}

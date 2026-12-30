@@ -1,0 +1,76 @@
+{
+  "create-client-vpn-gateway": [
+    {
+      "title": "Create a WireGuard gateway for people's devices and wait until it is ready",
+      "args": "--name team --type wireguard --vpc-id VPC_ID --wait"
+    },
+    {
+      "title": "Join an office network, without a NAT gateway",
+      "args": "--name office --type site_to_site --vpc-id VPC_ID --public-access router --wait"
+    }
+  ],
+  "set-client-vpn-networks": [
+    {
+      "title": "Give access to one subnet only",
+      "args": "--id GATEWAY_ID --networks '[{\"vpc_id\":\"VPC_ID\",\"subnet_ids\":[\"SUBNET_ID\"]}]'"
+    },
+    {
+      "title": "Give access to the whole VPC again",
+      "args": "--id GATEWAY_ID"
+    }
+  ],
+  "create-vpn-user": [
+    {
+      "title": "Add a laptop",
+      "args": "--gateway-id GATEWAY_ID --name riya-laptop"
+    },
+    {
+      "title": "Add a phone that sends all its internet traffic through the VPC",
+      "args": "--gateway-id GATEWAY_ID --name riya-phone --internet-routing on"
+    }
+  ],
+  "get-vpn-user-configuration": [
+    {
+      "title": "Get the file with its name",
+      "args": "--gateway-id GATEWAY_ID --id USER_ID --output json"
+    }
+  ],
+  "get-client-vpn-usage": [
+    {
+      "title": "See the use of November 2026",
+      "args": "--gateway-id GATEWAY_ID --month 2026-11"
+    }
+  ],
+  "create-customer-gateway": [
+    {
+      "title": "Add an office router",
+      "args": "--name office-router --public-ip 203.0.113.10"
+    },
+    {
+      "title": "Add a router that speaks BGP",
+      "args": "--name office-router --public-ip 203.0.113.10 --bgp-asn 65010"
+    }
+  ],
+  "create-vpn-connection": [
+    {
+      "title": "Connect an office with two networks, and have a key made",
+      "args": "--name office --vpn-gateway-id GATEWAY_ID --customer-gateway-id CUSTOMER_GATEWAY_ID --remote-cidrs 192.168.1.0/24 --remote-cidrs 192.168.2.0/24"
+    },
+    {
+      "title": "Let BGP find the networks",
+      "args": "--name office --vpn-gateway-id GATEWAY_ID --customer-gateway-id CUSTOMER_GATEWAY_ID --routing-type bgp"
+    }
+  ],
+  "get-vpn-connection-configuration": [
+    {
+      "title": "Get the configuration for a FortiGate firewall",
+      "args": "--id CONNECTION_ID --vendor fortigate --output json"
+    }
+  ],
+  "update-vpn-connection": [
+    {
+      "title": "Replace the networks behind your router",
+      "args": "--id CONNECTION_ID --remote-cidrs 192.168.1.0/24"
+    }
+  ]
+}

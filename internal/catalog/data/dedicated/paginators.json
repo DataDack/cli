@@ -1,0 +1,30 @@
+{
+  "list-dedicated-servers": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-dedicated-requests": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-dedicated-server-models": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-dedicated-parts": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-dedicated-addons": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-dedicated-os": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-dedicated-terms": {
+    "style": "page",
+    "input": "page"
+  }
+}

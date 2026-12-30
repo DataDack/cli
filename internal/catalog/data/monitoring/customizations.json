@@ -1,0 +1,576 @@
+{
+  "put-metric-data": {
+    "summary": "Publish values of your own metrics",
+    "description": "Publish values of your own metrics, up to 500 in one call. Read them with query-metrics and watch them with create-alarm. They are kept for 24 hours.",
+    "inputs": {
+      "datapoints": {
+        "help": "The values.",
+        "fields": {
+          "namespace": "Group of metrics, such as shop. Required.",
+          "metric_name": "Name of the metric, such as orders. Required.",
+          "value": "The value.",
+          "dimensions": "What the value belongs to, such as {\"server\": \"web-1\"}. Each combination is a series of its own.",
+          "ts": "Time of the value, such as 2026-12-01T10:00:00Z. Now by default. At most 24 hours old."
+        }
+      }
+    }
+  },
+  "query-metrics": {
+    "summary": "Show the values of a metric",
+    "description": "Show the values of a metric, one for each minute, for up to the last 24 hours. It finds only values published without dimensions. For a metric that has them, such as the ready-made VM metrics, it shows nothing; an alarm made with create-alarm can still watch it.",
+    "inputs": {
+      "namespace": {
+        "help": "Namespace of the metric."
+      },
+      "metric": {
+        "help": "Name of the metric."
+      },
+      "from": {
+        "help": "Start, such as 2026-12-01T10:00:00Z. 24 hours ago by default."
+      },
+      "to": {
+        "help": "End. Now by default."
+      },
+      "statistic": {
+        "help": "How to sum up each minute: avg, sum, min, max, p95 or p99. avg by default."
+      }
+    }
+  },
+  "list-alert-channels": {
+    "summary": "List alert channels",
+    "description": "List the places alarms send their alerts to, with whether the last alert arrived. Secrets are hidden."
+  },
+  "create-alert-channel": {
+    "summary": "Create an alert channel",
+    "description": "Create an alert channel: a place that alarms send alerts to. It can be a Discord channel, a Jira project or your own webhook. A test alert is sent at once, and for Jira that opens a real issue. The channel is saved even if the test fails; the answer says whether it arrived. To try the settings without saving them, use test-alert-channel-settings. Then name the channel in create-alarm.",
+    "inputs": {
+      "name": {
+        "help": "Name of the channel. Required."
+      },
+      "type": {
+        "help": "discord, jira or webhook. Required. Give the option of the same name too."
+      },
+      "min_severity": {
+        "help": "Send only alarms at least this serious: info, warning or critical. warning by default."
+      },
+      "discord": {
+        "help": "For a discord channel: its webhook. It holds a secret, so give it as file://PATH.",
+        "fields": {
+          "webhook_url": "Webhook address from the channel's settings in Discord. It starts with https://discord.com/."
+        }
+      },
+      "jira": {
+        "help": "For a jira channel: where to open issues. It holds a secret, so give it as file://PATH.",
+        "fields": {
+          "auth_mode": "oauth uses a Jira site connected in the console. token, the default, uses an email address and an API token.",
+          "cloud_id": "For oauth: the site, from ddc monitoring list-jira-connections. Not needed with only one site.",
+          "base_url": "For token: address of your Jira, such as https://example.atlassian.net.",
+          "email": "For token: email address of the Jira user.",
+          "api_token": "For token: API token of that user.",
+          "project_key": "Project to open issues in, such as OPS. Required.",
+          "issue_type": "Type of issue. Task by default.",
+          "labels": "Labels for the issues."
+        }
+      },
+      "webhook": {
+        "help": "For a webhook channel: your own address to call. It holds a secret, so give it as file://PATH.",
+        "fields": {
+          "url": "Address to send alerts to. It must start with https://.",
+          "secret": "Signs each alert, so you can check that it is ours: see the X-DataDack-Signature header. Without it alerts are not signed."
+        }
+      }
+    }
+  },
+  "test-alert-channel-settings": {
+    "summary": "Try channel settings without saving them",
+    "description": "Send a test alert with the settings you give, and save nothing. For Jira this opens a real issue. The command succeeds even if the alert does not arrive: look at delivered and error in the answer.",
+    "inputs": {
+      "type": {
+        "help": "discord, jira or webhook. Required. Give the option of the same name too."
+      },
+      "severity": {
+        "help": "Severity of the test alert: info, warning or critical. warning by default."
+      },
+      "discord": {
+        "help": "For a discord channel: its webhook. It holds a secret, so give it as file://PATH.",
+        "fields": {
+          "webhook_url": "Webhook address from the channel's settings in Discord. It starts with https://discord.com/."
+        }
+      },
+      "jira": {
+        "help": "For a jira channel: where to open issues. It holds a secret, so give it as file://PATH.",
+        "fields": {
+          "auth_mode": "oauth uses a Jira site connected in the console. token, the default, uses an email address and an API token.",
+          "cloud_id": "For oauth: the site, from ddc monitoring list-jira-connections. Not needed with only one site.",
+          "base_url": "For token: address of your Jira, such as https://example.atlassian.net.",
+          "email": "For token: email address of the Jira user.",
+          "api_token": "For token: API token of that user.",
+          "project_key": "Project to open issues in, such as OPS. Required.",
+          "issue_type": "Type of issue. Task by default.",
+          "labels": "Labels for the issues."
+        }
+      },
+      "webhook": {
+        "help": "For a webhook channel: your own address to call. It holds a secret, so give it as file://PATH.",
+        "fields": {
+          "url": "Address to send alerts to. It must start with https://.",
+          "secret": "Signs each alert, so you can check that it is ours: see the X-DataDack-Signature header. Without it alerts are not signed."
+        }
+      }
+    }
+  },
+  "test-alert-channel": {
+    "summary": "Send a test alert to a channel",
+    "description": "Send a test alert to a saved channel. For Jira this opens a real issue. The command succeeds even if the alert does not arrive: look at delivered and error in the answer.",
+    "inputs": {
+      "id": {
+        "help": "Id of the alert channel, from list-alert-channels."
+      },
+      "severity": {
+        "help": "Severity of the test alert: info, warning or critical. warning by default."
+      }
+    }
+  },
+  "update-alert-channel": {
+    "summary": "Change an alert channel",
+    "description": "Change an alert channel, or turn it on or off. What you leave out stays as it is. New discord, jira or webhook settings replace the old ones completely, secrets too. The type cannot be changed.",
+    "inputs": {
+      "id": {
+        "help": "Id of the alert channel, from list-alert-channels."
+      },
+      "name": {
+        "help": "New name."
+      },
+      "min_severity": {
+        "help": "Send only alarms at least this serious: info, warning or critical."
+      },
+      "enabled": {
+        "help": "Send alerts to this channel. Give --enabled=false to stop."
+      },
+      "discord": {
+        "help": "For a discord channel: its webhook. It holds a secret, so give it as file://PATH. Give all fields.",
+        "fields": {
+          "webhook_url": "Webhook address from the channel's settings in Discord. It starts with https://discord.com/."
+        }
+      },
+      "jira": {
+        "help": "For a jira channel: where to open issues. It holds a secret, so give it as file://PATH. Give all fields.",
+        "fields": {
+          "auth_mode": "oauth uses a Jira site connected in the console. token, the default, uses an email address and an API token.",
+          "cloud_id": "For oauth: the site, from ddc monitoring list-jira-connections. Not needed with only one site.",
+          "base_url": "For token: address of your Jira, such as https://example.atlassian.net.",
+          "email": "For token: email address of the Jira user.",
+          "api_token": "For token: API token of that user.",
+          "project_key": "Project to open issues in, such as OPS. Required.",
+          "issue_type": "Type of issue. Task by default.",
+          "labels": "Labels for the issues."
+        }
+      },
+      "webhook": {
+        "help": "For a webhook channel: your own address to call. It holds a secret, so give it as file://PATH. Give all fields.",
+        "fields": {
+          "url": "Address to send alerts to. It must start with https://.",
+          "secret": "Signs each alert, so you can check that it is ours: see the X-DataDack-Signature header. Without it alerts are not signed."
+        }
+      }
+    }
+  },
+  "delete-alert-channel": {
+    "summary": "Delete an alert channel",
+    "description": "Delete an alert channel. Alarms that use it stay, but no longer send alerts to it.",
+    "inputs": {
+      "id": {
+        "help": "Id of the alert channel, from list-alert-channels."
+      }
+    }
+  },
+  "list-jira-connections": {
+    "summary": "List connected Jira sites",
+    "description": "List the Jira sites connected to your account. A site is connected in the console, when you create an alert channel there."
+  },
+  "disconnect-jira": {
+    "summary": "Disconnect a Jira site",
+    "description": "Disconnect a Jira site from your account. Alert channels that use it can no longer open issues until the site is connected again in the console. It also succeeds if the site was not connected.",
+    "inputs": {
+      "cloud_id": {
+        "help": "The site, from list-jira-connections."
+      }
+    }
+  },
+  "list-jira-projects": {
+    "summary": "List the projects of a connected Jira site",
+    "description": "List the projects of a connected Jira site, up to 100. Use the key of one as the project of an alert channel.",
+    "inputs": {
+      "cloud_id": {
+        "help": "The site, from list-jira-connections. Not needed with only one site."
+      }
+    }
+  },
+  "list-jira-issue-types": {
+    "summary": "List the issue types of a Jira project",
+    "description": "List the types of issue in a project of a connected Jira site.",
+    "inputs": {
+      "cloud_id": {
+        "help": "The site, from list-jira-connections. Not needed with only one site."
+      },
+      "project_key": {
+        "help": "Key of the project, from list-jira-projects."
+      }
+    }
+  },
+  "list-jira-labels": {
+    "summary": "List the labels of a connected Jira site",
+    "description": "List the labels in use on a connected Jira site, up to 100.",
+    "inputs": {
+      "cloud_id": {
+        "help": "The site, from list-jira-connections. Not needed with only one site."
+      }
+    }
+  },
+  "list-alarms": {
+    "summary": "List alarms",
+    "description": "List your alarms with what they watch and their state: OK, ALARM or INSUFFICIENT_DATA."
+  },
+  "create-alarm": {
+    "summary": "Create an alarm on a metric",
+    "description": "Create an alarm that watches a metric and tells your alert channels when its state changes. It is checked every minute. It goes to ALARM when enough of the latest periods cross the threshold, and starts as INSUFFICIENT_DATA until there is data.\n\nReady-made metrics exist for VMs in an auto scaling group, in the namespace pve/instance with the dimension instance_id: cpu_used_pct, ram_used_pct, disk_read_bps, disk_write_bps, net_in_bps and net_out_bps. For anything else, publish your own with put-metric-data. Create the channels first with create-alert-channel.",
+    "inputs": {
+      "name": {
+        "help": "Name of the alarm. Each alarm needs its own. Required."
+      },
+      "description": {
+        "help": "What the alarm is for."
+      },
+      "metric_namespace": {
+        "help": "Namespace of the metric, such as pve/instance. Required."
+      },
+      "metric_name": {
+        "help": "Name of the metric, such as cpu_used_pct. Required."
+      },
+      "dimensions": {
+        "help": "Which series of the metric to watch, such as {\"instance_id\": \"VM_ID\"}. It must be exactly what the metric was published with."
+      },
+      "statistic": {
+        "help": "How to sum up a period: avg, sum, min, max, p95 or p99. Required."
+      },
+      "period_seconds": {
+        "flag": "period",
+        "help": "Length of a period in seconds: 60, or a multiple of it. Required."
+      },
+      "evaluation_periods": {
+        "help": "How many of the latest periods to look at, 1 to 100. Required."
+      },
+      "datapoints_to_alarm": {
+        "help": "How many of those periods must cross the threshold, at most --evaluation-periods. Required."
+      },
+      "comparison_operator": {
+        "help": "When a period counts: gt is above the threshold, gte at or above, lt below, lte at or below. Required."
+      },
+      "threshold": {
+        "help": "The value to compare with. 0 by default."
+      },
+      "treat_missing_data": {
+        "help": "What a period without data means: missing, the default, does not count it, breaching counts it as over the threshold, not_breaching as fine. ignore does the same as missing."
+      },
+      "severity": {
+        "help": "How serious it is: info, warning or critical. warning by default. A channel can leave out the less serious ones."
+      },
+      "channels": {
+        "help": "Alert channels to tell. Without it nobody is told.",
+        "fields": {
+          "channel_id": "Alert channel, from ddc monitoring list-alert-channels.",
+          "on_transitions": "States that send an alert: ALARM, OK, INSUFFICIENT_DATA. ALARM and OK by default.",
+          "on_transition_to": "Older form of on_transitions, with one state or both. Not needed."
+        }
+      }
+    }
+  },
+  "get-alarm": {
+    "summary": "Show one alarm",
+    "description": "Show one alarm with what it watches, its state and its alert channels. Its past changes are in get-alarm-history.",
+    "inputs": {
+      "id": {
+        "help": "Id of the alarm, from list-alarms."
+      }
+    }
+  },
+  "update-alarm": {
+    "summary": "Replace the settings of an alarm",
+    "description": "Replace all settings of an alarm. Give every setting again, not only the new ones: channels, dimensions and a threshold that you leave out are removed or go back to their default. See the present ones with get-alarm. The state starts again at INSUFFICIENT_DATA.",
+    "inputs": {
+      "id": {
+        "help": "Id of the alarm, from list-alarms."
+      },
+      "name": {
+        "help": "Name of the alarm. Each alarm needs its own. Required."
+      },
+      "description": {
+        "help": "What the alarm is for."
+      },
+      "metric_namespace": {
+        "help": "Namespace of the metric, such as pve/instance. Required."
+      },
+      "metric_name": {
+        "help": "Name of the metric, such as cpu_used_pct. Required."
+      },
+      "dimensions": {
+        "help": "Which series of the metric to watch, such as {\"instance_id\": \"VM_ID\"}. It must be exactly what the metric was published with."
+      },
+      "statistic": {
+        "help": "How to sum up a period: avg, sum, min, max, p95 or p99. Required."
+      },
+      "period_seconds": {
+        "flag": "period",
+        "help": "Length of a period in seconds: 60, or a multiple of it. Required."
+      },
+      "evaluation_periods": {
+        "help": "How many of the latest periods to look at, 1 to 100. Required."
+      },
+      "datapoints_to_alarm": {
+        "help": "How many of those periods must cross the threshold, at most --evaluation-periods. Required."
+      },
+      "comparison_operator": {
+        "help": "When a period counts: gt is above the threshold, gte at or above, lt below, lte at or below. Required."
+      },
+      "threshold": {
+        "help": "The value to compare with. 0 by default."
+      },
+      "treat_missing_data": {
+        "help": "What a period without data means: missing, the default, does not count it, breaching counts it as over the threshold, not_breaching as fine. ignore does the same as missing."
+      },
+      "severity": {
+        "help": "How serious it is: info, warning or critical. warning by default. A channel can leave out the less serious ones."
+      },
+      "channels": {
+        "help": "Alert channels to tell. Without it nobody is told.",
+        "fields": {
+          "channel_id": "Alert channel, from ddc monitoring list-alert-channels.",
+          "on_transitions": "States that send an alert: ALARM, OK, INSUFFICIENT_DATA. ALARM and OK by default.",
+          "on_transition_to": "Older form of on_transitions, with one state or both. Not needed."
+        }
+      }
+    }
+  },
+  "delete-alarm": {
+    "summary": "Delete an alarm",
+    "description": "Delete an alarm. Its alert channels stay. To stop it only for a while, use disable-alarm.",
+    "inputs": {
+      "id": {
+        "help": "Id of the alarm, from list-alarms."
+      }
+    }
+  },
+  "enable-alarm": {
+    "summary": "Turn an alarm on",
+    "description": "Turn an alarm on again, so that it is checked and sends alerts.",
+    "inputs": {
+      "id": {
+        "help": "Id of the alarm, from list-alarms."
+      }
+    }
+  },
+  "disable-alarm": {
+    "summary": "Turn an alarm off",
+    "description": "Turn an alarm off without deleting it. It is not checked and sends no alerts until enable-alarm.",
+    "inputs": {
+      "id": {
+        "help": "Id of the alarm, from list-alarms."
+      }
+    }
+  },
+  "get-alarm-history": {
+    "summary": "Show the state changes of one alarm",
+    "description": "Show when an alarm changed state, newest first. Kept for 90 days.",
+    "inputs": {
+      "id": {
+        "help": "Id of the alarm, from list-alarms."
+      },
+      "limit": {
+        "help": "How many to show, up to 200. 50 by default."
+      }
+    }
+  },
+  "list-alarm-history": {
+    "summary": "List the state changes of all alarms",
+    "description": "List when any of your alarms changed state, newest first. Kept for 90 days.",
+    "inputs": {
+      "limit": {
+        "help": "How many to show, up to 200. 20 by default."
+      }
+    }
+  },
+  "list-alert-notifications": {
+    "summary": "List the alerts that were sent",
+    "description": "List the alerts sent to your channels, newest first, with whether each arrived and the error if not. Kept for 90 days.",
+    "inputs": {
+      "limit": {
+        "help": "How many to show, up to 200. 50 by default."
+      }
+    }
+  },
+  "list-audit-events": {
+    "command": "list-denied-requests",
+    "summary": "List requests refused for lack of permission",
+    "description": "List the requests in your account that were refused because the person or key did not have the permission, newest first. Owners and admins of the account can see them. For everything else that happened, use list-cloudtrail-events.",
+    "inputs": {
+      "resource_id": {
+        "help": "Only requests about this resource."
+      },
+      "action": {
+        "help": "Only this permission, such as vm:instances:create."
+      },
+      "service": {
+        "help": "Only this service, the first part of the permission."
+      }
+    }
+  },
+  "list-cloudtrail-events": {
+    "summary": "List who did what in the account",
+    "description": "List what happened in your account, newest first: who did it, to what, from where and whether it worked. Filters combine. Kept for 400 days. Show everything about one event with get-cloudtrail-event.\n\nThis list shows one page, and --all does not go further. For older events, give the ts of the last one as --before-ts and its id as --before-id.",
+    "inputs": {
+      "name": {
+        "help": "Only events with this name. Up to 10. See the values in use with list-cloudtrail-filter-values."
+      },
+      "actor_id": {
+        "help": "Only events by this user or key, by id."
+      },
+      "actor_email": {
+        "help": "Only events by the user with this email address."
+      },
+      "actor_type": {
+        "help": "Only events by this kind of actor. See the values in use with list-cloudtrail-filter-values."
+      },
+      "resource_type": {
+        "help": "Only events on this type of resource. See the values in use with list-cloudtrail-filter-values."
+      },
+      "resource_id": {
+        "help": "Only events on this resource."
+      },
+      "platform": {
+        "help": "Only events from this part of DataDack Cloud. See the values in use with list-cloudtrail-filter-values."
+      },
+      "client_kind": {
+        "help": "Only events from this kind of client. See the values in use with list-cloudtrail-filter-values."
+      },
+      "outcome": {
+        "help": "Only events with this result, success or failure."
+      },
+      "error_code": {
+        "help": "Only events that failed with this code."
+      },
+      "source_ip": {
+        "help": "Only events from this IP address."
+      },
+      "trace_id": {
+        "help": "Only events with this trace id."
+      },
+      "request_id": {
+        "help": "Only events of this request."
+      },
+      "operation_id": {
+        "help": "Only events of this operation."
+      },
+      "device_id": {
+        "help": "Only events from this device, by the id the console gave it."
+      },
+      "event_type": {
+        "help": "Only events of this type. See the values in use with list-cloudtrail-filter-values."
+      },
+      "category": {
+        "help": "Only events of this category. See the values in use with list-cloudtrail-filter-values."
+      },
+      "auth_method": {
+        "help": "Only events signed in this way. See the values in use with list-cloudtrail-filter-values."
+      },
+      "client_os": {
+        "help": "Only events from this operating system. See the values in use with list-cloudtrail-filter-values."
+      },
+      "range": {
+        "help": "How far back to look, in hours or days, such as 6h or 7d. 24h by default, at most 400d."
+      },
+      "start": {
+        "help": "Look from this time instead, such as 2026-12-01T00:00:00Z."
+      },
+      "end": {
+        "help": "Look up to this time. Used only with --start. Now by default."
+      },
+      "project": {
+        "help": "Only events of this managed app, by its id."
+      },
+      "after_ts": {
+        "help": "Only events after this time. Not together with --before-ts."
+      },
+      "before_ts": {
+        "help": "Only events before this time: the ts of the last event you have."
+      },
+      "before_id": {
+        "help": "Id of the last event you have. Use it with --before-ts, so that none is skipped."
+      },
+      "limit": {
+        "help": "Events to show, 1 to 500. 100 by default."
+      }
+    }
+  },
+  "get-cloudtrail-event": {
+    "summary": "Show one event in full",
+    "description": "Show one event with its details: the request, and the resource before and after, where they were recorded.",
+    "inputs": {
+      "event_id": {
+        "flag": "id",
+        "help": "Id of the event, the event_id in list-cloudtrail-events."
+      }
+    }
+  },
+  "get-cloudtrail-event-chain": {
+    "summary": "Show what led to an event and what followed",
+    "description": "Show the events tied to one event: the action that started it, the steps taken for it, and the result of each. Use it to find out why something failed.",
+    "inputs": {
+      "event_id": {
+        "flag": "id",
+        "help": "Id of the event, the event_id in list-cloudtrail-events."
+      }
+    }
+  },
+  "get-cloudtrail-summary": {
+    "summary": "Sum up what happened in the account",
+    "description": "Count the events, failures, users and resources in a period, with the most common of each and the last 10 failures. Look closer with list-cloudtrail-events.",
+    "inputs": {
+      "range": {
+        "help": "How far back to look, in hours or days, such as 6h or 7d. 24h by default, at most 400d."
+      },
+      "start": {
+        "help": "Look from this time instead, such as 2026-12-01T00:00:00Z."
+      },
+      "end": {
+        "help": "Look up to this time. Used only with --start. Now by default."
+      },
+      "project": {
+        "help": "Only events of this managed app, by its id."
+      }
+    }
+  },
+  "list-cloudtrail-filter-values": {
+    "summary": "List the values you can filter events by",
+    "description": "List the values of one field of the events in a period, the most common first, up to 50. Use them as filters in list-cloudtrail-events.",
+    "inputs": {
+      "attribute": {
+        "help": "Field to list the values of."
+      },
+      "prefix": {
+        "help": "Only values that contain this text, in capitals or not."
+      },
+      "range": {
+        "help": "How far back to look, in hours or days, such as 6h or 7d. 24h by default, at most 400d."
+      },
+      "start": {
+        "help": "Look from this time instead, such as 2026-12-01T00:00:00Z."
+      },
+      "end": {
+        "help": "Look up to this time. Used only with --start. Now by default."
+      },
+      "project": {
+        "help": "Only events of this managed app, by its id."
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "title": "VPN",
+  "sections": {
+    "VPN gateways": "VPN gateways",
+    "VPN users": "VPN users",
+    "Customer gateways": "Customer gateways",
+    "Site-to-site connections": "Site-to-site connections"
+  },
+  "commands": {
+    "list-vpn-gateways": "List VPN gateways",
+    "get-vpn-gateway": "View a VPN gateway",
+    "create-vpn-gateway": "Create a VPN gateway",
+    "update-vpn-gateway": "Edit a VPN gateway",
+    "set-vpn-gateway-networks": "Choose the networks it reaches",
+    "delete-vpn-gateway": "Delete a VPN gateway",
+    "refresh-vpn-gateway": "Refresh the status",
+    "retry-vpn-gateway": "Retry a failed gateway",
+    "list-vpn-gateway-types": "List gateway types",
+    "list-vpn-users": "List VPN users",
+    "create-vpn-user": "Add a VPN user",
+    "get-vpn-user-configuration": "Get a user's configuration",
+    "update-vpn-user": "Change a user's internet routing",
+    "delete-vpn-user": "Remove a VPN user",
+    "get-vpn-gateway-usage": "View internet routing usage",
+    "list-customer-gateways": "List customer gateways",
+    "get-customer-gateway": "View a customer gateway",
+    "create-customer-gateway": "Add a customer gateway",
+    "update-customer-gateway": "Rename a customer gateway",
+    "delete-customer-gateway": "Delete a customer gateway",
+    "list-vpn-connections": "List VPN connections",
+    "get-vpn-connection": "View a VPN connection",
+    "create-vpn-connection": "Create a VPN connection",
+    "get-vpn-connection-configuration": "Get your router's configuration",
+    "update-vpn-connection": "Edit a VPN connection",
+    "delete-vpn-connection": "Delete a VPN connection",
+    "list-vpn-vendors": "List supported devices"
+  }
+}
