@@ -1,0 +1,20 @@
+{
+  "list-hostnames": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-certificates": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-selectable-certificates": {
+    "style": "page",
+    "input": "page",
+    "rows": "rows"
+  },
+  "list-certificate-renewals": {
+    "style": "page",
+    "input": "page",
+    "rows": "rows"
+  }
+}

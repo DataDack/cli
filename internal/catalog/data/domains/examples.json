@@ -1,0 +1,72 @@
+{
+  "add-hostname": [
+    {
+      "title": "Use your own domain for an app",
+      "args": "--hostname www.example.com --resource-type mgd_app_project --resource-id APP_ID"
+    }
+  ],
+  "verify-hostname": [
+    {
+      "title": "Check the DNS records and wait until the domain works",
+      "args": "--hostname www.example.com --wait"
+    }
+  ],
+  "list-hostnames": [
+    {
+      "title": "List your own domains",
+      "args": "--managed=false"
+    },
+    {
+      "title": "List hostnames that wait for DNS records",
+      "args": "--status pending"
+    }
+  ],
+  "set-hostname-redirect": [
+    {
+      "title": "Send www to the bare domain",
+      "args": "--hostname www.example.com --to example.com"
+    }
+  ],
+  "import-certificate": [
+    {
+      "title": "Import a certificate with its key",
+      "args": "--certificate file://cert.pem --chain file://chain.pem --private-key-stdin < key.pem"
+    }
+  ],
+  "request-certificate": [
+    {
+      "title": "Request a certificate",
+      "args": "--hostname www.example.com"
+    }
+  ],
+  "get-certificate-coverage": [
+    {
+      "title": "Check two hostnames",
+      "args": "--hostname www.example.com,api.example.com"
+    }
+  ],
+  "list-certificates": [
+    {
+      "title": "List certificates that expire soon or have expired",
+      "args": "--status expiring_soon"
+    }
+  ],
+  "get-hostname": [
+    {
+      "title": "Show a domain with its DNS records",
+      "args": "--hostname www.example.com"
+    }
+  ],
+  "clear-hostname-redirect": [
+    {
+      "title": "Stop a redirect",
+      "args": "--hostname www.example.com"
+    }
+  ],
+  "remove-hostname": [
+    {
+      "title": "Remove a domain",
+      "args": "--hostname www.example.com"
+    }
+  ]
+}

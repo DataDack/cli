@@ -150,6 +150,7 @@ func TestUnsupportedToolsAreKnown(t *testing.T) {
 		"autoscaling/delete-lifecycle-hook",
 		"autoscaling/list-lifecycle-hooks",
 		"autoscaling/record-lifecycle-action-heartbeat",
+		"serverless/get-function-url",
 		"sso/update-sso-application",
 		"sso/update-sso-brand",
 		"sso/update-sso-configuration",

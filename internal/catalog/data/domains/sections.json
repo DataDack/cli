@@ -1,0 +1,41 @@
+[
+  {
+    "title": "Hostnames",
+    "commands": [
+      "list-hostnames",
+      "get-hostname",
+      "add-hostname",
+      "verify-hostname",
+      "remove-hostname"
+    ]
+  },
+  {
+    "title": "Redirects",
+    "commands": [
+      "set-hostname-redirect",
+      "clear-hostname-redirect"
+    ]
+  },
+  {
+    "title": "Certificates",
+    "commands": [
+      "list-certificates",
+      "get-certificate",
+      "get-certificate-chain",
+      "request-certificate",
+      "import-certificate",
+      "renew-certificate",
+      "delete-certificate"
+    ]
+  },
+  {
+    "title": "Certificate checks",
+    "commands": [
+      "get-certificates-summary",
+      "get-certificate-coverage",
+      "list-selectable-certificates",
+      "list-certificate-renewals",
+      "refresh-certificates"
+    ]
+  }
+]
