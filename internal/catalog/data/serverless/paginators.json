@@ -1,0 +1,66 @@
+{
+  "list-functions": {
+    "style": "page",
+    "input": "page",
+    "rows": "functions"
+  },
+  "list-function-versions": {
+    "style": "page",
+    "input": "page",
+    "rows": "versions"
+  },
+  "list-function-aliases": {
+    "style": "page",
+    "input": "page",
+    "rows": "aliases"
+  },
+  "list-function-files": {
+    "style": "page",
+    "input": "page",
+    "rows": "files"
+  },
+  "list-function-tags": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-function-urls": {
+    "style": "page",
+    "input": "page",
+    "rows": "functionUrls"
+  },
+  "list-function-urls-for-function": {
+    "style": "page",
+    "input": "page",
+    "rows": "functionUrls"
+  },
+  "list-function-triggers": {
+    "style": "page",
+    "input": "page",
+    "rows": "triggers"
+  },
+  "list-function-event-invoke-configs": {
+    "style": "page",
+    "input": "page",
+    "rows": "FunctionEventInvokeConfigs"
+  },
+  "list-async-jobs": {
+    "style": "page",
+    "input": "page",
+    "rows": "jobs"
+  },
+  "list-layers": {
+    "style": "page",
+    "input": "page",
+    "rows": "layers"
+  },
+  "list-layer-versions": {
+    "style": "page",
+    "input": "page",
+    "rows": "layers"
+  },
+  "list-runtimes": {
+    "style": "page",
+    "input": "page",
+    "rows": "runtimes"
+  }
+}

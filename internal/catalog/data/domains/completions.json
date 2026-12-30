@@ -7,6 +7,89 @@
         "subject",
         "status"
       ]
+    },
+    "hostname": {
+      "list": "list-hostnames",
+      "id": "hostname",
+      "label": [
+        "type",
+        "status"
+      ]
+    },
+    "app": {
+      "list": "list-managed-apps",
+      "id": "id",
+      "label": [
+        "name",
+        "status"
+      ]
+    }
+  },
+  "commands": {
+    "get-hostname": {
+      "hostname": {
+        "resource": "hostname"
+      }
+    },
+    "verify-hostname": {
+      "hostname": {
+        "resource": "hostname"
+      }
+    },
+    "set-hostname-redirect": {
+      "hostname": {
+        "resource": "hostname"
+      }
+    },
+    "clear-hostname-redirect": {
+      "hostname": {
+        "resource": "hostname"
+      }
+    },
+    "remove-hostname": {
+      "hostname": {
+        "resource": "hostname"
+      }
+    },
+    "list-selectable-certificates": {
+      "hostname": {
+        "resource": "hostname"
+      }
+    },
+    "get-certificate-coverage": {
+      "hostname": {
+        "resource": "hostname"
+      }
+    },
+    "request-certificate": {
+      "hostname": {
+        "resource": "hostname"
+      }
+    },
+    "add-hostname": {
+      "resource_id": {
+        "resource": "app"
+      }
+    },
+    "get-certificate": {
+      "id": {
+        "resource": "certificate"
+      }
+    },
+    "renew-certificate": {
+      "id": {
+        "resource": "certificate"
+      }
+    },
+    "delete-certificate": {
+      "id": {
+        "resource": "certificate"
+      }
+    },
+    "get-certificate-chain": {
+      "certificate_id": {
+        "resource": "certificate"
+      }
     }
   }
 }

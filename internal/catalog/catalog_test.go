@@ -125,6 +125,7 @@ func TestNamesAreStable(t *testing.T) {
 func TestUnsupportedToolsAreKnown(t *testing.T) {
 	want := []string{"autoscaling/complete-lifecycle-action", "autoscaling/create-lifecycle-hook", "autoscaling/delete-lifecycle-hook",
 		"autoscaling/list-lifecycle-hooks", "autoscaling/record-lifecycle-action-heartbeat",
+		"serverless/get-function-url",
 		"sso/update-sso-application", "sso/update-sso-brand", "sso/update-sso-configuration"}
 	if got := Unsupported(); !reflect.DeepEqual(got, want) {
 		t.Errorf("tools that are no command: %v, want %v", got, want)

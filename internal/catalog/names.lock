@@ -187,6 +187,25 @@ compute set-vm-public-ip-type --id --type
 compute update-placement-group --id --name --revision
 compute update-vm --description --instance-id --name --termination-protection
 compute vm-power --action --instance-id
+domains add-hostname --hostname --kind --resource-id --resource-type
+domains clear-hostname-redirect --hostname
+domains delete-certificate --id
+domains get-certificate --id
+domains get-certificate-chain --certificate-id
+domains get-certificate-coverage --hostname
+domains get-certificates-summary
+domains get-hostname --hostname
+domains import-certificate --certificate --chain --private-key-stdin
+domains list-certificate-renewals
+domains list-certificates --search --source --status
+domains list-hostnames --managed --resource-id --resource-type --search --status --type
+domains list-selectable-certificates --hostname --include-others
+domains refresh-certificates
+domains remove-hostname --hostname
+domains renew-certificate --id
+domains request-certificate --hostname
+domains set-hostname-redirect --drop-path --hostname --status --to
+domains verify-hostname --hostname
 firewall add-ip-set-entries --entries --id
 firewall add-network-acl-rule --action --cidr --direction --id --port-from --port-to --protocol --rule-number
 firewall add-security-group-rule --action --description --direction --port-from --port-to --protocol --security-group-id --source-cidr --source-ip-set-id --source-sg-id --source-type
@@ -381,6 +400,54 @@ networking update-route --destination-cidr --route-id --table-id --target-id --t
 networking update-router --enable-snat --id --name
 networking update-subnet --id --name
 networking update-vpc --cidr --edge-mode --enable-dns --id --name --nat-realization --resource-group-id --tags
+serverless create-function --architecture --env --files --function-name --handler --labels --layers --memory-size --resource-group-id --runtime --timeout
+serverless create-function-trigger --batch-size --bucket --function-name --interval-seconds --max-attempts --name --param-account-id --payload --prefix --qualifier --schedule --source-arn --state --suffix --type
+serverless create-function-url --auth-type --domain --function-name --qualifier
+serverless delete-function --function-name
+serverless delete-function-alias --alias --function-name
+serverless delete-function-event-settings --function-name --qualifier
+serverless delete-function-file --function-name --path
+serverless delete-function-trigger --id
+serverless delete-function-url --domain
+serverless delete-function-warm-instances --function-name --qualifier
+serverless delete-layer-version --layer-name --version
+serverless deploy-function-draft --base-sha256 --function-name
+serverless deploy-function-package --annotations --architecture --code-artifact --command --description --env --ephemeral-storage --function-name --handler --image --image-digest --labels --layers --max-event-age --max-instances --max-requests-per-instance --max-retry-attempts --memory-size --min-instances --package-type --process --publish --region --reserved-concurrency --resource-group-id --runtime --runtime-mode --secrets-stdin --timeout --warm-instances
+serverless discard-function-draft --function-name
+serverless get-async-job --id
+serverless get-function --function-name
+serverless get-function-alias --alias --function-name
+serverless get-function-event-settings --function-name --qualifier
+serverless get-function-limits
+serverless get-function-url --domain
+serverless get-function-warm-instances --function-name --list --qualifier
+serverless get-layer-version --layer-name --version
+serverless invoke-function --function-name --payload
+serverless list-async-jobs
+serverless list-function-aliases --function-name
+serverless list-function-event-settings --function-name
+serverless list-function-files --function-name
+serverless list-function-tags --function-name
+serverless list-function-triggers --function-name --type
+serverless list-function-urls
+serverless list-function-urls-for-function --function-name
+serverless list-function-versions --function-name
+serverless list-functions --resource-group-id
+serverless list-layer-versions --layer-name
+serverless list-layers
+serverless list-runtimes
+serverless publish-function-version --alias --description --function-name --revision-id
+serverless publish-layer-version --code-artifact --compatible-architectures --compatible-runtimes --description --layer-name --license --param-account-id
+serverless read-function-file --function-name --path
+serverless set-function-alias --alias-settings --function-name
+serverless set-function-event-settings --destination-config --function-name --max-event-age --max-retry-attempts --qualifier
+serverless set-function-warm-instances --function-name --instances --qualifier
+serverless tag-function --function-name --tags
+serverless untag-function --function-name --keys
+serverless update-function --description --env --ephemeral-storage --function-name --handler --labels --layers --max-event-age --max-retry-attempts --memory-size --reserved-concurrency --timeout --warm-instances
+serverless update-function-code --dry-run --function-name --image-uri --publish --revision-id --s3-bucket --s3-key --s3-object-version
+serverless update-function-event-settings --destination-config --function-name --max-event-age --max-retry-attempts --qualifier
+serverless write-function-file --content --function-name --path
 storage archive-snapshot --id
 storage attach-disk --device-name --id --instance-id
 storage attach-snapshot-schedule --id --instance-id

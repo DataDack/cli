@@ -1,0 +1,412 @@
+{
+  "resources": {
+    "function": {
+      "list": "list-functions",
+      "id": "name",
+      "label": [
+        "runtime",
+        "state"
+      ]
+    },
+    "version": {
+      "list": "list-function-versions",
+      "id": "version",
+      "label": [
+        "description",
+        "createdAt"
+      ]
+    },
+    "alias": {
+      "list": "list-function-aliases",
+      "id": "name",
+      "label": [
+        "functionVersion",
+        "description"
+      ]
+    },
+    "file": {
+      "list": "list-function-files",
+      "id": "path",
+      "label": [
+        "sizeBytes"
+      ]
+    },
+    "url": {
+      "list": "list-function-urls",
+      "id": "domain",
+      "label": [
+        "functionName",
+        "authType"
+      ]
+    },
+    "trigger": {
+      "list": "list-function-triggers",
+      "id": "id",
+      "label": [
+        "name",
+        "functionName",
+        "schedule"
+      ]
+    },
+    "job": {
+      "list": "list-async-jobs",
+      "id": "id",
+      "label": [
+        "functionName",
+        "state",
+        "createdAt"
+      ]
+    },
+    "layer": {
+      "list": "list-layers",
+      "id": "name",
+      "label": [
+        "description"
+      ]
+    },
+    "layer-version": {
+      "list": "list-layer-versions",
+      "id": "version",
+      "label": [
+        "description",
+        "createdAt"
+      ]
+    },
+    "runtime": {
+      "list": "list-runtimes",
+      "id": "name",
+      "label": [
+        "family"
+      ]
+    }
+  },
+  "commands": {
+    "invoke-function": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "delete-function-event-invoke-config": {
+      "name": {
+        "resource": "function"
+      },
+      "Qualifier": {
+        "resource": "version",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "get-function-event-invoke-config": {
+      "name": {
+        "resource": "function"
+      },
+      "Qualifier": {
+        "resource": "version",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "update-function-event-invoke-config": {
+      "name": {
+        "resource": "function"
+      },
+      "Qualifier": {
+        "resource": "version",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "put-function-event-invoke-config": {
+      "name": {
+        "resource": "function"
+      },
+      "Qualifier": {
+        "resource": "version",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "list-function-event-invoke-configs": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "delete-provisioned-concurrency": {
+      "name": {
+        "resource": "function"
+      },
+      "Qualifier": {
+        "resource": "version",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "get-provisioned-concurrency": {
+      "name": {
+        "resource": "function"
+      },
+      "Qualifier": {
+        "resource": "version",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "put-provisioned-concurrency": {
+      "name": {
+        "resource": "function"
+      },
+      "Qualifier": {
+        "resource": "version",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "get-async-job": {
+      "id": {
+        "resource": "job"
+      }
+    },
+    "create-function-url": {
+      "functionName": {
+        "resource": "function"
+      },
+      "qualifier": {
+        "resource": "version",
+        "with": {
+          "name": "functionName"
+        }
+      }
+    },
+    "delete-function-url": {
+      "domain": {
+        "resource": "url"
+      }
+    },
+    "list-functions": {
+      "resource_group_id": {
+        "resource": "account/resource-group"
+      }
+    },
+    "create-function": {
+      "resourceGroupId": {
+        "resource": "account/resource-group"
+      },
+      "runtime": {
+        "resource": "runtime"
+      }
+    },
+    "delete-function": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "get-function": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "update-function": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "list-function-aliases": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "put-function-alias": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "delete-function-alias": {
+      "name": {
+        "resource": "function"
+      },
+      "alias": {
+        "resource": "alias",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "get-function-alias": {
+      "name": {
+        "resource": "function"
+      },
+      "alias": {
+        "resource": "alias",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "list-function-files": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "deploy-function-draft": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "discard-function-draft": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "delete-function-file": {
+      "name": {
+        "resource": "function"
+      },
+      "path": {
+        "resource": "file",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "read-function-file": {
+      "name": {
+        "resource": "function"
+      },
+      "path": {
+        "resource": "file",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "write-function-file": {
+      "name": {
+        "resource": "function"
+      },
+      "path": {
+        "resource": "file",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "untag-function": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "list-function-tags": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "tag-function": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "list-function-urls-for-function": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "list-function-versions": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "publish-function-version": {
+      "name": {
+        "resource": "function"
+      },
+      "alias": {
+        "resource": "alias",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "publish-layer-version": {
+      "compatibleRuntimes": {
+        "resource": "runtime"
+      },
+      "name": {
+        "resource": "layer"
+      }
+    },
+    "list-layer-versions": {
+      "name": {
+        "resource": "layer"
+      }
+    },
+    "delete-layer-version": {
+      "name": {
+        "resource": "layer"
+      },
+      "version": {
+        "resource": "layer-version",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "get-layer-version": {
+      "name": {
+        "resource": "layer"
+      },
+      "version": {
+        "resource": "layer-version",
+        "with": {
+          "name": "name"
+        }
+      }
+    },
+    "list-function-triggers": {
+      "function_name": {
+        "resource": "function"
+      }
+    },
+    "create-function-trigger": {
+      "functionName": {
+        "resource": "function"
+      },
+      "qualifier": {
+        "resource": "version",
+        "with": {
+          "name": "functionName"
+        }
+      }
+    },
+    "delete-function-trigger": {
+      "id": {
+        "resource": "trigger"
+      }
+    },
+    "update-function-code": {
+      "name": {
+        "resource": "function"
+      }
+    },
+    "deploy-function-package": {
+      "name": {
+        "resource": "function"
+      },
+      "region": {
+        "resource": "catalog/region"
+      },
+      "resourceGroupId": {
+        "resource": "account/resource-group"
+      },
+      "runtime": {
+        "resource": "runtime"
+      }
+    }
+  }
+}

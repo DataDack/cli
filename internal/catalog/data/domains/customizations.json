@@ -1,0 +1,209 @@
+{
+  "list-hostnames": {
+    "summary": "List hostnames",
+    "description": "List the hostnames of the account: those we gave to your VMs, load balancers, functions and apps, and your own domains. Released ones are shown only with --status released.",
+    "inputs": {
+      "type": {
+        "help": "Only hostnames of this type: func, vm, lb or app."
+      },
+      "managed": {
+        "help": "true for hostnames from us only, false for your own domains only. Write --managed=false."
+      },
+      "status": {
+        "help": "Only this status: pending, active, suspended or released."
+      },
+      "resource_type": {
+        "help": "Only hostnames of this kind of resource: vm_instance, load_balancer, faas_function or mgd_app_project."
+      },
+      "resource_id": {
+        "help": "Only hostnames of the resource with this id."
+      },
+      "q": {
+        "flag": "search",
+        "help": "Only hostnames with this text, in capitals or not."
+      }
+    }
+  },
+  "add-hostname": {
+    "summary": "Add a hostname to an app",
+    "description": "Add a hostname to a managed app that has been deployed. For a domain of your own, the answer has the DNS records to create, in dns_instructions. We check them again and again, less often as time passes; verify-hostname checks at once. A domain at the top, such as example.com, needs an ALIAS or ANAME record, or CNAME flattening, at your DNS provider. How many domains you can add depends on your account's limit.\n\nWith --kind internal you get one more name next to the app's present address, which works at once. An app can have 5 of these.\n\n--wait does not work here. For a function, use create-function-url.",
+    "inputs": {
+      "hostname": {
+        "help": "Your domain, such as www.example.com. For --kind internal, the first part is enough, at least 3 characters."
+      },
+      "kind": {
+        "help": "external for your own domain (default), or internal for a name from us."
+      },
+      "resource_type": {
+        "help": "Always mgd_app_project, a managed app."
+      },
+      "resource_id": {
+        "help": "Id of the app: the resource id that list-hostnames shows with --type app."
+      }
+    }
+  },
+  "get-hostname": {
+    "summary": "Show one hostname",
+    "description": "Show one hostname with its status, its resource and its redirect. For your own domain it also shows the DNS records to create, and what the last check found.",
+    "inputs": {
+      "hostname": {
+        "help": "The hostname, from list-hostnames."
+      }
+    }
+  },
+  "verify-hostname": {
+    "summary": "Check the DNS records of your domain now",
+    "description": "Check the DNS records of your own domain now, instead of waiting for the next check. Its status becomes active when they are right; otherwise verification.last_error says what is missing. Wait 10 seconds between two checks. Add --wait to wait until it is active.",
+    "inputs": {
+      "hostname": {
+        "help": "The hostname, from list-hostnames."
+      }
+    }
+  },
+  "set-hostname-redirect": {
+    "summary": "Redirect a hostname to another one",
+    "description": "Send everyone who opens a hostname to another one, such as www.example.com to example.com. Its own resource is not shown meanwhile. Your own domain must be verified first.",
+    "inputs": {
+      "hostname": {
+        "help": "The hostname, from list-hostnames."
+      },
+      "to": {
+        "help": "Hostname to send people to, without https:// or a path."
+      },
+      "drop_path": {
+        "help": "Send every request to the home page of the other hostname. The path is kept by default."
+      },
+      "status": {
+        "help": "301, 302, 307 or 308 (default). 301 and 308 are permanent, and browsers remember them."
+      }
+    }
+  },
+  "clear-hostname-redirect": {
+    "summary": "Stop redirecting a hostname",
+    "description": "Stop redirecting a hostname. It shows its own resource again.",
+    "inputs": {
+      "hostname": {
+        "help": "The hostname, from list-hostnames."
+      }
+    }
+  },
+  "remove-hostname": {
+    "summary": "Remove a hostname",
+    "description": "Remove your own domain, or an extra name you added to an app. It stops working at once. The address a resource was created with cannot be removed here; it goes with the resource.",
+    "inputs": {
+      "hostname": {
+        "help": "The hostname, from list-hostnames."
+      }
+    }
+  },
+  "get-certificates-summary": {
+    "summary": "Count certificates by status",
+    "description": "Show how many certificates the account has: in all, issued, expiring, expired, pending and imported."
+  },
+  "list-certificates": {
+    "summary": "List certificates",
+    "description": "List the TLS certificates of the account with their hostnames, source, status and expiry.",
+    "inputs": {
+      "source": {
+        "help": "Only managed (from us, renewed for you) or imported ones."
+      },
+      "status": {
+        "help": "Only this status: issued, pending_validation, expiring, expired or failed. expiring_soon gives both expiring and expired. A certificate is expiring in its last 30 days."
+      },
+      "q": {
+        "flag": "search",
+        "help": "Only certificates with this text in a hostname, in capitals or not."
+      }
+    }
+  },
+  "get-certificate": {
+    "summary": "Show one certificate",
+    "description": "Show one certificate with its hostnames, where it is used, its expiry and whether renewal works.",
+    "inputs": {
+      "id": {
+        "help": "Id of the certificate, from list-certificates."
+      }
+    }
+  },
+  "get-certificate-chain": {
+    "summary": "Show the public part of a certificate",
+    "description": "Show the public part of a certificate as PEM text: the certificate first, then the intermediate ones. The private key is never shown.",
+    "inputs": {
+      "certificate_id": {
+        "help": "Id of the certificate, from list-certificates."
+      }
+    }
+  },
+  "list-selectable-certificates": {
+    "summary": "List certificates you can attach",
+    "description": "List the certificates that can be used now: those of the account, and ours for the hostnames we give you.",
+    "inputs": {
+      "hostname": {
+        "help": "Only certificates that cover this hostname."
+      },
+      "all": {
+        "flag": "include-others",
+        "help": "With --hostname, also list the certificates that do not cover it, marked covers: false."
+      }
+    }
+  },
+  "get-certificate-coverage": {
+    "summary": "Show which certificate covers a hostname",
+    "description": "Show which certificate covers a hostname, if any.",
+    "inputs": {
+      "hostname": {
+        "help": "Hostname to look up. Separate several with commas."
+      }
+    }
+  },
+  "list-certificate-renewals": {
+    "summary": "List certificates that fail to renew",
+    "description": "List the certificates whose automatic renewal fails, with the reason, so that you can fix it before they expire."
+  },
+  "refresh-certificates": {
+    "summary": "Refresh the list of certificates",
+    "description": "Bring the list of certificates up to date now, instead of waiting for the next time it happens by itself. Nothing is issued or renewed."
+  },
+  "request-certificate": {
+    "summary": "Request a certificate for your domain",
+    "description": "Request a certificate for one of your own domains. It is renewed for you. The domain must be in the account, with status active. When a certificate already covers it, you get that one. Hostnames from us are covered already.\n\nIt is issued in the background, and --wait does not follow that. Look at the status with get-certificate: pending_validation becomes issued, or failed after an hour.",
+    "inputs": {
+      "hostname": {
+        "help": "Your domain, such as www.example.com."
+      }
+    }
+  },
+  "import-certificate": {
+    "summary": "Import a certificate you got elsewhere",
+    "description": "Import a certificate you got elsewhere, for domains of your own that are in the account. Imported certificates are not renewed: import a new one before it expires.\n\nThe private key is read from stdin, so that it stays out of the shell history: --private-key-stdin < key.pem. It must not have a password. It is stored safely and never shown again. A hidden prompt takes one line only, so do not paste the key there.",
+    "inputs": {
+      "certificate": {
+        "help": "Your certificate as PEM text. Use file://PATH."
+      },
+      "chain": {
+        "help": "The intermediate certificates as PEM text. Without them some browsers and programs refuse the site. Use file://PATH."
+      },
+      "private_key": {
+        "help": "Private key of the certificate as PEM text, without a password. Send the file with < key.pem."
+      }
+    }
+  },
+  "renew-certificate": {
+    "summary": "Renew a certificate now",
+    "description": "Renew a certificate from us now, instead of waiting for the automatic renewal. It happens in the background, and --wait does not follow that; the new expiry shows in get-certificate. An imported certificate cannot be renewed: import a new one.",
+    "inputs": {
+      "id": {
+        "help": "Id of the certificate, from list-certificates."
+      }
+    }
+  },
+  "delete-certificate": {
+    "summary": "Delete an imported certificate",
+    "description": "Delete an imported certificate. We issue our own certificate for its hostnames within about a minute. Certificates from us cannot be deleted.",
+    "inputs": {
+      "id": {
+        "help": "Id of the certificate, from list-certificates."
+      }
+    }
+  }
+}
