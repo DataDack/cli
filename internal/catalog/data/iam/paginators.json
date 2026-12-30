@@ -1,0 +1,91 @@
+{
+  "list-users": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-roles": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-policies": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-permissions": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-access-keys": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-account-access-keys": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-user-access-keys": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-user-credentials": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-credentials": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-invitations": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-user-roles": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-effective-policies": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-groups": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-group-members": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-group-memberships": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-user-groups": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-role-members": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-policy-principals": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-principal-policies": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-mcp-oauth-grants": {
+    "style": "cursor",
+    "input": "cursor",
+    "rows": "items"
+  },
+  "list-my-passkeys": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-my-totp-authenticators": {
+    "style": "page",
+    "input": "page"
+  }
+}

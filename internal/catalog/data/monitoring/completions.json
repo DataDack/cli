@@ -1,0 +1,12 @@
+{
+  "resources": {
+    "alarm": {
+      "list": "list-alarms",
+      "id": "id",
+      "label": [
+        "name",
+        "state"
+      ]
+    }
+  }
+}

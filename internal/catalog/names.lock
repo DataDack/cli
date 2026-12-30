@@ -49,6 +49,53 @@ account update-naming-policy --naming-convention
 account update-onboarding-address --city --country --line1 --line2 --postal-code --state
 account update-organization --billing-address --billing-email --id --name --status
 account update-resource-group --description --id --name --tags
+autoscaling cancel-instance-refresh --group-id --refresh-id
+autoscaling change-auto-scaling-billing-cycle --acknowledge-hourly-policy --apply-to-running --billing-cycle --group-id --revision
+autoscaling change-auto-scaling-instances --action --group-id --instance-ids --process
+autoscaling complete-lifecycle-action --auto-scaling-group-id --hook-id
+autoscaling create-auto-scaling-group --capacity-rebalance --cooldown --description --desired-capacity --health-check-grace-period --health-check-type --launch-template-id --launch-template-version --machine-type-id --max-instance-lifetime --max-size --min-size --name --region --subnet-ids --target-group-id --target-group-ids --termination-policies --termination-policy --zone-balance
+autoscaling create-auto-scaling-integration --custom --ecs --enabled --group-id --name --type
+autoscaling create-launch-template --acknowledge-hourly-policy --billing-cycle --data-volumes --delete-on-termination --description --disk-size-gb --disk-type --ecs-anywhere --hostname --iam-profile-id --image-id --machine-type-id --name --private-ip --public-ip-type --region --security-group-ids --source-snapshot-id --ssh-key-id --subnet-id --tags --termination-protection --user-data --version-description --volume-class --vpc-id --zone
+autoscaling create-launch-template-version --source-version --template --template-id
+autoscaling create-lifecycle-hook --default-result --heartbeat-timeout --id --name --transition
+autoscaling create-scaling-policy --adjustment --alarm-id --estimated-instance-warmup --group-id --metric --name --policy-type --scale-in-cooldown --scale-out-cooldown --target-value
+autoscaling create-scheduled-action --cron --desired-capacity --group-id --max-size --min-size --name --timezone
+autoscaling delete-auto-scaling-group --id
+autoscaling delete-auto-scaling-integration --group-id --integration-id
+autoscaling delete-launch-template --id
+autoscaling delete-launch-template-version --template-id --template-version
+autoscaling delete-lifecycle-hook --hook-id --id
+autoscaling delete-scaling-policy --group-id --policy-id
+autoscaling delete-scheduled-action --group-id --schedule-id
+autoscaling deploy-auto-scaling-ecs-service --container --group-id --image --revision --service-name
+autoscaling execute-scaling-policy --group-id --policy-id
+autoscaling get-auto-scaling-ecs-context --group-id
+autoscaling get-auto-scaling-ecs-service --group-id --service-name
+autoscaling get-auto-scaling-group --id
+autoscaling get-launch-template --id
+autoscaling get-warm-pool --group-id
+autoscaling list-auto-scaling-activities --group-id
+autoscaling list-auto-scaling-groups --limit --page
+autoscaling list-auto-scaling-instances --group-id
+autoscaling list-auto-scaling-integrations --group-id
+autoscaling list-instance-refreshes --group-id
+autoscaling list-launch-templates
+autoscaling list-lifecycle-hooks --id
+autoscaling list-scaling-policies --group-id
+autoscaling list-scheduled-actions --group-id
+autoscaling record-lifecycle-action-heartbeat --auto-scaling-group-id --hook-id
+autoscaling redeploy-auto-scaling-ecs-service --group-id --service-name
+autoscaling scale-auto-scaling-ecs-service --desired-count --group-id --service-name
+autoscaling set-auto-scaling-desired-capacity --desired-capacity --group-id --revision
+autoscaling set-auto-scaling-instance-protection --group-id --instance-id --protected
+autoscaling set-launch-template-default-version --template-id --template-version
+autoscaling set-mixed-instances-policy --group-id --overrides
+autoscaling set-warm-pool --group-id --instance-reuse-policy --max-group-prepared-capacity --min-size
+autoscaling start-instance-refresh --auto-rollback --checkpoint-delay --checkpoint-percentages --group-id --instance-warmup --max-healthy-percentage --min-healthy-percentage --skip-matching --target-template-version
+autoscaling sync-auto-scaling-integration --group-id --integration-id
+autoscaling test-launch-template-ecs --access-key-id --cluster --create-cluster --iam-role --region --secret-access-key-stdin --template-id
+autoscaling update-auto-scaling-group --capacity-rebalance --cooldown --description --desired-capacity --health-check-grace-period --health-check-type --id --launch-template-id --launch-template-version --max-instance-lifetime --max-size --min-size --revision --target-group-id --target-group-ids --termination-policies --termination-policy --zone-balance
+autoscaling update-auto-scaling-integration --custom --ecs --enabled --group-id --integration-id --name --rotate-secret
 billing apply-referral-code --code
 billing create-tax-registration --body
 billing delete-tax-registration --id
@@ -183,6 +230,95 @@ firewall update-ip-set --description --id --name
 firewall update-network-acl --id --name
 firewall update-security-group --description --id --name
 firewall update-security-group-rule --action --description --direction --port-from --port-to --protocol --rule-id --security-group-id --source-cidr --source-ip-set-id --source-sg-id --source-type
+iam add-group-member --group-id --user-id
+iam assign-role --role-id --user-id
+iam attach-policy --policy-id --principal-id --principal-type
+iam create-group --description --name --path
+iam create-policy --description --document --name
+iam create-role --description --name
+iam delete-access-key --id
+iam delete-group --id
+iam delete-policy --id
+iam delete-role --id
+iam delete-signing-key --id
+iam delete-user-access-key --id --user-id
+iam delete-user-signing-key --id --user-id
+iam detach-policy --policy-id --principal-id --principal-type
+iam disconnect-app --id
+iam get-effective-permissions --user-id
+iam get-group --id
+iam get-my-security-summary
+iam get-permission --name
+iam get-policy --id
+iam get-role --id
+iam get-user --id
+iam get-user-iam-summary --user-id
+iam invite-user --email --expires-in-hours --group-ids --member-role --message --policy-ids --role-id
+iam list-access-keys --limit --page
+iam list-account-access-keys
+iam list-connected-apps --cursor --limit
+iam list-effective-policies --limit --page --user-id
+iam list-group-members --group-id
+iam list-group-memberships
+iam list-groups
+iam list-invitations --status
+iam list-my-authenticator-apps
+iam list-my-passkeys
+iam list-permissions --limit --page
+iam list-policies --limit --page
+iam list-policy-principals --policy-id
+iam list-principal-policies --principal-id --principal-type
+iam list-role-members --role-id
+iam list-roles --limit --page
+iam list-signing-keys --status
+iam list-user-access-keys --user-id
+iam list-user-groups --user-id
+iam list-user-roles --user-id
+iam list-user-signing-keys --status --user-id
+iam list-users
+iam remove-group-member --group-id --user-id
+iam resend-invitation --id
+iam revoke-invitation --id
+iam revoke-role --role-id --user-id
+iam revoke-signing-key --id
+iam revoke-user-signing-key --id --user-id
+iam test-access --action --resource --user-id
+iam update-access-key --active --id --name
+iam update-group --description --id --name
+iam update-my-profile --date-of-birth --name --secondary-email
+iam update-policy --description --document --id --name
+iam update-role --description --id --name
+iam update-user --date-of-birth --id --name --secondary-email
+iam update-user-access-key --active --id --name --user-id
+load-balancing attach-load-balancer-security-group --load-balancer-id --security-group-id
+load-balancing attach-load-balancer-subnet --load-balancer-id --subnet-id
+load-balancing create-listener --certificate-id --load-balancer-id --port --protocol --target-group-id
+load-balancing create-listener-rule --hosts --listener-id --load-balancer-id --priority --target-group-id
+load-balancing create-load-balancer --billing-cycle --high-availability --listeners --name --resource-group-id --scheme --security-group-ids --subnet-id --subnets --tags --target-groups --type --vpc-id
+load-balancing create-target-group --algorithm --health-check-interval --health-check-path --healthy-threshold --name --port --protocol --proxy-protocol --unhealthy-threshold --vpc-id
+load-balancing delete-listener --listener-id --load-balancer-id
+load-balancing delete-listener-rule --listener-id --load-balancer-id --rule-id
+load-balancing delete-load-balancer --id
+load-balancing delete-target-group --id
+load-balancing deregister-target --target-group-id --target-id
+load-balancing detach-load-balancer-security-group --load-balancer-id --security-group-id
+load-balancing detach-load-balancer-subnet --load-balancer-id --subnet-id
+load-balancing estimate-load-balancer-cost --billing-cycle --subnet-id --type --vpc-id
+load-balancing get-load-balancer --id
+load-balancing get-load-balancer-logs --after --before --id --latest --limit --search --since --until
+load-balancing get-target-group --id
+load-balancing list-listener-rules --listener-id --load-balancer-id
+load-balancing list-listeners --load-balancer-id
+load-balancing list-load-balancer-security-groups --load-balancer-id
+load-balancing list-load-balancer-subnets --load-balancer-id
+load-balancing list-load-balancers --limit --page
+load-balancing list-target-groups
+load-balancing list-targets --target-group-id
+load-balancing register-target --instance-id --ip-address --port --target-group-id --target-type
+load-balancing update-listener --certificate-id --listener-id --load-balancer-id --target-group-id
+load-balancing update-listener-rule --hosts --listener-id --load-balancer-id --priority --rule-id --target-group-id
+load-balancing update-load-balancer --id --name --resource-group-id --tags
+load-balancing update-target-group --algorithm --health-check-interval --health-check-path --healthy-threshold --id --name --proxy-protocol --unhealthy-threshold
 networking accept-vpc-peering --id
 networking accept-vpc-peering-by-code --code
 networking allocate-static-ip --billing-cycle --name --region

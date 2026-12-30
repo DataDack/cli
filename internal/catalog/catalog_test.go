@@ -123,9 +123,11 @@ func TestNamesAreStable(t *testing.T) {
 }
 
 func TestUnsupportedToolsAreKnown(t *testing.T) {
-	want := []string{"sso/update-sso-application", "sso/update-sso-brand", "sso/update-sso-configuration"}
+	want := []string{"autoscaling/complete-lifecycle-action", "autoscaling/create-lifecycle-hook", "autoscaling/delete-lifecycle-hook",
+		"autoscaling/list-lifecycle-hooks", "autoscaling/record-lifecycle-action-heartbeat",
+		"sso/update-sso-application", "sso/update-sso-brand", "sso/update-sso-configuration"}
 	if got := Unsupported(); !reflect.DeepEqual(got, want) {
-		t.Errorf("tools with no request template: %v, want %v", got, want)
+		t.Errorf("tools that are no command: %v, want %v", got, want)
 	}
 }
 
@@ -135,6 +137,9 @@ func TestMoneyCommandsAreReviewed(t *testing.T) {
 	for _, g := range groups(t, Enabled) {
 		for i := range g.Tools {
 			tool := &g.Tools[i]
+			if tool.custom.LeaveOut != "" {
+				continue
+			}
 			if tool.ReadOnly || !moneyWords.MatchString(tool.Description) {
 				continue
 			}
@@ -202,6 +207,9 @@ func TestListsHaveAPaginator(t *testing.T) {
 	for _, g := range groups(t, Enabled) {
 		for i := range g.Tools {
 			tool := &g.Tools[i]
+			if tool.custom.LeaveOut != "" {
+				continue
+			}
 			p := tool.Pages
 			if (tool.Method == "GET" && list.MatchString(tool.Name)) != (p != nil) {
 				t.Errorf("%s: a list needs an entry in paginators.json, and only a list", tool.Name)
@@ -218,15 +226,20 @@ func TestListsHaveAPaginator(t *testing.T) {
 	}
 }
 
-// noSuggestion are the ids tab cannot list, and why.
+// noSuggestion are the ids tab cannot list, and why: of any command, or of one
+// as "tool input".
 var noSuggestion = map[string]string{
-	"kms_key_id":          "no command lists keys",
-	"target_id":           "depends on the route's target type",
-	"parent_id":           "a meter's parent; no list of them",
-	"tax_id":              "typed by the person",
-	"national_id":         "typed by the person",
-	"razorpay_payment_id": "from the payment gateway",
-	"resource_id":         "any kind of resource",
+	"kms_key_id":                      "no command lists keys",
+	"target_id":                       "depends on the route's target type",
+	"parent_id":                       "a meter's parent; no list of them",
+	"test-launch-template-ecs region": "an AWS region",
+	"iam_profile_id":                  "no command lists machine profiles",
+	"access_key_id":                   "an AWS key, typed by the person",
+	"principal_id":                    "a user, a role or a group",
+	"tax_id":                          "typed by the person",
+	"national_id":                     "typed by the person",
+	"razorpay_payment_id":             "from the payment gateway",
+	"resource_id":                     "any kind of resource",
 }
 
 // Every id of an enabled module can be found with tab, so a new command cannot
@@ -236,8 +249,11 @@ func TestIDsHaveSuggestions(t *testing.T) {
 	for _, g := range groups(t, Enabled) {
 		for i := range g.Tools {
 			tool := &g.Tools[i]
+			if tool.custom.LeaveOut != "" {
+				continue
+			}
 			for in, p := range tool.Input.Properties {
-				if in == "account_id" || len(p.Enum) > 0 || !id.MatchString(in) || noSuggestion[in] != "" {
+				if in == "account_id" || len(p.Enum) > 0 || !id.MatchString(in) || noSuggestion[in] != "" || noSuggestion[tool.Name+" "+in] != "" {
 					continue
 				}
 				if src, _ := tool.Suggest(in); src == nil {
@@ -357,9 +373,20 @@ func TestHelpIsWrittenForPeople(t *testing.T) {
 	for _, g := range groups(t, Enabled) {
 		for i := range g.Tools {
 			tool := &g.Tools[i]
+			if tool.custom.LeaveOut != "" {
+				continue
+			}
 			s := tool.Short()
 			if n := len([]rune(s)); n == 0 || n > 66 || strings.HasSuffix(s, ".") || !unicode.IsUpper([]rune(s)[0]) {
 				t.Errorf("%s: %q is not a one-line summary; set summary in %s/customizations.json", tool.Name, s, g.Name)
+			}
+			// The fields inside a JSON input are named as they are written.
+			fields := map[string]bool{}
+			for _, p := range tool.Input.Properties {
+				raw, _ := json.Marshal(p)
+				for _, m := range snake.FindAllString(string(raw), -1) {
+					fields[m] = true
+				}
 			}
 			texts := map[string]string{"description": tool.Help(), "summary": s}
 			for in := range tool.Input.Properties {
@@ -376,7 +403,7 @@ func TestHelpIsWrittenForPeople(t *testing.T) {
 				if m := bad.FindString(s); m != "" {
 					t.Errorf("%s, %s says %q: %s", tool.Name, where, m, s)
 				}
-				if m := snake.FindString(s); m != "" {
+				if m := snake.FindString(s); m != "" && !fields[m] {
 					t.Errorf("%s, %s names %q, which is not an option: %s", tool.Name, where, m, s)
 				}
 			}

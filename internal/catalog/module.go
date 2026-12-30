@@ -25,7 +25,7 @@ import (
 // Only service.json is required. A module becomes commands when it is in
 // enabledModules; the tests then insist that the other files are complete.
 var enabledModules = []string{
-	"compute", "networking", "firewall", "storage", "billing", "account", "catalog",
+	"compute", "autoscaling", "load-balancing", "networking", "firewall", "storage", "iam", "billing", "account", "catalog",
 }
 
 // Customization is what the CLI does differently from service.json.
@@ -43,6 +43,9 @@ type Customization struct {
 	Destructive bool                          `json:"destructive"`
 	Inputs      map[string]InputCustomization `json:"inputs"`
 	Money       map[string]Unit               `json:"money"` // response field -> unit
+	// LeaveOut says why an operation is no command, because it does not do
+	// what it says yet.
+	LeaveOut string `json:"leave_out"`
 }
 
 // InputCustomization renames an input's flag or replaces its help.

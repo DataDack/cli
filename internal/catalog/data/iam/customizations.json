@@ -1,0 +1,614 @@
+{
+  "list-users": {
+    "summary": "List the users of the account",
+    "description": "List the users of the account with their name, email and last sign-in."
+  },
+  "get-user": {
+    "summary": "Show one user",
+    "inputs": {
+      "id": {
+        "help": "Id of the user, from list-users."
+      }
+    }
+  },
+  "update-user": {
+    "summary": "Change a user's name, contact email or date of birth",
+    "description": "Change the name, contact email or date of birth of a user. You can only change yourself; update-my-profile does the same without an id.",
+    "inputs": {
+      "user_id": {
+        "flag": "id",
+        "help": "Id of the user, from list-users."
+      }
+    }
+  },
+  "update-my-profile": {
+    "summary": "Change your own name, contact email or birth date",
+    "description": "Change your own profile. Name and date of birth are fixed once your identity has been verified.",
+    "inputs": {
+      "name": {
+        "help": "Your name, 2-100 characters."
+      },
+      "secondary_email": {
+        "help": "Contact-only email address. Write \"\" to clear it. It cannot be the address another user signs in with."
+      },
+      "date_of_birth": {
+        "help": "Date of birth, such as 1990-05-31. Write \"\" to clear it."
+      }
+    }
+  },
+  "get-user-iam-summary": {
+    "summary": "Show a user's role, last sign-in and access in short",
+    "description": "Show a user's account role, last sign-in, and how many groups, roles and policies give them access. For the exact permissions use get-effective-permissions.",
+    "inputs": {
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      }
+    }
+  },
+  "list-groups": {
+    "summary": "List groups",
+    "description": "List the groups of the account. A policy attached to a group counts for all its members."
+  },
+  "get-group": {
+    "summary": "Show one group",
+    "inputs": {
+      "group_id": {
+        "flag": "id",
+        "help": "Id of the group, from list-groups."
+      }
+    }
+  },
+  "create-group": {
+    "summary": "Create a group",
+    "description": "Create a group. Add users with add-group-member and give it access with attach-policy.",
+    "inputs": {
+      "name": {
+        "help": "Name of the group, 2-100 characters."
+      }
+    }
+  },
+  "update-group": {
+    "summary": "Change a group's name or description",
+    "description": "Change a group's name or description. What you leave out stays as it is.",
+    "inputs": {
+      "group_id": {
+        "flag": "id",
+        "help": "Id of the group, from list-groups."
+      },
+      "name": {
+        "help": "New name, 2-100 characters."
+      },
+      "description": {
+        "help": "New description, up to 255 characters."
+      }
+    }
+  },
+  "delete-group": {
+    "summary": "Delete a group",
+    "description": "Delete a group. Its members lose the access it gave them.",
+    "inputs": {
+      "group_id": {
+        "flag": "id",
+        "help": "Id of the group, from list-groups."
+      }
+    }
+  },
+  "list-group-members": {
+    "summary": "List the users in a group",
+    "description": "List the users in a group.",
+    "inputs": {
+      "group_id": {
+        "help": "Id of the group, from list-groups."
+      }
+    }
+  },
+  "list-group-memberships": {
+    "summary": "List who is in which group",
+    "description": "List all the group memberships of the account."
+  },
+  "add-group-member": {
+    "summary": "Add a user to a group",
+    "description": "Add a user to a group. The group's policies count for them at once.",
+    "inputs": {
+      "group_id": {
+        "help": "Id of the group, from list-groups."
+      },
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      }
+    }
+  },
+  "remove-group-member": {
+    "summary": "Take a user out of a group",
+    "description": "Take a user out of a group. They lose the access the group gave them.",
+    "inputs": {
+      "group_id": {
+        "help": "Id of the group, from list-groups."
+      },
+      "user_id": {
+        "help": "Id of the user."
+      }
+    }
+  },
+  "list-user-groups": {
+    "summary": "List the groups of a user",
+    "description": "List the groups a user is in.",
+    "inputs": {
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      }
+    }
+  },
+  "list-roles": {
+    "summary": "List roles",
+    "description": "List the roles of the account and the ones DataDack provides. A role is a set of policies that you give to users."
+  },
+  "get-role": {
+    "summary": "Show one role",
+    "inputs": {
+      "id": {
+        "help": "Id of the role, from list-roles."
+      }
+    }
+  },
+  "create-role": {
+    "summary": "Create a role",
+    "description": "Create a role. It gives no access until policies are attached with attach-policy. Give it to users with assign-role.",
+    "inputs": {
+      "name": {
+        "help": "Name of the role, 2-50 characters."
+      },
+      "description": {
+        "help": "What the role is for, up to 255 characters."
+      }
+    }
+  },
+  "update-role": {
+    "summary": "Change a role's name or description",
+    "description": "Change a role's name or description. The roles that DataDack provides cannot be changed.",
+    "inputs": {
+      "id": {
+        "help": "Id of the role, from list-roles."
+      },
+      "name": {
+        "help": "New name, 2-50 characters."
+      },
+      "description": {
+        "help": "New description, up to 255 characters."
+      }
+    }
+  },
+  "delete-role": {
+    "summary": "Delete a role",
+    "description": "Delete a role. The users who have it lose the access it gave them.",
+    "inputs": {
+      "id": {
+        "help": "Id of the role, from list-roles."
+      }
+    }
+  },
+  "assign-role": {
+    "summary": "Give a user a role",
+    "description": "Give a user a role. Its policies count for them at once. Take it away with revoke-role.",
+    "inputs": {
+      "role_id": {
+        "help": "Id of the role, from list-roles."
+      },
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      }
+    }
+  },
+  "revoke-role": {
+    "summary": "Take a role away from a user",
+    "description": "Take a role away from a user. They lose the access it gave them.",
+    "inputs": {
+      "role_id": {
+        "help": "Id of the role, from list-user-roles."
+      },
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      }
+    }
+  },
+  "list-user-roles": {
+    "summary": "List the roles of a user",
+    "description": "List the roles a user has in the account.",
+    "inputs": {
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      }
+    }
+  },
+  "list-role-members": {
+    "summary": "List the users who have a role",
+    "description": "List the users who have a role.",
+    "inputs": {
+      "role_id": {
+        "help": "Id of the role, from list-roles."
+      }
+    }
+  },
+  "list-policies": {
+    "summary": "List policies",
+    "description": "List the policies of the account and the ones DataDack provides, with their statements."
+  },
+  "get-policy": {
+    "summary": "Show one policy with its statements",
+    "inputs": {
+      "id": {
+        "help": "Id of the policy, from list-policies."
+      }
+    }
+  },
+  "create-policy": {
+    "summary": "Create a policy",
+    "description": "Create a policy. It gives access to nobody until you attach it to a user, role or group with attach-policy. Find the actions with list-permissions.",
+    "inputs": {
+      "name": {
+        "help": "Name of the policy, 2-100 characters."
+      },
+      "description": {
+        "help": "What the policy is for, up to 255 characters."
+      },
+      "document": {
+        "help": "The policy as JSON, or file://PATH: a list of statements, each with an Effect (Allow or Deny), an Action such as vm:instances:list or vm:*, and a Resource, where * is everything."
+      }
+    }
+  },
+  "update-policy": {
+    "summary": "Change a policy's statements, name or description",
+    "description": "Change a policy. New statements count at once for everyone who has it. The policies that DataDack provides cannot be changed.",
+    "inputs": {
+      "id": {
+        "help": "Id of the policy, from list-policies."
+      },
+      "name": {
+        "help": "New name, 2-100 characters."
+      },
+      "description": {
+        "help": "New description, up to 255 characters."
+      },
+      "document": {
+        "help": "The policy as JSON, or file://PATH: a list of statements, each with an Effect (Allow or Deny), an Action such as vm:instances:list or vm:*, and a Resource, where * is everything. It replaces all the statements."
+      }
+    }
+  },
+  "delete-policy": {
+    "summary": "Delete a policy",
+    "description": "Delete a policy. Everyone who has it loses the access it gave them. See who does with list-policy-principals.",
+    "inputs": {
+      "id": {
+        "help": "Id of the policy, from list-policies."
+      }
+    }
+  },
+  "attach-policy": {
+    "summary": "Attach a policy to a user, role or group",
+    "description": "Attach a policy to a user, role or group. It counts at once.",
+    "inputs": {
+      "policy_id": {
+        "help": "Id of the policy, from list-policies."
+      },
+      "principal_id": {
+        "help": "Id of the user, role or group, from list-users, list-roles or list-groups."
+      },
+      "principal_type": {
+        "help": "What the policy is attached to."
+      }
+    }
+  },
+  "detach-policy": {
+    "summary": "Take a policy off a user, role or group",
+    "description": "Take a policy off a user, role or group. They lose the access it gave them.",
+    "inputs": {
+      "policy_id": {
+        "help": "Id of the policy, from list-principal-policies."
+      },
+      "principal_id": {
+        "help": "Id of the user, role or group."
+      },
+      "principal_type": {
+        "help": "What the policy is attached to: user, role or group."
+      }
+    }
+  },
+  "list-policy-principals": {
+    "summary": "List who has a policy",
+    "description": "List the users, roles and groups a policy is attached to.",
+    "inputs": {
+      "policy_id": {
+        "help": "Id of the policy, from list-policies."
+      }
+    }
+  },
+  "list-principal-policies": {
+    "summary": "List the policies of a user, role or group",
+    "description": "List the policies attached to a user, role or group directly. For all that count for a user use list-effective-policies.",
+    "inputs": {
+      "principal_id": {
+        "help": "Id of the user, role or group."
+      },
+      "principal_type": {
+        "help": "What to look at: user, role or group."
+      }
+    }
+  },
+  "list-effective-policies": {
+    "summary": "List all policies that count for a user",
+    "description": "List all policies that count for a user: their own, and those of their groups and roles.",
+    "inputs": {
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      },
+      "page": {
+        "help": "Page to read, from 1. Use --all for every page."
+      },
+      "limit": {
+        "help": "Rows per page."
+      }
+    }
+  },
+  "get-effective-permissions": {
+    "summary": "Show exactly what a user may do",
+    "description": "Show all the statements that count for a user, from their own policies, groups and roles. To test one action use simulate-iam-policy.",
+    "inputs": {
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      }
+    }
+  },
+  "simulate-iam-policy": {
+    "command": "test-access",
+    "summary": "Test whether a user may do something",
+    "description": "Test whether a user may do one action, and which statement decides it. Nothing is changed.",
+    "inputs": {
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      },
+      "action": {
+        "help": "Action to test, such as vm:instances:create, from list-permissions."
+      },
+      "resource": {
+        "help": "Resource to test, as a name that starts with urn:datadack:. Leave it out for a list or a create."
+      }
+    }
+  },
+  "list-permissions": {
+    "summary": "List the actions a policy can allow",
+    "description": "List every action that a policy can allow or deny, with what it does."
+  },
+  "get-permission": {
+    "summary": "Show one action",
+    "description": "Show one action that a policy can allow, and what it does.",
+    "inputs": {
+      "name": {
+        "help": "The action, such as vm:instances:list."
+      }
+    }
+  },
+  "invite-user": {
+    "summary": "Invite someone to the account by email",
+    "description": "Invite someone to the account by email. The answer holds the link in the email. It signs a person up once, so treat it as a password.",
+    "inputs": {
+      "member_role": {
+        "help": "Account role of the new user."
+      },
+      "role_id": {
+        "help": "Role to give, from list-roles."
+      },
+      "group_ids": {
+        "help": "Groups to join, from list-groups."
+      },
+      "policy_ids": {
+        "help": "Policies to attach, from list-policies."
+      }
+    }
+  },
+  "list-invitations": {
+    "summary": "List invitations",
+    "description": "List the invitations to the account, newest first.",
+    "inputs": {
+      "status": {
+        "help": "Only those with this status, such as pending."
+      }
+    }
+  },
+  "resend-invitation": {
+    "summary": "Send an invitation again",
+    "description": "Send an invitation email again, with a new link. Treat the link in the answer as a password.",
+    "inputs": {
+      "id": {
+        "help": "Id of the invitation, from list-invitations."
+      }
+    }
+  },
+  "revoke-invitation": {
+    "summary": "Cancel an invitation",
+    "description": "Cancel an invitation, so that its link stops working.",
+    "inputs": {
+      "id": {
+        "help": "Id of the invitation, from list-invitations."
+      }
+    }
+  },
+  "list-access-keys": {
+    "summary": "List your access keys",
+    "description": "List your own access keys in the account. The secret is never shown again after the key was made. Make a new key in the console."
+  },
+  "update-access-key": {
+    "summary": "Turn one of your access keys on or off, or rename it",
+    "description": "Turn one of your access keys on or off, or rename it. Everything that uses a key stops working when it is off.",
+    "inputs": {
+      "id": {
+        "help": "Id of the access key, from list-access-keys."
+      },
+      "is_active": {
+        "flag": "active",
+        "help": "true turns the key on, false turns it off."
+      },
+      "name": {
+        "help": "New name of the key."
+      }
+    }
+  },
+  "delete-access-key": {
+    "summary": "Delete one of your access keys",
+    "description": "Delete one of your access keys. Everything that uses it stops working at once.",
+    "inputs": {
+      "id": {
+        "help": "Id of the access key, from list-access-keys."
+      }
+    }
+  },
+  "list-account-access-keys": {
+    "summary": "List the access keys of all users",
+    "description": "List the access keys of everyone in the account. Only for the owner and admins."
+  },
+  "list-user-access-keys": {
+    "summary": "List the access keys of a user",
+    "description": "List the access keys of another user. Only for the owner and admins.",
+    "inputs": {
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      }
+    }
+  },
+  "update-user-access-key": {
+    "summary": "Turn a user's access key on or off, or rename it",
+    "description": "Turn a user's access key on or off, or rename it. Everything that uses a key stops working when it is off.",
+    "inputs": {
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      },
+      "id": {
+        "help": "Id of the access key, from list-user-access-keys."
+      },
+      "is_active": {
+        "flag": "active",
+        "help": "true turns the key on, false turns it off."
+      },
+      "name": {
+        "help": "New name of the key."
+      }
+    }
+  },
+  "delete-user-access-key": {
+    "summary": "Delete a user's access key",
+    "description": "Delete a user's access key. Everything that uses it stops working at once.",
+    "inputs": {
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      },
+      "id": {
+        "help": "Id of the access key, from list-user-access-keys."
+      }
+    }
+  },
+  "list-credentials": {
+    "command": "list-signing-keys",
+    "summary": "List your signing keys",
+    "description": "List your own signing keys in the account: their name, fingerprint and end date.",
+    "inputs": {
+      "status": {
+        "help": "Only those with this status, such as active or revoked. active by default."
+      }
+    }
+  },
+  "revoke-credential": {
+    "command": "revoke-signing-key",
+    "summary": "Turn off one of your signing keys for good",
+    "description": "Turn off one of your signing keys for good. Tokens it already made end within 15 minutes. The key stays in the list until you delete it with delete-credential.",
+    "inputs": {
+      "id": {
+        "help": "Id of the signing key, from list-credentials."
+      }
+    }
+  },
+  "delete-credential": {
+    "command": "delete-signing-key",
+    "summary": "Delete one of your revoked signing keys",
+    "description": "Delete one of your signing keys. Revoke it first with revoke-credential.",
+    "inputs": {
+      "id": {
+        "help": "Id of the signing key, from list-credentials. Revoked ones are listed with --status revoked."
+      }
+    }
+  },
+  "list-user-credentials": {
+    "command": "list-user-signing-keys",
+    "summary": "List the signing keys of a user",
+    "description": "List the signing keys of another user.",
+    "inputs": {
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      },
+      "status": {
+        "help": "Only those with this status, such as active or revoked. active by default."
+      }
+    }
+  },
+  "revoke-user-credential": {
+    "command": "revoke-user-signing-key",
+    "summary": "Turn off a user's signing key for good",
+    "description": "Turn off a user's signing key for good. Tokens it already made end within 15 minutes.",
+    "inputs": {
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      },
+      "id": {
+        "help": "Id of the signing key, from list-user-credentials."
+      }
+    }
+  },
+  "delete-user-credential": {
+    "command": "delete-user-signing-key",
+    "summary": "Delete a user's revoked signing key",
+    "description": "Delete a user's signing key. Revoke it first with revoke-user-credential.",
+    "inputs": {
+      "user_id": {
+        "help": "Id of the user, from list-users."
+      },
+      "id": {
+        "help": "Id of the signing key, from list-user-credentials. Revoked ones are listed with --status revoked."
+      }
+    }
+  },
+  "list-my-passkeys": {
+    "summary": "List your passkeys",
+    "description": "List the passkeys you can sign in with, and when each was last used."
+  },
+  "list-my-totp-authenticators": {
+    "command": "list-my-authenticator-apps",
+    "summary": "List your authenticator apps",
+    "description": "List the authenticator apps that make your sign-in codes, and when each was last used."
+  },
+  "get-my-security-summary": {
+    "summary": "Show how well your sign-in is protected",
+    "description": "Show whether you have multi-factor sign-in, authenticator apps, passkeys and recovery codes."
+  },
+  "list-mcp-oauth-grants": {
+    "command": "list-connected-apps",
+    "summary": "List the apps connected to your sign-in",
+    "description": "List the apps, such as an AI assistant, that you allowed to act as you, newest first.",
+    "inputs": {
+      "limit": {
+        "help": "Rows per page, 1-100. 20 by default."
+      },
+      "cursor": {
+        "help": "The next_cursor of the previous page. Use --all for every page."
+      }
+    }
+  },
+  "revoke-mcp-oauth-grant": {
+    "command": "disconnect-app",
+    "summary": "Disconnect an app from your sign-in",
+    "description": "Disconnect an app from your sign-in. It stops working at once, until you connect it again.",
+    "inputs": {
+      "grant_id": {
+        "flag": "id",
+        "help": "Id of the app, from list-mcp-oauth-grants."
+      }
+    }
+  }
+}

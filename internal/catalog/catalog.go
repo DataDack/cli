@@ -178,9 +178,9 @@ func isEnabled(group string) bool {
 // Lookup finds a tool by its catalogue name, in any group.
 func Lookup(name string) *Tool { return load().byName[name] }
 
-// Supported reports a tool that can run from its template. The others are Go
-// code in the MCP server and cannot become commands from data.
-func (t *Tool) Supported() bool { return !t.Custom && t.Request != nil }
+// Supported reports a tool that becomes a command. The others are Go code in
+// the MCP server, which data cannot run, or are left out on purpose.
+func (t *Tool) Supported() bool { return !t.Custom && t.Request != nil && t.custom.LeaveOut == "" }
 
 // Unsupported lists the tools that are not Supported, in every group.
 func Unsupported() []string {

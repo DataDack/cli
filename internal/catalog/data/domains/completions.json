@@ -1,0 +1,12 @@
+{
+  "resources": {
+    "certificate": {
+      "list": "list-certificates",
+      "id": "id",
+      "label": [
+        "subject",
+        "status"
+      ]
+    }
+  }
+}

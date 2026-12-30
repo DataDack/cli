@@ -142,6 +142,35 @@
      },
      "description": {
       "type": "string"
+     },
+     "data_volumes": {
+      "type": "array",
+      "description": "Extra disks every VM is launched with, up to 8.",
+      "items": {
+       "type": "object",
+       "required": [
+        "size_gb"
+       ],
+       "properties": {
+        "size_gb": {
+         "type": "integer",
+         "minimum": 1,
+         "maximum": 16384
+        },
+        "disk_type": {
+         "type": "string",
+         "enum": [
+          "ssd",
+          "hdd",
+          "nvme"
+         ]
+        },
+        "delete_on_termination": {
+         "type": "boolean",
+         "description": "Delete the disk with its VM. True when left out."
+        }
+       }
+      }
      }
     },
     "required": [
@@ -178,7 +207,11 @@
      "user_data": "{user_data}",
      "volume_class": "{volume_class}",
      "vpc_id": "{vpc_id}",
-     "zone": "{zone}"
+     "zone": "{zone}",
+     "data_volumes": "{data_volumes}",
+     "ecs_anywhere": "{ecs_anywhere}",
+     "version_description": "{version_description}",
+     "description": "{description}"
     },
     "pick": "data"
    },
@@ -366,6 +399,35 @@
        },
        "description": {
         "type": "string"
+       },
+       "data_volumes": {
+        "type": "array",
+        "description": "Extra disks every VM is launched with, up to 8.",
+        "items": {
+         "type": "object",
+         "required": [
+          "size_gb"
+         ],
+         "properties": {
+          "size_gb": {
+           "type": "integer",
+           "minimum": 1,
+           "maximum": 16384
+          },
+          "disk_type": {
+           "type": "string",
+           "enum": [
+            "ssd",
+            "hdd",
+            "nvme"
+           ]
+          },
+          "delete_on_termination": {
+           "type": "boolean",
+           "description": "Delete the disk with its VM. True when left out."
+          }
+         }
+        }
        }
       },
       "required": [
@@ -551,6 +613,31 @@
      "account_id": {
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "launch_template_version": {
+      "type": "integer",
+      "minimum": -1,
+      "description": "Version of the launch template for new members: a number pins it, 0 follows the template's default version, -1 its latest."
+     },
+     "target_group_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 10,
+      "description": "Load balancer target groups the members are registered in, from list-target-groups."
+     },
+     "az_distribution": {
+      "type": "string",
+      "description": "balanced_best_effort uses another zone when one has no room; balanced_only waits for room, to keep the zones even.",
+      "enum": [
+       "balanced_best_effort",
+       "balanced_only"
+      ]
+     },
+     "machine_type_id": {
+      "type": "string",
+      "description": "Machine type to use instead of the template's; needed when the template has none."
      }
     },
     "required": [
@@ -580,7 +667,11 @@
      "subnet_ids": "{subnet_ids}",
      "target_group_id": "{target_group_id}",
      "termination_policies": "{termination_policies}",
-     "termination_policy": "{termination_policy}"
+     "termination_policy": "{termination_policy}",
+     "launch_template_version": "{launch_template_version}",
+     "target_group_ids": "{target_group_ids}",
+     "az_distribution": "{az_distribution}",
+     "machine_type_id": "{machine_type_id}"
     },
     "pick": "data"
    },
@@ -688,6 +779,31 @@
      "account_id": {
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "launch_template_version": {
+      "type": "integer",
+      "minimum": -1,
+      "description": "Version of the launch template for new members: a number pins it, 0 follows the template's default version, -1 its latest."
+     },
+     "target_group_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 10,
+      "description": "Replaces the whole set of target groups; an empty list takes the members out of all of them."
+     },
+     "az_distribution": {
+      "type": "string",
+      "description": "balanced_best_effort uses another zone when one has no room; balanced_only waits for room, to keep the zones even.",
+      "enum": [
+       "balanced_best_effort",
+       "balanced_only"
+      ]
+     },
+     "launch_template_id": {
+      "type": "string",
+      "description": "Switch to another launch template, for the same region and network. Running members keep theirs until start-instance-refresh."
      }
     },
     "required": [
@@ -712,7 +828,11 @@
      "revision": "{revision}",
      "target_group_id": "{target_group_id}",
      "termination_policies": "{termination_policies}",
-     "termination_policy": "{termination_policy}"
+     "termination_policy": "{termination_policy}",
+     "launch_template_version": "{launch_template_version}",
+     "target_group_ids": "{target_group_ids}",
+     "az_distribution": "{az_distribution}",
+     "launch_template_id": "{launch_template_id}"
     },
     "pick": "data"
    },

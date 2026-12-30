@@ -1,0 +1,84 @@
+[
+  {
+    "title": "Groups",
+    "commands": [
+      "list-auto-scaling-groups",
+      "get-auto-scaling-group",
+      "create-auto-scaling-group",
+      "update-auto-scaling-group",
+      "set-auto-scaling-desired-capacity",
+      "change-auto-scaling-billing-cycle",
+      "set-mixed-instances-policy",
+      "delete-auto-scaling-group",
+      "list-auto-scaling-activities"
+    ]
+  },
+  {
+    "title": "VMs of a group",
+    "commands": [
+      "list-auto-scaling-instances",
+      "change-auto-scaling-instances",
+      "set-auto-scaling-instance-protection",
+      "get-warm-pool",
+      "set-warm-pool"
+    ]
+  },
+  {
+    "title": "Instance refreshes",
+    "commands": [
+      "list-instance-refreshes",
+      "start-instance-refresh",
+      "cancel-instance-refresh"
+    ]
+  },
+  {
+    "title": "Scaling policies",
+    "commands": [
+      "list-scaling-policies",
+      "create-scaling-policy",
+      "execute-scaling-policy",
+      "delete-scaling-policy"
+    ]
+  },
+  {
+    "title": "Schedules",
+    "commands": [
+      "list-scheduled-actions",
+      "create-scheduled-action",
+      "delete-scheduled-action"
+    ]
+  },
+  {
+    "title": "Launch templates",
+    "commands": [
+      "list-launch-templates",
+      "get-launch-template",
+      "create-launch-template",
+      "create-launch-template-version",
+      "set-launch-template-default-version",
+      "delete-launch-template-version",
+      "delete-launch-template"
+    ]
+  },
+  {
+    "title": "Integrations",
+    "commands": [
+      "list-auto-scaling-integrations",
+      "create-auto-scaling-integration",
+      "update-auto-scaling-integration",
+      "sync-auto-scaling-integration",
+      "delete-auto-scaling-integration"
+    ]
+  },
+  {
+    "title": "Amazon ECS",
+    "commands": [
+      "test-launch-template-ecs",
+      "get-auto-scaling-ecs-context",
+      "get-auto-scaling-ecs-service",
+      "scale-auto-scaling-ecs-service",
+      "redeploy-auto-scaling-ecs-service",
+      "deploy-auto-scaling-ecs-service"
+    ]
+  }
+]

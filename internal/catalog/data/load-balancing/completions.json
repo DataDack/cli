@@ -1,0 +1,316 @@
+{
+  "resources": {
+    "load-balancer": {
+      "list": "list-load-balancers",
+      "id": "id",
+      "serial": "LB",
+      "label": [
+        "name",
+        "type",
+        "status"
+      ]
+    },
+    "target-group": {
+      "list": "list-target-groups",
+      "id": "id",
+      "serial": "TG",
+      "label": [
+        "name",
+        "protocol",
+        "port"
+      ]
+    },
+    "listener": {
+      "list": "list-listeners",
+      "id": "id",
+      "label": [
+        "protocol",
+        "port"
+      ]
+    },
+    "rule": {
+      "list": "list-listener-rules",
+      "id": "id",
+      "label": [
+        "priority",
+        "hosts"
+      ]
+    },
+    "target": {
+      "list": "list-targets",
+      "id": "id",
+      "label": [
+        "ip_address",
+        "port",
+        "health_status"
+      ]
+    },
+    "subnet": {
+      "list": "list-load-balancer-subnets",
+      "id": "subnet_id",
+      "label": [
+        "private_ip"
+      ]
+    },
+    "security-group": {
+      "list": "list-load-balancer-security-groups",
+      "id": "id",
+      "label": [
+        "name"
+      ]
+    }
+  },
+  "commands": {
+    "create-target-group": {
+      "vpc_id": {
+        "resource": "networking/vpc"
+      }
+    },
+    "get-target-group": {
+      "tg_id": {
+        "resource": "target-group"
+      }
+    },
+    "update-target-group": {
+      "tg_id": {
+        "resource": "target-group"
+      }
+    },
+    "delete-target-group": {
+      "tg_id": {
+        "resource": "target-group"
+      }
+    },
+    "list-targets": {
+      "tg_id": {
+        "resource": "target-group"
+      }
+    },
+    "register-target": {
+      "tg_id": {
+        "resource": "target-group"
+      },
+      "instance_id": {
+        "resource": "compute/vm"
+      }
+    },
+    "deregister-target": {
+      "tg_id": {
+        "resource": "target-group"
+      },
+      "target_id": {
+        "resource": "target",
+        "with": {
+          "tg_id": "tg_id"
+        }
+      }
+    },
+    "estimate-load-balancer-cost": {
+      "vpc_id": {
+        "resource": "networking/vpc"
+      },
+      "subnet_id": {
+        "resource": "networking/subnet",
+        "with": {
+          "vpc_id": "vpc_id"
+        }
+      }
+    },
+    "create-load-balancer": {
+      "vpc_id": {
+        "resource": "networking/vpc"
+      },
+      "subnet_id": {
+        "resource": "networking/subnet",
+        "with": {
+          "vpc_id": "vpc_id"
+        }
+      },
+      "security_group_ids": {
+        "resource": "firewall/security-group"
+      },
+      "resource_group_id": {
+        "resource": "account/resource-group"
+      }
+    },
+    "get-load-balancer": {
+      "id": {
+        "resource": "load-balancer"
+      }
+    },
+    "update-load-balancer": {
+      "id": {
+        "resource": "load-balancer"
+      },
+      "resource_group_id": {
+        "resource": "account/resource-group"
+      }
+    },
+    "delete-load-balancer": {
+      "id": {
+        "resource": "load-balancer"
+      }
+    },
+    "list-load-balancer-subnets": {
+      "id": {
+        "resource": "load-balancer"
+      }
+    },
+    "attach-load-balancer-subnet": {
+      "id": {
+        "resource": "load-balancer"
+      },
+      "subnet_id": {
+        "resource": "networking/subnet"
+      }
+    },
+    "detach-load-balancer-subnet": {
+      "id": {
+        "resource": "load-balancer"
+      },
+      "subnet_id": {
+        "resource": "subnet",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "list-load-balancer-security-groups": {
+      "id": {
+        "resource": "load-balancer"
+      }
+    },
+    "attach-load-balancer-security-group": {
+      "id": {
+        "resource": "load-balancer"
+      },
+      "security_group_id": {
+        "resource": "firewall/security-group"
+      }
+    },
+    "detach-load-balancer-security-group": {
+      "id": {
+        "resource": "load-balancer"
+      },
+      "security_group_id": {
+        "resource": "security-group",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "list-listeners": {
+      "id": {
+        "resource": "load-balancer"
+      }
+    },
+    "get-load-balancer-logs": {
+      "id": {
+        "resource": "load-balancer"
+      }
+    },
+    "create-listener": {
+      "id": {
+        "resource": "load-balancer"
+      },
+      "default_target_group_id": {
+        "resource": "target-group"
+      },
+      "ssl_certificate_id": {
+        "resource": "domains/certificate"
+      }
+    },
+    "update-listener": {
+      "id": {
+        "resource": "load-balancer"
+      },
+      "listener_id": {
+        "resource": "listener",
+        "with": {
+          "id": "id"
+        }
+      },
+      "default_target_group_id": {
+        "resource": "target-group"
+      },
+      "ssl_certificate_id": {
+        "resource": "domains/certificate"
+      }
+    },
+    "delete-listener": {
+      "id": {
+        "resource": "load-balancer"
+      },
+      "listener_id": {
+        "resource": "listener",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "list-listener-rules": {
+      "id": {
+        "resource": "load-balancer"
+      },
+      "listener_id": {
+        "resource": "listener",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "create-listener-rule": {
+      "id": {
+        "resource": "load-balancer"
+      },
+      "listener_id": {
+        "resource": "listener",
+        "with": {
+          "id": "id"
+        }
+      },
+      "target_group_id": {
+        "resource": "target-group"
+      }
+    },
+    "update-listener-rule": {
+      "id": {
+        "resource": "load-balancer"
+      },
+      "listener_id": {
+        "resource": "listener",
+        "with": {
+          "id": "id"
+        }
+      },
+      "rule_id": {
+        "resource": "rule",
+        "with": {
+          "id": "id",
+          "listener_id": "listener_id"
+        }
+      },
+      "target_group_id": {
+        "resource": "target-group"
+      }
+    },
+    "delete-listener-rule": {
+      "id": {
+        "resource": "load-balancer"
+      },
+      "listener_id": {
+        "resource": "listener",
+        "with": {
+          "id": "id"
+        }
+      },
+      "rule_id": {
+        "resource": "rule",
+        "with": {
+          "id": "id",
+          "listener_id": "listener_id"
+        }
+      }
+    }
+  }
+}

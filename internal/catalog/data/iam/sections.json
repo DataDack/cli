@@ -1,0 +1,102 @@
+[
+  {
+    "title": "Users",
+    "commands": [
+      "list-users",
+      "get-user",
+      "update-user",
+      "get-user-iam-summary",
+      "invite-user",
+      "list-invitations",
+      "resend-invitation",
+      "revoke-invitation"
+    ]
+  },
+  {
+    "title": "Groups",
+    "commands": [
+      "list-groups",
+      "get-group",
+      "create-group",
+      "update-group",
+      "delete-group",
+      "list-group-members",
+      "add-group-member",
+      "remove-group-member",
+      "list-user-groups",
+      "list-group-memberships"
+    ]
+  },
+  {
+    "title": "Roles",
+    "commands": [
+      "list-roles",
+      "get-role",
+      "create-role",
+      "update-role",
+      "delete-role",
+      "assign-role",
+      "revoke-role",
+      "list-user-roles",
+      "list-role-members"
+    ]
+  },
+  {
+    "title": "Policies",
+    "commands": [
+      "list-policies",
+      "get-policy",
+      "create-policy",
+      "update-policy",
+      "delete-policy",
+      "attach-policy",
+      "detach-policy",
+      "list-policy-principals",
+      "list-principal-policies"
+    ]
+  },
+  {
+    "title": "Permissions",
+    "commands": [
+      "test-access",
+      "get-effective-permissions",
+      "list-effective-policies",
+      "list-permissions",
+      "get-permission"
+    ]
+  },
+  {
+    "title": "Access keys",
+    "commands": [
+      "list-access-keys",
+      "update-access-key",
+      "delete-access-key",
+      "list-account-access-keys",
+      "list-user-access-keys",
+      "update-user-access-key",
+      "delete-user-access-key"
+    ]
+  },
+  {
+    "title": "Signing keys",
+    "commands": [
+      "list-signing-keys",
+      "revoke-signing-key",
+      "delete-signing-key",
+      "list-user-signing-keys",
+      "revoke-user-signing-key",
+      "delete-user-signing-key"
+    ]
+  },
+  {
+    "title": "My sign-in",
+    "commands": [
+      "update-my-profile",
+      "get-my-security-summary",
+      "list-my-passkeys",
+      "list-my-authenticator-apps",
+      "list-connected-apps",
+      "disconnect-app"
+    ]
+  }
+]

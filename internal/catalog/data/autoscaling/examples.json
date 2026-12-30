@@ -1,0 +1,54 @@
+{
+  "create-launch-template": [
+    {
+      "title": "Create a template for web servers",
+      "args": "--name web --region ap-south-3 --image-id IMAGE_ID --machine-type-id MACHINE_TYPE_ID --security-group-ids SECURITY_GROUP_ID --user-data file://start.sh"
+    }
+  ],
+  "create-auto-scaling-group": [
+    {
+      "title": "Keep 2 to 6 VMs behind a load balancer",
+      "args": "--name web --region ap-south-3 --launch-template-id LAUNCH_TEMPLATE_ID --subnet-ids SUBNET_ID --min-size 2 --max-size 6 --desired-capacity 2 --target-group-ids TARGET_GROUP_ID --health-check-type load_balancer"
+    }
+  ],
+  "create-scaling-policy": [
+    {
+      "title": "Keep the processors at 60 percent",
+      "args": "--group-id GROUP_ID --name cpu --policy-type target_tracking --metric cpu_used_pct --target-value 60"
+    }
+  ],
+  "create-scheduled-action": [
+    {
+      "title": "Grow on working days at 9:00",
+      "args": "--group-id GROUP_ID --name morning --cron '0 9 * * 1-5' --timezone Asia/Kolkata --desired-capacity 6"
+    }
+  ],
+  "start-instance-refresh": [
+    {
+      "title": "Move all VMs to version 4 of the template",
+      "args": "--group-id GROUP_ID --target-template-version 4 --min-healthy-percentage 90 --skip-matching"
+    }
+  ],
+  "update-auto-scaling-group": [
+    {
+      "title": "Allow up to 10 VMs",
+      "args": "--id GROUP_ID --revision 7 --max-size 10"
+    }
+  ],
+  "set-auto-scaling-desired-capacity": [
+    {
+      "title": "Run 4 VMs",
+      "args": "--group-id GROUP_ID --revision 7 --desired-capacity 4"
+    }
+  ],
+  "auto-scaling-instance-action": [
+    {
+      "title": "Take a VM out of the group and keep it",
+      "args": "--group-id GROUP_ID --action detach --instance-ids VM_ID"
+    },
+    {
+      "title": "Stop the group from launching VMs",
+      "args": "--group-id GROUP_ID --action suspend-processes --process Launch"
+    }
+  ]
+}

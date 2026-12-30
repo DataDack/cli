@@ -485,16 +485,46 @@
    "input": {
     "type": "object",
     "properties": {
+     "functionName": {
+      "type": "string",
+      "description": "The function that the hostname calls. See list-functions."
+     },
+     "domain": {
+      "type": "string",
+      "description": "The hostname. Omit it to have one generated."
+     },
+     "qualifier": {
+      "type": "string",
+      "description": "A version or an alias of the function. Omit it for the latest code."
+     },
+     "authType": {
+      "type": "string",
+      "enum": [
+       "NONE",
+       "AWS_IAM"
+      ],
+      "description": "Who may call it: NONE is everyone on the internet, AWS_IAM is only requests signed with an access key of the account. Ask the person which one."
+     },
      "account_id": {
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
      }
-    }
+    },
+    "required": [
+     "functionName",
+     "authType"
+    ]
    },
    "method": "POST",
    "request": {
     "method": "POST",
     "url": "/v1/function-urls",
+    "body": {
+     "authType": "{authType}",
+     "domain": "{domain}",
+     "functionName": "{functionName}",
+     "qualifier": "{qualifier}"
+    },
     "pick": "data"
    },
    "read_only": false,
@@ -1073,6 +1103,10 @@
       "type": "string",
       "description": "name (path)"
      },
+     "baseSha256": {
+      "type": "string",
+      "description": "The sha256 of the deployed package that the edits started from. With it, the call is refused when somebody has deployed other code since; without it, their code is replaced."
+     },
      "account_id": {
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
@@ -1086,6 +1120,9 @@
    "request": {
     "method": "POST",
     "url": "/v1/functions/{name}/code/deploy",
+    "body": {
+     "baseSha256": "{baseSha256}"
+    },
     "pick": "data"
    },
    "read_only": false,

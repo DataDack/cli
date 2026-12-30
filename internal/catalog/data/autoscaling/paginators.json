@@ -1,0 +1,34 @@
+{
+  "list-launch-templates": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-auto-scaling-groups": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-instance-refreshes": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-auto-scaling-instances": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-scaling-policies": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-auto-scaling-activities": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-scheduled-actions": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-auto-scaling-integrations": {
+    "style": "page",
+    "input": "page"
+  }
+}
