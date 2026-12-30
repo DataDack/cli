@@ -252,7 +252,7 @@
         "help": "What the policy is for, up to 255 characters."
       },
       "document": {
-        "help": "The policy as JSON, or file://PATH: a list of statements, each with an Effect (Allow or Deny), an Action such as vm:instances:list or vm:*, and a Resource, where * is everything."
+        "help": "The policy as JSON, or file://PATH: a Version and a list named Statement, where each statement has an Effect (Allow or Deny), an Action such as vm:instances:list or vm:*, and a Resource, where * is everything."
       }
     }
   },
@@ -270,7 +270,7 @@
         "help": "New description, up to 255 characters."
       },
       "document": {
-        "help": "The policy as JSON, or file://PATH: a list of statements, each with an Effect (Allow or Deny), an Action such as vm:instances:list or vm:*, and a Resource, where * is everything. It replaces all the statements."
+        "help": "The policy as JSON, or file://PATH: a Version and a list named Statement, where each statement has an Effect (Allow or Deny), an Action such as vm:instances:list or vm:*, and a Resource, where * is everything. It replaces all the statements."
       }
     }
   },

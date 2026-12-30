@@ -6,7 +6,7 @@
     },
     {
       "title": "Create one that may only look at VMs",
-      "args": "--name read-vms --document '[{\"Effect\": \"Allow\", \"Action\": [\"vm:instances:list\", \"vm:instances:get\"], \"Resource\": \"*\"}]'"
+      "args": "--name read-vms --document '{\"Version\": \"2025-01-01\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"vm:instances:list\", \"vm:instances:get\"], \"Resource\": \"*\"}]}'"
     }
   ],
   "attach-policy": [
