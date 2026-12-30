@@ -49,6 +49,157 @@ account update-naming-policy --naming-convention
 account update-onboarding-address --city --country --line1 --line2 --postal-code --state
 account update-organization --billing-address --billing-email --id --name --status
 account update-resource-group --description --id --name --tags
+api-gateway add-api-usage-plan-key --api-key-id --usage-plan-id
+api-gateway add-api-usage-plan-stage --api-id --stage-name --usage-plan-id
+api-gateway create-api-authorizer --api-id --authorizer-credentials-arn --authorizer-payload-format-version --authorizer-type --enable-simple-responses --function --identity-source --identity-validation-expression --jwt --name --result-ttl
+api-gateway create-api-deployment --api-id --description --stage-name
+api-gateway create-api-domain-name --domain-name --domain-name-configurations --region
+api-gateway create-api-integration --api-id --connection-id --connection-type --content-handling-strategy --credentials-arn --description --integration-method --integration-subtype --integration-type --name --passthrough-behavior --payload-format-version --request-parameters --request-templates --response-parameters --template-selection-expression --timeout-ms --tls-config --uri
+api-gateway create-api-key --customer-id --description --enabled --name --value
+api-gateway create-api-mapping --api-id --api-mapping-key --domain-name --stage
+api-gateway create-api-model --api-id --content-type --description --name --schema
+api-gateway create-api-route --api-id --api-key-required --authorization-scopes --authorization-type --authorizer-id --integration-id --model-selection-expression --operation-name --request-models --request-parameters --route-key --route-response-selection-expression
+api-gateway create-api-stage --access-log --api-id --auto-deploy --client-certificate-id --deployment-id --description --route-throttles --stage-name --stage-variables --throttle
+api-gateway create-api-usage-plan --description --name --product-code --quota --throttle
+api-gateway create-http-api --api-key-selection-expression --cors --description --disabled --endpoint-type --ip-address-type --name --protocol-type --region --route-key --route-selection-expression --routes --security-policy --stages --target --version
+api-gateway delete-api-authorizer --api-id --authorizer-id
+api-gateway delete-api-deployment --api-id --deployment-id
+api-gateway delete-api-domain-name --domain-name
+api-gateway delete-api-integration --api-id --integration-id
+api-gateway delete-api-key --id
+api-gateway delete-api-mapping --api-mapping-id --domain-name
+api-gateway delete-api-model --api-id --model-id
+api-gateway delete-api-route --api-id --route-id
+api-gateway delete-api-stage --api-id --stage-name
+api-gateway delete-api-usage-plan --id
+api-gateway delete-http-api --id
+api-gateway export-http-api --id --max-results --next-token
+api-gateway get-api-authorizer --api-id --authorizer-id
+api-gateway get-api-deployment --api-id --deployment-id
+api-gateway get-api-domain-name --domain-name
+api-gateway get-api-integration --api-id --integration-id
+api-gateway get-api-key --id
+api-gateway get-api-key-value --id --max-results --next-token
+api-gateway get-api-mapping --api-mapping-id --domain-name
+api-gateway get-api-model --api-id --model-id
+api-gateway get-api-route --api-id --route-id
+api-gateway get-api-stage --api-id --stage-name
+api-gateway get-api-usage-plan --id
+api-gateway get-http-api --id
+api-gateway get-http-api-filter --api-id --max-results --next-token
+api-gateway import-http-api --body --description --endpoint-type --fail-on-warnings --ip-address-type --name --protocol-type --region --security-policy
+api-gateway list-api-authorizers --api-id --max-results --next-token
+api-gateway list-api-deployments --api-id --max-results --next-token
+api-gateway list-api-domain-names --max-results --next-token
+api-gateway list-api-integrations --api-id --max-results --next-token
+api-gateway list-api-keys --max-results --next-token
+api-gateway list-api-mappings --domain-name --max-results --next-token
+api-gateway list-api-models --api-id --max-results --next-token
+api-gateway list-api-routes --api-id --max-results --next-token
+api-gateway list-api-stages --api-id --max-results --next-token
+api-gateway list-api-tags --resource
+api-gateway list-api-usage-plan-keys --max-results --next-token --usage-plan-id
+api-gateway list-api-usage-plan-stages --max-results --next-token --usage-plan-id
+api-gateway list-api-usage-plans --max-results --next-token
+api-gateway list-http-apis --max-results --next-token
+api-gateway remove-api-usage-plan-key --entry-id --usage-plan-id
+api-gateway remove-api-usage-plan-stage --entry-id --usage-plan-id
+api-gateway set-http-api-filter --api-id --block-threshold --default-mode --ip-rules --rules
+api-gateway tag-api-resource --resource --tags
+api-gateway untag-api-resource --resource --tag-keys
+api-gateway update-api-authorizer --api-id --authorizer-credentials-arn --authorizer-id --authorizer-payload-format-version --authorizer-type --enable-simple-responses --function --identity-source --identity-validation-expression --jwt --name --result-ttl
+api-gateway update-api-domain-name --domain-name --domain-name-configurations
+api-gateway update-api-integration --api-id --connection-type --credentials-arn --description --integration-id --integration-method --integration-type --name --passthrough-behavior --payload-format-version --request-parameters --request-templates --response-parameters --timeout-ms --uri
+api-gateway update-api-key --customer-id --description --enabled --id --name
+api-gateway update-api-mapping --api-id --api-mapping-id --api-mapping-key --domain-name --stage
+api-gateway update-api-model --api-id --content-type --description --model-id --name --schema
+api-gateway update-api-route --api-id --api-key-required --authorization-scopes --authorization-type --authorizer-id --integration-id --operation-name --request-models --request-parameters --route-id --route-key
+api-gateway update-api-stage --access-log --api-id --auto-deploy --client-certificate-id --deployment-id --description --route-throttles --stage-name --stage-variables --throttle
+api-gateway update-api-usage-plan --description --id --name --product-code --quota --throttle
+api-gateway update-http-api --api-key-selection-expression --cors --description --disabled --endpoint-type --id --ip-address-type --name --route-selection-expression --security-policy --version
+automations create-agent --body
+automations create-workflow --body
+automations create-workflow-credential --data --metadata --name --type
+automations create-workflow-from-template --slug
+automations create-workflow-template --author --category --content --description --name --slug --tags --thumbnail-url
+automations delete-agent --id
+automations delete-workflow --id
+automations delete-workflow-credential --id
+automations delete-workflow-template --slug
+automations deploy-workflow --body --id
+automations export-workflow-n8n --id
+automations get-agent --id
+automations get-workflow --id
+automations get-workflow-credential --id
+automations get-workflow-deploy-status --id
+automations get-workflow-execution --id --workflow-id
+automations get-workflow-template --slug
+automations invoke-workflow --body --id
+automations list-agent-models
+automations list-agent-versions --id
+automations list-agents --page --page-size
+automations list-all-workflow-executions
+automations list-workflow-credential-models --id
+automations list-workflow-credential-resources --id --resource
+automations list-workflow-credentials
+automations list-workflow-executions --id
+automations list-workflow-templates
+automations list-workflow-versions --id
+automations list-workflows --keyword --page --page-size
+automations redeploy-workflow --body --id
+automations save-workflow-as-template --author --category --content --description --id --name --slug --tags --thumbnail-url
+automations set-workflow-default-version --body --id
+automations undeploy-workflow --id
+automations update-agent --body --id
+automations update-workflow --body --id
+automations update-workflow-credential --data --id --metadata --name --type
+autoscaling cancel-instance-refresh --group-id --refresh-id
+autoscaling change-auto-scaling-billing-cycle --acknowledge-hourly-policy --apply-to-running --billing-cycle --group-id --revision
+autoscaling change-auto-scaling-instances --action --group-id --instance-ids --process
+autoscaling complete-lifecycle-action --auto-scaling-group-id --hook-id
+autoscaling create-auto-scaling-group --capacity-rebalance --cooldown --description --desired-capacity --health-check-grace-period --health-check-type --launch-template-id --launch-template-version --machine-type-id --max-instance-lifetime --max-size --min-size --name --region --subnet-ids --target-group-id --target-group-ids --termination-policies --termination-policy --zone-balance
+autoscaling create-auto-scaling-integration --custom --ecs --enabled --group-id --name --type
+autoscaling create-launch-template --acknowledge-hourly-policy --billing-cycle --data-volumes --delete-on-termination --description --disk-size-gb --disk-type --ecs-anywhere --hostname --iam-profile-id --image-id --machine-type-id --name --private-ip --public-ip-type --region --security-group-ids --source-snapshot-id --ssh-key-id --subnet-id --tags --termination-protection --user-data --version-description --volume-class --vpc-id --zone
+autoscaling create-launch-template-version --source-version --template --template-id
+autoscaling create-lifecycle-hook --default-result --heartbeat-timeout --id --name --transition
+autoscaling create-scaling-policy --adjustment --alarm-id --estimated-instance-warmup --group-id --metric --name --policy-type --scale-in-cooldown --scale-out-cooldown --target-value
+autoscaling create-scheduled-action --cron --desired-capacity --group-id --max-size --min-size --name --timezone
+autoscaling delete-auto-scaling-group --id
+autoscaling delete-auto-scaling-integration --group-id --integration-id
+autoscaling delete-launch-template --id
+autoscaling delete-launch-template-version --template-id --template-version
+autoscaling delete-lifecycle-hook --hook-id --id
+autoscaling delete-scaling-policy --group-id --policy-id
+autoscaling delete-scheduled-action --group-id --schedule-id
+autoscaling deploy-auto-scaling-ecs-service --container --group-id --image --revision --service-name
+autoscaling execute-scaling-policy --group-id --policy-id
+autoscaling get-auto-scaling-ecs-context --group-id
+autoscaling get-auto-scaling-ecs-service --group-id --service-name
+autoscaling get-auto-scaling-group --id
+autoscaling get-launch-template --id
+autoscaling get-warm-pool --group-id
+autoscaling list-auto-scaling-activities --group-id
+autoscaling list-auto-scaling-groups --limit --page
+autoscaling list-auto-scaling-instances --group-id
+autoscaling list-auto-scaling-integrations --group-id
+autoscaling list-instance-refreshes --group-id
+autoscaling list-launch-templates
+autoscaling list-lifecycle-hooks --id
+autoscaling list-scaling-policies --group-id
+autoscaling list-scheduled-actions --group-id
+autoscaling record-lifecycle-action-heartbeat --auto-scaling-group-id --hook-id
+autoscaling redeploy-auto-scaling-ecs-service --group-id --service-name
+autoscaling scale-auto-scaling-ecs-service --desired-count --group-id --service-name
+autoscaling set-auto-scaling-desired-capacity --desired-capacity --group-id --revision
+autoscaling set-auto-scaling-instance-protection --group-id --instance-id --protected
+autoscaling set-launch-template-default-version --template-id --template-version
+autoscaling set-mixed-instances-policy --group-id --overrides
+autoscaling set-warm-pool --group-id --instance-reuse-policy --max-group-prepared-capacity --min-size
+autoscaling start-instance-refresh --auto-rollback --checkpoint-delay --checkpoint-percentages --group-id --instance-warmup --max-healthy-percentage --min-healthy-percentage --skip-matching --target-template-version
+autoscaling sync-auto-scaling-integration --group-id --integration-id
+autoscaling test-launch-template-ecs --access-key-id --cluster --create-cluster --iam-role --region --secret-access-key-stdin --template-id
+autoscaling update-auto-scaling-group --capacity-rebalance --cooldown --description --desired-capacity --health-check-grace-period --health-check-type --id --launch-template-id --launch-template-version --max-instance-lifetime --max-size --min-size --revision --target-group-id --target-group-ids --termination-policies --termination-policy --zone-balance
+autoscaling update-auto-scaling-integration --custom --ecs --enabled --group-id --integration-id --name --rotate-secret
 billing apply-referral-code --code
 billing create-tax-registration --body
 billing delete-tax-registration --id
@@ -140,6 +291,45 @@ compute set-vm-public-ip-type --id --type
 compute update-placement-group --id --name --revision
 compute update-vm --description --instance-id --name --termination-protection
 compute vm-power --action --instance-id
+dedicated add-dedicated-server-addons --addons --note --server-id
+dedicated cancel-dedicated-request --id
+dedicated change-dedicated-server-parts --note --parts --server-id
+dedicated get-dedicated-request --id
+dedicated get-dedicated-server --id
+dedicated get-dedicated-server-credentials --id
+dedicated get-dedicated-settings
+dedicated list-dedicated-addons
+dedicated list-dedicated-os
+dedicated list-dedicated-parts
+dedicated list-dedicated-requests --limit --page --status
+dedicated list-dedicated-server-models
+dedicated list-dedicated-servers --limit --page --status
+dedicated list-dedicated-terms
+dedicated quote-dedicated-server --addons --model-id --os-id --parts --renewal-mode --term-months
+dedicated renew-dedicated-server --id --months
+dedicated request-dedicated-server --addons --hostname --model-id --name --note --os-id --parts --renewal-mode --resource-group-id --term-months
+dedicated set-dedicated-server-renewal --id --mode
+dedicated terminate-dedicated-server --id --note
+dedicated update-dedicated-server --hostname --id --name
+domains add-hostname --hostname --kind --resource-id --resource-type
+domains clear-hostname-redirect --hostname
+domains delete-certificate --id
+domains get-certificate --id
+domains get-certificate-chain --certificate-id
+domains get-certificate-coverage --hostname
+domains get-certificates-summary
+domains get-hostname --hostname
+domains import-certificate --certificate --chain --private-key-stdin
+domains list-certificate-renewals
+domains list-certificates --search --source --status
+domains list-hostnames --managed --resource-id --resource-type --search --status --type
+domains list-selectable-certificates --hostname --include-others
+domains refresh-certificates
+domains remove-hostname --hostname
+domains renew-certificate --id
+domains request-certificate --hostname
+domains set-hostname-redirect --drop-path --hostname --status --to
+domains verify-hostname --hostname
 firewall add-ip-set-entries --entries --id
 firewall add-network-acl-rule --action --cidr --direction --id --port-from --port-to --protocol --rule-number
 firewall add-security-group-rule --action --description --direction --port-from --port-to --protocol --security-group-id --source-cidr --source-ip-set-id --source-sg-id --source-type
@@ -183,6 +373,225 @@ firewall update-ip-set --description --id --name
 firewall update-network-acl --id --name
 firewall update-security-group --description --id --name
 firewall update-security-group-rule --action --description --direction --port-from --port-to --protocol --rule-id --security-group-id --source-cidr --source-ip-set-id --source-sg-id --source-type
+gameservers add-game-to-server --disk-mb --game --game-server-id --game-version --memory-mb --name
+gameservers game-power --game-id --game-server-id --state
+gameservers get-game-console-ticket --game-id --game-server-id
+gameservers get-game-files-ticket --game-id --game-server-id
+gameservers get-game-server --id
+gameservers get-game-server-cost --id
+gameservers list-game-plans
+gameservers list-game-server-games --game-server-id
+gameservers list-game-servers
+gameservers list-games
+gameservers order-game-server --billing-cycle --dedicated-ip --extra-disk-gb --game --game-version --load-balancer --name --plan --resource-group-id --subnet-id --zone-id
+gameservers quote-game-server --dedicated-ip --extra-disk-gb --load-balancer --plan --zone-id
+gameservers remove-game-from-server --game-id --game-server-id
+gameservers resize-game-server-disk --id --size-gb
+gameservers suspend-game-server --id
+gameservers terminate-game-server --force --id
+gameservers update-game-server --id --name
+gameservers upgrade-game-server --id --machine-type-id --plan
+hosting cancel-hosting-account --force --id --reason
+hosting change-hosting-password --id --password-stdin
+hosting change-hosting-plan --id --plan
+hosting get-hosting-account --id
+hosting get-hosting-panel-login --id
+hosting list-hosting-accounts --status
+hosting list-hosting-plans
+hosting order-hosting-account --billing-cycle --domain --password-stdin --plan --username
+iam add-group-member --group-id --user-id
+iam assign-role --role-id --user-id
+iam attach-policy --policy-id --principal-id --principal-type
+iam create-group --description --name --path
+iam create-policy --description --document --name
+iam create-role --description --name
+iam delete-access-key --id
+iam delete-group --id
+iam delete-policy --id
+iam delete-role --id
+iam delete-signing-key --id
+iam delete-user-access-key --id --user-id
+iam delete-user-signing-key --id --user-id
+iam detach-policy --policy-id --principal-id --principal-type
+iam disconnect-app --id
+iam get-effective-permissions --user-id
+iam get-group --id
+iam get-my-security-summary
+iam get-permission --name
+iam get-policy --id
+iam get-role --id
+iam get-user --id
+iam get-user-iam-summary --user-id
+iam invite-user --email --expires-in-hours --group-ids --member-role --message --policy-ids --role-id
+iam list-access-keys --limit --page
+iam list-account-access-keys
+iam list-connected-apps --cursor --limit
+iam list-effective-policies --limit --page --user-id
+iam list-group-members --group-id
+iam list-group-memberships
+iam list-groups
+iam list-invitations --status
+iam list-my-authenticator-apps
+iam list-my-passkeys
+iam list-permissions --limit --page
+iam list-policies --limit --page
+iam list-policy-principals --policy-id
+iam list-principal-policies --principal-id --principal-type
+iam list-role-members --role-id
+iam list-roles --limit --page
+iam list-signing-keys --status
+iam list-user-access-keys --user-id
+iam list-user-groups --user-id
+iam list-user-roles --user-id
+iam list-user-signing-keys --status --user-id
+iam list-users
+iam remove-group-member --group-id --user-id
+iam resend-invitation --id
+iam revoke-invitation --id
+iam revoke-role --role-id --user-id
+iam revoke-signing-key --id
+iam revoke-user-signing-key --id --user-id
+iam test-access --action --resource --user-id
+iam update-access-key --active --id --name
+iam update-group --description --id --name
+iam update-my-profile --date-of-birth --name --secondary-email
+iam update-policy --description --document --id --name
+iam update-role --description --id --name
+iam update-user --date-of-birth --id --name --secondary-email
+iam update-user-access-key --active --id --name --user-id
+integrations create-integration-trigger --config --connected-account-id --platform --workflow-id
+integrations delete-integration-trigger --id
+integrations detect-github-repo-framework --connection-id --owner --ref --repo --root-dir
+integrations disconnect-account --id
+integrations disconnect-github --connection-id --uninstall
+integrations get-integration-trigger --id
+integrations get-integration-trigger-by-workflow --workflow-id
+integrations get-integration-trigger-event --event-id --trigger-id
+integrations get-integration-trigger-setup --id
+integrations get-meta-connection-info --product
+integrations list-connected-accounts --provider
+integrations list-github-branches --connection-id --limit --owner --page --repo
+integrations list-github-connections
+integrations list-github-repos --connection-id --limit --page --search
+integrations list-integration-platforms
+integrations list-integration-provider-events --platform
+integrations list-integration-providers
+integrations list-integration-trigger-events --limit --offset --trigger-id
+integrations list-integration-triggers --limit --offset
+integrations list-integrations
+integrations list-whatsapp-phone-numbers --trigger-id
+integrations list-whatsapp-templates --trigger-id
+integrations register-whatsapp-phone-number --pin --trigger-id
+integrations send-meta-test-message --message --to --trigger-id
+integrations set-integration-trigger-active --active --id --on
+integrations update-integration-trigger --changes --id
+load-balancing attach-load-balancer-security-group --load-balancer-id --security-group-id
+load-balancing attach-load-balancer-subnet --load-balancer-id --subnet-id
+load-balancing create-listener --certificate-id --load-balancer-id --port --protocol --target-group-id
+load-balancing create-listener-rule --hosts --listener-id --load-balancer-id --priority --target-group-id
+load-balancing create-load-balancer --billing-cycle --high-availability --listeners --name --resource-group-id --scheme --security-group-ids --subnet-id --subnets --tags --target-groups --type --vpc-id
+load-balancing create-target-group --algorithm --health-check-interval --health-check-path --healthy-threshold --name --port --protocol --proxy-protocol --unhealthy-threshold --vpc-id
+load-balancing delete-listener --listener-id --load-balancer-id
+load-balancing delete-listener-rule --listener-id --load-balancer-id --rule-id
+load-balancing delete-load-balancer --id
+load-balancing delete-target-group --id
+load-balancing deregister-target --target-group-id --target-id
+load-balancing detach-load-balancer-security-group --load-balancer-id --security-group-id
+load-balancing detach-load-balancer-subnet --load-balancer-id --subnet-id
+load-balancing estimate-load-balancer-cost --billing-cycle --subnet-id --type --vpc-id
+load-balancing get-load-balancer --id
+load-balancing get-load-balancer-logs --after --before --id --latest --limit --search --since --until
+load-balancing get-target-group --id
+load-balancing list-listener-rules --listener-id --load-balancer-id
+load-balancing list-listeners --load-balancer-id
+load-balancing list-load-balancer-security-groups --load-balancer-id
+load-balancing list-load-balancer-subnets --load-balancer-id
+load-balancing list-load-balancers --limit --page
+load-balancing list-target-groups
+load-balancing list-targets --target-group-id
+load-balancing register-target --instance-id --ip-address --port --target-group-id --target-type
+load-balancing update-listener --certificate-id --listener-id --load-balancer-id --target-group-id
+load-balancing update-listener-rule --hosts --listener-id --load-balancer-id --priority --rule-id --target-group-id
+load-balancing update-load-balancer --id --name --resource-group-id --tags
+load-balancing update-target-group --algorithm --health-check-interval --health-check-path --healthy-threshold --id --name --proxy-protocol --unhealthy-threshold
+managed-apps cancel-managed-app-build --id
+managed-apps change-managed-apps-plan --code
+managed-apps create-managed-app --branch --build-command --framework --install-command --installation-id --name --node-version --output-dir --plan --project-type --repo-name --repo-owner --root-dir
+managed-apps create-managed-app-environment --app-id --branch-mode --branch-value --description --import-from --name
+managed-apps delete-managed-app --id
+managed-apps delete-managed-app-environment --app-id --name
+managed-apps deploy-managed-app --build-id --id --mode
+managed-apps disconnect-managed-app-source --id
+managed-apps estimate-managed-apps-plan --code
+managed-apps get-managed-app --id
+managed-apps get-managed-app-analytics --id --range
+managed-apps get-managed-app-build --id
+managed-apps get-managed-app-build-logs --id --offset
+managed-apps get-managed-app-defaults --framework --node-version --project-type
+managed-apps get-managed-app-environment-restrictions --app-id --name
+managed-apps get-managed-app-logs --before --id --limit --method --range --search --status-class
+managed-apps get-managed-app-metrics --id --range
+managed-apps get-managed-app-restrictions --id
+managed-apps get-managed-app-setup --id
+managed-apps get-managed-app-usage --end --id --range --start
+managed-apps get-managed-app-usage-breakdown --by --end --id --order --range --slice --start
+managed-apps get-managed-app-usage-series --end --id --range --slice --start
+managed-apps get-managed-app-usage-split --by --end --id --range --slice --start --top
+managed-apps get-managed-apps-overview
+managed-apps get-managed-apps-plan
+managed-apps get-managed-apps-plan-catalog
+managed-apps list-ai-crawler-bots
+managed-apps list-managed-app-builds --app-id
+managed-apps list-managed-app-env-names --id
+managed-apps list-managed-app-environment-env-names --app-id --name
+managed-apps list-managed-app-environments --app-id
+managed-apps list-managed-app-events --actor-email --actor-id --actor-type --after-ts --auth-method --before-id --before-ts --category --client-kind --client-os --device-id --end --error-code --event-type --id --limit --name --operation-id --outcome --platform --range --request-id --resource-id --resource-type --source-ip --start --trace-id
+managed-apps list-managed-app-frameworks
+managed-apps list-managed-app-requests --before --end --id --limit --method --range --search --start --status-class
+managed-apps list-managed-app-source-tree --id --ref
+managed-apps list-managed-apps --project-type
+managed-apps list-managed-apps-plan-features
+managed-apps list-managed-apps-plans
+managed-apps read-managed-app-source-file --id --path --ref
+managed-apps reconnect-managed-app-source --branch --id --installation-id --repo-name --repo-owner
+managed-apps rename-managed-app --id --name
+managed-apps retry-managed-app-setup --id
+managed-apps set-managed-app-env --env --id
+managed-apps set-managed-app-environment-env --app-id --env --name
+managed-apps set-managed-app-environment-restrictions --app-id --name --restrictions
+managed-apps set-managed-app-restrictions --block-threshold --default-mode --id --ip-rules --rate-limit --signatures
+managed-apps start-managed-app-build --app-id --commit-sha
+managed-apps update-managed-app-domain --id --label
+managed-apps update-managed-app-environment --app-id --body --name
+monitoring create-alarm --channels --comparison-operator --datapoints-to-alarm --description --dimensions --evaluation-periods --metric-name --metric-namespace --name --period --severity --statistic --threshold --treat-missing-data
+monitoring create-alert-channel --discord --jira --min-severity --name --type --webhook
+monitoring delete-alarm --id
+monitoring delete-alert-channel --id
+monitoring disable-alarm --id
+monitoring disconnect-jira --cloud-id
+monitoring enable-alarm --id
+monitoring get-alarm --id
+monitoring get-alarm-history --id --limit
+monitoring get-cloudtrail-event --id
+monitoring get-cloudtrail-event-chain --id
+monitoring get-cloudtrail-summary --end --project --range --start
+monitoring list-alarm-history --limit
+monitoring list-alarms
+monitoring list-alert-channels
+monitoring list-alert-notifications --limit
+monitoring list-cloudtrail-events --actor-email --actor-id --actor-type --after-ts --auth-method --before-id --before-ts --category --client-kind --client-os --device-id --end --error-code --event-type --limit --name --operation-id --outcome --platform --project --range --request-id --resource-id --resource-type --source-ip --start --trace-id
+monitoring list-cloudtrail-filter-values --attribute --end --prefix --project --range --start
+monitoring list-denied-requests --action --resource-id --service
+monitoring list-jira-connections
+monitoring list-jira-issue-types --cloud-id --project-key
+monitoring list-jira-labels --cloud-id
+monitoring list-jira-projects --cloud-id
+monitoring put-metric-data --datapoints
+monitoring query-metrics --from --metric --namespace --statistic --to
+monitoring test-alert-channel --id --severity
+monitoring test-alert-channel-settings --discord --jira --severity --type --webhook
+monitoring update-alarm --channels --comparison-operator --datapoints-to-alarm --description --dimensions --evaluation-periods --id --metric-name --metric-namespace --name --period --severity --statistic --threshold --treat-missing-data
+monitoring update-alert-channel --discord --enabled --id --jira --min-severity --name --webhook
 networking accept-vpc-peering --id
 networking accept-vpc-peering-by-code --code
 networking allocate-static-ip --billing-cycle --name --region
@@ -245,6 +654,70 @@ networking update-route --destination-cidr --route-id --table-id --target-id --t
 networking update-router --enable-snat --id --name
 networking update-subnet --id --name
 networking update-vpc --cidr --edge-mode --enable-dns --id --name --nat-realization --resource-group-id --tags
+serverless create-function --architecture --env --files --function-name --handler --labels --layers --memory-size --resource-group-id --runtime --timeout
+serverless create-function-trigger --batch-size --bucket --function-name --interval-seconds --max-attempts --name --param-account-id --payload --prefix --qualifier --schedule --source-arn --state --suffix --type
+serverless create-function-url --auth-type --domain --function-name --qualifier
+serverless delete-function --function-name
+serverless delete-function-alias --alias --function-name
+serverless delete-function-event-settings --function-name --qualifier
+serverless delete-function-file --function-name --path
+serverless delete-function-trigger --id
+serverless delete-function-url --domain
+serverless delete-function-warm-instances --function-name --qualifier
+serverless delete-layer-version --layer-name --version
+serverless deploy-function-draft --base-sha256 --function-name
+serverless deploy-function-package --annotations --architecture --code-artifact --command --description --env --ephemeral-storage --function-name --handler --image --image-digest --labels --layers --max-event-age --max-instances --max-requests-per-instance --max-retry-attempts --memory-size --min-instances --package-type --process --publish --region --reserved-concurrency --resource-group-id --runtime --runtime-mode --secrets --timeout --warm-instances
+serverless discard-function-draft --function-name
+serverless get-async-job --id
+serverless get-function --function-name
+serverless get-function-alias --alias --function-name
+serverless get-function-event-settings --function-name --qualifier
+serverless get-function-limits
+serverless get-function-url --domain
+serverless get-function-warm-instances --function-name --list --qualifier
+serverless get-layer-version --layer-name --version
+serverless invoke-function --function-name --payload
+serverless list-async-jobs
+serverless list-function-aliases --function-name
+serverless list-function-event-settings --function-name
+serverless list-function-files --function-name
+serverless list-function-tags --function-name
+serverless list-function-triggers --function-name --type
+serverless list-function-urls
+serverless list-function-urls-for-function --function-name
+serverless list-function-versions --function-name
+serverless list-functions --resource-group-id
+serverless list-layer-versions --layer-name
+serverless list-layers
+serverless list-runtimes
+serverless publish-function-version --alias --description --function-name --revision-id
+serverless publish-layer-version --code-artifact --compatible-architectures --compatible-runtimes --description --layer-name --license --param-account-id
+serverless read-function-file --function-name --path
+serverless set-function-alias --alias-settings --function-name
+serverless set-function-event-settings --destination-config --function-name --max-event-age --max-retry-attempts --qualifier
+serverless set-function-warm-instances --function-name --instances --qualifier
+serverless tag-function --function-name --tags
+serverless untag-function --function-name --keys
+serverless update-function --description --env --ephemeral-storage --function-name --handler --labels --layers --max-event-age --max-retry-attempts --memory-size --reserved-concurrency --timeout --warm-instances
+serverless update-function-code --dry-run --function-name --image-uri --publish --revision-id --s3-bucket --s3-key --s3-object-version
+serverless update-function-event-settings --destination-config --function-name --max-event-age --max-retry-attempts --qualifier
+serverless write-function-file --content --function-name --path
+sso create-sso-application --company-name --description --educational-platform --icon-url --industry --name --support-email --website-url
+sso create-sso-configuration --application-id --environment --variables
+sso delete-sso-application --id
+sso detect-sso-brand --url
+sso detect-sso-site --url
+sso get-sso-application --id
+sso get-sso-configuration --id
+sso get-sso-env --id
+sso get-sso-metadata --id
+sso get-sso-policies --id
+sso get-sso-theme --id
+sso list-sso-applications
+sso list-sso-configurations --application-id
+sso update-sso-application --application-id --company-name --description --educational-platform --icon-url --industry --name --support-email --website-url
+sso update-sso-brand --application-id --billing-email --color-background --color-border --color-muted --color-primary --color-surface --color-text --font-body --font-display --legal-name --link-billing --link-help --link-privacy --link-terms --logo-alt --logo-url --phone --postal-address --product-name --support-email
+sso update-sso-configuration --configuration-id --mode --section --values
 storage archive-snapshot --id
 storage attach-disk --device-name --id --instance-id
 storage attach-snapshot-schedule --id --instance-id
@@ -270,3 +743,45 @@ storage revert-vm-to-snapshot --id
 storage update-disk --delete-on-termination --description --id --multi-attach --name
 storage update-snapshot --description --id --name
 storage update-snapshot-schedule --days-of-week --description --frequency --id --interval-hours --name --retention-count --retention-days --status --time-of-day --timezone
+support cancel-ticket-meeting --meeting-id --note --status --ticket-id
+support comment-on-ticket --canned-id --message --ticket-id
+support get-support-catalog
+support get-support-meeting-eligibility
+support get-ticket --id
+support get-ticket-metrics --scope
+support get-ticket-timeline --id
+support list-ticket-attachments --ticket-id
+support list-ticket-comments --ticket-id
+support list-ticket-meetings --ticket-id
+support list-tickets --limit --page --search --status
+support open-ticket --category --cc-emails --description --priority --resource --service --subject --tags
+support rate-ticket --comment --id --rating
+support reopen-ticket --id --reason
+support request-ticket-meeting --preferred-slots --reason --ticket-id --timezone --type
+vpn create-customer-gateway --bgp-asn --name --public-ip
+vpn create-vpn-connection --customer-gateway-id --name --remote-cidrs --routing-type --shared-secret-stdin --vpn-gateway-id
+vpn create-vpn-gateway --bgp-asn --client-cidr --internet-routing --listen-port --name --nat-gateway-id --nat-subnet-id --networks --protocol --public-access --type --vpc-id
+vpn create-vpn-user --gateway-id --internet-routing --name --public-key
+vpn delete-customer-gateway --id
+vpn delete-vpn-connection --id
+vpn delete-vpn-gateway --id
+vpn delete-vpn-user --gateway-id --id
+vpn get-customer-gateway --id
+vpn get-vpn-connection --id
+vpn get-vpn-connection-configuration --id --vendor
+vpn get-vpn-gateway --id
+vpn get-vpn-gateway-usage --gateway-id --month
+vpn get-vpn-user-configuration --gateway-id --id
+vpn list-customer-gateways
+vpn list-vpn-connections --limit --page
+vpn list-vpn-gateway-types
+vpn list-vpn-gateways --vpc-id
+vpn list-vpn-users --gateway-id
+vpn list-vpn-vendors
+vpn refresh-vpn-gateway --id
+vpn retry-vpn-gateway --id
+vpn set-vpn-gateway-networks --id --networks
+vpn update-customer-gateway --id --name
+vpn update-vpn-connection --id --name --remote-cidrs --shared-secret-stdin
+vpn update-vpn-gateway --id --internet-routing --name
+vpn update-vpn-user --gateway-id --id --internet-routing

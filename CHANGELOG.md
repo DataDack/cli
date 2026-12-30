@@ -5,6 +5,31 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.4.0 - 2026-12-30
+
+The CLI now covers every DataDack service: 16 new services with 488 commands.
+
+### Added
+
+- **Compute and network:** `ddc autoscaling`, `ddc load-balancing`, `ddc vpn` and `ddc dedicated`.
+- **Hosting:** `ddc gameservers` and `ddc hosting`. Deleting a paid game server or hosting account before its month is over needs `--force`. Nothing can be restored after that, and the money is not refunded.
+- **Applications:** `ddc serverless` for functions, `ddc api-gateway`, `ddc managed-apps`, `ddc automations` and `ddc domains` for hostnames and certificates.
+- **Management:** `ddc iam` for users, groups, roles, policies and keys, `ddc monitoring`, `ddc sso`, `ddc support` and `ddc integrations`.
+- Load balancers, target groups, launch templates, auto scaling groups, VPN gateways and dedicated servers can be named by the number the console shows, such as `LB-4`.
+
+### Changed
+
+- `--all` reads lists to the end that say in the answer itself how to go on.
+- Tables leave out a time that was never set.
+
+### Fixed
+
+- `--wait` follows resources that are read by their name, and keeps a password that is shown only once.
+- `--wait` after deleting only a part of a resource no longer waits for the resource to disappear.
+- The help of some JSON options showed notes meant for programmers.
+
+Not available yet: lifecycle hooks of auto scaling groups, and custom domains and models of the API gateway.
+
 ## 0.3.6 - 2026-12-30
 
 A monthly VM stays until its billing month ends, and an hourly VM can be terminated at any time.

@@ -1,0 +1,30 @@
+{
+  "title": "Domains and certificates",
+  "sections": {
+    "Hostnames": "Hostnames",
+    "Redirects": "Redirects",
+    "Certificates": "Certificates",
+    "Certificate checks": "Certificate checks"
+  },
+  "commands": {
+    "list-hostnames": "List hostnames",
+    "get-hostname": "View a hostname",
+    "add-hostname": "Add a hostname",
+    "verify-hostname": "Verify a domain",
+    "remove-hostname": "Remove a hostname",
+    "set-hostname-redirect": "Set a redirect",
+    "clear-hostname-redirect": "Remove a redirect",
+    "list-certificates": "List certificates",
+    "get-certificate": "View a certificate",
+    "get-certificate-chain": "View the certificate chain",
+    "request-certificate": "Request a certificate",
+    "import-certificate": "Import a certificate",
+    "renew-certificate": "Renew a certificate",
+    "delete-certificate": "Delete a certificate",
+    "get-certificates-summary": "Count certificates",
+    "get-certificate-coverage": "Check a hostname",
+    "list-selectable-certificates": "List usable certificates",
+    "list-certificate-renewals": "List failed renewals",
+    "refresh-certificates": "Refresh the list"
+  }
+}

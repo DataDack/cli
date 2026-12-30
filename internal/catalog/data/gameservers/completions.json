@@ -1,0 +1,180 @@
+{
+  "resources": {
+    "game-server": {
+      "list": "list-game-servers",
+      "id": "id",
+      "label": [
+        "name",
+        "plan_sku",
+        "state"
+      ]
+    },
+    "game": {
+      "list": "list-game-server-games",
+      "id": "id",
+      "label": [
+        "name",
+        "blueprint_slug",
+        "observed_state"
+      ]
+    },
+    "plan": {
+      "list": "list-game-plans",
+      "id": "sku",
+      "label": [
+        "name"
+      ]
+    },
+    "blueprint": {
+      "list": "list-games",
+      "id": "slug",
+      "label": [
+        "name"
+      ]
+    },
+    "game-version": {
+      "list": "list-games",
+      "id": "version",
+      "label": [
+        "name"
+      ]
+    }
+  },
+  "commands": {
+    "quote-game-server": {
+      "plan_sku": {
+        "resource": "plan"
+      },
+      "zone": {
+        "resource": "catalog/zone-id"
+      }
+    },
+    "order-game-server": {
+      "plan_sku": {
+        "resource": "plan"
+      },
+      "zone": {
+        "resource": "catalog/zone-id"
+      },
+      "subnet_id": {
+        "resource": "networking/subnet"
+      },
+      "resource_group_id": {
+        "resource": "account/resource-group"
+      },
+      "blueprint": {
+        "resource": "blueprint"
+      },
+      "version": {
+        "resource": "game-version",
+        "match": {
+          "slug": "blueprint"
+        }
+      }
+    },
+    "get-game-server": {
+      "instance_id": {
+        "resource": "game-server"
+      }
+    },
+    "get-game-server-cost": {
+      "instance_id": {
+        "resource": "game-server"
+      }
+    },
+    "terminate-game-server": {
+      "instance_id": {
+        "resource": "game-server"
+      }
+    },
+    "list-game-server-games": {
+      "instance_id": {
+        "resource": "game-server"
+      }
+    },
+    "update-game-server": {
+      "id": {
+        "resource": "game-server"
+      }
+    },
+    "resize-game-server-disk": {
+      "id": {
+        "resource": "game-server"
+      }
+    },
+    "suspend-game-server": {
+      "id": {
+        "resource": "game-server"
+      }
+    },
+    "upgrade-game-server": {
+      "id": {
+        "resource": "game-server"
+      },
+      "plan_sku": {
+        "resource": "plan"
+      },
+      "vm_price_id": {
+        "resource": "catalog/machine-type"
+      }
+    },
+    "add-game-to-server": {
+      "instance_id": {
+        "resource": "game-server"
+      },
+      "blueprint": {
+        "resource": "blueprint"
+      },
+      "version": {
+        "resource": "game-version",
+        "match": {
+          "slug": "blueprint"
+        }
+      }
+    },
+    "game-power": {
+      "instance_id": {
+        "resource": "game-server"
+      },
+      "server_id": {
+        "resource": "game",
+        "with": {
+          "instance_id": "instance_id"
+        }
+      }
+    },
+    "remove-game-from-server": {
+      "instance_id": {
+        "resource": "game-server"
+      },
+      "server_id": {
+        "resource": "game",
+        "with": {
+          "instance_id": "instance_id"
+        }
+      }
+    },
+    "get-game-console-ticket": {
+      "id": {
+        "resource": "game-server"
+      },
+      "server_id": {
+        "resource": "game",
+        "with": {
+          "instance_id": "id"
+        }
+      }
+    },
+    "get-game-files-ticket": {
+      "id": {
+        "resource": "game-server"
+      },
+      "server_id": {
+        "resource": "game",
+        "with": {
+          "instance_id": "id"
+        }
+      }
+    }
+  }
+}

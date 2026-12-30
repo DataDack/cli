@@ -1,0 +1,159 @@
+{
+  "list-sso-applications": {
+    "summary": "List your SSO applications",
+    "description": "List the applications of your account that have their own sign-in pages."
+  },
+  "get-sso-application": {
+    "summary": "Show an SSO application",
+    "description": "Show an SSO application: its name, website, icon, company and contact.",
+    "inputs": {
+      "application_id": {
+        "flag": "id",
+        "help": "Id of the SSO application, from list-sso-applications."
+      }
+    }
+  },
+  "create-sso-application": {
+    "summary": "Create an SSO application",
+    "description": "Create an application with its own sign-in pages, for your own website or app. It starts with one environment, named development; add others, such as production, with create-sso-configuration. This is free. To change its details or its sign-in pages afterwards, use the DataDack console.",
+    "inputs": {
+      "name": {
+        "help": "Name of the application. People see it when they sign in."
+      },
+      "description": {
+        "help": "What the application is for."
+      },
+      "website_url": {
+        "help": "Address of your website, such as https://example.com."
+      },
+      "support_email": {
+        "help": "Email address people can write to for help."
+      },
+      "company_name": {
+        "help": "Company behind the application."
+      },
+      "industry": {
+        "help": "Kind of business, such as education."
+      },
+      "icon_url": {
+        "help": "Address of the icon, as an image on the web."
+      },
+      "educational_platform": {
+        "help": "Say that this is a learning platform."
+      }
+    }
+  },
+  "delete-sso-application": {
+    "summary": "Delete an SSO application",
+    "description": "Delete an SSO application with all its environments and settings. People can no longer sign in to it. This cannot be undone.",
+    "inputs": {
+      "application_id": {
+        "flag": "id",
+        "help": "Id of the SSO application, from list-sso-applications."
+      }
+    }
+  },
+  "list-sso-configurations": {
+    "summary": "List the environments of an SSO application",
+    "description": "List the environments of an SSO application, such as development and production, with their settings. The answer can hold keys and other secrets; keep it safe.",
+    "inputs": {
+      "application_id": {
+        "help": "Id of the SSO application, from list-sso-applications."
+      }
+    }
+  },
+  "create-sso-configuration": {
+    "summary": "Add an environment to an SSO application",
+    "description": "Add an environment to an SSO application, such as production. Each environment has its own settings, and each name can be used once in an application. Settings of an existing environment are changed in the DataDack console.",
+    "inputs": {
+      "application_id": {
+        "help": "Id of the SSO application, from list-sso-applications."
+      },
+      "env": {
+        "flag": "environment",
+        "help": "Name of the environment, such as production."
+      },
+      "config": {
+        "flag": "variables",
+        "help": "First variables, such as {\"API_URL\": \"https://api.example.com\"}. Use a file when they hold secrets."
+      }
+    }
+  },
+  "get-sso-configuration": {
+    "summary": "Show an environment with all its settings",
+    "description": "Show one environment of an SSO application with all its settings. The answer can hold keys and other secrets; keep it safe.",
+    "inputs": {
+      "config_id": {
+        "flag": "id",
+        "help": "Id of the environment, from list-sso-configurations."
+      }
+    }
+  },
+  "get-sso-env": {
+    "summary": "Show the variables of an environment",
+    "description": "Show the variables of an environment. They can hold keys and other secrets; keep them safe.",
+    "inputs": {
+      "config_id": {
+        "flag": "id",
+        "help": "Id of the environment, from list-sso-configurations."
+      }
+    }
+  },
+  "get-sso-theme": {
+    "summary": "Show the look of the sign-in pages",
+    "description": "Show the colours, logo and font of the sign-in pages of an environment.",
+    "inputs": {
+      "config_id": {
+        "flag": "id",
+        "help": "Id of the environment, from list-sso-configurations."
+      }
+    }
+  },
+  "get-sso-metadata": {
+    "summary": "Show the page details of an environment",
+    "description": "Show the details of the sign-in pages of an environment, such as titles and links.",
+    "inputs": {
+      "config_id": {
+        "flag": "id",
+        "help": "Id of the environment, from list-sso-configurations."
+      }
+    }
+  },
+  "get-sso-policies": {
+    "summary": "Show the sign-in policies of an environment",
+    "description": "Show the policies set for the sign-in pages of an environment.",
+    "inputs": {
+      "config_id": {
+        "flag": "id",
+        "help": "Id of the environment, from list-sso-configurations."
+      }
+    }
+  },
+  "detect-sso-site": {
+    "summary": "Suggest application details from a website",
+    "description": "Read a public website and suggest a name, description, icon, company, contact and colours for create-sso-application. This creates nothing.",
+    "inputs": {
+      "url": {
+        "help": "Address of the website, such as https://example.com."
+      }
+    }
+  },
+  "detect-sso-brand": {
+    "summary": "Suggest a brand from a website",
+    "description": "Read a public website and suggest a brand for DataDack Comms: names, logo, colours, fonts and contact details. This creates and changes nothing.",
+    "inputs": {
+      "url": {
+        "help": "Address of the website, such as https://example.com."
+      }
+    }
+  },
+  "update-sso-application": {
+    "leave_out": "needs several requests, which this CLI cannot make; change the details of an application in the DataDack console"
+  },
+  "update-sso-brand": {
+    "leave_out": "needs several requests, which this CLI cannot make; change the brand of an application in the DataDack console"
+  },
+  "update-sso-configuration": {
+    "leave_out": "needs several requests, which this CLI cannot make; change the settings of an environment in the DataDack console"
+  }
+}

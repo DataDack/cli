@@ -1,0 +1,524 @@
+{
+  "list-target-groups": {
+    "summary": "List target groups",
+    "description": "List the target groups of the account with their protocol, port, VPC and health check."
+  },
+  "create-target-group": {
+    "summary": "Create a target group",
+    "not_paid": "only load balancers are billed",
+    "description": "Create a target group: the VMs or addresses that a load balancer sends traffic to, and how their health is checked. Add targets with register-target, then name the group in a listener.",
+    "inputs": {
+      "name": {
+        "help": "Name of the target group, 2-100 characters."
+      },
+      "port": {
+        "help": "Port the targets listen on."
+      },
+      "protocol": {
+        "help": "How the load balancer speaks to the targets. HTTP by default."
+      },
+      "vpc_id": {
+        "help": "VPC the targets are in."
+      },
+      "health_check_interval_s": {
+        "flag": "health-check-interval",
+        "help": "Seconds between two checks of a target, 5 to 300. 30 by default."
+      },
+      "health_check_path": {
+        "help": "Path asked for to see whether a target works. /healthz by default. A TCP group only checks that the port answers."
+      },
+      "healthy_threshold": {
+        "help": "Good checks in a row that bring a target back, 1 to 10. 3 by default."
+      },
+      "unhealthy_threshold": {
+        "help": "Failed checks in a row that take a target out, 1 to 10. 3 by default."
+      },
+      "algorithm": {
+        "help": "How to choose a target. ip_hash sends a client to the same target each time. round_robin by default."
+      },
+      "proxy_protocol": {
+        "help": "v2 tells the targets each client's address with the PROXY protocol, version 2. The software on them must expect it. none by default."
+      }
+    }
+  },
+  "get-target-group": {
+    "summary": "Show one target group",
+    "description": "Show one target group with its health check. See its targets with list-targets.",
+    "inputs": {
+      "tg_id": {
+        "flag": "id",
+        "help": "Id of the target group, from list-target-groups."
+      }
+    }
+  },
+  "update-target-group": {
+    "summary": "Change a target group's name or health check",
+    "description": "Change a target group's name, balancing or health check. The load balancers that use it follow within a few seconds. What you leave out stays as it is.",
+    "inputs": {
+      "tg_id": {
+        "flag": "id",
+        "help": "Id of the target group, from list-target-groups."
+      },
+      "name": {
+        "help": "New name, 2-100 characters."
+      },
+      "health_check_interval_s": {
+        "flag": "health-check-interval",
+        "help": "Seconds between two checks of a target, 5 to 300."
+      },
+      "health_check_path": {
+        "help": "Path asked for to see whether a target works."
+      },
+      "healthy_threshold": {
+        "help": "Good checks in a row that bring a target back, 1 to 10."
+      },
+      "unhealthy_threshold": {
+        "help": "Failed checks in a row that take a target out, 1 to 10."
+      },
+      "algorithm": {
+        "help": "How to choose a target. ip_hash sends a client to the same target each time."
+      },
+      "proxy_protocol": {
+        "help": "v2 tells the targets each client's address with the PROXY protocol, version 2. The software on them must expect it."
+      }
+    }
+  },
+  "delete-target-group": {
+    "summary": "Delete a target group",
+    "description": "Delete a target group. The VMs in it are not touched. It is refused while a listener or a rule sends traffic to it.",
+    "inputs": {
+      "tg_id": {
+        "flag": "id",
+        "help": "Id of the target group, from list-target-groups."
+      }
+    }
+  },
+  "list-targets": {
+    "summary": "List the targets of a target group and their health",
+    "description": "List the targets of a target group with their port and health.",
+    "inputs": {
+      "tg_id": {
+        "flag": "target-group-id",
+        "help": "Id of the target group, from list-target-groups."
+      }
+    }
+  },
+  "register-target": {
+    "summary": "Add a VM or an address to a target group",
+    "description": "Add a target to a target group: a VM with --instance-id, or an address with --target-type ip and --ip-address. The load balancer checks its health before it sends traffic. See the result with list-targets.",
+    "inputs": {
+      "tg_id": {
+        "flag": "target-group-id",
+        "help": "Id of the target group, from list-target-groups."
+      },
+      "instance_id": {
+        "help": "VM to add. It must be in a subnet of the target group's VPC."
+      },
+      "ip_address": {
+        "help": "Private address in the target group's VPC, for --target-type ip."
+      },
+      "port": {
+        "help": "Port of the target. The target group's port when left out."
+      },
+      "target_type": {
+        "help": "instance for a VM (default) or ip for an address."
+      }
+    }
+  },
+  "deregister-target": {
+    "summary": "Take a target out of a target group",
+    "description": "Take a target out of a target group. It gets no more traffic; the VM itself is not touched.",
+    "inputs": {
+      "tg_id": {
+        "flag": "target-group-id",
+        "help": "Id of the target group, from list-target-groups."
+      },
+      "target_id": {
+        "help": "Id of the target, from list-targets."
+      }
+    }
+  },
+  "estimate-load-balancer-cost": {
+    "summary": "Show what a load balancer would cost",
+    "description": "Show what a load balancer would cost in the zone of a subnet. Nothing is created or charged.",
+    "money": {
+      "price_hourly": "rupees",
+      "price_monthly": "rupees",
+      "price_per_capacity_unit_hour": "rupees",
+      "list_price": "rupees",
+      "base": "rupees",
+      "gst": "rupees",
+      "total": "rupees",
+      "due_now": "rupees"
+    },
+    "inputs": {
+      "type": {
+        "help": "application or network."
+      },
+      "vpc_id": {
+        "help": "VPC of the first subnet."
+      },
+      "subnet_id": {
+        "help": "First subnet. The VPC's first subnet when left out."
+      },
+      "billing_cycle": {
+        "help": "hourly (default) or monthly."
+      }
+    }
+  },
+  "list-load-balancers": {
+    "summary": "List load balancers",
+    "description": "List the load balancers of the account with their status, addresses and DNS name."
+  },
+  "create-load-balancer": {
+    "summary": "Create a load balancer",
+    "paid": "A load balancer is charged to your wallet until you delete it.",
+    "description": "Create a load balancer. Give it a subnet, and either add listeners later with create-listener or create them in the same call with --target-groups and --listeners. Point your domains at its DNS name with a CNAME record. It is ready when its status is active; add --wait to wait for that. See the price first with estimate-load-balancer-cost. Nobody can reach a listener until a security group of the load balancer allows it: add one with attach-load-balancer-security-group.",
+    "inputs": {
+      "billing_cycle": {
+        "help": "hourly (default) charges each hour; monthly charges the rest of the month upfront."
+      },
+      "high_availability": {
+        "help": "Build two members that share one address. Not available to every account."
+      },
+      "listeners": {
+        "help": "Listeners to create with it. Each has a port, a protocol, and a default_target_group_id, or a target_group_ref that names an entry of --target-groups.",
+        "fields": {
+          "port": "Port to listen on.",
+          "protocol": "HTTP or HTTPS for an application load balancer, TCP or TLS for a network one.",
+          "default_target_group_id": "An existing target group that gets the traffic.",
+          "target_group_ref": "The ref of an entry in --target-groups, instead of an existing group.",
+          "ssl_certificate_id": "Certificate from your account, for HTTPS and TLS."
+        }
+      },
+      "name": {
+        "help": "Name of the load balancer, 2-100 characters."
+      },
+      "resource_group_id": {
+        "help": "Resource group for the load balancer. Defaults to the default group."
+      },
+      "scheme": {
+        "help": "internet_facing gives it a public address. internal is not available yet."
+      },
+      "security_group_ids": {
+        "help": "Security groups that say who may reach the listeners."
+      },
+      "subnet_id": {
+        "help": "Subnet it reaches its targets from. It reaches the other subnets of that VPC too."
+      },
+      "subnets": {
+        "help": "Several subnets, also of different VPCs, instead of --subnet-id.",
+        "fields": {
+          "subnet_id": "Subnet to be in.",
+          "vpc_id": "VPC of the subnet."
+        }
+      },
+      "target_groups": {
+        "help": "Target groups to create with it. Each has a name, a port and a ref that listeners use to name it.",
+        "fields": {
+          "ref": "A name of your choice that --listeners use for this group.",
+          "port": "Port the targets listen on.",
+          "protocol": "How the targets are spoken to. HTTP by default.",
+          "vpc_id": "VPC of the targets. The load balancer's first VPC by default.",
+          "targets": "VMs or addresses to add at once.",
+          "health_check_interval_s": "Seconds between two checks, 5 to 300. 30 by default.",
+          "health_check_path": "Path asked for to check a target. /healthz by default.",
+          "healthy_threshold": "Good checks that bring a target back. 3 by default.",
+          "unhealthy_threshold": "Failed checks that take a target out. 3 by default."
+        }
+      },
+      "type": {
+        "help": "application for HTTP and HTTPS listeners, network for TCP and TLS."
+      },
+      "vpc_id": {
+        "help": "VPC of the subnet. Found from the subnet when left out."
+      }
+    }
+  },
+  "get-load-balancer": {
+    "summary": "Show one load balancer",
+    "description": "Show one load balancer with its status, addresses, DNS name, listeners and security groups.",
+    "inputs": {
+      "id": {
+        "help": "Id of the load balancer, from list-load-balancers."
+      }
+    }
+  },
+  "update-load-balancer": {
+    "summary": "Change a load balancer's name, group or tags",
+    "description": "Change a load balancer's name, resource group or tags. Its DNS name stays the same.",
+    "inputs": {
+      "id": {
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "name": {
+        "help": "New name, 2-100 characters."
+      },
+      "resource_group_id": {
+        "help": "Resource group to move it to."
+      },
+      "tags": {
+        "help": "Tags as a JSON object. They replace all tags it has."
+      }
+    }
+  },
+  "delete-load-balancer": {
+    "summary": "Delete a load balancer",
+    "not_paid": "ends billing",
+    "description": "Delete a load balancer. It stops serving at once, gives its addresses back, and its billing ends. Target groups are kept.",
+    "inputs": {
+      "id": {
+        "help": "Id of the load balancer, from list-load-balancers."
+      }
+    }
+  },
+  "list-load-balancer-subnets": {
+    "summary": "List the subnets a load balancer is in",
+    "description": "List the subnets a load balancer is in, with its private address in each.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      }
+    }
+  },
+  "attach-load-balancer-subnet": {
+    "summary": "Put a load balancer in one more subnet",
+    "description": "Put a load balancer in one more subnet, to reach targets in another VPC. It keeps serving meanwhile. The subnet must be in the same region.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "subnet_id": {
+        "help": "Subnet to add, from list-subnets."
+      }
+    }
+  },
+  "detach-load-balancer-subnet": {
+    "summary": "Take a load balancer out of a subnet",
+    "description": "Take a load balancer out of a subnet. It is refused for its first subnet, and for the last one in a VPC that its target groups or security groups use.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "subnet_id": {
+        "help": "Subnet to remove, from list-load-balancer-subnets."
+      }
+    }
+  },
+  "list-load-balancer-security-groups": {
+    "summary": "List a load balancer's security groups",
+    "description": "List the security groups of a load balancer with their rules. Only the inbound rules count.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      }
+    }
+  },
+  "attach-load-balancer-security-group": {
+    "summary": "Add a security group to a load balancer",
+    "description": "Add a security group to a load balancer. Its inbound rules say who may reach the listeners. The group must be for the whole account, or for a VPC the load balancer is in.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "security_group_id": {
+        "help": "Security group to add, from list-security-groups."
+      }
+    }
+  },
+  "detach-load-balancer-security-group": {
+    "summary": "Take a security group off a load balancer",
+    "description": "Take a security group off a load balancer. Without any security group nobody can reach its listeners.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "security_group_id": {
+        "help": "Security group to remove, from list-load-balancer-security-groups."
+      }
+    }
+  },
+  "list-listeners": {
+    "summary": "List a load balancer's listeners",
+    "description": "List a load balancer's listeners with their protocol, port, target group and certificate.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      }
+    }
+  },
+  "get-load-balancer-logs": {
+    "summary": "Show a load balancer's access log",
+    "description": "Show a load balancer's access log, newest first. Page back by giving the answer's next_before as --before. To follow it, start with --latest, then ask again with --after and the next_after you got.",
+    "inputs": {
+      "id": {
+        "flag": "id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "before": {
+        "help": "next_before of the previous answer, for older lines."
+      },
+      "after": {
+        "help": "next_after of the previous answer, for newer lines."
+      },
+      "latest": {
+        "help": "Return only the position to start following from."
+      },
+      "since": {
+        "help": "Start of the period, such as 2026-12-30T09:00:00Z."
+      },
+      "until": {
+        "help": "End of the period."
+      },
+      "q": {
+        "flag": "search",
+        "help": "Only lines with this text, in capitals or not."
+      },
+      "limit": {
+        "help": "Lines to return, 1 to 1000. 200 by default."
+      }
+    }
+  },
+  "create-listener": {
+    "summary": "Add a listener to a load balancer",
+    "not_paid": "part of the load balancer's price",
+    "description": "Add a listener: a port the load balancer accepts traffic on, and the target group that gets it. Nobody can reach a listener until a security group of the load balancer allows it: add one with attach-load-balancer-security-group.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "default_target_group_id": {
+        "flag": "target-group-id",
+        "help": "Target group that gets the traffic, except what a listener rule sends elsewhere."
+      },
+      "port": {
+        "help": "Port to listen on. Each can be used once on a load balancer."
+      },
+      "protocol": {
+        "help": "HTTP or HTTPS on an application load balancer, TCP or TLS on a network one."
+      },
+      "ssl_certificate_id": {
+        "flag": "certificate-id",
+        "help": "Certificate from your account. An HTTPS or TLS listener needs one."
+      }
+    }
+  },
+  "update-listener": {
+    "summary": "Change a listener's target group or certificate",
+    "description": "Change a listener's target group or certificate. Its port and protocol cannot change.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "listener_id": {
+        "help": "Id of the listener, from list-listeners."
+      },
+      "default_target_group_id": {
+        "flag": "target-group-id",
+        "help": "New target group for the traffic."
+      },
+      "ssl_certificate_id": {
+        "flag": "certificate-id",
+        "help": "New certificate of an HTTPS or TLS listener."
+      }
+    }
+  },
+  "delete-listener": {
+    "summary": "Remove a listener and its rules",
+    "description": "Remove a listener and its rules from a load balancer. The port accepts no more traffic.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "listener_id": {
+        "help": "Id of the listener, from list-listeners."
+      }
+    }
+  },
+  "list-listener-rules": {
+    "summary": "List a listener's rules",
+    "description": "List a listener's rules in the order they are tried. A rule sends the traffic for some host names to a target group of its own.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "listener_id": {
+        "help": "Id of the listener, from list-listeners."
+      }
+    }
+  },
+  "create-listener-rule": {
+    "summary": "Send some host names to another target group",
+    "description": "Add a rule to a listener, which sends the traffic for some host names to another target group. What matches no rule goes to the listener's own target group. A TCP or TLS listener reads the host name from the TLS handshake.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "listener_id": {
+        "help": "Id of the listener, from list-listeners."
+      },
+      "priority": {
+        "help": "Order in which rules are tried, the lowest first. 1 to 50000, and each once on a listener."
+      },
+      "hosts": {
+        "help": "1 to 5 host names, such as shop.example.com or *.example.com."
+      },
+      "target_group_id": {
+        "help": "Target group that gets this traffic."
+      }
+    }
+  },
+  "update-listener-rule": {
+    "summary": "Change a listener rule",
+    "description": "Change a rule of a listener. What you leave out stays as it is.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "listener_id": {
+        "help": "Id of the listener, from list-listeners."
+      },
+      "rule_id": {
+        "help": "Id of the rule, from list-listener-rules."
+      },
+      "priority": {
+        "help": "Order in which rules are tried, the lowest first. 1 to 50000."
+      },
+      "hosts": {
+        "help": "1 to 5 host names. They replace the ones the rule has."
+      },
+      "target_group_id": {
+        "help": "Target group that gets this traffic."
+      }
+    }
+  },
+  "delete-listener-rule": {
+    "summary": "Remove a listener rule",
+    "description": "Remove a rule. Its host names then go to the listener's own target group.",
+    "inputs": {
+      "id": {
+        "flag": "load-balancer-id",
+        "help": "Id of the load balancer, from list-load-balancers."
+      },
+      "listener_id": {
+        "help": "Id of the listener, from list-listeners."
+      },
+      "rule_id": {
+        "help": "Id of the rule, from list-listener-rules."
+      }
+    }
+  }
+}

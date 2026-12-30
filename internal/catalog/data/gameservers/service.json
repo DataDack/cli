@@ -290,9 +290,7 @@
       "description": "Billing cycle; must have a price on the plan.",
       "enum": [
        "hourly",
-       "monthly",
-       "quarterly",
-       "annual"
+       "monthly"
       ]
      },
      "name": {
@@ -451,7 +449,7 @@
   },
   {
    "name": "terminate-game-server",
-   "description": "Terminate a DataDack gaming server - stops every game on it, deletes the VM and its files, releases its address and ends billing. Cannot be undone. Confirm the instance id and name with the user first.",
+   "description": "Terminate a DataDack gaming server - stops every game on it, deletes the VM and its files, releases its address and ends billing. Cannot be undone. Billed monthly and still in a paid month: refused with 409 BillingMonthNotOver unless force is true; tell the user first that it cannot be restored, that the money paid is not refunded, and that support can help. Confirm the instance id and name with the user first.",
    "input": {
     "type": "object",
     "properties": {
@@ -462,6 +460,10 @@
      "instance_id": {
       "type": "string",
       "description": "Gaming server id from datadack-list-game-servers."
+     },
+     "force": {
+      "type": "boolean",
+      "description": "Delete it although its billing month is not over. It cannot be restored and the money paid is not refunded: set it only after the person has agreed to that."
      }
     },
     "required": [
@@ -473,7 +475,10 @@
    "request": {
     "method": "POST",
     "url": "/api/v1/gameservers/instances/{instance_id}/terminate",
-    "pick": "data"
+    "pick": "data",
+    "body": {
+     "force": "{force}"
+    }
    },
    "method": "POST",
    "read_only": false,

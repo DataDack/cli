@@ -1,0 +1,54 @@
+{
+  "create-policy": [
+    {
+      "title": "Create a policy from a file",
+      "args": "--name read-vms --document file://policy.json"
+    },
+    {
+      "title": "Create one that may only look at VMs",
+      "args": "--name read-vms --document '{\"Version\": \"2025-01-01\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"vm:instances:list\", \"vm:instances:get\"], \"Resource\": \"*\"}]}'"
+    }
+  ],
+  "attach-policy": [
+    {
+      "title": "Give a policy to a group",
+      "args": "--policy-id POLICY_ID --principal-type group --principal-id GROUP_ID"
+    }
+  ],
+  "invite-user": [
+    {
+      "title": "Invite a colleague who joins a group",
+      "args": "--email priya@example.com --member-role member --group-ids GROUP_ID"
+    }
+  ],
+  "assign-role": [
+    {
+      "title": "Give a user a role",
+      "args": "--user-id USER_ID --role-id ROLE_ID"
+    }
+  ],
+  "simulate-iam-policy": [
+    {
+      "title": "Test whether a user may launch VMs",
+      "args": "--user-id USER_ID --action vm:instances:create"
+    }
+  ],
+  "update-access-key": [
+    {
+      "title": "Turn a key off",
+      "args": "--id KEY_ID --active=false"
+    }
+  ],
+  "add-group-member": [
+    {
+      "title": "Add a user to a group",
+      "args": "--group-id GROUP_ID --user-id USER_ID"
+    }
+  ],
+  "list-permissions": [
+    {
+      "title": "Find what a policy can say about VMs",
+      "args": "--all --query \"[?service=='vm'].name\""
+    }
+  ]
+}

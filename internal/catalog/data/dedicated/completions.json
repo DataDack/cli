@@ -1,0 +1,104 @@
+{
+  "resources": {
+    "server": {
+      "list": "list-dedicated-servers",
+      "id": "id",
+      "serial": "DED",
+      "label": [
+        "name",
+        "hostname",
+        "status"
+      ]
+    },
+    "request": {
+      "list": "list-dedicated-requests",
+      "id": "id",
+      "label": [
+        "reference",
+        "name",
+        "status"
+      ]
+    },
+    "model": {
+      "list": "list-dedicated-server-models",
+      "id": "id",
+      "label": []
+    },
+    "os": {
+      "list": "list-dedicated-os",
+      "id": "id",
+      "label": []
+    }
+  },
+  "commands": {
+    "get-dedicated-server": {
+      "id": {
+        "resource": "server"
+      }
+    },
+    "update-dedicated-server": {
+      "id": {
+        "resource": "server"
+      }
+    },
+    "get-dedicated-server-credentials": {
+      "id": {
+        "resource": "server"
+      }
+    },
+    "add-dedicated-server-addons": {
+      "id": {
+        "resource": "server"
+      }
+    },
+    "change-dedicated-server-parts": {
+      "id": {
+        "resource": "server"
+      }
+    },
+    "renew-dedicated-server": {
+      "id": {
+        "resource": "server"
+      }
+    },
+    "set-dedicated-server-renewal": {
+      "id": {
+        "resource": "server"
+      }
+    },
+    "terminate-dedicated-server": {
+      "id": {
+        "resource": "server"
+      }
+    },
+    "get-dedicated-request": {
+      "id": {
+        "resource": "request"
+      }
+    },
+    "cancel-dedicated-request": {
+      "id": {
+        "resource": "request"
+      }
+    },
+    "quote-dedicated-server": {
+      "server_sku_id": {
+        "resource": "model"
+      },
+      "os_id": {
+        "resource": "os"
+      }
+    },
+    "request-dedicated-server": {
+      "server_sku_id": {
+        "resource": "model"
+      },
+      "os_id": {
+        "resource": "os"
+      },
+      "resource_group_id": {
+        "resource": "account/resource-group"
+      }
+    }
+  }
+}

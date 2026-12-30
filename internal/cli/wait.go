@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 
@@ -19,9 +20,23 @@ var inTransition = map[string]bool{
 	"pending": true, "creating": true, "provisioning": true, "starting": true, "stopping": true,
 	"rebooting": true, "terminating": true, "deleting": true, "reverting": true, "attaching": true,
 	"detaching": true, "resizing": true, "updating": true, "queued": true, "in_progress": true,
+	"booting": true, "awaiting_wings": true, "processing": true,
 }
 
-var gone = map[string]bool{"deleted": true, "terminated": true}
+var gone = map[string]bool{"deleted": true, "terminated": true, "released": true}
+
+// shownOnce are fields only the write's own answer has, such as a new password.
+var shownOnce = regexp.MustCompile(`password|secret|token|private_key`)
+
+// keepShownOnce adds them to the resource that --wait prints instead.
+func keepShownOnce(cur, answer map[string]any) map[string]any {
+	for k, v := range answer {
+		if _, has := cur[k]; !has && shownOnce.MatchString(k) {
+			cur[k] = v
+		}
+	}
+	return cur
+}
 
 func text(m map[string]any, k string) string { s, _ := m[k].(string); return s }
 
@@ -54,7 +69,9 @@ func (a *App) waitDone(ctx context.Context, k *call, args map[string]any, accoun
 		}
 		return out, nil
 	}
-	deleting := k.t.Method == "DELETE" && strings.Count(k.t.Request.URL, "{") == 1
+	// DELETE of a part, such as a function's tags, leaves the resource there.
+	route := strings.TrimSuffix(k.t.Request.URL, "/")
+	deleting := k.t.Method == "DELETE" && strings.Count(route, "{") == 1 && strings.HasSuffix(route, "}")
 	want, last := k.t.WaitTarget(args), ""
 	for {
 		resp, err := a.client.Do(ctx, api.Request{Method: "GET", Path: path, Account: account})
@@ -66,7 +83,7 @@ func (a *App) waitDone(ctx context.Context, k *call, args map[string]any, accoun
 			return nil, waitFailed(ctx, err)
 		}
 		cur, _ := catalog.Decode(resp.Status, resp.Raw, "data").(map[string]any)
-		status := first(text(cur, "status"), text(cur, "state"))
+		status := strings.ToLower(first(text(cur, "status"), text(cur, "state")))
 		if status != last {
 			a.say("Status: %s", status)
 			last = status
@@ -84,10 +101,10 @@ func (a *App) waitDone(ctx context.Context, k *call, args map[string]any, accoun
 			}
 		case want != "":
 			if status == want {
-				return cur, nil
+				return keepShownOnce(cur, m), nil
 			}
 		case !inTransition[status]:
-			return cur, nil
+			return keepShownOnce(cur, m), nil
 		}
 		if err := a.client.Sleep(ctx, waitEvery); err != nil {
 			return nil, waitFailed(ctx, err)
@@ -148,10 +165,15 @@ func resourcePath(t *catalog.Tool, args, created map[string]any) string {
 	}
 	if collection {
 		id := text(created, "id")
+		// Some are read by their name: /functions/{name}.
+		parts := strings.Split(get.Request.URL, "/")
+		if by := strings.Trim(parts[len(parts)-1], "{}"); !strings.HasSuffix(by, "id") {
+			id = first(text(created, by), text(args, by))
+		}
 		if id == "" {
 			return ""
 		}
-		return t.Request.URL + "/" + url.PathEscape(id)
+		return strings.TrimSuffix(t.Request.URL, "/") + "/" + url.PathEscape(id)
 	}
 	r, err := catalog.Build(&catalog.Spec{Method: "GET", URL: strings.Join(strings.Split(t.Request.URL, "/")[:segs], "/")}, args)
 	if err != nil {

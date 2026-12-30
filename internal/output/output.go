@@ -433,6 +433,9 @@ func plain(v any) string {
 	case nil:
 		return ""
 	case string:
+		if strings.HasPrefix(t, "0001-01-01T") { // a time that was never set
+			return ""
+		}
 		return t
 	case bool:
 		return strconv.FormatBool(t)

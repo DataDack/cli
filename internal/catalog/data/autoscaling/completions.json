@@ -1,0 +1,425 @@
+{
+  "resources": {
+    "group": {
+      "list": "list-auto-scaling-groups",
+      "id": "id",
+      "serial": "ASG",
+      "label": [
+        "name",
+        "status"
+      ]
+    },
+    "revision": {
+      "list": "list-auto-scaling-groups",
+      "id": "revision",
+      "label": [
+        "name"
+      ]
+    },
+    "launch-template": {
+      "list": "list-launch-templates",
+      "id": "id",
+      "serial": "LT",
+      "label": [
+        "name",
+        "version"
+      ]
+    },
+    "member": {
+      "list": "list-auto-scaling-instances",
+      "id": "instance_id",
+      "label": [
+        "name",
+        "lifecycle_state"
+      ]
+    },
+    "policy": {
+      "list": "list-scaling-policies",
+      "id": "id",
+      "label": [
+        "name",
+        "metric"
+      ]
+    },
+    "schedule": {
+      "list": "list-scheduled-actions",
+      "id": "id",
+      "label": [
+        "name",
+        "cron"
+      ]
+    },
+    "refresh": {
+      "list": "list-instance-refreshes",
+      "id": "id",
+      "label": [
+        "status"
+      ]
+    },
+    "integration": {
+      "list": "list-auto-scaling-integrations",
+      "id": "id",
+      "label": [
+        "name",
+        "type"
+      ]
+    },
+    "ecs-service": {
+      "list": "get-auto-scaling-ecs-context",
+      "id": "name",
+      "label": [
+        "status"
+      ],
+      "rows": "services"
+    }
+  },
+  "commands": {
+    "create-launch-template": {
+      "security_group_ids": {
+        "resource": "firewall/security-group"
+      },
+      "vpc_id": {
+        "resource": "networking/vpc"
+      },
+      "ssh_key_id": {
+        "resource": "compute/ssh-key"
+      },
+      "image_id": {
+        "resource": "catalog/image"
+      },
+      "machine_type_id": {
+        "resource": "catalog/machine-type"
+      },
+      "region": {
+        "resource": "catalog/region"
+      },
+      "zone": {
+        "resource": "catalog/zone"
+      },
+      "subnet_id": {
+        "resource": "networking/subnet"
+      },
+      "source_snapshot_id": {
+        "resource": "storage/snapshot"
+      },
+      "volume_class": {
+        "resource": "catalog/storage-class"
+      }
+    },
+    "get-launch-template": {
+      "id": {
+        "resource": "launch-template"
+      }
+    },
+    "delete-launch-template": {
+      "id": {
+        "resource": "launch-template"
+      }
+    },
+    "create-launch-template-version": {
+      "id": {
+        "resource": "launch-template"
+      }
+    },
+    "set-launch-template-default-version": {
+      "id": {
+        "resource": "launch-template"
+      }
+    },
+    "create-auto-scaling-group": {
+      "launch_template_id": {
+        "resource": "launch-template"
+      },
+      "target_group_id": {
+        "resource": "load-balancing/target-group"
+      },
+      "target_group_ids": {
+        "resource": "load-balancing/target-group"
+      },
+      "machine_type_id": {
+        "resource": "catalog/machine-type"
+      },
+      "region": {
+        "resource": "catalog/region"
+      },
+      "subnet_ids": {
+        "resource": "networking/subnet"
+      }
+    },
+    "get-auto-scaling-group": {
+      "id": {
+        "resource": "group"
+      }
+    },
+    "update-auto-scaling-group": {
+      "id": {
+        "resource": "group"
+      },
+      "revision": {
+        "resource": "revision",
+        "match": {
+          "id": "id"
+        }
+      },
+      "launch_template_id": {
+        "resource": "launch-template"
+      },
+      "target_group_id": {
+        "resource": "load-balancing/target-group"
+      },
+      "target_group_ids": {
+        "resource": "load-balancing/target-group"
+      }
+    },
+    "delete-auto-scaling-group": {
+      "id": {
+        "resource": "group"
+      }
+    },
+    "set-auto-scaling-desired-capacity": {
+      "id": {
+        "resource": "group"
+      },
+      "revision": {
+        "resource": "revision",
+        "match": {
+          "id": "id"
+        }
+      }
+    },
+    "start-instance-refresh": {
+      "id": {
+        "resource": "group"
+      }
+    },
+    "list-instance-refreshes": {
+      "id": {
+        "resource": "group"
+      }
+    },
+    "cancel-instance-refresh": {
+      "id": {
+        "resource": "group"
+      },
+      "refresh_id": {
+        "resource": "refresh",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "set-mixed-instances-policy": {
+      "id": {
+        "resource": "group"
+      }
+    },
+    "list-auto-scaling-instances": {
+      "id": {
+        "resource": "group"
+      }
+    },
+    "get-warm-pool": {
+      "id": {
+        "resource": "group"
+      }
+    },
+    "set-warm-pool": {
+      "id": {
+        "resource": "group"
+      }
+    },
+    "list-scaling-policies": {
+      "id": {
+        "resource": "group"
+      }
+    },
+    "create-scaling-policy": {
+      "id": {
+        "resource": "group"
+      },
+      "alarm_id": {
+        "resource": "monitoring/alarm"
+      }
+    },
+    "delete-scaling-policy": {
+      "id": {
+        "resource": "group"
+      },
+      "policy_id": {
+        "resource": "policy",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "execute-scaling-policy": {
+      "id": {
+        "resource": "group"
+      },
+      "policy_id": {
+        "resource": "policy",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "list-auto-scaling-activities": {
+      "id": {
+        "resource": "group"
+      }
+    },
+    "auto-scaling-instance-action": {
+      "id": {
+        "resource": "group"
+      },
+      "instance_ids": {
+        "resource": "compute/vm"
+      }
+    },
+    "list-scheduled-actions": {
+      "id": {
+        "resource": "group"
+      }
+    },
+    "create-scheduled-action": {
+      "id": {
+        "resource": "group"
+      }
+    },
+    "delete-scheduled-action": {
+      "id": {
+        "resource": "group"
+      },
+      "action_id": {
+        "resource": "schedule",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "set-auto-scaling-instance-protection": {
+      "id": {
+        "resource": "group"
+      },
+      "instance_id": {
+        "resource": "member",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "test-launch-template-ecs": {
+      "template_id": {
+        "resource": "launch-template"
+      }
+    },
+    "delete-launch-template-version": {
+      "launch_template_id": {
+        "resource": "launch-template"
+      }
+    },
+    "change-auto-scaling-billing-cycle": {
+      "auto_scaling_group_id": {
+        "resource": "group"
+      },
+      "revision": {
+        "resource": "revision",
+        "match": {
+          "id": "auto_scaling_group_id"
+        }
+      }
+    },
+    "get-auto-scaling-ecs-context": {
+      "auto_scaling_group_id": {
+        "resource": "group"
+      }
+    },
+    "get-auto-scaling-ecs-service": {
+      "auto_scaling_group_id": {
+        "resource": "group"
+      },
+      "service_name": {
+        "resource": "ecs-service",
+        "with": {
+          "auto_scaling_group_id": "auto_scaling_group_id"
+        }
+      }
+    },
+    "scale-auto-scaling-ecs-service": {
+      "auto_scaling_group_id": {
+        "resource": "group"
+      },
+      "service_name": {
+        "resource": "ecs-service",
+        "with": {
+          "auto_scaling_group_id": "auto_scaling_group_id"
+        }
+      }
+    },
+    "redeploy-auto-scaling-ecs-service": {
+      "auto_scaling_group_id": {
+        "resource": "group"
+      },
+      "service_name": {
+        "resource": "ecs-service",
+        "with": {
+          "auto_scaling_group_id": "auto_scaling_group_id"
+        }
+      }
+    },
+    "deploy-auto-scaling-ecs-service": {
+      "auto_scaling_group_id": {
+        "resource": "group"
+      },
+      "service_name": {
+        "resource": "ecs-service",
+        "with": {
+          "auto_scaling_group_id": "auto_scaling_group_id"
+        }
+      }
+    },
+    "list-auto-scaling-integrations": {
+      "auto_scaling_group_id": {
+        "resource": "group"
+      }
+    },
+    "create-auto-scaling-integration": {
+      "auto_scaling_group_id": {
+        "resource": "group"
+      }
+    },
+    "update-auto-scaling-integration": {
+      "auto_scaling_group_id": {
+        "resource": "group"
+      },
+      "integration_id": {
+        "resource": "integration",
+        "with": {
+          "auto_scaling_group_id": "auto_scaling_group_id"
+        }
+      }
+    },
+    "delete-auto-scaling-integration": {
+      "auto_scaling_group_id": {
+        "resource": "group"
+      },
+      "integration_id": {
+        "resource": "integration",
+        "with": {
+          "auto_scaling_group_id": "auto_scaling_group_id"
+        }
+      }
+    },
+    "sync-auto-scaling-integration": {
+      "auto_scaling_group_id": {
+        "resource": "group"
+      },
+      "integration_id": {
+        "resource": "integration",
+        "with": {
+          "auto_scaling_group_id": "auto_scaling_group_id"
+        }
+      }
+    }
+  }
+}

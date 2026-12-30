@@ -1,0 +1,105 @@
+[
+  {
+    "title": "APIs",
+    "commands": [
+      "list-http-apis",
+      "get-http-api",
+      "create-http-api",
+      "update-http-api",
+      "delete-http-api",
+      "import-http-api",
+      "export-http-api"
+    ]
+  },
+  {
+    "title": "Routes",
+    "commands": [
+      "list-api-routes",
+      "get-api-route",
+      "create-api-route",
+      "update-api-route",
+      "delete-api-route"
+    ]
+  },
+  {
+    "title": "Integrations",
+    "commands": [
+      "list-api-integrations",
+      "get-api-integration",
+      "create-api-integration",
+      "update-api-integration",
+      "delete-api-integration"
+    ]
+  },
+  {
+    "title": "Authorizers",
+    "commands": [
+      "list-api-authorizers",
+      "get-api-authorizer",
+      "create-api-authorizer",
+      "update-api-authorizer",
+      "delete-api-authorizer"
+    ]
+  },
+  {
+    "title": "Stages",
+    "commands": [
+      "list-api-stages",
+      "get-api-stage",
+      "create-api-stage",
+      "update-api-stage",
+      "delete-api-stage"
+    ]
+  },
+  {
+    "title": "Deployments",
+    "commands": [
+      "list-api-deployments",
+      "get-api-deployment",
+      "create-api-deployment",
+      "delete-api-deployment"
+    ]
+  },
+  {
+    "title": "API keys",
+    "commands": [
+      "list-api-keys",
+      "get-api-key",
+      "get-api-key-value",
+      "create-api-key",
+      "update-api-key",
+      "delete-api-key"
+    ]
+  },
+  {
+    "title": "Usage plans",
+    "commands": [
+      "list-api-usage-plans",
+      "get-api-usage-plan",
+      "create-api-usage-plan",
+      "update-api-usage-plan",
+      "delete-api-usage-plan",
+      "list-api-usage-plan-stages",
+      "add-api-usage-plan-stage",
+      "remove-api-usage-plan-stage",
+      "list-api-usage-plan-keys",
+      "add-api-usage-plan-key",
+      "remove-api-usage-plan-key"
+    ]
+  },
+  {
+    "title": "Request filter",
+    "commands": [
+      "get-http-api-filter",
+      "set-http-api-filter"
+    ]
+  },
+  {
+    "title": "Tags",
+    "commands": [
+      "list-api-tags",
+      "tag-api-resource",
+      "untag-api-resource"
+    ]
+  }
+]

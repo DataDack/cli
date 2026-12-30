@@ -1,0 +1,72 @@
+{
+  "create-alarm": [
+    {
+      "title": "Alert when a VM of an auto scaling group is above 80% CPU for 5 minutes",
+      "args": "--name web-cpu --metric-namespace pve/instance --metric-name cpu_used_pct --dimensions '{\"instance_id\":\"VM_ID\"}' --statistic avg --period 60 --evaluation-periods 5 --datapoints-to-alarm 5 --comparison-operator gt --threshold 80 --channels '[{\"channel_id\":\"CHANNEL_ID\"}]'"
+    },
+    {
+      "title": "Alert when your own metric stops arriving",
+      "args": "--name shop-heartbeat --metric-namespace shop --metric-name heartbeat --statistic sum --period 60 --evaluation-periods 5 --datapoints-to-alarm 5 --comparison-operator lt --threshold 1 --treat-missing-data breaching --channels '[{\"channel_id\":\"CHANNEL_ID\"}]'"
+    }
+  ],
+  "update-alarm": [
+    {
+      "title": "Raise the threshold to 90, with every other setting given again",
+      "args": "--id ALARM_ID --name web-cpu --metric-namespace pve/instance --metric-name cpu_used_pct --dimensions '{\"instance_id\":\"VM_ID\"}' --statistic avg --period 60 --evaluation-periods 5 --datapoints-to-alarm 5 --comparison-operator gt --threshold 90 --channels '[{\"channel_id\":\"CHANNEL_ID\"}]'"
+    }
+  ],
+  "create-alert-channel": [
+    {
+      "title": "Send alerts to Discord, with the webhook address in a file",
+      "args": "--name ops --type discord --discord file://discord.json"
+    },
+    {
+      "title": "Send only critical alarms to your own server",
+      "args": "--name pager --type webhook --webhook file://webhook.json --min-severity critical"
+    }
+  ],
+  "update-alert-channel": [
+    {
+      "title": "Stop a channel for a while",
+      "args": "--id CHANNEL_ID --enabled=false"
+    }
+  ],
+  "put-metric-data": [
+    {
+      "title": "Publish one value",
+      "args": "--datapoints '[{\"namespace\":\"shop\",\"metric_name\":\"orders\",\"value\":12}]'"
+    }
+  ],
+  "query-metrics": [
+    {
+      "title": "See the sum of each minute",
+      "args": "--namespace shop --metric orders --statistic sum"
+    }
+  ],
+  "list-cloudtrail-events": [
+    {
+      "title": "See what failed in the last 7 days",
+      "args": "--outcome failure --range 7d"
+    },
+    {
+      "title": "See everything that happened to one resource",
+      "args": "--resource-id RESOURCE_ID --range 30d"
+    },
+    {
+      "title": "Read the next, older page",
+      "args": "--before-ts 2026-12-01T10:00:00.123Z --before-id EVENT_ID --range 30d"
+    }
+  ],
+  "list-cloudtrail-filter-values": [
+    {
+      "title": "See which event names there are",
+      "args": "--attribute name --range 30d"
+    }
+  ],
+  "list-audit-events": [
+    {
+      "title": "See what was refused for VMs",
+      "args": "--service vm"
+    }
+  ]
+}

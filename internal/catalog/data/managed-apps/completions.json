@@ -1,0 +1,287 @@
+{
+  "resources": {
+    "app": {
+      "list": "list-managed-apps",
+      "id": "id",
+      "label": [
+        "name",
+        "deploy_state"
+      ]
+    },
+    "environment": {
+      "list": "list-managed-app-environments",
+      "id": "name",
+      "label": [
+        "description"
+      ]
+    },
+    "build": {
+      "list": "list-managed-app-builds",
+      "id": "id",
+      "label": [
+        "status",
+        "commit_message"
+      ]
+    },
+    "framework": {
+      "list": "list-managed-app-frameworks",
+      "id": "id",
+      "label": [
+        "label"
+      ]
+    },
+    "plan": {
+      "list": "list-managed-apps-plans",
+      "id": "code",
+      "label": [
+        "name"
+      ]
+    }
+  },
+  "commands": {
+    "create-managed-app": {
+      "framework": {
+        "resource": "framework"
+      },
+      "installation_id": {
+        "resource": "integrations/github-connection"
+      }
+    },
+    "rename-managed-app": {
+      "project_id": {
+        "resource": "app"
+      }
+    },
+    "update-managed-app-domain": {
+      "project_id": {
+        "resource": "app"
+      }
+    },
+    "get-managed-app-defaults": {
+      "framework": {
+        "resource": "framework"
+      }
+    },
+    "get-managed-app": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "delete-managed-app": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "get-managed-app-setup": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "retry-managed-app-setup": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "disconnect-managed-app-source": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "reconnect-managed-app-source": {
+      "id": {
+        "resource": "app"
+      },
+      "installation_id": {
+        "resource": "integrations/github-connection"
+      }
+    },
+    "deploy-managed-app": {
+      "id": {
+        "resource": "app"
+      },
+      "build_id": {
+        "resource": "build",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "list-managed-app-source-tree": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "read-managed-app-source-file": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "get-managed-app-metrics": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "get-managed-app-analytics": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "get-managed-app-logs": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "list-managed-app-env-names": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "set-managed-app-env": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "get-managed-app-restrictions": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "set-managed-app-restrictions": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "list-managed-app-environments": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "create-managed-app-environment": {
+      "id": {
+        "resource": "app"
+      },
+      "import_from": {
+        "resource": "environment",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "update-managed-app-environment": {
+      "id": {
+        "resource": "app"
+      },
+      "name": {
+        "resource": "environment",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "delete-managed-app-environment": {
+      "id": {
+        "resource": "app"
+      },
+      "name": {
+        "resource": "environment",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "list-managed-app-environment-env-names": {
+      "id": {
+        "resource": "app"
+      },
+      "name": {
+        "resource": "environment",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "set-managed-app-environment-env": {
+      "id": {
+        "resource": "app"
+      },
+      "name": {
+        "resource": "environment",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "get-managed-app-environment-restrictions": {
+      "id": {
+        "resource": "app"
+      },
+      "name": {
+        "resource": "environment",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "set-managed-app-environment-restrictions": {
+      "id": {
+        "resource": "app"
+      },
+      "name": {
+        "resource": "environment",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "start-managed-app-build": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "list-managed-app-builds": {
+      "id": {
+        "resource": "app"
+      }
+    },
+    "estimate-managed-apps-plan": {
+      "code": {
+        "resource": "plan"
+      }
+    },
+    "change-managed-apps-plan": {
+      "code": {
+        "resource": "plan"
+      }
+    },
+    "get-managed-app-usage": {
+      "project_id": {
+        "resource": "app"
+      }
+    },
+    "list-managed-app-requests": {
+      "project_id": {
+        "resource": "app"
+      }
+    },
+    "get-managed-app-usage-series": {
+      "project_id": {
+        "resource": "app"
+      }
+    },
+    "get-managed-app-usage-breakdown": {
+      "project_id": {
+        "resource": "app"
+      }
+    },
+    "get-managed-app-usage-split": {
+      "project_id": {
+        "resource": "app"
+      }
+    },
+    "list-managed-app-cloudtrail-events": {
+      "project_id": {
+        "resource": "app"
+      }
+    }
+  }
+}

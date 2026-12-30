@@ -1,0 +1,847 @@
+{
+  "list-functions": {
+    "summary": "List functions",
+    "description": "List the functions of the account with their settings.",
+    "inputs": {
+      "resource_group_id": {
+        "help": "Only functions of this resource group."
+      }
+    }
+  },
+  "get-function": {
+    "summary": "Show one function",
+    "description": "Show one function with its settings, its environment variables and its state. The state is Draft until the code has started for the first time, then Active. A function that stays Draft usually has a mistake in its handler or its files.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      }
+    }
+  },
+  "create-function": {
+    "summary": "Create a function from source files",
+    "description": "Create a function from source files. Put the files in a JSON list, [{\"path\": \"index.mjs\", \"content\": \"...\"}], and pass it with --files file://files.json. Files are text, up to 1 MB each, and nothing is installed for you: include the libraries your code needs, or attach them as layers.\n\nIf a function with this name exists, it is replaced: its code, and its settings too, where an option you leave out goes back to its default. To change the code only, use write-function-file and then deploy-function-draft.\n\nThe function starts in the background after the command returns, and --wait does not follow that. Look at the state with get-function: Draft becomes Active when the code has started. It has no web address until you add one with create-function-url.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function: 1 to 64 letters, digits, - or _."
+      },
+      "runtime": {
+        "help": "Runtime of the code, such as python3.14 or nodejs24.x, from list-runtimes."
+      },
+      "handler": {
+        "help": "Where the code starts, such as index.handler for the function handler in the file index.mjs. list-runtimes shows the form for each language."
+      },
+      "files": {
+        "help": "The source files. A path is relative, such as lib/util.mjs.",
+        "fields": {
+          "path": "Path of the file in the function, such as index.mjs.",
+          "content": "The text of the file, up to 1 MB."
+        }
+      },
+      "architecture": {
+        "help": "x86_64 (default) or arm64."
+      },
+      "env": {
+        "help": "Environment variables as a JSON object, such as {\"LOG\": \"info\"}. Up to 4 KB in all. Keep secret values off the command line with file://PATH. get-function shows them in plain text."
+      },
+      "labels": {
+        "help": "Labels as a JSON object, such as {\"env\": \"prod\"}."
+      },
+      "layers": {
+        "help": "Layer versions to attach, from list-layers.",
+        "fields": {
+          "name": "Name of the layer.",
+          "version": "Version of the layer.",
+          "arn": "Not needed."
+        }
+      },
+      "memorySize": {
+        "help": "Memory in MB, 128 to 10240. 128 by default."
+      },
+      "timeout": {
+        "help": "Seconds a run may take, 1 to 900. 3 by default."
+      },
+      "resourceGroupId": {
+        "help": "Resource group for the function."
+      }
+    },
+    "destructive": true
+  },
+  "deploy-function-package": {
+    "summary": "Create or replace a function from a package",
+    "description": "Create a function from a container image, or from an archive the platform already stores, such as the codeArtifact of one of your functions in get-function. No command uploads an archive: use create-function for source files.\n\nIf a function with this name exists, it is replaced: its code, and its settings too, where an option you leave out goes back to its default.\n\nThe function starts in the background after the command returns, and --wait cannot follow that. Look at the state with get-function: a new function is Draft until its code has started, then Active.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function: 1 to 64 letters, digits, - or _."
+      },
+      "description": {
+        "help": "Description, up to 256 characters."
+      },
+      "region": {
+        "help": "Region code, ap-south-3 by default."
+      },
+      "resourceGroupId": {
+        "help": "Resource group for the function."
+      },
+      "packageType": {
+        "help": "Kind of package. Found from the other options when left out."
+      },
+      "image": {
+        "help": "Address of the container image. Required for an image."
+      },
+      "imageDigest": {
+        "help": "Exact digest of the image to use."
+      },
+      "codeArtifact": {
+        "help": "Stored archive to deploy. Required for zip and binary. It must belong to your account.",
+        "fields": {
+          "bucket": "Bucket the archive is in.",
+          "key": "Key of the archive.",
+          "versionId": "Version of the stored archive.",
+          "sha256": "SHA-256 of the archive."
+        }
+      },
+      "runtime": {
+        "help": "Runtime of the code, such as python3.14 or nodejs24.x, from list-runtimes. Required for zip."
+      },
+      "handler": {
+        "help": "Where the code starts, such as index.handler for the function handler in the file index.mjs. list-runtimes shows the form for each language. Required for zip."
+      },
+      "architecture": {
+        "help": "Type of processor. x86_64 by default."
+      },
+      "fprocess": {
+        "flag": "process",
+        "help": "Command that runs a binary package, instead of a handler."
+      },
+      "command": {
+        "help": "Same as --process, which wins when both are given."
+      },
+      "runtimeMode": {
+        "help": "How the platform talks to the code. http by default. With --process it is always local-exec."
+      },
+      "memorySize": {
+        "help": "Memory in MB, 128 to 10240. 128 by default."
+      },
+      "timeout": {
+        "help": "Seconds a run may take, 1 to 900. 3 by default."
+      },
+      "ephemeralStorageMb": {
+        "flag": "ephemeral-storage",
+        "help": "Space in /tmp in MB, 512 to 10240. 512 by default."
+      },
+      "reservedConcurrency": {
+        "help": "Runs at the same time that are kept for this function, out of the account's limit."
+      },
+      "provisionedConcurrency": {
+        "flag": "warm-instances",
+        "help": "Instances to keep started, so that requests do not wait for a start."
+      },
+      "minInstances": {
+        "help": "Fewest instances to keep running."
+      },
+      "maxInstances": {
+        "help": "Most instances to run."
+      },
+      "maxRetryAttempts": {
+        "help": "An event is a run that nobody waits for, such as one from a trigger. How often a failed event is tried again, 0 to 2."
+      },
+      "maxEventAgeSeconds": {
+        "flag": "max-event-age",
+        "help": "Drop an event that has waited longer than this many seconds, 60 to 21600."
+      },
+      "maxInflightPerSandbox": {
+        "flag": "max-requests-per-instance",
+        "help": "Requests one instance may handle at the same time."
+      },
+      "env": {
+        "help": "Environment variables as a JSON object, such as {\"LOG\": \"info\"}. Up to 4 KB in all. Keep secret values off the command line with file://PATH. get-function shows them in plain text."
+      },
+      "secrets": {
+        "help": "Not available yet. Pass values with --env file://PATH."
+      },
+      "layers": {
+        "help": "Layer versions to attach, from list-layers.",
+        "fields": {
+          "name": "Name of the layer.",
+          "version": "Version of the layer.",
+          "arn": "Not needed."
+        }
+      },
+      "labels": {
+        "help": "Labels as a JSON object, such as {\"env\": \"prod\"}."
+      },
+      "annotations": {
+        "help": "Notes as a JSON object of names and texts."
+      },
+      "publish": {
+        "help": "Also save it as a numbered version. publish-function-version after the deploy is the safer way: it always takes the next free number."
+      }
+    }
+  },
+  "update-function": {
+    "summary": "Change a function's settings",
+    "description": "Change a function's settings, such as its memory or environment variables. The code stays, and so does every setting you leave out. Published versions keep the settings they were saved with.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "description": {
+        "help": "New description, up to 256 characters."
+      },
+      "env": {
+        "help": "Environment variables as a JSON object, such as {\"LOG\": \"info\"}. Up to 4 KB in all. Keep secret values off the command line with file://PATH. get-function shows them in plain text. They replace all present ones; {} removes them."
+      },
+      "ephemeralStorageMb": {
+        "flag": "ephemeral-storage",
+        "help": "Space in /tmp in MB, 512 to 10240."
+      },
+      "handler": {
+        "help": "Where the code starts, such as index.handler for the function handler in the file index.mjs. list-runtimes shows the form for each language."
+      },
+      "labels": {
+        "help": "Labels as a JSON object, such as {\"env\": \"prod\"}. They replace all present ones; {} removes them."
+      },
+      "layers": {
+        "help": "Layer versions to attach. They replace all present ones; [] removes them.",
+        "fields": {
+          "name": "Name of the layer.",
+          "version": "Version of the layer.",
+          "arn": "Not needed."
+        }
+      },
+      "maxEventAgeSeconds": {
+        "flag": "max-event-age",
+        "help": "Drop an event that has waited longer than this many seconds, 60 to 21600. 0 for no limit of its own."
+      },
+      "maxRetryAttempts": {
+        "help": "An event is a run that nobody waits for, such as one from a trigger. How often a failed event is tried again, 0 to 2."
+      },
+      "memorySize": {
+        "help": "Memory in MB, 128 to 10240."
+      },
+      "timeout": {
+        "help": "Seconds a run may take, 1 to 900."
+      },
+      "provisionedConcurrency": {
+        "flag": "warm-instances",
+        "help": "Instances to keep started. 0 for none."
+      },
+      "reservedConcurrency": {
+        "help": "Runs at the same time that are kept for this function, out of the account's limit. 0 for none."
+      }
+    }
+  },
+  "update-function-code": {
+    "summary": "Point a function to another stored package",
+    "description": "Replace a function's code with another container image, or with another archive the platform already stores. Its settings stay. No command uploads an archive: to change source files, use write-function-file and then deploy-function-draft. An image function takes --image-uri; any other takes both --s3-bucket and --s3-key.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "ImageUri": {
+        "help": "Address of the new container image."
+      },
+      "S3Bucket": {
+        "help": "Bucket of the archive."
+      },
+      "S3Key": {
+        "help": "Key of the archive. It must belong to your account."
+      },
+      "S3ObjectVersion": {
+        "help": "Version of the stored archive."
+      },
+      "Publish": {
+        "help": "Also save the result as a new numbered version."
+      },
+      "RevisionId": {
+        "help": "Refuse the change when this is not the present version.configSha256 of get-function. That value follows deploys and published versions, not every change."
+      },
+      "DryRun": {
+        "help": "Change nothing and show the present settings. The package is not checked."
+      }
+    }
+  },
+  "delete-function": {
+    "summary": "Delete a function",
+    "description": "Delete a function with all its versions and aliases. It stops at once and its web addresses are given up. Its triggers stay in the list but no longer run; remove them with delete-function-trigger.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      }
+    }
+  },
+  "invoke-function": {
+    "summary": "Run a function and show its answer",
+    "description": "Run a function and wait for its answer. To run a version or an alias, add it to the name, such as orders:3 or orders:live. When your code fails, its error is printed as the answer and the command still ends with success, so check the answer in a script.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions, or name:version or name:alias."
+      },
+      "body": {
+        "flag": "payload",
+        "help": "What to pass to the function, as JSON, up to 6 MB."
+      }
+    }
+  },
+  "get-functions-account-settings": {
+    "summary": "Show the limits for functions",
+    "description": "Show the limits for functions in the account, such as code size and runs at the same time, and how much code and how many functions there are now.",
+    "command": "get-function-limits"
+  },
+  "list-runtimes": {
+    "summary": "List runtimes",
+    "description": "List the runtimes a function can use, with the form of the handler for each. JSON output also has a list of languages with an example handler."
+  },
+  "list-function-files": {
+    "summary": "List a function's source files",
+    "description": "List a function's source files. With changes that are not deployed yet you see the draft; JSON output says so in draft. Its baseSha256 is for deploy-function-draft. Files of an image function, or of a package over 3 MB, cannot be shown.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      }
+    }
+  },
+  "read-function-file": {
+    "summary": "Show one source file of a function",
+    "description": "Show one source file of a function, from the draft when there is one. For a file that is not text, the content is left empty.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "path": {
+        "help": "Path of the file, from list-function-files."
+      }
+    }
+  },
+  "write-function-file": {
+    "summary": "Write one source file to a function's draft",
+    "description": "Add or replace one source file in a function's draft. The running code does not change until you run deploy-function-draft. The first change makes the draft from the running code. It does not work for an image function or a package over 3 MB.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "path": {
+        "help": "Path of the file in the function, such as index.mjs."
+      },
+      "content": {
+        "help": "The text of the file, up to 1 MB. Use file://PATH to send a file from your computer."
+      }
+    }
+  },
+  "delete-function-file": {
+    "summary": "Remove one source file from a function's draft",
+    "description": "Remove one source file from a function's draft. The running code does not change until you run deploy-function-draft; discard-function-draft brings the file back until then. The last file cannot be removed.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "path": {
+        "help": "Path of the file, from list-function-files."
+      }
+    }
+  },
+  "deploy-function-draft": {
+    "summary": "Put a function's draft live",
+    "description": "Replace a function's running code with its draft. No numbered version is made: run publish-function-version first to keep the present code. The new code starts in the background.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "baseSha256": {
+        "help": "Refuse when somebody deployed other code since: the baseSha256 that list-function-files gave you as you began."
+      }
+    }
+  },
+  "discard-function-draft": {
+    "summary": "Throw away a function's draft",
+    "description": "Throw away the changes to a function that are not deployed yet. The running code is not touched.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      }
+    }
+  },
+  "list-function-versions": {
+    "summary": "List a function's versions",
+    "description": "List a function's published versions. Each keeps the code and settings it was saved with.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      }
+    }
+  },
+  "publish-function-version": {
+    "summary": "Save a function as a numbered version",
+    "description": "Save a function's present code and settings as the next numbered version. A version does not change with later deploys. Run it with invoke-function as name:version, or point an alias to it.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "alias": {
+        "help": "Also point this alias to the new version. It is created when it does not exist."
+      },
+      "description": {
+        "help": "Description of the version, up to 256 characters."
+      },
+      "revisionId": {
+        "help": "Refuse when this is not the present version.configSha256 of get-function."
+      }
+    }
+  },
+  "list-function-aliases": {
+    "summary": "List a function's aliases",
+    "description": "List a function's aliases. An alias is a name, such as live, that points to a version.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      }
+    }
+  },
+  "get-function-alias": {
+    "summary": "Show one alias of a function",
+    "description": "Show one alias of a function: its version and how traffic is split.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "alias": {
+        "help": "Name of the alias, from list-function-aliases."
+      }
+    }
+  },
+  "put-function-alias": {
+    "summary": "Create or change an alias of a function",
+    "description": "Create an alias, a name such as live that points to a version, or point it to another one. An alias that exists is replaced, with its description and traffic split. Move an alias back to an older version to undo a release.",
+    "command": "set-function-alias",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "body": {
+        "flag": "alias-settings",
+        "help": "The alias, as {\"functionName\": \"orders\", \"name\": \"live\", \"functionVersion\": \"3\"}.",
+        "fields": {
+          "functionName": "Name of the function, the same as --function-name.",
+          "name": "Name of the alias, such as live.",
+          "functionVersion": "Version it points to, such as 3.",
+          "additionalVersionWeights": "Send part of the traffic to other versions, in percent: {\"4\": 10} sends 10% to version 4. Each is 1 to 99, and together under 100.",
+          "description": "Description.",
+          "accountId": "Not needed. Use --account-id."
+        }
+      }
+    }
+  },
+  "delete-function-alias": {
+    "summary": "Delete an alias of a function",
+    "description": "Delete an alias of a function. Calls that use its name fail from then on. The version stays.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "alias": {
+        "help": "Name of the alias, from list-function-aliases."
+      }
+    }
+  },
+  "list-function-urls": {
+    "summary": "List the web addresses of functions",
+    "description": "List the web addresses of all functions in the account, with who may call each."
+  },
+  "list-function-urls-for-function": {
+    "summary": "List the web addresses of one function",
+    "description": "List the web addresses of one function.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      }
+    }
+  },
+  "create-function-url": {
+    "summary": "Give a function a web address",
+    "description": "Give a function a web address. With --auth-type NONE anyone on the internet can call it. Leave out --domain to get an address from us. With a domain of your own, get-hostname shows the DNS records to create, and it works once verify-hostname finds them.\n\nIf the function already has an address, that address is kept, --domain is ignored, and the version and --auth-type you give here apply to it.",
+    "inputs": {
+      "functionName": {
+        "help": "Name of the function, from list-functions."
+      },
+      "domain": {
+        "help": "Hostname to use, such as api.example.com. One is made for you when left out."
+      },
+      "qualifier": {
+        "help": "A version number from list-function-versions, or an alias from list-function-aliases. The latest code when left out."
+      },
+      "authType": {
+        "help": "Who may call it: NONE is everyone, AWS_IAM is only requests signed with an access key of the account."
+      }
+    }
+  },
+  "delete-function-url": {
+    "summary": "Remove a web address of a function",
+    "description": "Remove a web address of a function. It stops working at once. The function stays.",
+    "inputs": {
+      "domain": {
+        "help": "Hostname, from list-function-urls."
+      }
+    }
+  },
+  "get-function-url": {
+    "leave_out": "only DataDack staff may call it; list-function-urls shows the same to a customer"
+  },
+  "list-function-triggers": {
+    "summary": "List triggers",
+    "description": "List the triggers of the account with their schedule, state and next run.",
+    "inputs": {
+      "function_name": {
+        "help": "Only triggers of this function."
+      },
+      "type": {
+        "help": "Only triggers of this type, such as cron or rate."
+      }
+    }
+  },
+  "create-function-trigger": {
+    "summary": "Run a function on a schedule",
+    "description": "Run a function on a schedule. Give --schedule or --interval-seconds. Every run is an event: nobody waits for its answer, and list-async-jobs shows how it went. A trigger cannot be changed: delete it and create another.",
+    "inputs": {
+      "functionName": {
+        "help": "Name of the function, from list-functions."
+      },
+      "name": {
+        "help": "Name of the trigger."
+      },
+      "type": {
+        "help": "cron or rate. Both take the same schedules."
+      },
+      "schedule": {
+        "help": "When to run: \"@hourly\", \"@daily\", \"@every 10m\", \"rate(5 minutes)\", \"@once\" for now, or a daily time as \"30 2 * * *\" for 02:30. Times are in UTC. Other cron forms are refused."
+      },
+      "intervalSeconds": {
+        "help": "Seconds between two runs. It wins over --schedule."
+      },
+      "qualifier": {
+        "help": "A version number from list-function-versions, or an alias from list-function-aliases. The latest code when left out."
+      },
+      "payload": {
+        "help": "What to pass to the function: a JSON object of names and texts."
+      },
+      "maxAttempts": {
+        "help": "How often a run is tried in all when it fails. 3 by default."
+      },
+      "state": {
+        "help": "Leave it out. A trigger only runs while its state is active, which is the default."
+      },
+      "accountId": {
+        "help": "Not used. Choose the account with --account-id."
+      },
+      "batchSize": {
+        "help": "Not used by a schedule."
+      },
+      "bucket": {
+        "help": "Not used by a schedule."
+      },
+      "prefix": {
+        "help": "Not used by a schedule."
+      },
+      "suffix": {
+        "help": "Not used by a schedule."
+      },
+      "sourceArn": {
+        "help": "Not used by a schedule."
+      }
+    }
+  },
+  "delete-function-trigger": {
+    "summary": "Delete a trigger",
+    "description": "Delete a trigger. It does not run again. The function stays.",
+    "inputs": {
+      "id": {
+        "help": "Id of the trigger, from list-function-triggers."
+      }
+    }
+  },
+  "list-async-jobs": {
+    "summary": "List runs nobody waited for",
+    "description": "List the runs that nobody waited for, such as those of triggers, with their state: queued, running, succeeded, failed or dead-letter, which means it was given up. What was passed to the function is not shown."
+  },
+  "get-async-job": {
+    "summary": "Show one run nobody waited for",
+    "description": "Show one run that nobody waited for, with its state, tries and last error.",
+    "inputs": {
+      "id": {
+        "help": "Id of the run, from list-async-jobs."
+      }
+    }
+  },
+  "list-function-event-invoke-configs": {
+    "summary": "List a function's event settings",
+    "description": "These settings say how often a failed event is tried again and how long it may wait. An event is a run that nobody waits for, such as one from a trigger. They belong to a version; an alias stands for the version it points to now. Only versions with settings of their own are listed.",
+    "command": "list-function-event-settings",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      }
+    }
+  },
+  "get-function-event-invoke-config": {
+    "summary": "Show the event settings of a version",
+    "description": "These settings say how often a failed event is tried again and how long it may wait. An event is a run that nobody waits for, such as one from a trigger. They belong to a version; an alias stands for the version it points to now. The command answers \"not found\" when the version has none of its own.",
+    "command": "get-function-event-settings",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "Qualifier": {
+        "help": "A version number from list-function-versions, or an alias from list-function-aliases. The latest code cannot be used here."
+      }
+    }
+  },
+  "put-function-event-invoke-config": {
+    "summary": "Set the event settings of a version",
+    "description": "These settings say how often a failed event is tried again and how long it may wait. An event is a run that nobody waits for, such as one from a trigger. They belong to a version; an alias stands for the version it points to now. Both are replaced. Zero for both is the same as delete-function-event-invoke-config.",
+    "command": "set-function-event-settings",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "MaximumRetryAttempts": {
+        "flag": "max-retry-attempts",
+        "help": "How often a failed event is tried again, 0 to 2."
+      },
+      "MaximumEventAgeInSeconds": {
+        "flag": "max-event-age",
+        "help": "Drop an event that has waited longer than this many seconds, 60 to 21600. 0 uses the setting of the function."
+      },
+      "DestinationConfig": {
+        "help": "Not available. Leave it out."
+      },
+      "Qualifier": {
+        "help": "A version number from list-function-versions, or an alias from list-function-aliases. The latest code cannot be used here."
+      }
+    }
+  },
+  "update-function-event-invoke-config": {
+    "summary": "Change one event setting of a version",
+    "description": "These settings say how often a failed event is tried again and how long it may wait. An event is a run that nobody waits for, such as one from a trigger. They belong to a version; an alias stands for the version it points to now. Give 0 for the one that should stay as it is. To set the tries to 0, use put-function-event-invoke-config.",
+    "command": "update-function-event-settings",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "MaximumRetryAttempts": {
+        "flag": "max-retry-attempts",
+        "help": "How often a failed event is tried again, 1 or 2. 0 leaves it as it is."
+      },
+      "MaximumEventAgeInSeconds": {
+        "flag": "max-event-age",
+        "help": "Drop an event that has waited longer than this many seconds, 60 to 21600. 0 leaves it as it is."
+      },
+      "DestinationConfig": {
+        "help": "Not available. Leave it out."
+      },
+      "Qualifier": {
+        "help": "A version number from list-function-versions, or an alias from list-function-aliases. The latest code cannot be used here."
+      }
+    }
+  },
+  "delete-function-event-invoke-config": {
+    "summary": "Remove the event settings of a version",
+    "description": "Remove the event settings of a version. The settings of the function apply to it again.",
+    "command": "delete-function-event-settings",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "Qualifier": {
+        "help": "A version number from list-function-versions, or an alias from list-function-aliases. The latest code cannot be used here."
+      }
+    }
+  },
+  "get-provisioned-concurrency": {
+    "summary": "Show the warm instances of a version",
+    "description": "Show how many instances of a version are kept started, and how many are ready. The status is IN_PROGRESS until all exist, then READY. Give --qualifier for one version, or --list ALL for all of them.",
+    "command": "get-function-warm-instances",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "Qualifier": {
+        "help": "A version number from list-function-versions, or an alias from list-function-aliases."
+      },
+      "List": {
+        "help": "ALL lists every version that has warm instances."
+      }
+    }
+  },
+  "put-provisioned-concurrency": {
+    "summary": "Keep instances of a version started",
+    "description": "Keep instances of a version started, so that requests do not wait for a start. They are made after the command returns, and --wait does not follow that: look at the status with get-provisioned-concurrency. An alias stands for the version it points to now.",
+    "command": "set-function-warm-instances",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "ProvisionedConcurrentExecutions": {
+        "flag": "instances",
+        "help": "Instances to keep started, at least 1 and not more than the function's most instances."
+      },
+      "Qualifier": {
+        "help": "A version number from list-function-versions, or an alias from list-function-aliases. The latest code cannot be used here."
+      }
+    }
+  },
+  "delete-provisioned-concurrency": {
+    "summary": "Stop keeping instances of a version started",
+    "description": "Stop keeping instances of a version started. The version still works; a request may wait for a start.",
+    "command": "delete-function-warm-instances",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "Qualifier": {
+        "help": "A version number from list-function-versions, or an alias from list-function-aliases. The latest code cannot be used here."
+      }
+    }
+  },
+  "list-layers": {
+    "summary": "List layers",
+    "description": "List the layers of the account with every version. A layer is shared code, such as libraries, that several functions use."
+  },
+  "list-layer-versions": {
+    "summary": "List the versions of a layer",
+    "description": "List the versions of one layer.",
+    "inputs": {
+      "name": {
+        "flag": "layer-name",
+        "help": "Name of the layer, from list-layers."
+      }
+    }
+  },
+  "get-layer-version": {
+    "summary": "Show one version of a layer",
+    "description": "Show one version of a layer with the runtimes it is for.",
+    "inputs": {
+      "name": {
+        "flag": "layer-name",
+        "help": "Name of the layer, from list-layers."
+      },
+      "version": {
+        "help": "Version of the layer, from list-layer-versions."
+      }
+    }
+  },
+  "publish-layer-version": {
+    "summary": "Create a layer, or a new version of it",
+    "description": "Create a layer from an archive the platform already stores, or add a version to it. No command uploads an archive: create a function with the shared files, and use the key of its codeArtifact from get-function. A version cannot be changed later. Version numbers may skip.",
+    "inputs": {
+      "name": {
+        "flag": "layer-name",
+        "help": "Name of the layer."
+      },
+      "codeArtifact": {
+        "help": "The stored archive, as {\"key\": \"...\"}.",
+        "fields": {
+          "key": "Key of the archive.",
+          "bucket": "Bucket the archive is in.",
+          "versionId": "Version of the stored archive.",
+          "sha256": "SHA-256 of the archive.",
+          "contentType": "Type of the file, such as application/zip.",
+          "sizeBytes": "Size in bytes.",
+          "etag": "Not needed.",
+          "source": "Not needed."
+        }
+      },
+      "compatibleArchitectures": {
+        "help": "Type of processor it is for: x86_64 or arm64. Any when left out."
+      },
+      "compatibleRuntimes": {
+        "help": "Runtime it is for, from list-runtimes. Any when left out."
+      },
+      "description": {
+        "help": "Description."
+      },
+      "licenseInfo": {
+        "flag": "license",
+        "help": "License of the code, such as MIT."
+      },
+      "accountId": {
+        "help": "Not used. Choose the account with --account-id."
+      }
+    }
+  },
+  "delete-layer-version": {
+    "summary": "Delete one version of a layer",
+    "description": "Delete one version of a layer. Functions that have it keep running, but their next deploy fails until you take the layer off.",
+    "inputs": {
+      "name": {
+        "flag": "layer-name",
+        "help": "Name of the layer, from list-layers."
+      },
+      "version": {
+        "help": "Version of the layer, from list-layer-versions."
+      }
+    }
+  },
+  "list-function-tags": {
+    "summary": "List a function's tags",
+    "description": "List a function's tags.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      }
+    }
+  },
+  "tag-function": {
+    "summary": "Add tags to a function",
+    "description": "Add tags to a function, or change their values. Other tags stay. Deploying the function again removes its tags, so add them again after a deploy.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "tags": {
+        "help": "Tags as a JSON object, such as {\"env\": \"prod\"}."
+      }
+    }
+  },
+  "untag-function": {
+    "summary": "Remove tags from a function",
+    "description": "Remove tags from a function. Other tags stay.",
+    "inputs": {
+      "name": {
+        "flag": "function-name",
+        "help": "Name of the function, from list-functions."
+      },
+      "keys": {
+        "help": "Name of a tag to remove."
+      }
+    }
+  }
+}

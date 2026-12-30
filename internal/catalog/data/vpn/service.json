@@ -661,7 +661,7 @@
   },
   {
    "name": "create-customer-gateway",
-   "description": "Register a customer gateway (your router's public address). This costs money from the account's wallet: confirm with the person first. IAM: vpc:vpn:create.",
+   "description": "Register a customer gateway (your router's public address). It is free: only the VPN gateway is charged. IAM: vpc:vpn:create.",
    "input": {
     "type": "object",
     "properties": {
@@ -830,7 +830,7 @@
   },
   {
    "name": "create-vpn-connection",
-   "description": "Create a site-to-site VPN connection. Opens one route-based IPsec tunnel from the VPC's router to a customer gateway. Leave shared_secret empty to have one generated; it is returned once. This costs money from the account's wallet: confirm with the person first. IAM: vpc:vpn:create.",
+   "description": "Create a site-to-site VPN connection. Opens one route-based IPsec tunnel from the VPC's router to a customer gateway. Leave shared_secret empty to have one generated; it is returned once. It is free: only the VPN gateway is charged. IAM: vpc:vpn:create.",
    "input": {
     "type": "object",
     "properties": {

@@ -1,7 +1,7 @@
 {
  "section": "monitoring",
  "title": "Monitoring",
- "description": "Metrics, alarms and their history, alert channels (email, Slack, Jira, webhooks) and the IAM audit trail.",
+ "description": "Metrics, alarms and their history, alert channels (Discord, Jira, webhooks) and the audit trail.",
  "tools": [
   {
    "name": "put-metric-data",
@@ -198,7 +198,11 @@
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
      }
-    }
+    },
+    "required": [
+     "name",
+     "type"
+    ]
    },
    "method": "POST",
    "request": {
@@ -665,7 +669,12 @@
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
      }
-    }
+    },
+    "required": [
+     "name",
+     "metric_namespace",
+     "metric_name"
+    ]
    },
    "method": "POST",
    "request": {
@@ -961,7 +970,7 @@
     "type": "object",
     "properties": {
      "limit": {
-      "type": "string"
+      "type": "integer"
      },
      "account_id": {
       "type": "string",
@@ -989,7 +998,7 @@
     "type": "object",
     "properties": {
      "limit": {
-      "type": "string"
+      "type": "integer"
      },
      "account_id": {
       "type": "string",
@@ -1012,7 +1021,7 @@
   },
   {
    "name": "list-audit-events",
-   "description": "List IAM audit logs (admin).",
+   "description": "List the requests that were refused because the person lacked permission, newest first. For everything that was done, use list-cloudtrail-events.",
    "input": {
     "type": "object",
     "properties": {

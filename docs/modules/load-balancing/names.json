@@ -1,0 +1,42 @@
+{
+  "title": "Load balancing",
+  "sections": {
+    "Load balancers": "Load balancers",
+    "Listeners": "Listeners",
+    "Listener rules": "Listener rules",
+    "Target groups": "Target groups",
+    "Targets": "Targets",
+    "Subnets and security groups": "Subnets and security groups"
+  },
+  "commands": {
+    "list-load-balancers": "List load balancers",
+    "get-load-balancer": "View a load balancer",
+    "create-load-balancer": "Create a load balancer",
+    "update-load-balancer": "Edit a load balancer",
+    "delete-load-balancer": "Delete a load balancer",
+    "estimate-load-balancer-cost": "Estimate the cost",
+    "get-load-balancer-logs": "View the access log",
+    "list-listeners": "List listeners",
+    "create-listener": "Add a listener",
+    "update-listener": "Edit a listener",
+    "delete-listener": "Remove a listener",
+    "list-listener-rules": "List listener rules",
+    "create-listener-rule": "Add a listener rule",
+    "update-listener-rule": "Edit a listener rule",
+    "delete-listener-rule": "Remove a listener rule",
+    "list-target-groups": "List target groups",
+    "get-target-group": "View a target group",
+    "create-target-group": "Create a target group",
+    "update-target-group": "Edit a target group",
+    "delete-target-group": "Delete a target group",
+    "list-targets": "List targets and their health",
+    "register-target": "Add a target",
+    "deregister-target": "Remove a target",
+    "list-load-balancer-subnets": "List subnets",
+    "attach-load-balancer-subnet": "Add a subnet",
+    "detach-load-balancer-subnet": "Remove a subnet",
+    "list-load-balancer-security-groups": "List security groups",
+    "attach-load-balancer-security-group": "Add a security group",
+    "detach-load-balancer-security-group": "Remove a security group"
+  }
+}

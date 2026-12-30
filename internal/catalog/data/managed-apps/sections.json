@@ -1,0 +1,86 @@
+[
+  {
+    "title": "Apps",
+    "commands": [
+      "list-managed-apps",
+      "get-managed-app",
+      "create-managed-app",
+      "rename-managed-app",
+      "update-managed-app-domain",
+      "delete-managed-app",
+      "get-managed-apps-overview",
+      "list-managed-app-frameworks",
+      "get-managed-app-defaults"
+    ]
+  },
+  {
+    "title": "GitHub repository",
+    "commands": [
+      "get-managed-app-setup",
+      "retry-managed-app-setup",
+      "disconnect-managed-app-source",
+      "reconnect-managed-app-source",
+      "list-managed-app-source-tree",
+      "read-managed-app-source-file"
+    ]
+  },
+  {
+    "title": "Builds and deployments",
+    "commands": [
+      "list-managed-app-builds",
+      "get-managed-app-build",
+      "get-managed-app-build-logs",
+      "start-managed-app-build",
+      "cancel-managed-app-build",
+      "deploy-managed-app"
+    ]
+  },
+  {
+    "title": "Environments and variables",
+    "commands": [
+      "list-managed-app-environments",
+      "create-managed-app-environment",
+      "update-managed-app-environment",
+      "delete-managed-app-environment",
+      "list-managed-app-environment-env-names",
+      "set-managed-app-environment-env",
+      "list-managed-app-env-names",
+      "set-managed-app-env"
+    ]
+  },
+  {
+    "title": "Access and firewall",
+    "commands": [
+      "get-managed-app-restrictions",
+      "set-managed-app-restrictions",
+      "get-managed-app-environment-restrictions",
+      "set-managed-app-environment-restrictions"
+    ]
+  },
+  {
+    "title": "Traffic and logs",
+    "commands": [
+      "get-managed-app-usage",
+      "get-managed-app-usage-series",
+      "get-managed-app-usage-breakdown",
+      "get-managed-app-usage-split",
+      "list-managed-app-requests",
+      "get-managed-app-logs",
+      "get-managed-app-analytics",
+      "get-managed-app-metrics",
+      "list-ai-crawler-bots",
+      "list-managed-app-events"
+    ]
+  },
+  {
+    "title": "Plans",
+    "commands": [
+      "list-managed-apps-plans",
+      "get-managed-apps-plan",
+      "estimate-managed-apps-plan",
+      "change-managed-apps-plan",
+      "get-managed-apps-plan-catalog",
+      "list-managed-apps-plan-features"
+    ]
+  }
+]

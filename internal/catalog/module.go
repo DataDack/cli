@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io/fs"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -25,7 +26,7 @@ import (
 // Only service.json is required. A module becomes commands when it is in
 // enabledModules; the tests then insist that the other files are complete.
 var enabledModules = []string{
-	"compute", "networking", "firewall", "storage", "billing", "account", "catalog",
+	"compute", "autoscaling", "load-balancing", "networking", "vpn", "firewall", "storage", "gameservers", "dedicated", "hosting", "serverless", "api-gateway", "managed-apps", "automations", "domains", "monitoring", "iam", "sso", "billing", "account", "support", "integrations", "catalog",
 }
 
 // Customization is what the CLI does differently from service.json.
@@ -43,13 +44,41 @@ type Customization struct {
 	Destructive bool                          `json:"destructive"`
 	Inputs      map[string]InputCustomization `json:"inputs"`
 	Money       map[string]Unit               `json:"money"` // response field -> unit
+	// LeaveOut says why an operation is no command, because it does not do
+	// what it says yet.
+	LeaveOut string `json:"leave_out"`
 }
 
 // InputCustomization renames an input's flag or replaces its help.
 type InputCustomization struct {
 	Flag string `json:"flag"`
 	Help string `json:"help"`
+	// Fields replaces the help of fields inside a JSON input, by their path:
+	// "port", or "peer.cidr" for a field of a field.
+	Fields map[string]string `json:"fields"`
 }
+
+// describe gives a field inside p other words, and reports whether it exists.
+func describe(p *Property, path, help string) bool {
+	if p.Items != nil {
+		return describe(p.Items, path, help)
+	}
+	name, rest, deeper := strings.Cut(path, ".")
+	f, ok := p.Properties[name]
+	if ok && deeper {
+		ok = describe(&f, rest, help)
+	} else {
+		f.Description = help
+	}
+	if ok {
+		p.Properties[name] = f
+	}
+	return ok
+}
+
+// bodyKey is the input of the few operations that want their Idempotency-Key
+// in the request itself.
+const bodyKey = "idempotency_key"
 
 // Section is a heading in a list of commands.
 type Section struct {
@@ -65,8 +94,15 @@ type Example struct {
 
 // Paginator says how a list is read page by page.
 type Paginator struct {
-	Style string `json:"style"` // "page" or "cursor"
+	Style string `json:"style"` // "page", "cursor" or "offset" (rows to skip)
 	Input string `json:"input"` // the query parameter that selects the page
+	// Next is for a cursor in the answer itself: query parameter -> the field
+	// that holds its value for the next page. There may be two, which go
+	// together.
+	Next map[string]string `json:"next"`
+	// Inside is the field of a row that holds the row itself: {"id", "row"}.
+	// Tables and tab show what is inside.
+	Inside string `json:"inside"`
 	// Rows is the field holding the rows, when the API wraps them in an object.
 	// Tables then show the rows; JSON output is left as the API sent it.
 	Rows string `json:"rows"`
@@ -154,6 +190,20 @@ func loadModule(name string) (Group, completions, error) {
 		known[t.Name] = true
 		t.Group, t.custom, t.Pages, t.waiter, t.suggest = name, custom[t.Name], pages[t.Name], waits[t.Name], c.Commands[t.Name]
 		t.Examples = examples[t.Name]
+		if _, has := t.Input.Properties[bodyKey]; has {
+			// The CLI makes one itself, or takes --idempotency-key.
+			t.KeyInBody = true
+			delete(t.Input.Properties, bodyKey)
+			t.Input.Required = slices.DeleteFunc(t.Input.Required, func(r string) bool { return r == bodyKey })
+		}
+		for in, c := range t.custom.Inputs {
+			p := t.Input.Properties[in]
+			for path, help := range c.Fields {
+				if !describe(&p, path, help) {
+					return g, completions{}, fmt.Errorf("catalogue %scustomizations.json: %s has no field %s.%s", dir, t.Name, in, path)
+				}
+			}
+		}
 	}
 	check := func(file, op string) error {
 		if known[op] {
@@ -220,5 +270,5 @@ var moneyWords = regexp.MustCompile(`(?i)costs money|wallet|\bcharge[sd]?\b|\bbi
 // hidden prompt.
 var secretInputs = map[string]bool{
 	"admin_password": true, "password": true, "shared_secret": true, "private_key": true,
-	"secret_access_key": true, "secrets": true, "otp": true,
+	"secret_access_key": true, "otp": true,
 }

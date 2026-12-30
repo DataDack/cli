@@ -1,0 +1,35 @@
+[
+  {
+    "title": "Game servers",
+    "commands": [
+      "list-game-servers",
+      "get-game-server",
+      "order-game-server",
+      "update-game-server",
+      "upgrade-game-server",
+      "resize-game-server-disk",
+      "suspend-game-server",
+      "terminate-game-server"
+    ]
+  },
+  {
+    "title": "Games",
+    "commands": [
+      "list-game-server-games",
+      "add-game-to-server",
+      "game-power",
+      "remove-game-from-server",
+      "get-game-console-ticket",
+      "get-game-files-ticket"
+    ]
+  },
+  {
+    "title": "Plans and prices",
+    "commands": [
+      "list-game-plans",
+      "list-games",
+      "quote-game-server",
+      "get-game-server-cost"
+    ]
+  }
+]

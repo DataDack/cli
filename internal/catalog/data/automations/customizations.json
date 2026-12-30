@@ -1,0 +1,385 @@
+{
+  "list-agents": {
+    "summary": "List your AI agents",
+    "description": "List your AI agents with their status and version. The 20 changed last come first; --all shows every one.",
+    "inputs": {
+      "page": {
+        "help": "Page to read, from 1. Use --all for every page."
+      },
+      "page_size": {
+        "help": "Rows per page. 20 by default."
+      }
+    }
+  },
+  "create-agent": {
+    "summary": "Create an AI agent",
+    "description": "Save the definition of an AI agent. This only stores it: no command runs an agent yet. See the models it can use with list-agent-models.",
+    "inputs": {
+      "body": {
+        "help": "The agent's definition as a JSON object. name is needed. It may have a description, a status and any other field your agent uses. status is draft (when left out), active, disabled or archived."
+      }
+    }
+  },
+  "get-agent": {
+    "summary": "Show one AI agent",
+    "description": "Show an agent's whole definition and its version.",
+    "inputs": {
+      "id": {
+        "help": "Id of the agent, from list-agents."
+      }
+    }
+  },
+  "update-agent": {
+    "summary": "Replace an AI agent's definition",
+    "description": "Replace an agent's whole definition. A field you leave out is removed, so start from get-agent. The old definition stays in list-agent-versions.",
+    "inputs": {
+      "id": {
+        "help": "Id of the agent, from list-agents."
+      },
+      "body": {
+        "help": "The whole new definition as a JSON object. name is needed. It may have a description, a status and any other field your agent uses. status is draft (when left out), active, disabled or archived. Add expected_version to be refused when someone else has saved a newer version."
+      }
+    }
+  },
+  "delete-agent": {
+    "summary": "Delete an AI agent",
+    "description": "Delete an agent. You can no longer read its versions either.",
+    "inputs": {
+      "id": {
+        "help": "Id of the agent, from list-agents."
+      }
+    }
+  },
+  "list-agent-versions": {
+    "summary": "List the saved versions of an AI agent",
+    "description": "List every saved version of an agent with its whole definition, newest first.",
+    "inputs": {
+      "id": {
+        "help": "Id of the agent, from list-agents."
+      }
+    }
+  },
+  "list-agent-models": {
+    "summary": "List the AI models you can use",
+    "description": "List the AI models that agents and workflows can use, by provider: 1 is OpenAI, 14 is Claude, 24 is Gemini and 43 is DeepSeek."
+  },
+  "list-workflows": {
+    "summary": "List your workflows",
+    "description": "List your workflows with their status, version and whether they are deployed.",
+    "inputs": {
+      "keyword": {
+        "help": "Only workflows that match this text."
+      },
+      "p": {
+        "flag": "page",
+        "help": "Page to read, from 1."
+      },
+      "page_size": {
+        "help": "Rows per page, 1 to 100. 20 by default."
+      }
+    }
+  },
+  "create-workflow": {
+    "summary": "Create a workflow",
+    "description": "Create a workflow. It does not run until you deploy it with deploy-workflow.",
+    "inputs": {
+      "body": {
+        "help": "The workflow as a JSON object. name is needed. n8n_json is its graph in n8n's format, as a string. It may have a description and a status, which is draft when left out."
+      }
+    }
+  },
+  "get-workflow": {
+    "summary": "Show one workflow",
+    "description": "Show a workflow with its graph, version and whether it is deployed.",
+    "inputs": {
+      "id": {
+        "help": "Id of the workflow, from list-workflows."
+      }
+    }
+  },
+  "update-workflow": {
+    "summary": "Replace a workflow",
+    "description": "Replace a whole workflow. A field you leave out is removed, so start from get-workflow. The old one stays in list-workflow-versions. What is deployed runs on as before until you run redeploy-workflow.",
+    "inputs": {
+      "id": {
+        "help": "Id of the workflow, from list-workflows."
+      },
+      "body": {
+        "help": "The whole new workflow as a JSON object, with name and n8n_json. Add expected_version to be refused when someone else has saved a newer version."
+      }
+    }
+  },
+  "delete-workflow": {
+    "summary": "Delete a workflow",
+    "description": "Delete a workflow and the function that runs it. You can no longer read its versions either. Save a copy first with export-workflow-n8n.",
+    "inputs": {
+      "id": {
+        "help": "Id of the workflow, from list-workflows."
+      }
+    }
+  },
+  "list-workflow-versions": {
+    "summary": "List the saved versions of a workflow",
+    "description": "List every saved version of a workflow with its whole content, newest first. To go back to one, save its content again with update-workflow, then run redeploy-workflow.",
+    "inputs": {
+      "id": {
+        "help": "Id of the workflow, from list-workflows."
+      }
+    }
+  },
+  "export-workflow-n8n": {
+    "summary": "Export a workflow as n8n JSON",
+    "description": "Export a workflow's graph as JSON that n8n can import, or to keep a copy.",
+    "inputs": {
+      "id": {
+        "help": "Id of the workflow, from list-workflows."
+      }
+    }
+  },
+  "deploy-workflow": {
+    "summary": "Deploy a workflow so that it can run",
+    "description": "Deploy a workflow as a function, so that it can run. The command returns when it is deployed, with any warnings. Then run it with invoke-workflow.\n\nThe settings of the last deployment are not kept: a deployment without credential_ids, wcu and timeout runs with no credentials, 128 MB and 60 seconds. Give them every time.",
+    "inputs": {
+      "id": {
+        "help": "Id of the workflow, from list-workflows."
+      },
+      "body": {
+        "help": "Settings as a JSON object. credential_ids is the list of credentials the workflow uses. wcu is its size, 1 to 8, where 1 is 128 MB of memory; 1 by default. timeout is in seconds, up to 900; 60 by default. version_tag also saves the function as a numbered version. n8n_json is a new graph, as a string, to save first. A field that is not known is refused."
+      }
+    }
+  },
+  "redeploy-workflow": {
+    "summary": "Deploy a workflow again after a change",
+    "description": "Deploy a workflow again, after update-workflow or to change its size or credentials. It does the same as deploy-workflow.\n\nThe settings of the last deployment are not kept: a deployment without credential_ids, wcu and timeout runs with no credentials, 128 MB and 60 seconds. Give them every time.",
+    "inputs": {
+      "id": {
+        "help": "Id of the workflow, from list-workflows."
+      },
+      "body": {
+        "help": "Settings as a JSON object. credential_ids is the list of credentials the workflow uses. wcu is its size, 1 to 8, where 1 is 128 MB of memory; 1 by default. timeout is in seconds, up to 900; 60 by default. version_tag also saves the function as a numbered version. n8n_json is a new graph, as a string, to save first. A field that is not known is refused."
+      }
+    }
+  },
+  "undeploy-workflow": {
+    "summary": "Stop a workflow and delete its function",
+    "description": "Delete the function that runs a workflow. It can no longer be run. The workflow is kept, and you can deploy it again with deploy-workflow.",
+    "inputs": {
+      "id": {
+        "help": "Id of the workflow, from list-workflows."
+      }
+    }
+  },
+  "get-workflow-deploy-status": {
+    "summary": "Show whether a workflow is deployed",
+    "description": "Show whether a workflow is deployed, since when, and the error or warnings of the last deployment.",
+    "inputs": {
+      "id": {
+        "help": "Id of the workflow, from list-workflows."
+      }
+    }
+  },
+  "invoke-workflow": {
+    "summary": "Run a deployed workflow and show its answer",
+    "description": "Run a deployed workflow, wait for it and show its answer and how long it took. It really runs: whatever its steps do, such as sending a message, is done.",
+    "inputs": {
+      "id": {
+        "help": "Id of the workflow, from list-workflows."
+      },
+      "body": {
+        "help": "What to give the workflow, as {\"payload\": ...}, where payload is any JSON. No other field is allowed."
+      }
+    }
+  },
+  "list-workflow-executions": {
+    "summary": "List the runs of a workflow",
+    "description": "List the runs of a workflow, newest first, up to 250. Only runs started with invoke-workflow or in the console are recorded.",
+    "inputs": {
+      "id": {
+        "help": "Id of the workflow, from list-workflows."
+      }
+    }
+  },
+  "list-all-workflow-executions": {
+    "summary": "List the runs of all workflows",
+    "description": "List the runs of all your workflows, newest first, up to 250."
+  },
+  "get-workflow-execution": {
+    "summary": "Show one run of a workflow",
+    "description": "Show one run of a workflow. Only the 250 newest runs can be shown.",
+    "inputs": {
+      "id": {
+        "flag": "workflow-id",
+        "help": "Id of the workflow, from list-workflows."
+      },
+      "execution": {
+        "flag": "id",
+        "help": "Id of the run, from list-workflow-executions."
+      }
+    }
+  },
+  "list-workflow-credentials": {
+    "summary": "List the credentials workflows use",
+    "description": "List the credentials that workflows use to reach other services. The secrets are not shown."
+  },
+  "get-workflow-credential": {
+    "summary": "Show a credential with its secret",
+    "description": "Show one credential with its secret in plain text. To see only its name and type use list-workflow-credentials.",
+    "inputs": {
+      "id": {
+        "help": "Id of the credential, from list-workflow-credentials."
+      }
+    }
+  },
+  "delete-workflow-credential": {
+    "summary": "Delete a credential",
+    "description": "Delete a credential and its secret. Workflows that use it can no longer reach that service.",
+    "inputs": {
+      "id": {
+        "help": "Id of the credential, from list-workflow-credentials."
+      }
+    }
+  },
+  "create-workflow-credential": {
+    "summary": "Create a credential for workflows",
+    "description": "Store a credential that workflows use to reach another service. It is stored encrypted and never shown again. Give its id in credential_ids when you deploy with deploy-workflow.",
+    "inputs": {
+      "name": {
+        "help": "Name of the credential."
+      },
+      "type": {
+        "help": "Type of the credential, as the node in the workflow names it."
+      },
+      "data": {
+        "help": "The credential's secret fields as a JSON object, as the service asks for them. Use file://PATH to keep them out of your shell history."
+      },
+      "metadata": {
+        "help": "Fields that are not secret, as a JSON object."
+      }
+    }
+  },
+  "update-workflow-credential": {
+    "summary": "Replace a credential for workflows",
+    "description": "Replace the name, type and secret fields of a credential. Workflows that are deployed keep the old one until you deploy them again.",
+    "inputs": {
+      "id": {
+        "help": "Id of the credential, from list-workflow-credentials."
+      },
+      "name": {
+        "help": "Name of the credential."
+      },
+      "type": {
+        "help": "Type of the credential, as the node in the workflow names it."
+      },
+      "data": {
+        "help": "The credential's secret fields as a JSON object, as the service asks for them. Use file://PATH to keep them out of your shell history."
+      },
+      "metadata": {
+        "help": "Fields that are not secret, as a JSON object."
+      }
+    }
+  },
+  "list-workflow-credential-models": {
+    "leave_out": "always answers an empty list"
+  },
+  "list-workflow-credential-resources": {
+    "leave_out": "always answers an empty list"
+  },
+  "set-workflow-default-version": {
+    "leave_out": "the chosen version is stored but never used"
+  },
+  "create-workflow-template": {
+    "summary": "Create a template from a workflow document",
+    "description": "Create a template that you can start new workflows from. A template with the same --slug is replaced. To make one from a workflow you have, use promote-workflow-to-template.",
+    "inputs": {
+      "slug": {
+        "help": "Short name for the template, such as daily-report."
+      },
+      "name": {
+        "help": "Name of the template."
+      },
+      "description": {
+        "help": "What the template is for."
+      },
+      "category": {
+        "help": "Category to list it under."
+      },
+      "tags": {
+        "help": "Tags to find it by."
+      },
+      "author": {
+        "help": "Not used."
+      },
+      "thumbnail_url": {
+        "help": "Not used."
+      },
+      "content": {
+        "help": "The workflow document as JSON, with its nodes and edges. Use file://PATH to read it from a file."
+      }
+    }
+  },
+  "list-workflow-templates": {
+    "summary": "List your workflow templates",
+    "description": "List your workflow templates. Start a workflow from one with create-workflow-from-template."
+  },
+  "get-workflow-template": {
+    "summary": "Show one workflow template",
+    "description": "Show one workflow template with its content.",
+    "inputs": {
+      "slug": {
+        "help": "Short name of the template, from list-workflow-templates."
+      }
+    }
+  },
+  "delete-workflow-template": {
+    "summary": "Delete a workflow template",
+    "description": "Delete a workflow template. Workflows made from it stay.",
+    "inputs": {
+      "slug": {
+        "help": "Short name of the template, from list-workflow-templates."
+      }
+    }
+  },
+  "create-workflow-from-template": {
+    "summary": "Create a workflow from a template",
+    "description": "Create a draft workflow from a template. The answer has its workflow_id. Deploy it with deploy-workflow.",
+    "inputs": {
+      "slug": {
+        "help": "Short name of the template, from list-workflow-templates."
+      }
+    }
+  },
+  "promote-workflow-to-template": {
+    "command": "save-workflow-as-template",
+    "summary": "Save a workflow as a template",
+    "description": "Save a workflow as a template that you can start new workflows from. A template with the same --slug is replaced.",
+    "inputs": {
+      "id": {
+        "help": "Id of the workflow, from list-workflows."
+      },
+      "slug": {
+        "help": "Short name for the template, such as daily-report. An existing one with this name is replaced."
+      },
+      "name": {
+        "help": "Name of the template."
+      },
+      "description": {
+        "help": "What the template is for."
+      },
+      "category": {
+        "help": "Category to list it under."
+      },
+      "tags": {
+        "help": "Tags to find it by."
+      },
+      "author": {
+        "help": "Not used."
+      },
+      "content": {
+        "help": "Not used."
+      },
+      "thumbnail_url": {
+        "help": "Not used."
+      }
+    }
+  }
+}

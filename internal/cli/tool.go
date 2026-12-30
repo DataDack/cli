@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/url"
 	"os"
 	"slices"
@@ -81,36 +82,22 @@ func (a *App) toolCmd(t *catalog.Tool) *cobra.Command {
 		return 0
 	})
 	for _, in := range all {
-		must := "" // first, because a narrow terminal cuts the end off
-		if slices.Contains(t.Input.Required, in) {
-			must = "(required) "
-		}
 		p, name := t.Input.Properties[in], t.Flag(in)
-		help := strings.ReplaceAll(t.InputHelp(in), "`", "")
-		if len(p.Enum) > 0 {
-			help = strings.TrimSpace(help + " One of: " + strings.Join(enum(p), ", ") + ".")
-		}
 		if catalog.IsSecret(in) {
-			f.Bool(name+"-stdin", false, strings.TrimSpace(must+"read it from a hidden prompt or stdin. "+help))
+			f.Bool(name+"-stdin", false, "")
 			continue
 		}
-		switch p.Type {
-		case "boolean":
-			f.Bool(name, false, strings.TrimSpace(must+help))
-		case "integer":
-			f.Int64(name, 0, strings.TrimSpace(must+help))
-		case "number":
-			f.Float64(name, 0, strings.TrimSpace(must+help))
-		case "array":
-			if p.Items != nil && p.Items.Type == "object" {
-				f.String(name, "", strings.TrimSpace(must+"JSON list, or file://PATH. "+help))
-			} else {
-				f.StringArray(name, nil, strings.TrimSpace(must+"repeat for more than one. "+help))
-			}
-		case "string":
-			f.String(name, "", strings.TrimSpace(must+help))
+		switch {
+		case p.Type == "boolean":
+			f.Bool(name, false, "")
+		case p.Type == "integer":
+			f.Int64(name, 0, "")
+		case p.Type == "number":
+			f.Float64(name, 0, "")
+		case p.Type == "array" && (p.Items == nil || p.Items.Type != "object"):
+			f.StringArray(name, nil, "")
 		default:
-			f.String(name, "", strings.TrimSpace(must+"JSON, or file://PATH. "+help))
+			f.String(name, "", "")
 		}
 		if len(p.Enum) > 0 {
 			_ = c.RegisterFlagCompletionFunc(name, cobra.FixedCompletions(enum(p), cobra.ShellCompDirectiveNoFileComp))
@@ -128,6 +115,34 @@ func (a *App) toolCmd(t *catalog.Tool) *cobra.Command {
 		f.StringVar(&k.idemKey, "idempotency-key", "", "reuse a key to repeat a request safely, where the API supports it")
 	}
 	return c
+}
+
+// explainFlags writes what a command's options are for. It is done only for the
+// command it is needed for: there are 900, and every run makes them all.
+func explainFlags(c *cobra.Command, t *catalog.Tool) {
+	for _, in := range inputs(t) {
+		p, name := t.Input.Properties[in], t.Flag(in)
+		must := "" // first, because a narrow terminal cuts the end off
+		if slices.Contains(t.Input.Required, in) {
+			must = "(required) "
+		}
+		help := strings.ReplaceAll(t.InputHelp(in), "`", "")
+		if len(p.Enum) > 0 {
+			help = strings.TrimSpace(help + " One of: " + strings.Join(enum(p), ", ") + ".")
+		}
+		switch {
+		case catalog.IsSecret(in):
+			name += "-stdin"
+			must += "read it from a hidden prompt or stdin. "
+		case p.Type == "array" && p.Items != nil && p.Items.Type == "object":
+			must += "JSON list, or file://PATH. "
+		case p.Type == "array":
+			must += "repeat for more than one. "
+		case !slices.Contains([]string{"boolean", "integer", "number", "string"}, p.Type):
+			must += "JSON, or file://PATH. "
+		}
+		c.Flags().Lookup(name).Usage = strings.TrimSpace(must + help)
+	}
 }
 
 func inputs(t *catalog.Tool) []string {
@@ -348,6 +363,12 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 	if args, err = a.lookup(ctx).inputs(t, args); err != nil {
 		return err
 	}
+	if t.KeyInBody {
+		if k.idemKey == "" {
+			k.idemKey = api.NewIdempotencyKey()
+		}
+		args["idempotency_key"] = k.idemKey
+	}
 	r, err := catalog.Build(t.Request, args)
 	if err != nil {
 		return usage(err)
@@ -359,7 +380,7 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 	}
 	req := api.Request{Method: r.Method, Path: r.Path, Headers: r.Headers, Body: r.Body, Account: account, Write: !t.ReadOnly}
 	if req.Write {
-		req.SafeToRetry = account != "" && catalog.HonoursIdempotency(r.Method, r.Path)
+		req.SafeToRetry = account != "" && (t.KeyInBody || catalog.HonoursIdempotency(r.Method, r.Path))
 		req.IdempotencyKey = k.idemKey
 		if req.SafeToRetry && k.idemKey == "" {
 			// Made here, so that explain can print it.
@@ -378,16 +399,16 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 		if out, err = a.rest(ctx, t, req, r.Pick, resp, out); err != nil {
 			return err
 		}
-	} else if t.Pages != nil && (resp.Meta.Pages > max(resp.Meta.Page, 1) || resp.Meta.NextCursor != "") {
+	} else if rows, ok := rowsOf(t, out); t.Pages != nil && ok && nextPage(t, resp.Meta, out, len(rows), url.Values{}) {
 		more := "More results are available"
-		if resp.Meta.Total > 0 {
+		if resp.Meta.Total > 0 && resp.Meta.Pages > 0 {
 			more = fmt.Sprintf("Showing page %d of %d (%d in total)", max(resp.Meta.Page, 1), resp.Meta.Pages, resp.Meta.Total)
 		}
 		a.say("%s; add --all for everything.", more)
 	}
-	if t.Pages != nil && t.Pages.Rows != "" && a.flags.output == "table" && a.flags.query == "" {
+	if t.Pages != nil && t.Pages.Rows+t.Pages.Inside != "" && a.flags.output == "table" && a.flags.query == "" {
 		if rows, ok := rowsOf(t, out); ok {
-			out = rows
+			out = inside(t, rows)
 		}
 	}
 	if k.wait {
@@ -526,43 +547,92 @@ func rowsOf(t *catalog.Tool, v any) ([]any, bool) {
 	return output.Items(m)
 }
 
+// inside takes rows out of the field that wraps them, and keeps their id.
+func inside(t *catalog.Tool, rows []any) []any {
+	if t.Pages == nil || t.Pages.Inside == "" {
+		return rows
+	}
+	out := make([]any, len(rows))
+	for i, r := range rows {
+		out[i] = r
+		outer, _ := r.(map[string]any)
+		if in, ok := outer[t.Pages.Inside].(map[string]any); ok {
+			flat := maps.Clone(in)
+			flat["id"] = outer["id"]
+			out[i] = flat
+		}
+	}
+	return out
+}
+
+// nextPage sets the query for the page after an answer, and reports whether
+// there is one. had is how many rows have been read so far.
+func nextPage(t *catalog.Tool, meta api.Meta, answer any, had int, q url.Values) bool {
+	body, _ := answer.(map[string]any)
+	number := func(field string) int {
+		n, _ := body[field].(json.Number)
+		i, _ := n.Int64()
+		return int(i)
+	}
+	switch {
+	case t.Pages.Style == "cursor" && meta.NextCursor != "":
+		q.Set(t.Pages.Input, meta.NextCursor)
+	case len(t.Pages.Next) > 0:
+		for param, field := range t.Pages.Next {
+			v, _ := body[field].(string)
+			if v == "" {
+				return false
+			}
+			q.Set(param, v)
+		}
+	case t.Pages.Style == "offset":
+		if number("total") <= had {
+			return false
+		}
+		q.Set(t.Pages.Input, strconv.Itoa(had))
+	case meta.Pages > max(meta.Page, 1):
+		q.Set("page", strconv.Itoa(max(meta.Page, 1)+1))
+	case meta.Pages == 0 && number("page") > 0 && number("total") > had: // in the answer, not in the envelope
+		q.Set(t.Pages.Input, strconv.Itoa(number("page")+1))
+	default:
+		return false
+	}
+	return true
+}
+
 // rest fetches the pages after the first and joins the rows.
 func (a *App) rest(ctx context.Context, t *catalog.Tool, req api.Request, pick string, resp *api.Response, firstPage any) (any, error) {
 	rows, ok := rowsOf(t, firstPage)
 	if !ok {
 		return firstPage, nil // not a list: there is nothing to join
 	}
-	seen := map[string]bool{}
+	seen, answer := map[string]bool{}, firstPage
 	for range maxPages {
 		u, err := url.Parse(req.Path)
 		if err != nil {
 			return nil, fail(ExitError, err)
 		}
 		q := u.Query()
-		prev := max(resp.Meta.Page, 1)
-		cur := resp.Meta.NextCursor
-		byCursor := cur != "" && t.Pages.Style == "cursor" && !seen[cur]
-		switch {
-		case byCursor:
-			seen[cur] = true
-			q.Set(t.Pages.Input, cur)
-		case resp.Meta.Pages > prev:
-			q.Set("page", strconv.Itoa(prev+1))
-		default:
+		if !nextPage(t, resp.Meta, answer, len(rows), q) {
 			return rows, nil
 		}
 		u.RawQuery = q.Encode()
+		if seen[u.RawQuery] {
+			return nil, fail(ExitError, errors.New("the API answered the same page twice; --all is not supported for this list"))
+		}
+		seen[u.RawQuery] = true
 		next := req
 		next.Path = u.RequestURI()
 		if resp, err = a.client.Do(ctx, next); err != nil {
 			return nil, classify(err)
 		}
-		if !byCursor && resp.Meta.Page <= prev {
-			return nil, fail(ExitError, errors.New("the API answered the same page twice; --all is not supported for this list"))
-		}
-		more, ok := rowsOf(t, catalog.Decode(resp.Status, resp.Raw, pick))
+		answer = catalog.Decode(resp.Status, resp.Raw, pick)
+		more, ok := rowsOf(t, answer)
 		if !ok {
 			return nil, fail(ExitError, errors.New("a later page was not a list"))
+		}
+		if len(more) == 0 {
+			return rows, nil
 		}
 		rows = append(rows, more...)
 	}

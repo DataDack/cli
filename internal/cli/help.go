@@ -547,8 +547,8 @@ var goNames = regexp.MustCompile(`^[A-Z][a-z]+[A-Z]\w* (is|are) `)
 
 func fieldNames(p catalog.Property) []string {
 	var out []string
-	for n := range p.Properties {
-		if n != "account_id" { // that is --account-id
+	for n, f := range p.Properties {
+		if n != "account_id" || !strings.Contains(f.Description, "--account-id") {
 			out = append(out, n)
 		}
 	}

@@ -1,0 +1,30 @@
+{
+  "list-target-groups": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-targets": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-load-balancers": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-load-balancer-subnets": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-load-balancer-security-groups": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-listeners": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-listener-rules": {
+    "style": "page",
+    "input": "page"
+  }
+}

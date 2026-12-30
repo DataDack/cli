@@ -1,0 +1,204 @@
+{
+  "create-function": [
+    {
+      "title": "Create a Python function",
+      "args": "--function-name orders --runtime python3.14 --handler lambda_function.lambda_handler --files file://files.json"
+    },
+    {
+      "title": "Pass settings from a file, so that secret values stay out of the shell history",
+      "args": "--function-name orders --runtime nodejs24.x --handler index.handler --files file://files.json --env file://env.json --memory-size 512 --timeout 30"
+    }
+  ],
+  "deploy-function-package": [
+    {
+      "title": "Create a function from a container image",
+      "args": "--function-name orders --image registry.example.com/orders:1.4 --memory-size 512"
+    }
+  ],
+  "write-function-file": [
+    {
+      "title": "Send one file from your computer",
+      "args": "--function-name orders --path index.mjs --content file://index.mjs"
+    }
+  ],
+  "deploy-function-draft": [
+    {
+      "title": "Put the changed files live",
+      "args": "--function-name orders"
+    }
+  ],
+  "invoke-function": [
+    {
+      "title": "Run a function",
+      "args": "--function-name orders --payload '{\"id\":7}'"
+    },
+    {
+      "title": "Run one version with a payload from a file",
+      "args": "--function-name orders:3 --payload file://event.json"
+    }
+  ],
+  "update-function": [
+    {
+      "title": "Give a function more memory and time",
+      "args": "--function-name orders --memory-size 1024 --timeout 60"
+    },
+    {
+      "title": "Replace the environment variables",
+      "args": "--function-name orders --env file://env.json"
+    }
+  ],
+  "update-function-code": [
+    {
+      "title": "Use a new container image",
+      "args": "--function-name orders --image-uri registry.example.com/orders:1.5"
+    }
+  ],
+  "publish-function-version": [
+    {
+      "title": "Save a version and send the alias live to it",
+      "args": "--function-name orders --alias live"
+    }
+  ],
+  "put-function-alias": [
+    {
+      "title": "Point live to version 3",
+      "args": "--function-name orders --alias-settings '{\"functionName\":\"orders\",\"name\":\"live\",\"functionVersion\":\"3\"}'"
+    },
+    {
+      "title": "Try version 4 with 10% of the traffic",
+      "args": "--function-name orders --alias-settings '{\"functionName\":\"orders\",\"name\":\"live\",\"functionVersion\":\"3\",\"additionalVersionWeights\":{\"4\":10}}'"
+    }
+  ],
+  "create-function-url": [
+    {
+      "title": "Let anyone call the function",
+      "args": "--function-name orders --auth-type NONE"
+    },
+    {
+      "title": "Use your own domain for one alias",
+      "args": "--function-name orders --auth-type NONE --qualifier live --domain api.example.com"
+    }
+  ],
+  "create-function-trigger": [
+    {
+      "title": "Run a function every five minutes",
+      "args": "--function-name orders --name refresh --type rate --schedule \"rate(5 minutes)\""
+    },
+    {
+      "title": "Run it every day at 02:30 UTC",
+      "args": "--function-name orders --name nightly --type cron --schedule \"30 2 * * *\""
+    }
+  ],
+  "get-provisioned-concurrency": [
+    {
+      "title": "Show one alias",
+      "args": "--function-name orders --qualifier live"
+    },
+    {
+      "title": "Show all versions",
+      "args": "--function-name orders --list ALL"
+    }
+  ],
+  "put-provisioned-concurrency": [
+    {
+      "title": "Keep two instances ready",
+      "args": "--function-name orders --qualifier live --instances 2"
+    }
+  ],
+  "put-function-event-invoke-config": [
+    {
+      "title": "Try a failed event once more, and drop it after an hour",
+      "args": "--function-name orders --qualifier live --max-retry-attempts 1 --max-event-age 3600"
+    }
+  ],
+  "update-function-event-invoke-config": [
+    {
+      "title": "Change only how long an event may wait",
+      "args": "--function-name orders --qualifier live --max-event-age 3600 --max-retry-attempts 0"
+    }
+  ],
+  "publish-layer-version": [
+    {
+      "title": "Create a layer from a stored archive",
+      "args": "--layer-name shared --code-artifact file://archive.json --compatible-runtimes python3.14"
+    }
+  ],
+  "untag-function": [
+    {
+      "title": "Remove two tags",
+      "args": "--function-name orders --keys env --keys team"
+    }
+  ],
+  "tag-function": [
+    {
+      "title": "Add a tag",
+      "args": "--function-name orders --tags '{\"env\":\"prod\"}'"
+    }
+  ],
+  "get-function-alias": [
+    {
+      "title": "Show where live points to",
+      "args": "--function-name orders --alias live"
+    }
+  ],
+  "delete-function-alias": [
+    {
+      "title": "Delete an alias",
+      "args": "--function-name orders --alias beta"
+    }
+  ],
+  "read-function-file": [
+    {
+      "title": "Print one file",
+      "args": "--function-name orders --path index.mjs"
+    }
+  ],
+  "delete-function-file": [
+    {
+      "title": "Remove a file from the draft",
+      "args": "--function-name orders --path lib/old.mjs"
+    }
+  ],
+  "get-function-event-invoke-config": [
+    {
+      "title": "Show the event settings of the version live points to",
+      "args": "--function-name orders --qualifier live"
+    }
+  ],
+  "delete-function-event-invoke-config": [
+    {
+      "title": "Go back to the settings of the function",
+      "args": "--function-name orders --qualifier live"
+    }
+  ],
+  "delete-provisioned-concurrency": [
+    {
+      "title": "Keep no instances started",
+      "args": "--function-name orders --qualifier live"
+    }
+  ],
+  "get-layer-version": [
+    {
+      "title": "Show version 2 of a layer",
+      "args": "--layer-name shared --version 2"
+    }
+  ],
+  "delete-layer-version": [
+    {
+      "title": "Delete version 2 of a layer",
+      "args": "--layer-name shared --version 2"
+    }
+  ],
+  "list-layer-versions": [
+    {
+      "title": "List the versions of a layer",
+      "args": "--layer-name shared"
+    }
+  ],
+  "delete-function-url": [
+    {
+      "title": "Remove an address",
+      "args": "--domain api.example.com"
+    }
+  ]
+}

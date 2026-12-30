@@ -1,0 +1,18 @@
+{
+  "list-game-plans": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-games": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-game-servers": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-game-server-games": {
+    "style": "page",
+    "input": "page"
+  }
+}

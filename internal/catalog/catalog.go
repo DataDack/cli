@@ -45,6 +45,8 @@ type Tool struct {
 	custom  Customization
 	waiter  *Waiter
 	suggest map[string]Suggestion
+	// KeyInBody: the Idempotency-Key goes in the request as an input.
+	KeyInBody bool `json:"-"`
 }
 
 // Schema is the part of a tool's JSON schema the CLI uses.
@@ -178,9 +180,9 @@ func isEnabled(group string) bool {
 // Lookup finds a tool by its catalogue name, in any group.
 func Lookup(name string) *Tool { return load().byName[name] }
 
-// Supported reports a tool that can run from its template. The others are Go
-// code in the MCP server and cannot become commands from data.
-func (t *Tool) Supported() bool { return !t.Custom && t.Request != nil }
+// Supported reports a tool that becomes a command. The others are Go code in
+// the MCP server, which data cannot run, or are left out on purpose.
+func (t *Tool) Supported() bool { return !t.Custom && t.Request != nil && t.custom.LeaveOut == "" }
 
 // Unsupported lists the tools that are not Supported, in every group.
 func Unsupported() []string {
@@ -443,7 +445,7 @@ func (t *Tool) Getter() (get *Tool, segs int, collection bool) {
 	if t.Request == nil || strings.Contains(t.Request.URL, "?") {
 		return nil, 0, false
 	}
-	parts := strings.Split(t.Request.URL, "/")
+	parts := strings.Split(strings.TrimSuffix(t.Request.URL, "/"), "/")
 	if t.Method == "POST" && !strings.Contains(t.Request.URL, "{") {
 		if g := getAt(append(append([]string{}, parts...), "{id}")); g != nil {
 			return g, len(parts) + 1, true
@@ -467,7 +469,7 @@ func getAt(parts []string) *Tool {
 	for gi := range l.groups {
 		for i := range l.groups[gi].Tools {
 			c := &l.groups[gi].Tools[i]
-			if c.Method != "GET" || c.Request == nil {
+			if c.Method != "GET" || !c.Supported() {
 				continue
 			}
 			cp := strings.Split(c.Request.URL, "/")

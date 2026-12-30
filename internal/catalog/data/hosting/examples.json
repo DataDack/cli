@@ -1,0 +1,30 @@
+{
+  "order-hosting-account": [
+    {
+      "title": "Order hosting for a domain",
+      "args": "--plan PLAN --domain example.com"
+    }
+  ],
+  "change-hosting-plan": [
+    {
+      "title": "Move to another plan",
+      "args": "--id HOSTING_ACCOUNT_ID --plan PLAN"
+    }
+  ],
+  "change-hosting-password": [
+    {
+      "title": "Have a new password made",
+      "args": "--id HOSTING_ACCOUNT_ID"
+    }
+  ],
+  "cancel-hosting-account": [
+    {
+      "title": "Cancel an account",
+      "args": "--id HOSTING_ACCOUNT_ID"
+    },
+    {
+      "title": "Cancel it before its paid month is over, without a refund",
+      "args": "--id HOSTING_ACCOUNT_ID --force"
+    }
+  ]
+}

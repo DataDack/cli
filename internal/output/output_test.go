@@ -163,3 +163,9 @@ func TestTheRegionIsLeftOutBesideItsZone(t *testing.T) {
 		}
 	}
 }
+
+func TestTimeNeverSet(t *testing.T) {
+	if got := cell("created_at", "0001-01-01T00:00:00Z", Options{}, false); got != none {
+		t.Errorf("a time that was never set shows as %q", got)
+	}
+}

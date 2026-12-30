@@ -1,0 +1,170 @@
+{
+  "create-managed-app": [
+    {
+      "title": "Deploy a Next.js app",
+      "args": "--name shop --project-type opennext --framework nextjs --installation-id 12345678 --repo-owner my-org --repo-name shop --branch main"
+    },
+    {
+      "title": "Deploy a site from a folder of a larger repository",
+      "args": "--name docs --project-type react --framework vite --installation-id 12345678 --repo-owner my-org --repo-name monorepo --root-dir apps/docs"
+    }
+  ],
+  "update-managed-app-domain": [
+    {
+      "title": "Change the first part of the address",
+      "args": "--id APP_ID --label my-shop"
+    }
+  ],
+  "deploy-managed-app": [
+    {
+      "title": "Put the newest successful build online",
+      "args": "--id APP_ID"
+    },
+    {
+      "title": "Go back to an earlier build",
+      "args": "--id APP_ID --build-id BUILD_ID"
+    },
+    {
+      "title": "Build the newest commit again and put it online",
+      "args": "--id APP_ID --mode rebuild"
+    }
+  ],
+  "reconnect-managed-app-source": [
+    {
+      "title": "Connect the same repository again",
+      "args": "--id APP_ID"
+    },
+    {
+      "title": "Move to another repository",
+      "args": "--id APP_ID --installation-id 12345678 --repo-owner my-org --repo-name new-shop --branch main"
+    }
+  ],
+  "read-managed-app-source-file": [
+    {
+      "title": "Show a file of the app's branch",
+      "args": "--id APP_ID --path package.json"
+    }
+  ],
+  "get-managed-app-logs": [
+    {
+      "title": "Show the failed requests of the last hour",
+      "args": "--id APP_ID --range 1h --status-class 5xx"
+    }
+  ],
+  "set-managed-app-environment-env": [
+    {
+      "title": "Replace the variables of production from a file",
+      "args": "--app-id APP_ID --name production --env file://production.json"
+    }
+  ],
+  "set-managed-app-env": [
+    {
+      "title": "Replace the variables of the running app from a file",
+      "args": "--id APP_ID --env file://production.json"
+    }
+  ],
+  "create-managed-app-environment": [
+    {
+      "title": "Build every feature branch with the variables of preview",
+      "args": "--app-id APP_ID --name features --branch-mode prefix --branch-value feature/ --import-from preview"
+    }
+  ],
+  "update-managed-app-environment": [
+    {
+      "title": "Build the branch staging in this environment",
+      "args": "--app-id APP_ID --name staging --body '{\"branch_mode\": \"exact\", \"branch_value\": \"staging\"}'"
+    }
+  ],
+  "set-managed-app-restrictions": [
+    {
+      "title": "Let in only one office",
+      "args": "--id APP_ID --ip-rules '[{\"cidr\": \"203.0.113.0/24\", \"action\": \"allow\"}, {\"cidr\": \"0.0.0.0/0\", \"action\": \"deny\", \"mode\": \"block\"}, {\"cidr\": \"::/0\", \"action\": \"deny\", \"mode\": \"block\"}]'"
+    },
+    {
+      "title": "Try a firewall rule without refusing anything",
+      "args": "--id APP_ID --signatures '{\"sqli-union\": {\"enabled\": true, \"mode\": \"log\"}}'"
+    },
+    {
+      "title": "Limit the app to 50 requests a second",
+      "args": "--id APP_ID --rate-limit '{\"rps\": 50, \"burst\": 100}'"
+    }
+  ],
+  "set-managed-app-environment-restrictions": [
+    {
+      "title": "Save the rules of an environment from a file",
+      "args": "--app-id APP_ID --name staging --restrictions file://restrictions.json"
+    }
+  ],
+  "start-managed-app-build": [
+    {
+      "title": "Build the newest commit",
+      "args": "--app-id APP_ID"
+    },
+    {
+      "title": "Build one commit",
+      "args": "--app-id APP_ID --commit-sha 3f2a9c1"
+    }
+  ],
+  "get-managed-app-build-logs": [
+    {
+      "title": "Show the whole log",
+      "args": "--id BUILD_ID"
+    },
+    {
+      "title": "Show only what was added since the last answer",
+      "args": "--id BUILD_ID --offset 20480"
+    }
+  ],
+  "estimate-managed-apps-plan": [
+    {
+      "title": "See what a plan costs",
+      "args": "--code growth"
+    }
+  ],
+  "change-managed-apps-plan": [
+    {
+      "title": "Move to a larger plan",
+      "args": "--code growth"
+    },
+    {
+      "title": "Stop paying",
+      "args": "--code free"
+    }
+  ],
+  "get-managed-app-usage-breakdown": [
+    {
+      "title": "Show the busiest paths of the last week",
+      "args": "--id APP_ID --by path --range 7d"
+    },
+    {
+      "title": "Show which AI bots visit",
+      "args": "--id APP_ID --by ai_bot --slice ai_bots --range 30d"
+    },
+    {
+      "title": "Show which firewall rules matched",
+      "args": "--id APP_ID --by waf_rule --slice filtered"
+    }
+  ],
+  "get-managed-app-usage-split": [
+    {
+      "title": "Show requests over time by status",
+      "args": "--id APP_ID --by status --range 24h"
+    }
+  ],
+  "list-managed-app-requests": [
+    {
+      "title": "List refused requests to one path",
+      "args": "--id APP_ID --status-class 4xx --search /login"
+    },
+    {
+      "title": "List the requests of one day",
+      "args": "--id APP_ID --start 2026-12-01T00:00:00Z --end 2026-12-02T00:00:00Z --limit 500"
+    }
+  ],
+  "list-managed-app-cloudtrail-events": [
+    {
+      "title": "List what failed in the last week",
+      "args": "--id APP_ID --range 7d --outcome failure"
+    }
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "list-tickets": {
+    "summary": "List your support tickets",
+    "description": "List the support tickets you opened, with their number, subject, status and priority. Tickets of other people in the account are not shown.",
+    "inputs": {
+      "status": {
+        "help": "Show only this status: open, in_progress, waiting_user, resolved or closed. waiting_user means support waits for your answer."
+      },
+      "q": {
+        "flag": "search",
+        "help": "Search in the subject, the description and the ticket number."
+      },
+      "limit": {
+        "help": "Rows per page, 1-100. 10 when left out."
+      }
+    }
+  },
+  "get-ticket": {
+    "summary": "Show a support ticket",
+    "description": "Show a support ticket: subject, description, status, priority and when support should have answered.",
+    "inputs": {
+      "id": {
+        "help": "Id of the ticket, from list-tickets."
+      }
+    }
+  },
+  "open-ticket": {
+    "summary": "Open a support ticket",
+    "not_paid": "support tickets are free",
+    "description": "Open a support ticket. Support is told at once. How fast you get an answer depends on your support plan and the priority; see get-support-catalog. Add files to a ticket in the DataDack console. Do not write passwords or keys in a ticket.",
+    "inputs": {
+      "subject": {
+        "help": "Subject, 3-200 characters."
+      },
+      "description": {
+        "help": "What is wrong or what you need. Use file://PATH for a long text."
+      },
+      "category": {
+        "help": "Kind of ticket. outage is for a service that is down; consultant is for advice; feature is for a wish."
+      },
+      "priority": {
+        "help": "How urgent it is. When left out it follows the category: critical for outage, high for technical and billing, medium for account and quota, low for general, scheduled for consultant and backlog for feature. One that your support plan does not have is refused."
+      },
+      "service_code": {
+        "flag": "service",
+        "help": "Service it is about, such as compute, from get-support-catalog. general when left out."
+      },
+      "resource_urn": {
+        "flag": "resource",
+        "help": "The resource it is about, such as the id of a VM, up to 512 characters."
+      },
+      "cc_emails": {
+        "help": "Email address that gets a copy, at most 10."
+      },
+      "tags": {
+        "help": "Tags as a JSON object, such as {\"env\": \"prod\"}."
+      }
+    }
+  },
+  "list-ticket-comments": {
+    "summary": "List the messages of a ticket",
+    "description": "List the messages on a ticket, yours and support's, oldest first, at most 500.",
+    "inputs": {
+      "id": {
+        "flag": "ticket-id",
+        "help": "Id of the ticket, from list-tickets."
+      }
+    }
+  },
+  "comment-on-ticket": {
+    "summary": "Reply on a ticket",
+    "description": "Reply on a support ticket. Support is told. A reply does not reopen a ticket that is resolved or closed; use reopen-ticket for that.",
+    "inputs": {
+      "id": {
+        "flag": "ticket-id",
+        "help": "Id of the ticket, from list-tickets."
+      },
+      "body": {
+        "flag": "message",
+        "help": "The reply, such as {\"body\": \"It works again.\"}.",
+        "fields": {
+          "body": "Text of the reply.",
+          "attachment_ids": "Ids of files uploaded to the ticket in the console that belong to this reply, at most 10.",
+          "is_internal": "For support staff. It has no effect for you.",
+          "resolve_ticket": "For support staff. It has no effect for you."
+        }
+      },
+      "canned_id": {
+        "help": "For support staff. It has no effect for you."
+      }
+    }
+  },
+  "get-ticket-timeline": {
+    "summary": "Show everything that happened on a ticket",
+    "description": "Show the messages of a ticket together with its events, such as a change of status or priority.",
+    "inputs": {
+      "id": {
+        "help": "Id of the ticket, from list-tickets."
+      }
+    }
+  },
+  "reopen-ticket": {
+    "summary": "Reopen a resolved or closed ticket",
+    "description": "Reopen a ticket that is resolved or closed. Your reason is added as a message, and support is told. A ticket that is still open is left as it is, and the reason is not added.",
+    "inputs": {
+      "id": {
+        "help": "Id of the ticket, from list-tickets."
+      },
+      "reason": {
+        "help": "What is still wrong, 1-2000 characters."
+      }
+    }
+  },
+  "rate-ticket": {
+    "summary": "Rate how support handled a ticket",
+    "description": "Rate how support handled a ticket. The ticket must be resolved or closed, and it can be rated once.",
+    "inputs": {
+      "id": {
+        "help": "Id of the ticket, from list-tickets."
+      },
+      "rating": {
+        "help": "From 1, bad, to 5, very good."
+      },
+      "comment": {
+        "help": "What you want to add, up to 2000 characters."
+      }
+    }
+  },
+  "list-ticket-attachments": {
+    "summary": "List the files of a ticket",
+    "description": "List the files attached to a ticket: name, size, type, and who added them. The files themselves are opened and added in the DataDack console.",
+    "inputs": {
+      "ticket_id": {
+        "help": "Id of the ticket, from list-tickets."
+      }
+    }
+  },
+  "get-ticket-metrics": {
+    "summary": "Count your tickets by status and priority",
+    "description": "Count the tickets you opened by status, priority, category and service, with the average time to an answer and to a solution over the last 30 days, in seconds.",
+    "inputs": {
+      "scope": {
+        "help": "For support staff. It has no effect for you."
+      }
+    }
+  },
+  "get-support-catalog": {
+    "summary": "Show your support plan and its answer times",
+    "description": "Show the services a ticket can be about, your support plan, the priorities it offers, and how fast the first answer comes for each, in seconds. It also shows the other plans."
+  },
+  "list-ticket-meetings": {
+    "summary": "List the meetings of a ticket",
+    "description": "List the calls with support on a ticket, newest first. The status is requested, scheduled, completed, cancelled or no_show. A scheduled one has a time and a join link.",
+    "inputs": {
+      "ticket_id": {
+        "help": "Id of the ticket, from list-tickets."
+      }
+    }
+  },
+  "get-support-meeting-eligibility": {
+    "summary": "Show which meetings your support plan allows",
+    "description": "Show which kinds of calls you can ask for with request-ticket-meeting, why the others are not possible, and the support plan that would allow them. Demo and onboarding calls are open to everyone."
+  },
+  "request-ticket-meeting": {
+    "summary": "Ask support for a call about a ticket",
+    "description": "Ask support for a call about a ticket. Support then confirms a time and sends a link; see it with list-ticket-meetings. A ticket can have one open meeting at a time. Support and architecture calls need a support plan that includes them; check with get-support-meeting-eligibility.",
+    "inputs": {
+      "ticket_id": {
+        "help": "Id of the ticket, from list-tickets."
+      },
+      "meeting_type": {
+        "flag": "type",
+        "help": "Kind of call. support when left out."
+      },
+      "reason": {
+        "help": "What the call is about, 5-2000 characters."
+      },
+      "preferred_slots": {
+        "help": "A time that suits you, such as 2027-01-15T11:00:00+05:30, at most 3."
+      },
+      "timezone": {
+        "help": "Your time zone, such as Asia/Kolkata."
+      }
+    }
+  },
+  "close-ticket-meeting": {
+    "command": "cancel-ticket-meeting",
+    "summary": "Cancel a meeting with support",
+    "description": "Cancel a meeting on a ticket. Support is told. A cancelled meeting cannot be brought back; ask for a new one with request-ticket-meeting.",
+    "inputs": {
+      "ticket_id": {
+        "help": "Id of the ticket, from list-tickets."
+      },
+      "meeting_id": {
+        "help": "Id of the meeting, from list-ticket-meetings."
+      },
+      "status": {
+        "help": "Use cancelled. The other values are for support staff and are refused."
+      },
+      "note": {
+        "help": "Why you cancel, up to 2000 characters."
+      }
+    }
+  }
+}

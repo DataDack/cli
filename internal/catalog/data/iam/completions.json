@@ -1,0 +1,341 @@
+{
+  "resources": {
+    "user": {
+      "list": "list-users",
+      "id": "id",
+      "label": [
+        "name",
+        "email"
+      ]
+    },
+    "group": {
+      "list": "list-groups",
+      "id": "id",
+      "label": [
+        "name"
+      ]
+    },
+    "role": {
+      "list": "list-roles",
+      "id": "id",
+      "label": [
+        "name",
+        "description"
+      ]
+    },
+    "policy": {
+      "list": "list-policies",
+      "id": "id",
+      "label": [
+        "name",
+        "description"
+      ]
+    },
+    "permission": {
+      "list": "list-permissions",
+      "id": "name",
+      "label": [
+        "description"
+      ]
+    },
+    "invitation": {
+      "list": "list-invitations",
+      "id": "id",
+      "label": [
+        "email",
+        "status"
+      ]
+    },
+    "access-key": {
+      "list": "list-access-keys",
+      "id": "id",
+      "label": [
+        "name",
+        "key_prefix"
+      ]
+    },
+    "signing-key": {
+      "list": "list-credentials",
+      "id": "id",
+      "label": [
+        "name",
+        "status"
+      ]
+    },
+    "user-access-key": {
+      "list": "list-user-access-keys",
+      "id": "id",
+      "label": [
+        "name",
+        "key_prefix"
+      ]
+    },
+    "user-signing-key": {
+      "list": "list-user-credentials",
+      "id": "id",
+      "label": [
+        "name",
+        "status"
+      ]
+    },
+    "app": {
+      "list": "list-mcp-oauth-grants",
+      "id": "id",
+      "label": [
+        "client_name"
+      ]
+    }
+  },
+  "commands": {
+    "get-user": {
+      "id": {
+        "resource": "user"
+      }
+    },
+    "get-role": {
+      "id": {
+        "resource": "role"
+      }
+    },
+    "update-role": {
+      "id": {
+        "resource": "role"
+      }
+    },
+    "delete-role": {
+      "id": {
+        "resource": "role"
+      }
+    },
+    "get-policy": {
+      "id": {
+        "resource": "policy"
+      }
+    },
+    "update-policy": {
+      "id": {
+        "resource": "policy"
+      }
+    },
+    "delete-policy": {
+      "id": {
+        "resource": "policy"
+      }
+    },
+    "get-permission": {
+      "name": {
+        "resource": "permission"
+      }
+    },
+    "update-access-key": {
+      "id": {
+        "resource": "access-key"
+      }
+    },
+    "delete-access-key": {
+      "id": {
+        "resource": "access-key"
+      }
+    },
+    "list-user-access-keys": {
+      "user_id": {
+        "resource": "user"
+      }
+    },
+    "list-user-credentials": {
+      "user_id": {
+        "resource": "user"
+      }
+    },
+    "revoke-user-credential": {
+      "user_id": {
+        "resource": "user"
+      },
+      "id": {
+        "resource": "user-signing-key",
+        "with": {
+          "user_id": "user_id"
+        }
+      }
+    },
+    "delete-user-credential": {
+      "user_id": {
+        "resource": "user"
+      },
+      "id": {
+        "resource": "user-signing-key",
+        "with": {
+          "user_id": "user_id"
+        }
+      }
+    },
+    "update-user-access-key": {
+      "user_id": {
+        "resource": "user"
+      },
+      "id": {
+        "resource": "user-access-key",
+        "with": {
+          "user_id": "user_id"
+        }
+      }
+    },
+    "delete-user-access-key": {
+      "user_id": {
+        "resource": "user"
+      },
+      "id": {
+        "resource": "user-access-key",
+        "with": {
+          "user_id": "user_id"
+        }
+      }
+    },
+    "revoke-credential": {
+      "id": {
+        "resource": "signing-key"
+      }
+    },
+    "delete-credential": {
+      "id": {
+        "resource": "signing-key"
+      }
+    },
+    "invite-user": {
+      "role_id": {
+        "resource": "role"
+      },
+      "group_ids": {
+        "resource": "group"
+      },
+      "policy_ids": {
+        "resource": "policy"
+      }
+    },
+    "resend-invitation": {
+      "id": {
+        "resource": "invitation"
+      }
+    },
+    "revoke-invitation": {
+      "id": {
+        "resource": "invitation"
+      }
+    },
+    "assign-role": {
+      "user_id": {
+        "resource": "user"
+      },
+      "role_id": {
+        "resource": "role"
+      }
+    },
+    "revoke-role": {
+      "user_id": {
+        "resource": "user"
+      },
+      "role_id": {
+        "resource": "role"
+      }
+    },
+    "list-user-roles": {
+      "user_id": {
+        "resource": "user"
+      }
+    },
+    "list-effective-policies": {
+      "user_id": {
+        "resource": "user"
+      }
+    },
+    "get-user-iam-summary": {
+      "user_id": {
+        "resource": "user"
+      }
+    },
+    "get-group": {
+      "group_id": {
+        "resource": "group"
+      }
+    },
+    "update-group": {
+      "group_id": {
+        "resource": "group"
+      }
+    },
+    "delete-group": {
+      "group_id": {
+        "resource": "group"
+      }
+    },
+    "add-group-member": {
+      "user_id": {
+        "resource": "user"
+      },
+      "group_id": {
+        "resource": "group"
+      }
+    },
+    "remove-group-member": {
+      "user_id": {
+        "resource": "user"
+      },
+      "group_id": {
+        "resource": "group"
+      }
+    },
+    "list-group-members": {
+      "group_id": {
+        "resource": "group"
+      }
+    },
+    "list-user-groups": {
+      "user_id": {
+        "resource": "user"
+      }
+    },
+    "list-role-members": {
+      "role_id": {
+        "resource": "role"
+      }
+    },
+    "list-policy-principals": {
+      "policy_id": {
+        "resource": "policy"
+      }
+    },
+    "attach-policy": {
+      "policy_id": {
+        "resource": "policy"
+      }
+    },
+    "detach-policy": {
+      "policy_id": {
+        "resource": "policy"
+      }
+    },
+    "revoke-mcp-oauth-grant": {
+      "grant_id": {
+        "resource": "app"
+      }
+    },
+    "get-effective-permissions": {
+      "user_id": {
+        "resource": "user"
+      }
+    },
+    "simulate-iam-policy": {
+      "user_id": {
+        "resource": "user"
+      },
+      "action": {
+        "resource": "permission"
+      }
+    },
+    "update-user": {
+      "user_id": {
+        "resource": "user"
+      }
+    }
+  }
+}

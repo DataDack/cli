@@ -1,0 +1,26 @@
+{
+  "title": "Support",
+  "sections": {
+    "Tickets": "Tickets",
+    "Messages and files": "Messages and files",
+    "Meetings": "Meetings",
+    "Support plan": "Support plan"
+  },
+  "commands": {
+    "list-tickets": "List tickets",
+    "get-ticket": "View a ticket",
+    "open-ticket": "Open a ticket",
+    "reopen-ticket": "Reopen a ticket",
+    "rate-ticket": "Rate a ticket",
+    "get-ticket-metrics": "Count your tickets",
+    "list-ticket-comments": "View messages",
+    "comment-on-ticket": "Reply on a ticket",
+    "get-ticket-timeline": "View the timeline",
+    "list-ticket-attachments": "View files",
+    "list-ticket-meetings": "List meetings",
+    "request-ticket-meeting": "Ask for a call",
+    "cancel-ticket-meeting": "Cancel a meeting",
+    "get-support-meeting-eligibility": "See which calls you can ask for",
+    "get-support-catalog": "View your support plan"
+  }
+}

@@ -1,0 +1,89 @@
+[
+  {
+    "title": "Functions",
+    "commands": [
+      "list-functions",
+      "get-function",
+      "create-function",
+      "deploy-function-package",
+      "update-function",
+      "update-function-code",
+      "delete-function",
+      "invoke-function",
+      "list-runtimes",
+      "get-function-limits"
+    ]
+  },
+  {
+    "title": "Source files",
+    "commands": [
+      "list-function-files",
+      "read-function-file",
+      "write-function-file",
+      "delete-function-file",
+      "deploy-function-draft",
+      "discard-function-draft"
+    ]
+  },
+  {
+    "title": "Versions and aliases",
+    "commands": [
+      "list-function-versions",
+      "publish-function-version",
+      "list-function-aliases",
+      "get-function-alias",
+      "set-function-alias",
+      "delete-function-alias"
+    ]
+  },
+  {
+    "title": "Web addresses",
+    "commands": [
+      "list-function-urls",
+      "list-function-urls-for-function",
+      "create-function-url",
+      "delete-function-url"
+    ]
+  },
+  {
+    "title": "Triggers and events",
+    "commands": [
+      "list-function-triggers",
+      "create-function-trigger",
+      "delete-function-trigger",
+      "list-async-jobs",
+      "get-async-job",
+      "list-function-event-settings",
+      "get-function-event-settings",
+      "set-function-event-settings",
+      "update-function-event-settings",
+      "delete-function-event-settings"
+    ]
+  },
+  {
+    "title": "Warm instances",
+    "commands": [
+      "get-function-warm-instances",
+      "set-function-warm-instances",
+      "delete-function-warm-instances"
+    ]
+  },
+  {
+    "title": "Layers",
+    "commands": [
+      "list-layers",
+      "list-layer-versions",
+      "get-layer-version",
+      "publish-layer-version",
+      "delete-layer-version"
+    ]
+  },
+  {
+    "title": "Tags",
+    "commands": [
+      "list-function-tags",
+      "tag-function",
+      "untag-function"
+    ]
+  }
+]

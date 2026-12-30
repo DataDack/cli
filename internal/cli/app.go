@@ -109,6 +109,7 @@ func (a *App) Run(ctx context.Context, args []string) int {
 	root, err := a.root()
 	var ran *cobra.Command
 	if err == nil {
+		a.tabSections(root, args)
 		root.SetArgs(wantsHelp(args))
 		root.SetIn(a.reader)
 		root.SetOut(a.Out)
@@ -211,7 +212,6 @@ func (a *App) root() (*cobra.Command, error) {
 		}
 	}
 	root.InitDefaultHelpCmd() // cobra would add it later, without a heading
-	a.tabSections(root)
 	return root, nil
 }
 

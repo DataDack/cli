@@ -1,0 +1,285 @@
+{
+  "list-game-plans": {
+    "summary": "List the sizes of game servers",
+    "description": "List the plans, which are the sizes a game server comes in: vCPUs, memory, disk and how many games one server can run. The prices are not in this list; see them with quote-game-server."
+  },
+  "list-games": {
+    "summary": "List the games a game server can run",
+    "description": "List the games you can install. There is one row for each version of a game, with the least memory it needs and the ports it uses. The list is long; use --query or --columns to see less of it."
+  },
+  "quote-game-server": {
+    "summary": "See the price of a game server before ordering",
+    "description": "Show what a game server costs, line by line, with the totals for a month and for an hour. GST is not included. The lines are shown for monthly billing. This creates nothing and charges nothing.",
+    "money": {
+      "unit_price": "rupees",
+      "hourly_rate": "rupees",
+      "monthly": "rupees",
+      "monthly_equivalent": "rupees",
+      "hourly_total": "rupees",
+      "monthly_total": "rupees"
+    },
+    "inputs": {
+      "plan_sku": {
+        "flag": "plan",
+        "help": "Plan, such as gs-2c, from list-game-plans."
+      },
+      "zone": {
+        "flag": "zone-id",
+        "help": "Id of the zone. Leave it out to use the plan's own zone."
+      },
+      "dedicated_ip": {
+        "help": "Also price a public IPv4 address. It adds nothing when the plan includes one."
+      },
+      "load_balancer": {
+        "help": "Also price a load balancer. A load balancer cannot be ordered with order-game-server yet."
+      },
+      "extra_disk_gb": {
+        "help": "GB of disk on top of the plan's disk, 0-2000."
+      }
+    }
+  },
+  "order-game-server": {
+    "summary": "Order a game server",
+    "paid": "Ordering this game server charges your wallet once it is running.",
+    "description": "Order a game server: a machine of your own that runs one or more games. With --game and --game-version the game is installed as part of the order, so do not add it again. Without them the server starts empty; add games with add-game-to-server. See the price first with quote-game-server. Your wallet must hold enough for a full month, also for hourly billing. Charging starts when the server is active for the first time. Monthly billing charges the rest of the month upfront, and ending the server before the month is over gives no money back. With hourly billing the machine is charged by the hour, but extra disk and backups are still charged by the month. The server is ready when its state is active; check it with get-game-server, or add --wait. Your account must have finished KYC.",
+    "inputs": {
+      "plan_sku": {
+        "flag": "plan",
+        "help": "Plan, such as gs-2c, from list-game-plans."
+      },
+      "cycle": {
+        "flag": "billing-cycle",
+        "help": "hourly or monthly."
+      },
+      "name": {
+        "help": "Name of the game server, 2-64 characters. The game installed with it gets the same name."
+      },
+      "subnet_id": {
+        "help": "Subnet for the server. It must be in the zone the plan runs in. When left out, your oldest subnet there is used, or a new network is made."
+      },
+      "blueprint": {
+        "flag": "game",
+        "help": "Game to install, such as minecraft: the slug from list-games. Give --game-version too."
+      },
+      "version": {
+        "flag": "game-version",
+        "help": "Version of the game, from list-games."
+      },
+      "zone": {
+        "flag": "zone-id",
+        "help": "Has no effect. Every plan runs in one zone."
+      },
+      "resource_group_id": {
+        "help": "Resource group for the server. Defaults to the default group."
+      },
+      "dedicated_ip": {
+        "help": "Ask for a public IPv4 address. Every server gets one, and it is charged only when the plan does not include it."
+      },
+      "load_balancer": {
+        "help": "Has no effect yet. No load balancer is made or charged."
+      },
+      "extra_disk_gb": {
+        "help": "GB of disk on top of the plan's disk, 0-2000. Charged by the month."
+      }
+    }
+  },
+  "list-game-servers": {
+    "summary": "List your game servers",
+    "description": "List your game servers with their state, public address, size and games. Terminated ones are not shown."
+  },
+  "get-game-server": {
+    "summary": "Show a game server",
+    "description": "Show a game server: its state, public address, SFTP port and size, and the last error if something went wrong. The state is provisioning, booting or awaiting_wings while it is built, and active when it is ready. degraded means the server has stopped reporting.",
+    "inputs": {
+      "instance_id": {
+        "flag": "id",
+        "help": "Id of the game server, from list-game-servers."
+      }
+    }
+  },
+  "get-game-server-cost": {
+    "summary": "Show what a game server costs now",
+    "description": "Show every line you are charged for on a game server, with the totals for a month and for an hour. GST is not included.",
+    "money": {
+      "unit_price": "rupees",
+      "hourly_rate": "rupees",
+      "monthly": "rupees",
+      "monthly_equivalent": "rupees",
+      "hourly_total": "rupees",
+      "monthly_total": "rupees"
+    },
+    "inputs": {
+      "instance_id": {
+        "flag": "id",
+        "help": "Id of the game server, from list-game-servers."
+      }
+    }
+  },
+  "update-game-server": {
+    "summary": "Rename a game server",
+    "description": "Change the name of a game server in your account. Players never see it.",
+    "inputs": {
+      "id": {
+        "help": "Id of the game server, from list-game-servers."
+      },
+      "name": {
+        "help": "New name, 2-64 characters."
+      }
+    }
+  },
+  "upgrade-game-server": {
+    "summary": "Move a game server to a larger size",
+    "paid": "The larger size costs more. The difference for the time already paid is charged to your wallet now.",
+    "description": "Move a game server to a larger size. Give --plan or --machine-type-id. The new size must have at least the vCPUs, memory and disk the server has now; it cannot be made smaller. The price difference is charged before anything changes. The server restarts. Every game on it is stopped and stays stopped: start each one again with game-power.",
+    "inputs": {
+      "id": {
+        "help": "Id of the game server, from list-game-servers."
+      },
+      "plan_sku": {
+        "flag": "plan",
+        "help": "New plan, from list-game-plans."
+      },
+      "vm_price_id": {
+        "flag": "machine-type-id",
+        "help": "New machine type, from list-vm-prices, instead of a plan."
+      }
+    }
+  },
+  "resize-game-server-disk": {
+    "summary": "Make a game server's disk larger",
+    "paid": "The extra disk is charged to your wallet by the month.",
+    "description": "Make the disk of a game server larger. A disk can never be made smaller again. The server must be active and must have no snapshots. The server restarts. Every game on it is stopped and stays stopped: start each one again with game-power.",
+    "inputs": {
+      "id": {
+        "help": "Id of the game server, from list-game-servers."
+      },
+      "size_gb": {
+        "help": "New total size in GB, larger than now. At most 2000 GB more than the plan's disk."
+      }
+    }
+  },
+  "suspend-game-server": {
+    "summary": "Suspend a game server and stop its games",
+    "destructive": true,
+    "not_paid": "changes no charge",
+    "description": "Suspend a game server. Every game on it is stopped and cannot be started again. Files and worlds are kept, and you keep paying for the server. There is no command to resume it; only support can do that. To stop one game for a while, use game-power instead.",
+    "inputs": {
+      "id": {
+        "help": "Id of the game server, from list-game-servers."
+      }
+    }
+  },
+  "terminate-game-server": {
+    "summary": "Terminate a game server and delete its games",
+    "not_paid": "ends billing",
+    "description": "Terminate a game server. The server, its games, worlds and files are deleted for good and its address is given back. Nothing can be restored. An hourly server can be terminated at any time. A monthly server is refused with the error BillingMonthNotOver until its month is over, unless you add --force. With --force it is deleted at once, nothing can be restored, and the money you paid is not refunded. If you have questions, contact support first, with open-ticket. The billing month ends with the calendar month, Indian time.",
+    "inputs": {
+      "instance_id": {
+        "flag": "id",
+        "help": "Id of the game server, from list-game-servers."
+      },
+      "force": {
+        "help": "Delete it although its paid month is not over. Everything is deleted for good and cannot be restored, and the money is not refunded. Contact support first if you have questions."
+      }
+    }
+  },
+  "list-game-server-games": {
+    "summary": "List the games on a game server",
+    "description": "List the games on a game server. install_state is pending, installing, ok or failed. desired_state is what you asked for, and observed_state is what the game does now: running or stopped.",
+    "inputs": {
+      "instance_id": {
+        "flag": "game-server-id",
+        "help": "Id of the game server, from list-game-servers."
+      }
+    }
+  },
+  "add-game-to-server": {
+    "summary": "Install a game on a game server",
+    "not_paid": "runs on the machine already paid for",
+    "description": "Install a game on a game server. It starts by itself when the installation is done, and its ports are opened; check it with list-game-server-games. The server needs enough free memory and disk, its plan limits how many games it can run, and two games cannot use the same port. This does not change the price.",
+    "inputs": {
+      "instance_id": {
+        "flag": "game-server-id",
+        "help": "Id of the game server, from list-game-servers."
+      },
+      "blueprint": {
+        "flag": "game",
+        "help": "Game to install, such as minecraft: the slug from list-games."
+      },
+      "version": {
+        "flag": "game-version",
+        "help": "Version of the game, from list-games."
+      },
+      "name": {
+        "help": "Name for this game, 1-64 characters."
+      },
+      "memory_mb": {
+        "help": "Memory for the game in MB. The least the game needs, when left out."
+      },
+      "disk_mb": {
+        "help": "Disk for the game in MB. 1024 when left out."
+      }
+    }
+  },
+  "game-power": {
+    "summary": "Start or stop a game",
+    "description": "Start or stop one game on a game server. The server itself keeps running and is still charged. Check the result in observed_state, with list-game-server-games.",
+    "inputs": {
+      "instance_id": {
+        "flag": "game-server-id",
+        "help": "Id of the game server, from list-game-servers."
+      },
+      "server_id": {
+        "flag": "game-id",
+        "help": "Id of the game on that server, from list-game-server-games."
+      },
+      "desired_state": {
+        "flag": "state",
+        "help": "running to start the game, stopped to stop it."
+      }
+    }
+  },
+  "remove-game-from-server": {
+    "summary": "Delete a game from a game server",
+    "not_paid": "the server and its price stay",
+    "description": "Delete one game from a game server, with all its files and worlds, and close its ports. This cannot be undone. The server stays, and its price does not change.",
+    "inputs": {
+      "instance_id": {
+        "flag": "game-server-id",
+        "help": "Id of the game server, from list-game-servers."
+      },
+      "server_id": {
+        "flag": "game-id",
+        "help": "Id of the game on that server, from list-game-server-games."
+      }
+    }
+  },
+  "get-game-console-ticket": {
+    "summary": "Get a one-time address for a game's live console",
+    "description": "Get a WebSocket address for the live console of a game. It works once, for one minute, and anyone who has it can use the console: keep it secret. It is meant for programs. To use the console yourself, open the game in the DataDack console.",
+    "inputs": {
+      "id": {
+        "flag": "game-server-id",
+        "help": "Id of the game server, from list-game-servers."
+      },
+      "server_id": {
+        "flag": "game-id",
+        "help": "Id of the game on that server, from list-game-server-games."
+      }
+    }
+  },
+  "get-game-files-ticket": {
+    "summary": "Get a one-time key for a game's files",
+    "description": "Get a ticket that a program exchanges for a file session of a game. It works once, for one minute, and anyone who has it can use the files: keep it secret. To manage files yourself, use the file manager in the DataDack console.",
+    "inputs": {
+      "id": {
+        "flag": "game-server-id",
+        "help": "Id of the game server, from list-game-servers."
+      },
+      "server_id": {
+        "flag": "game-id",
+        "help": "Id of the game on that server, from list-game-server-games."
+      }
+    }
+  }
+}

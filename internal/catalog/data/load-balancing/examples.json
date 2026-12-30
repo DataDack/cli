@@ -1,0 +1,52 @@
+{
+  "create-load-balancer": [
+    {
+      "title": "Create a load balancer and wait until it serves",
+      "args": "--name web --type application --vpc-id VPC_ID --subnet-id SUBNET_ID --security-group-ids SECURITY_GROUP_ID --wait"
+    },
+    {
+      "title": "Create it with its target group and listener in one call",
+      "args": "--name web --type application --subnet-id SUBNET_ID --target-groups file://groups.json --listeners file://listeners.json"
+    }
+  ],
+  "create-target-group": [
+    {
+      "title": "Create a target group for web servers on port 8080",
+      "args": "--name web --vpc-id VPC_ID --port 8080 --health-check-path /health"
+    }
+  ],
+  "register-target": [
+    {
+      "title": "Add a VM",
+      "args": "--target-group-id TARGET_GROUP_ID --instance-id VM_ID"
+    },
+    {
+      "title": "Add an address on another port",
+      "args": "--target-group-id TARGET_GROUP_ID --target-type ip --ip-address 10.0.1.20 --port 9000"
+    }
+  ],
+  "create-listener": [
+    {
+      "title": "Accept HTTPS",
+      "args": "--load-balancer-id LOAD_BALANCER_ID --protocol HTTPS --port 443 --target-group-id TARGET_GROUP_ID --certificate-id CERTIFICATE_ID"
+    }
+  ],
+  "create-listener-rule": [
+    {
+      "title": "Send one host name to its own target group",
+      "args": "--load-balancer-id LOAD_BALANCER_ID --listener-id LISTENER_ID --priority 10 --hosts api.example.com --target-group-id TARGET_GROUP_ID"
+    }
+  ],
+  "estimate-load-balancer-cost": [
+    {
+      "title": "See the monthly price",
+      "args": "--type application --vpc-id VPC_ID --billing-cycle monthly"
+    }
+  ],
+  "get-load-balancer-logs": [
+    {
+      "title": "Show the last 50 lines about one path",
+      "args": "--id LOAD_BALANCER_ID --search /checkout --limit 50"
+    }
+  ]
+}

@@ -35,7 +35,17 @@ You need not do anything for this. The CLI uses one new key per run, and the sam
 | Networking          | All commands that create, allocate, update, set, attach, assign, accept or reject, and also `unassign-static-ip` and `detach-network-interface`                                                                                                  | `detach-nat-gateway-subnet`, `release-static-ip`                                                                                       |
 | Firewall            | All commands that create, update, add, copy, import, associate or replace                                                                                                                                                                        | `disassociate-network-acl`                                                                                                             |
 | Storage             | `create-disk`, `clone-disk`, `resize-disk`, `detach-disk`, `create-snapshot`, `archive-snapshot`, `revert-vm-to-snapshot`, `create-snapshot-schedule`                                                                                            | `attach-disk`, `update-disk`, `update-snapshot`, `update-snapshot-schedule`, `attach-snapshot-schedule`, `detach-vm-snapshot-schedule` |
-| Billing and Account | None                                                                                                                                                                                                                                             | All changes                                                                                                                            |
+| Auto scaling | All commands that create, start, cancel, run, scale, deploy or synchronize, and also `set-auto-scaling-desired-capacity`, `change-auto-scaling-instances` and `change-auto-scaling-billing-cycle` | Commands that update, and the other commands that set something |
+| Load balancing | All commands that create, register or attach | Commands that update |
+| VPN | All changes | None |
+| Dedicated servers | `request-dedicated-server`, `cancel-dedicated-request`, `add-dedicated-server-addons`, `change-dedicated-server-parts`, `renew-dedicated-server`, `terminate-dedicated-server` | `update-dedicated-server`, `set-dedicated-server-renewal` |
+| Game servers | All changes, except those on the right | `update-game-server` |
+| Web hosting | All changes | None |
+| Managed apps | `create-managed-app`, `deploy-managed-app`, `start-managed-app-build`, `create-managed-app-environment`, `change-managed-apps-plan`, `retry-managed-app-setup`, and connecting or disconnecting the source | The other changes |
+| Domains | `add-hostname`, `verify-hostname` | The other changes |
+| Monitoring | `create-alarm`, `create-alert-channel` | The other changes |
+| SSO | `create-sso-application`, `create-sso-configuration` | None |
+| All other services | None | All changes |
 
 Commands that delete something, and `detach-vm-security-group`, are never repeated by the CLI, in any area.
 

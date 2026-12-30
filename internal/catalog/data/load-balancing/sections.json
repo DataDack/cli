@@ -1,0 +1,61 @@
+[
+  {
+    "title": "Load balancers",
+    "commands": [
+      "list-load-balancers",
+      "get-load-balancer",
+      "create-load-balancer",
+      "update-load-balancer",
+      "delete-load-balancer",
+      "estimate-load-balancer-cost",
+      "get-load-balancer-logs"
+    ]
+  },
+  {
+    "title": "Listeners",
+    "commands": [
+      "list-listeners",
+      "create-listener",
+      "update-listener",
+      "delete-listener"
+    ]
+  },
+  {
+    "title": "Listener rules",
+    "commands": [
+      "list-listener-rules",
+      "create-listener-rule",
+      "update-listener-rule",
+      "delete-listener-rule"
+    ]
+  },
+  {
+    "title": "Target groups",
+    "commands": [
+      "list-target-groups",
+      "get-target-group",
+      "create-target-group",
+      "update-target-group",
+      "delete-target-group"
+    ]
+  },
+  {
+    "title": "Targets",
+    "commands": [
+      "list-targets",
+      "register-target",
+      "deregister-target"
+    ]
+  },
+  {
+    "title": "Subnets and security groups",
+    "commands": [
+      "list-load-balancer-subnets",
+      "attach-load-balancer-subnet",
+      "detach-load-balancer-subnet",
+      "list-load-balancer-security-groups",
+      "attach-load-balancer-security-group",
+      "detach-load-balancer-security-group"
+    ]
+  }
+]

@@ -18,7 +18,11 @@
     "description": "Add a tax registration, so invoices carry your business's tax details.",
     "inputs": {
       "body": {
-        "help": "The tax details."
+        "help": "The tax details.",
+        "fields": {
+          "account_id": "Leave it out; --account-id chooses the account.",
+          "legal_addresses": "The main place of business first, then any others."
+        }
       }
     }
   },
@@ -26,7 +30,11 @@
     "summary": "Replace a tax registration's details",
     "inputs": {
       "body": {
-        "help": "The tax details. They replace the present ones."
+        "help": "The tax details. They replace the present ones.",
+        "fields": {
+          "account_id": "Leave it out; --account-id chooses the account.",
+          "legal_addresses": "The main place of business first, then any others."
+        }
       }
     }
   },

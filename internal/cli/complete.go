@@ -278,7 +278,7 @@ func (a *App) sourceRows(ctx context.Context, src *catalog.SuggestionSource, arg
 		return nil, fail(ExitError, errors.New("not a list"))
 	}
 	var rows []map[string]any
-	for _, o := range outer {
+	for _, o := range inside(t, outer) {
 		m, ok := o.(map[string]any)
 		if !ok {
 			continue

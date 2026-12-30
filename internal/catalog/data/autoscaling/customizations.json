@@ -1,0 +1,855 @@
+{
+  "list-auto-scaling-groups": {
+    "summary": "List auto scaling groups",
+    "description": "List the auto scaling groups of the account with their sizes, template and status."
+  },
+  "get-auto-scaling-group": {
+    "summary": "Show one auto scaling group",
+    "description": "Show one auto scaling group with its sizes, template and current revision.",
+    "inputs": {
+      "id": {
+        "help": "Id of the group, from list-auto-scaling-groups."
+      }
+    }
+  },
+  "create-auto-scaling-group": {
+    "summary": "Create an auto scaling group",
+    "paid": "Every VM the group launches is charged to your wallet.",
+    "description": "Create a group that keeps between --min-size and --max-size VMs running, all made from one launch template. It replaces VMs that fail. Add a scaling policy or a schedule to have it grow and shrink by itself. See the VMs with list-auto-scaling-instances.",
+    "inputs": {
+      "name": {
+        "help": "Name of the group, 2-100 characters. The names of the VMs begin with it."
+      },
+      "region": {
+        "help": "Region code, the same as the template's."
+      },
+      "launch_template_id": {
+        "help": "Template of the VMs, from list-launch-templates."
+      },
+      "machine_type_id": {
+        "help": "Machine type to use instead of the template's."
+      },
+      "subnet_ids": {
+        "help": "Subnets of the VMs. With subnets in several zones the VMs are spread over them."
+      },
+      "min_size": {
+        "help": "Fewest VMs the group has."
+      },
+      "max_size": {
+        "help": "Most VMs the group has, and so the most you pay for."
+      },
+      "desired_capacity": {
+        "help": "How many VMs to start with. Nothing starts at 0."
+      },
+      "capacity_rebalance": {
+        "help": "Also start a new VM before one that is about to be taken away stops."
+      },
+      "cooldown_seconds": {
+        "flag": "cooldown",
+        "help": "Seconds the group waits between two changes of its size. 300 by default."
+      },
+      "description": {
+        "help": "What the group is for."
+      },
+      "health_check_grace_period": {
+        "help": "Seconds a new VM has before its health counts."
+      },
+      "health_check_type": {
+        "help": "When a VM counts as failed and is replaced: instance when it does not run, load_balancer also when the health check of a target group fails."
+      },
+      "max_instance_lifetime": {
+        "help": "Replace every VM that is older than this many seconds. 0 for no limit."
+      },
+      "target_group_id": {
+        "help": "One target group to add the VMs to. For several use --target-group-ids."
+      },
+      "target_group_ids": {
+        "help": "Load balancer target groups to add the VMs to."
+      },
+      "termination_policy": {
+        "help": "Which VM goes first when the group shrinks. For several rules use --termination-policies."
+      },
+      "termination_policies": {
+        "help": "Which VM goes first when the group shrinks. The next one decides when the one before does not."
+      },
+      "az_distribution": {
+        "flag": "zone-balance",
+        "help": "balanced_best_effort uses another zone when one has no room; balanced_only waits for room, to keep the zones even."
+      },
+      "launch_template_version": {
+        "help": "Version of the template for new VMs. 0 follows the template's default version, -1 its newest."
+      }
+    }
+  },
+  "update-auto-scaling-group": {
+    "summary": "Change a group's sizes, template or settings",
+    "paid": "If the group grows, the VMs it adds are charged to your wallet.",
+    "description": "Change a group. What you leave out stays as it is. Running VMs keep the template they were made from; replace them with start-instance-refresh. Follow a change of size with list-auto-scaling-activities.",
+    "inputs": {
+      "id": {
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "revision": {
+        "flag": "revision",
+        "help": "Current revision of the group, which Tab fills in. It stops you from overwriting a change somebody else just made."
+      },
+      "launch_template_id": {
+        "help": "Another launch template for new VMs, for the same region and network."
+      },
+      "min_size": {
+        "help": "Fewest VMs the group has."
+      },
+      "max_size": {
+        "help": "Most VMs the group has, and so the most you pay for."
+      },
+      "desired_capacity": {
+        "help": "How many VMs the group has now."
+      },
+      "capacity_rebalance": {
+        "help": "Also start a new VM before one that is about to be taken away stops."
+      },
+      "cooldown_seconds": {
+        "flag": "cooldown",
+        "help": "Seconds the group waits between two changes of its size."
+      },
+      "description": {
+        "help": "What the group is for."
+      },
+      "health_check_grace_period": {
+        "help": "Seconds a new VM has before its health counts."
+      },
+      "health_check_type": {
+        "help": "When a VM counts as failed and is replaced: instance when it does not run, load_balancer also when the health check of a target group fails."
+      },
+      "max_instance_lifetime": {
+        "help": "Replace every VM that is older than this many seconds. 0 for no limit."
+      },
+      "target_group_id": {
+        "help": "One target group to add the VMs to. For several use --target-group-ids."
+      },
+      "target_group_ids": {
+        "help": "Target groups to add the VMs to. They replace the ones the group has."
+      },
+      "termination_policy": {
+        "help": "Which VM goes first when the group shrinks. For several rules use --termination-policies."
+      },
+      "termination_policies": {
+        "help": "Which VM goes first when the group shrinks. The next one decides when the one before does not."
+      },
+      "az_distribution": {
+        "flag": "zone-balance",
+        "help": "balanced_best_effort uses another zone when one has no room; balanced_only waits for room, to keep the zones even."
+      },
+      "launch_template_version": {
+        "help": "Version of the template for new VMs. 0 follows the template's default version, -1 its newest."
+      }
+    }
+  },
+  "set-auto-scaling-desired-capacity": {
+    "summary": "Change how many VMs a group has now",
+    "paid": "The VMs that are added are charged to your wallet.",
+    "description": "Change how many VMs a group has now, between its smallest and largest size. Follow it with list-auto-scaling-activities.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "revision": {
+        "flag": "revision",
+        "help": "Current revision of the group, which Tab fills in. It stops you from overwriting a change somebody else just made."
+      },
+      "desired_capacity": {
+        "help": "How many VMs the group should have."
+      }
+    }
+  },
+  "delete-auto-scaling-group": {
+    "summary": "Delete a group and terminate its VMs",
+    "not_paid": "ends billing",
+    "description": "Delete an auto scaling group. All its VMs are terminated and their billing ends. Add --wait to wait until it is gone.",
+    "inputs": {
+      "id": {
+        "help": "Id of the group, from list-auto-scaling-groups."
+      }
+    }
+  },
+  "change-auto-scaling-billing-cycle": {
+    "summary": "Move a group to hourly or monthly billing",
+    "paid": "With --apply-to-running, moving to monthly charges the rest of this month for every running VM now.",
+    "description": "Move a group to hourly or monthly billing. New VMs use the new cycle. With --apply-to-running the running VMs move too: to monthly charges the rest of the month now, to hourly gives the unused days back to your wallet.",
+    "inputs": {
+      "auto_scaling_group_id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "billing_cycle": {
+        "help": "hourly charges each hour; monthly charges the rest of the month upfront."
+      },
+      "apply_to_running": {
+        "help": "Move the running VMs too."
+      },
+      "revision": {
+        "flag": "revision",
+        "help": "Current revision of the group, which Tab fills in. It stops you from overwriting a change somebody else just made."
+      },
+      "acknowledge_hourly_policy": {
+        "help": "No longer needed, and ignored."
+      }
+    }
+  },
+  "list-auto-scaling-instances": {
+    "summary": "List the VMs of a group",
+    "description": "List the VMs of a group with their state in the group, health, protection and addresses.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      }
+    }
+  },
+  "auto-scaling-instance-action": {
+    "command": "change-auto-scaling-instances",
+    "summary": "Add, remove or pause VMs, or pause what the group does",
+    "description": "With --action attach, detach, standby or exit-standby, change what is done with the VMs in --instance-ids. attach adds VMs you already have. detach takes VMs out and leaves them running. standby pauses them in the group, and exit-standby ends that. The group may launch new VMs for the ones that left, which are charged. With --action suspend-processes or resume-processes, stop or restart one thing the group does by itself, named in --process.",
+    "paid": "The group may launch new VMs for the ones that leave. They are charged to your wallet.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "action": {
+        "help": "What to do."
+      },
+      "instance_ids": {
+        "help": "VMs to act on, for attach, detach, standby and exit-standby."
+      },
+      "process": {
+        "help": "For suspend-processes and resume-processes: Launch, Terminate, HealthCheck, ReplaceUnhealthy, AZRebalance, AlarmNotification, ScheduledActions, AddToLoadBalancer or InstanceRefresh."
+      }
+    }
+  },
+  "set-auto-scaling-instance-protection": {
+    "summary": "Keep a VM when the group shrinks",
+    "description": "Protect a VM from being terminated when the group shrinks, or end that protection.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "instance_id": {
+        "help": "Id of the VM, from list-auto-scaling-instances."
+      },
+      "protected": {
+        "help": "true protects the VM, false ends that."
+      }
+    }
+  },
+  "list-auto-scaling-activities": {
+    "summary": "List what a group did",
+    "description": "List what a group did: VMs launched and terminated, refresh steps and problems, newest first.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      }
+    }
+  },
+  "start-instance-refresh": {
+    "summary": "Replace a group's VMs, a few at a time",
+    "paid": "A group may run more VMs than usual meanwhile. They are charged to your wallet.",
+    "description": "Replace the VMs of a group with new ones, a few at a time, so that they all run one version of the launch template. Follow it with list-instance-refreshes, and stop it with cancel-instance-refresh.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "target_template_version": {
+        "help": "Version of the launch template for the new VMs."
+      },
+      "min_healthy_percentage": {
+        "help": "How much of the group keeps running meanwhile, in percent. 100 needs room for one more VM: a --max-healthy-percentage above 100 and a group below its largest size."
+      },
+      "max_healthy_percentage": {
+        "help": "Above 100, new VMs are launched before old ones go, but never more than the largest size of the group."
+      },
+      "instance_warmup": {
+        "help": "Seconds a new VM gets before the next one is replaced."
+      },
+      "skip_matching": {
+        "help": "Leave VMs alone that already run this version."
+      },
+      "auto_rollback": {
+        "help": "Go back to the old version when the refresh fails."
+      },
+      "checkpoint_percentages": {
+        "help": "Pause when this much of the group is replaced, such as 25,50."
+      },
+      "checkpoint_delay": {
+        "help": "Seconds to pause at each checkpoint, up to 7200."
+      }
+    }
+  },
+  "list-instance-refreshes": {
+    "summary": "List a group's instance refreshes",
+    "description": "List a group's instance refreshes with how far they are, newest first.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      }
+    }
+  },
+  "cancel-instance-refresh": {
+    "summary": "Stop an instance refresh",
+    "description": "Stop an instance refresh. VMs that were already replaced stay replaced.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "refresh_id": {
+        "help": "Id of the refresh, from list-instance-refreshes."
+      }
+    }
+  },
+  "set-mixed-instances-policy": {
+    "summary": "Set the machine types a group may use",
+    "description": "Set the machine types a group may use, the preferred one first. The next one is used when no host has room for the one before. An empty list goes back to the type in the template.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "overrides": {
+        "help": "Machine types in order, each with a machine_type_id from list-vm-prices."
+      }
+    }
+  },
+  "get-warm-pool": {
+    "summary": "Show a group's warm pool",
+    "description": "Show a group's warm pool: VMs that were made ahead and are stopped, so that the group grows faster.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      }
+    }
+  },
+  "set-warm-pool": {
+    "summary": "Keep stopped VMs ready for a group",
+    "paid": "The VMs in the pool are launched now and charged to your wallet.",
+    "description": "Keep stopped VMs ready for a group, so that it grows faster.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "min_size": {
+        "help": "Fewest stopped VMs to keep ready."
+      },
+      "max_group_prepared_capacity": {
+        "help": "Most VMs in all, running and ready."
+      },
+      "instance_reuse_policy": {
+        "help": "REUSE_ON_SCALE_IN puts VMs back in the pool when the group shrinks; RETAIN keeps them."
+      }
+    }
+  },
+  "list-scaling-policies": {
+    "summary": "List a group's scaling policies",
+    "description": "List a group's scaling policies.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      }
+    }
+  },
+  "create-scaling-policy": {
+    "summary": "Resize a group by its load",
+    "paid": "The VMs the policy adds later are charged to your wallet.",
+    "description": "Have a group grow and shrink by its load. target_tracking keeps the metric at --target-value. simple_scaling changes the size by --adjustment when the metric passes it. The metric is the average over the VMs of the group.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "name": {
+        "help": "Name of the policy, 2-100 characters."
+      },
+      "policy_type": {
+        "help": "How the group is resized."
+      },
+      "metric": {
+        "help": "cpu_used_pct, ram_used_pct, net_in_bps, net_out_bps, disk_read_bps or disk_write_bps."
+      },
+      "target_value": {
+        "help": "Value to keep the metric at, or to act on."
+      },
+      "adjustment": {
+        "help": "For simple_scaling: VMs to add above the target. A negative number removes VMs below it."
+      },
+      "scale_in_cooldown_s": {
+        "flag": "scale-in-cooldown",
+        "help": "Seconds to wait after a change of size before removing VMs. 300 by default."
+      },
+      "scale_out_cooldown_s": {
+        "flag": "scale-out-cooldown",
+        "help": "Seconds to wait after a change of size before adding VMs. 60 by default."
+      },
+      "estimated_instance_warmup": {
+        "help": "Seconds until a new VM counts in the average."
+      },
+      "alarm_id": {
+        "help": "Alarm that runs the policy, instead of a metric."
+      }
+    }
+  },
+  "delete-scaling-policy": {
+    "summary": "Delete a scaling policy",
+    "description": "Delete a scaling policy. The group keeps the size it has.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "policy_id": {
+        "help": "Id of the policy, from list-scaling-policies."
+      }
+    }
+  },
+  "execute-scaling-policy": {
+    "summary": "Run a scaling policy once, now",
+    "paid": "The VMs that are added are charged to your wallet.",
+    "description": "Change a group's size by a policy's adjustment once, now, but never past its smallest or largest size.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "policy_id": {
+        "help": "Id of the policy, from list-scaling-policies."
+      }
+    }
+  },
+  "list-scheduled-actions": {
+    "summary": "List a group's schedules",
+    "description": "List a group's schedules: when each runs and the sizes it sets.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      }
+    }
+  },
+  "create-scheduled-action": {
+    "summary": "Resize a group on a schedule",
+    "paid": "The VMs the schedule adds later are charged to your wallet.",
+    "description": "Change the sizes of a group at set times. The group keeps the new sizes until something else changes them, so a daily rise needs a second schedule for the fall.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "name": {
+        "help": "Name of the schedule, 2-100 characters."
+      },
+      "cron": {
+        "help": "Minute, hour, day of the month, month and day of the week. \"0 9 * * 1-5\" is 9:00 from Monday to Friday."
+      },
+      "timezone": {
+        "help": "Time zone of the schedule, such as Asia/Kolkata. UTC by default."
+      },
+      "min_size": {
+        "help": "Fewest VMs from then on."
+      },
+      "max_size": {
+        "help": "Most VMs from then on."
+      },
+      "desired_capacity": {
+        "help": "How many VMs the group has from then on."
+      }
+    }
+  },
+  "delete-scheduled-action": {
+    "summary": "Delete a schedule",
+    "description": "Delete a schedule. The group keeps the size it has.",
+    "inputs": {
+      "id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "action_id": {
+        "flag": "schedule-id",
+        "help": "Id of the schedule, from list-scheduled-actions."
+      }
+    }
+  },
+  "list-launch-templates": {
+    "summary": "List launch templates",
+    "description": "List the launch templates of the account, one row for each version."
+  },
+  "get-launch-template": {
+    "summary": "Show one version of a launch template",
+    "description": "Show one version of a launch template with its machine type, image, disk and network.",
+    "inputs": {
+      "id": {
+        "help": "Id of the template, from list-launch-templates."
+      }
+    }
+  },
+  "create-launch-template": {
+    "summary": "Create a launch template",
+    "not_paid": "nothing is charged until a VM is launched from it",
+    "description": "Create a launch template: what the VMs of a group are made from. Nothing is charged until a VM is launched. Find the image with list-vm-images and the machine type with list-vm-prices.",
+    "inputs": {
+      "name": {
+        "help": "Name of the template, 2-100 characters. Each name can be used once."
+      },
+      "region": {
+        "help": "Region code of the VMs."
+      },
+      "image_id": {
+        "help": "Image version id, from list-vm-images."
+      },
+      "machine_type_id": {
+        "help": "Id of a machine type, from list-vm-prices."
+      },
+      "billing_cycle": {
+        "help": "How the VMs are billed. hourly charges each hour; monthly charges the rest of the month upfront."
+      },
+      "delete_on_termination": {
+        "help": "Delete a VM's boot disk with the VM. True when left out."
+      },
+      "disk_size_gb": {
+        "help": "Boot disk size in GB, at least 10."
+      },
+      "disk_type": {
+        "help": "Type of the boot disk."
+      },
+      "hostname": {
+        "help": "Not used for groups: each VM gets a host name of its own."
+      },
+      "iam_profile_id": {
+        "help": "Id of a machine profile. Usually left out."
+      },
+      "private_ip": {
+        "help": "Not used for groups: each VM gets its own address."
+      },
+      "public_ip_type": {
+        "help": "none (default), ephemeral or static."
+      },
+      "security_group_ids": {
+        "help": "Security groups of the VMs, from the VPC of the group's subnets."
+      },
+      "source_snapshot_id": {
+        "help": "Snapshot to start the VMs from, instead of the image."
+      },
+      "ssh_key_id": {
+        "help": "SSH key that can sign in to the VMs (Linux)."
+      },
+      "subnet_id": {
+        "help": "Subnet of the VMs. A group brings its own subnets."
+      },
+      "user_data": {
+        "help": "Script or cloud-config that runs at a VM's first start, or file://PATH."
+      },
+      "volume_class": {
+        "help": "Class of the boot disk, a sku from list-storage-prices."
+      },
+      "vpc_id": {
+        "help": "VPC of the VMs."
+      },
+      "zone": {
+        "help": "Zone code of the VMs."
+      },
+      "description": {
+        "help": "What the template is for."
+      },
+      "version_description": {
+        "help": "What this version changes."
+      },
+      "data_volumes": {
+        "help": "Extra disks for every VM, up to 8. Each has a size_gb, a disk_type (ssd, hdd or nvme) and delete_on_termination."
+      },
+      "termination_protection": {
+        "help": "Not for groups: a protected VM could not be replaced."
+      },
+      "ecs_anywhere": {
+        "help": "Register the VMs in an Amazon ECS cluster of yours. Pass it with file://PATH, because it holds an AWS secret.",
+        "fields": {
+          "region": "AWS region of the cluster.",
+          "cluster": "Name of the cluster.",
+          "create_cluster": "Create the cluster when it does not exist.",
+          "iam_role": "IAM role in AWS for the VMs. The usual one when left out.",
+          "secret_access_key": "Stored encrypted and never shown again."
+        }
+      },
+      "acknowledge_hourly_policy": {
+        "help": "No longer needed, and ignored. An hourly VM can be terminated at any time."
+      }
+    }
+  },
+  "create-launch-template-version": {
+    "summary": "Create a new version of a launch template",
+    "not_paid": "nothing is charged until a VM is launched from it",
+    "description": "Create a new version of a launch template. --template is the whole new version: what you leave out is empty in it, not copied from the old one. Groups use it when they follow the newest version, or once you change them with set-launch-template-default-version or update-auto-scaling-group.",
+    "inputs": {
+      "id": {
+        "flag": "template-id",
+        "help": "Id of the template, from list-launch-templates."
+      },
+      "source_version": {
+        "help": "Version this one is based on, for the record."
+      },
+      "template": {
+        "help": "The whole new version, with the same fields as the options of create-launch-template.",
+        "fields": {
+          "delete_on_termination": "Delete a VM's boot disk with the VM. True when left out.",
+          "disk_size_gb": "At least 10.",
+          "hostname": "Not used for groups.",
+          "private_ip": "Not used for groups.",
+          "ecs_anywhere": "Amazon ECS cluster to register the VMs in. Leaving it out turns this off for the new version.",
+          "ecs_anywhere.secret_access_key": "Leave it empty to keep the saved secret of the same access key.",
+          "user_data": "Script or cloud-config that runs at a VM's first start."
+        }
+      }
+    }
+  },
+  "set-launch-template-default-version": {
+    "summary": "Choose the default version of a launch template",
+    "description": "Choose the version that groups use when they follow the template's default. Running VMs are not changed; replace them with start-instance-refresh.",
+    "inputs": {
+      "id": {
+        "flag": "template-id",
+        "help": "Id of the template, from list-launch-templates."
+      },
+      "version": {
+        "flag": "template-version",
+        "help": "Number of the version."
+      }
+    }
+  },
+  "delete-launch-template": {
+    "summary": "Delete a launch template and all its versions",
+    "description": "Delete a launch template and all its versions. It is refused while a group uses it. Running VMs are not touched.",
+    "inputs": {
+      "id": {
+        "help": "Id of the template, from list-launch-templates."
+      }
+    }
+  },
+  "delete-launch-template-version": {
+    "summary": "Delete one version of a launch template",
+    "description": "Delete one version of a launch template. The default version, and the only one, cannot be deleted.",
+    "inputs": {
+      "launch_template_id": {
+        "flag": "template-id",
+        "help": "Id of the template, from list-launch-templates."
+      },
+      "version": {
+        "flag": "template-version",
+        "help": "Number of the version."
+      }
+    }
+  },
+  "test-launch-template-ecs": {
+    "summary": "Check Amazon ECS settings before you save them",
+    "description": "Check whether the AWS keys, cluster and role you want to use in a launch template work. Nothing is created.",
+    "inputs": {
+      "region": {
+        "help": "AWS region of the cluster, such as ap-south-1."
+      },
+      "iam_role": {
+        "help": "Name of the IAM role for the VMs in AWS. The usual one when left out."
+      },
+      "create_cluster": {
+        "help": "Check as if the cluster may be created."
+      },
+      "template_id": {
+        "help": "Launch template whose saved AWS secret to use."
+      },
+      "secret_access_key": {
+        "help": "AWS secret access key. Leave it out with --template-id."
+      }
+    }
+  },
+  "get-auto-scaling-ecs-context": {
+    "summary": "Show a group's Amazon ECS cluster and services",
+    "description": "Show the Amazon ECS cluster the VMs of a group register in, its services, and what stops them from working.",
+    "inputs": {
+      "auto_scaling_group_id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      }
+    }
+  },
+  "get-auto-scaling-ecs-service": {
+    "summary": "Show one Amazon ECS service",
+    "description": "Show one Amazon ECS service of the cluster: its tasks, revisions, events, and what you can change.",
+    "inputs": {
+      "auto_scaling_group_id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "service_name": {
+        "help": "Name of the service, from get-auto-scaling-ecs-context."
+      }
+    }
+  },
+  "scale-auto-scaling-ecs-service": {
+    "summary": "Change how many tasks an ECS service runs",
+    "description": "Change how many tasks an Amazon ECS service runs, 0 to 1000. This changes your own AWS account. 0 stops them all.",
+    "inputs": {
+      "auto_scaling_group_id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "service_name": {
+        "help": "Name of the service, from get-auto-scaling-ecs-context."
+      },
+      "desired_count": {
+        "help": "How many tasks to run."
+      }
+    }
+  },
+  "redeploy-auto-scaling-ecs-service": {
+    "summary": "Restart the tasks of an ECS service",
+    "description": "Replace the running tasks of an Amazon ECS service with new ones of the same revision, for example to use a new image behind the same tag.",
+    "inputs": {
+      "auto_scaling_group_id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "service_name": {
+        "help": "Name of the service, from get-auto-scaling-ecs-context."
+      }
+    }
+  },
+  "deploy-auto-scaling-ecs-service": {
+    "summary": "Deploy another version of an ECS service",
+    "description": "Deploy another version of an Amazon ECS service. Give --revision for one that exists, or --container and --image for a new one. The old revision stays, so you can go back to it. A service that Terraform manages is refused.",
+    "inputs": {
+      "auto_scaling_group_id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "service_name": {
+        "help": "Name of the service, from get-auto-scaling-ecs-context."
+      },
+      "revision": {
+        "help": "Number of the revision, from get-auto-scaling-ecs-service."
+      },
+      "container": {
+        "help": "Container whose image to replace, with --image."
+      },
+      "image": {
+        "help": "New image of the container."
+      }
+    }
+  },
+  "list-auto-scaling-integrations": {
+    "summary": "List a group's integrations",
+    "description": "List a group's integrations: Amazon ECS services behind target groups, and webhooks.",
+    "inputs": {
+      "auto_scaling_group_id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      }
+    }
+  },
+  "create-auto-scaling-integration": {
+    "summary": "Connect a group to an ECS service or a webhook",
+    "description": "Connect a group, 10 times at most. ecs keeps target groups in step with the tasks of an Amazon ECS service. custom sends signed events to a webhook; the answer shows its signing_secret this one time, so save it.",
+    "inputs": {
+      "auto_scaling_group_id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "type": {
+        "help": "What to connect."
+      },
+      "name": {
+        "help": "Name, 1-64 characters."
+      },
+      "enabled": {
+        "help": "false to create it turned off."
+      },
+      "ecs": {
+        "help": "For ecs: the service_name, and port_mappings with a container_name, container_port and target_group_id each."
+      },
+      "custom": {
+        "help": "For custom: the webhook_url and the events to send: launch, terminate, ecs_registered, ecs_deregistered."
+      }
+    }
+  },
+  "update-auto-scaling-integration": {
+    "summary": "Change an integration",
+    "description": "Change an integration. Its type cannot change. With --rotate-secret a webhook gets a new signing secret, which the answer shows this one time.",
+    "inputs": {
+      "auto_scaling_group_id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "integration_id": {
+        "help": "Id of the integration, from list-auto-scaling-integrations."
+      },
+      "name": {
+        "help": "Name, 1-64 characters."
+      },
+      "enabled": {
+        "help": "true turns it on, false turns it off."
+      },
+      "ecs": {
+        "help": "For ecs: the service_name and port_mappings. Kept when left out."
+      },
+      "custom": {
+        "help": "For custom: the webhook_url and events. Kept when left out."
+      },
+      "rotate_secret": {
+        "help": "Make a new signing secret for a webhook. The old one stops working."
+      }
+    }
+  },
+  "delete-auto-scaling-integration": {
+    "summary": "Delete an integration",
+    "description": "Delete an integration. An ECS one takes its targets out of the target groups first; a webhook gets no more events.",
+    "inputs": {
+      "auto_scaling_group_id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "integration_id": {
+        "help": "Id of the integration, from list-auto-scaling-integrations."
+      }
+    }
+  },
+  "sync-auto-scaling-integration": {
+    "summary": "Run an integration now",
+    "description": "Run an integration now. An ECS one brings its target groups up to date; a webhook gets a test event.",
+    "inputs": {
+      "auto_scaling_group_id": {
+        "flag": "group-id",
+        "help": "Id of the group, from list-auto-scaling-groups."
+      },
+      "integration_id": {
+        "help": "Id of the integration, from list-auto-scaling-integrations."
+      }
+    }
+  },
+  "create-lifecycle-hook": {
+    "leave_out": "the server uses a lifecycle hook once and then never again"
+  },
+  "list-lifecycle-hooks": {
+    "leave_out": "the server uses a lifecycle hook once and then never again"
+  },
+  "delete-lifecycle-hook": {
+    "leave_out": "the server uses a lifecycle hook once and then never again"
+  },
+  "record-lifecycle-action-heartbeat": {
+    "leave_out": "the server uses a lifecycle hook once and then never again"
+  },
+  "complete-lifecycle-action": {
+    "leave_out": "the server uses a lifecycle hook once and then never again"
+  }
+}

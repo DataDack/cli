@@ -123,9 +123,37 @@ func TestNamesAreStable(t *testing.T) {
 }
 
 func TestUnsupportedToolsAreKnown(t *testing.T) {
-	want := []string{"sso/update-sso-application", "sso/update-sso-brand", "sso/update-sso-configuration"}
+	want := []string{
+		"api-gateway/create-api-domain-name",
+		"api-gateway/create-api-mapping",
+		"api-gateway/create-api-model",
+		"api-gateway/delete-api-domain-name",
+		"api-gateway/delete-api-mapping",
+		"api-gateway/delete-api-model",
+		"api-gateway/get-api-domain-name",
+		"api-gateway/get-api-mapping",
+		"api-gateway/get-api-model",
+		"api-gateway/list-api-domain-names",
+		"api-gateway/list-api-mappings",
+		"api-gateway/list-api-models",
+		"api-gateway/update-api-domain-name",
+		"api-gateway/update-api-mapping",
+		"api-gateway/update-api-model",
+		"automations/list-workflow-credential-models",
+		"automations/list-workflow-credential-resources",
+		"automations/set-workflow-default-version",
+		"autoscaling/complete-lifecycle-action",
+		"autoscaling/create-lifecycle-hook",
+		"autoscaling/delete-lifecycle-hook",
+		"autoscaling/list-lifecycle-hooks",
+		"autoscaling/record-lifecycle-action-heartbeat",
+		"serverless/get-function-url",
+		"sso/update-sso-application",
+		"sso/update-sso-brand",
+		"sso/update-sso-configuration",
+	}
 	if got := Unsupported(); !reflect.DeepEqual(got, want) {
-		t.Errorf("tools with no request template: %v, want %v", got, want)
+		t.Errorf("tools that are no command: %v, want %v", got, want)
 	}
 }
 
@@ -135,6 +163,9 @@ func TestMoneyCommandsAreReviewed(t *testing.T) {
 	for _, g := range groups(t, Enabled) {
 		for i := range g.Tools {
 			tool := &g.Tools[i]
+			if tool.custom.LeaveOut != "" {
+				continue
+			}
 			if tool.ReadOnly || !moneyWords.MatchString(tool.Description) {
 				continue
 			}
@@ -202,11 +233,14 @@ func TestListsHaveAPaginator(t *testing.T) {
 	for _, g := range groups(t, Enabled) {
 		for i := range g.Tools {
 			tool := &g.Tools[i]
+			if tool.custom.LeaveOut != "" {
+				continue
+			}
 			p := tool.Pages
 			if (tool.Method == "GET" && list.MatchString(tool.Name)) != (p != nil) {
 				t.Errorf("%s: a list needs an entry in paginators.json, and only a list", tool.Name)
 			}
-			if p != nil && (p.Input == "" || (p.Style != "page" && p.Style != "cursor")) {
+			if p != nil && (p.Input == "" || (p.Style != "page" && p.Style != "cursor" && p.Style != "offset")) {
 				t.Errorf("%s: paginator %+v", tool.Name, *p)
 			}
 			for _, in := range []string{"cursor", "next_token"} {
@@ -218,15 +252,34 @@ func TestListsHaveAPaginator(t *testing.T) {
 	}
 }
 
-// noSuggestion are the ids tab cannot list, and why.
+// noSuggestion are the ids tab cannot list, and why: of any command, or of one
+// as "tool input".
 var noSuggestion = map[string]string{
-	"kms_key_id":          "no command lists keys",
-	"target_id":           "depends on the route's target type",
-	"parent_id":           "a meter's parent; no list of them",
-	"tax_id":              "typed by the person",
-	"national_id":         "typed by the person",
-	"razorpay_payment_id": "from the payment gateway",
-	"resource_id":         "any kind of resource",
+	"kms_key_id":                      "no command lists keys",
+	"target_id":                       "depends on the route's target type",
+	"parent_id":                       "a meter's parent; no list of them",
+	"test-launch-template-ecs region": "an AWS region",
+	"iam_profile_id":                  "no command lists machine profiles",
+	"access_key_id":                   "an AWS key, typed by the person",
+	"principal_id":                    "a user, a role or a group",
+	"tax_id":                          "typed by the person",
+	"national_id":                     "typed by the person",
+	"razorpay_payment_id":             "from the payment gateway",
+	"resource_id":                     "any kind of resource",
+	"get-managed-app-build id":        "builds are listed by app, which this command does not take",
+	"get-managed-app-build-logs id":   "builds are listed by app, which this command does not take",
+	"cancel-managed-app-build id":     "builds are listed by app, which this command does not take",
+	"actor_id":                        "a user or a key",
+	"trace_id":                        "copied from an event or an error",
+	"request_id":                      "copied from an event or an error",
+	"device_id":                       "copied from an event",
+	"before_id":                       "copied from the last answer",
+	"list-managed-app-cloudtrail-events operation_id": "copied from an event",
+	"list-cloudtrail-events trace_id":                 "read from an event",
+	"list-cloudtrail-events request_id":               "read from an event",
+	"list-cloudtrail-events device_id":                "list-cloudtrail-filter-values lists them",
+	"config_id":                                       "environments are listed per application",
+	"canned_id":                                       "for support staff",
 }
 
 // Every id of an enabled module can be found with tab, so a new command cannot
@@ -236,8 +289,11 @@ func TestIDsHaveSuggestions(t *testing.T) {
 	for _, g := range groups(t, Enabled) {
 		for i := range g.Tools {
 			tool := &g.Tools[i]
+			if tool.custom.LeaveOut != "" {
+				continue
+			}
 			for in, p := range tool.Input.Properties {
-				if in == "account_id" || len(p.Enum) > 0 || !id.MatchString(in) || noSuggestion[in] != "" {
+				if in == "account_id" || len(p.Enum) > 0 || !id.MatchString(in) || noSuggestion[in] != "" || noSuggestion[tool.Name+" "+in] != "" {
 					continue
 				}
 				if src, _ := tool.Suggest(in); src == nil {
@@ -349,17 +405,39 @@ func TestGetter(t *testing.T) {
 	}
 }
 
+// nested collects the help of the fields inside a JSON input.
+func nested(p Property, path string, out map[string]string) {
+	if p.Items != nil {
+		nested(*p.Items, path, out)
+	}
+	for n, f := range p.Properties {
+		out[path+"."+n] = f.Description
+		nested(f, path+"."+n, out)
+	}
+}
+
 // Help is read by customers. The catalogue's own text is written for an AI
 // model or by a server programmer, so a new command needs words of its own.
 func TestHelpIsWrittenForPeople(t *testing.T) {
-	bad := regexp.MustCompile(`…|[Tt]he caller\b|[Tt]enant\b|POINTER|PATCH|\bPUTs?\b|GET /|\b(202|409)\b|VNet|DataDack (VM|security group|account)|\b[Tt]ools?\b|[Hh]ypervisor|cloud_platform|Fan-out|[Ii]dempotent\b`)
+	bad := regexp.MustCompile(`…|[Tt]he caller\b|[Tt]enant\b|POINTER|PATCH|\bPUTs?\b|GET /|\b(202|409)\b|VNet|DataDack (VM|security group|account)|\b[Tt]ools?\b|[Hh]ypervisor|cloud_platform|Fan-out|\bAPI has never\b|validateTLS|service auto-generates|\b(ID|IDs|Addresses) (is|are|defaults)\b|\bNIC\b|[Ii]dempotent\b`)
 	snake := regexp.MustCompile(`[a-z]+_[a-z]+_(id|ip)s?\b`)
 	for _, g := range groups(t, Enabled) {
 		for i := range g.Tools {
 			tool := &g.Tools[i]
+			if tool.custom.LeaveOut != "" {
+				continue
+			}
 			s := tool.Short()
 			if n := len([]rune(s)); n == 0 || n > 66 || strings.HasSuffix(s, ".") || !unicode.IsUpper([]rune(s)[0]) {
 				t.Errorf("%s: %q is not a one-line summary; set summary in %s/customizations.json", tool.Name, s, g.Name)
+			}
+			// The fields inside a JSON input are named as they are written.
+			fields := map[string]bool{}
+			for _, p := range tool.Input.Properties {
+				raw, _ := json.Marshal(p)
+				for _, m := range snake.FindAllString(string(raw), -1) {
+					fields[m] = true
+				}
 			}
 			texts := map[string]string{"description": tool.Help(), "summary": s}
 			for in := range tool.Input.Properties {
@@ -371,12 +449,13 @@ func TestHelpIsWrittenForPeople(t *testing.T) {
 					t.Errorf("%s: --%s has no help; add it to %s/customizations.json or inputs.json", tool.Name, tool.Flag(in), g.Name)
 				}
 				texts["--"+tool.Flag(in)] = h
+				nested(tool.Input.Properties[in], tool.Flag(in), texts)
 			}
 			for where, s := range texts {
 				if m := bad.FindString(s); m != "" {
 					t.Errorf("%s, %s says %q: %s", tool.Name, where, m, s)
 				}
-				if m := snake.FindString(s); m != "" {
+				if m := snake.FindString(s); m != "" && !fields[m] {
 					t.Errorf("%s, %s names %q, which is not an option: %s", tool.Name, where, m, s)
 				}
 			}
@@ -407,5 +486,15 @@ func TestEveryCommandHasASection(t *testing.T) {
 		for c := range left {
 			t.Errorf("%s/sections.json: add %s", g.Name, c)
 		}
+	}
+}
+
+func TestFieldHelpIsReplaced(t *testing.T) {
+	p := Property{Type: "array", Items: &Property{Properties: map[string]Property{"peer": {Properties: map[string]Property{"cidr": {Description: "old"}}}}}}
+	if !describe(&p, "peer.cidr", "new") || p.Items.Properties["peer"].Properties["cidr"].Description != "new" {
+		t.Errorf("not replaced: %+v", p)
+	}
+	if describe(&p, "peer.port", "new") || describe(&p, "nothing", "new") {
+		t.Error("a field that does not exist was described")
 	}
 }

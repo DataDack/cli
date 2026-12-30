@@ -1,0 +1,55 @@
+{
+  "resources": {
+    "account": {
+      "list": "list-hosting-accounts",
+      "id": "id",
+      "label": [
+        "domain",
+        "username",
+        "status"
+      ]
+    },
+    "plan": {
+      "list": "list-hosting-plans",
+      "id": "sku",
+      "label": [
+        "name"
+      ]
+    }
+  },
+  "commands": {
+    "order-hosting-account": {
+      "plan_sku": {
+        "resource": "plan"
+      }
+    },
+    "change-hosting-plan": {
+      "id": {
+        "resource": "account"
+      },
+      "plan_sku": {
+        "resource": "plan"
+      }
+    },
+    "get-hosting-account": {
+      "id": {
+        "resource": "account"
+      }
+    },
+    "change-hosting-password": {
+      "id": {
+        "resource": "account"
+      }
+    },
+    "get-hosting-panel-login": {
+      "id": {
+        "resource": "account"
+      }
+    },
+    "cancel-hosting-account": {
+      "id": {
+        "resource": "account"
+      }
+    }
+  }
+}

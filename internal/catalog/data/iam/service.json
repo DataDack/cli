@@ -910,51 +910,48 @@
    "input": {
     "type": "object",
     "properties": {
-     "body": {
-      "properties": {
-       "account_id": {
-        "type": "string"
-       },
-       "email": {
-        "type": "string"
-       },
-       "expires_in_hours": {
-        "type": "integer"
-       },
-       "group_ids": {
-        "items": {
-         "type": "string"
-        },
-        "type": "array"
-       },
-       "member_role": {
-        "enum": [
-         "owner",
-         "admin",
-         "member",
-         "billing",
-         "viewer"
-        ],
-        "type": "string"
-       },
-       "message": {
-        "type": "string"
-       },
-       "policy_ids": {
-        "items": {
-         "type": "string"
-        },
-        "type": "array"
-       },
-       "role_id": {
-        "type": "string"
-       }
-      },
-      "required": [
-       "email"
+     "email": {
+      "type": "string",
+      "description": "Email address to invite."
+     },
+     "member_role": {
+      "enum": [
+       "owner",
+       "admin",
+       "member",
+       "billing",
+       "viewer"
       ],
-      "type": "object",
-      "description": "Request body (JSON)."
+      "type": "string",
+      "description": "Account role of the new member."
+     },
+     "role_id": {
+      "type": "string",
+      "description": "IAM role to give, from list-roles."
+     },
+     "group_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "description": "Groups to join, from list-groups."
+     },
+     "policy_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "description": "Policies to attach, from list-policies."
+     },
+     "message": {
+      "type": "string",
+      "description": "Text for the invitation email, up to 500 characters."
+     },
+     "expires_in_hours": {
+      "type": "integer",
+      "description": "Hours until the invitation ends, 1-720.",
+      "minimum": 1,
+      "maximum": 720
      },
      "account_id": {
       "type": "string",
@@ -962,14 +959,22 @@
      }
     },
     "required": [
-     "body"
+     "email"
     ]
    },
    "method": "POST",
    "request": {
     "method": "POST",
     "url": "/api/v1/auth/invitations",
-    "body": "{body}",
+    "body": {
+     "email": "{email}",
+     "member_role": "{member_role}",
+     "role_id": "{role_id}",
+     "group_ids": "{group_ids}",
+     "policy_ids": "{policy_ids}",
+     "message": "{message}",
+     "expires_in_hours": "{expires_in_hours}"
+    },
     "pick": "data"
    },
    "read_only": false,
@@ -1237,27 +1242,17 @@
    "input": {
     "type": "object",
     "properties": {
-     "body": {
-      "properties": {
-       "account_id": {
-        "description": "AccountID is accepted for API symmetry but ignored by the service, which always takes the account from the active X-Account-Id header. It is a UUID string, so the old `numeric` validator would reject every valid value.",
-        "type": "string"
-       },
-       "description": {
-        "type": "string"
-       },
-       "name": {
-        "type": "string"
-       },
-       "path": {
-        "type": "string"
-       }
-      },
-      "required": [
-       "name"
-      ],
-      "type": "object",
-      "description": "Request body (JSON)."
+     "name": {
+      "type": "string",
+      "description": "Name of the group, 2-100 characters."
+     },
+     "description": {
+      "type": "string",
+      "description": "What the group is for, up to 255 characters."
+     },
+     "path": {
+      "type": "string",
+      "description": "Path to file the group under, such as /engineering/."
      },
      "account_id": {
       "type": "string",
@@ -1265,14 +1260,18 @@
      }
     },
     "required": [
-     "body"
+     "name"
     ]
    },
    "method": "POST",
    "request": {
     "method": "POST",
     "url": "/api/v1/auth/iam/groups",
-    "body": "{body}",
+    "body": {
+     "name": "{name}",
+     "description": "{description}",
+     "path": "{path}"
+    },
     "pick": "data"
    },
    "read_only": false,
@@ -1613,33 +1612,22 @@
    "input": {
     "type": "object",
     "properties": {
-     "body": {
-      "type": "object",
-      "required": [
-       "policy_id",
-       "principal_id",
-       "principal_type"
+     "policy_id": {
+      "type": "string",
+      "description": "Policy to attach, from list-policies."
+     },
+     "principal_id": {
+      "type": "string",
+      "description": "User, role or group to attach it to."
+     },
+     "principal_type": {
+      "type": "string",
+      "enum": [
+       "user",
+       "role",
+       "group"
       ],
-      "properties": {
-       "account_id": {
-        "type": "string"
-       },
-       "policy_id": {
-        "type": "string"
-       },
-       "principal_id": {
-        "type": "string"
-       },
-       "principal_type": {
-        "type": "string",
-        "enum": [
-         "user",
-         "role",
-         "group"
-        ]
-       }
-      },
-      "description": "Request body (JSON)."
+      "description": "Kind of principal_id: user, role or group."
      },
      "account_id": {
       "type": "string",
@@ -1647,14 +1635,20 @@
      }
     },
     "required": [
-     "body"
+     "policy_id",
+     "principal_id",
+     "principal_type"
     ]
    },
    "method": "POST",
    "request": {
     "method": "POST",
     "url": "/api/v1/auth/iam/policies/attach",
-    "body": "{body}",
+    "body": {
+     "policy_id": "{policy_id}",
+     "principal_id": "{principal_id}",
+     "principal_type": "{principal_type}"
+    },
     "pick": "data"
    },
    "read_only": false,

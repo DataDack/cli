@@ -79,6 +79,14 @@
      "account_id": {
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "proxy_protocol": {
+      "type": "string",
+      "description": "v2 tells the targets each client's address with the PROXY protocol, version 2, which their software must expect; none sends nothing.",
+      "enum": [
+       "none",
+       "v2"
+      ]
      }
     },
     "required": [
@@ -100,7 +108,8 @@
      "port": "{port}",
      "protocol": "{protocol}",
      "unhealthy_threshold": "{unhealthy_threshold}",
-     "vpc_id": "{vpc_id}"
+     "vpc_id": "{vpc_id}",
+     "proxy_protocol": "{proxy_protocol}"
     },
     "pick": "data"
    },
@@ -179,6 +188,14 @@
      "account_id": {
       "type": "string",
       "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     },
+     "proxy_protocol": {
+      "type": "string",
+      "description": "v2 tells the targets each client's address with the PROXY protocol, version 2, which their software must expect; none sends nothing.",
+      "enum": [
+       "none",
+       "v2"
+      ]
      }
     },
     "required": [
@@ -195,7 +212,8 @@
      "health_check_path": "{health_check_path}",
      "healthy_threshold": "{healthy_threshold}",
      "name": "{name}",
-     "unhealthy_threshold": "{unhealthy_threshold}"
+     "unhealthy_threshold": "{unhealthy_threshold}",
+     "proxy_protocol": "{proxy_protocol}"
     },
     "pick": "data"
    },

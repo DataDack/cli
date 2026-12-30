@@ -1,0 +1,49 @@
+[
+  {
+    "title": "VPN gateways",
+    "commands": [
+      "list-vpn-gateways",
+      "get-vpn-gateway",
+      "create-vpn-gateway",
+      "update-vpn-gateway",
+      "set-vpn-gateway-networks",
+      "delete-vpn-gateway",
+      "refresh-vpn-gateway",
+      "retry-vpn-gateway",
+      "list-vpn-gateway-types"
+    ]
+  },
+  {
+    "title": "VPN users",
+    "commands": [
+      "list-vpn-users",
+      "create-vpn-user",
+      "get-vpn-user-configuration",
+      "update-vpn-user",
+      "delete-vpn-user",
+      "get-vpn-gateway-usage"
+    ]
+  },
+  {
+    "title": "Customer gateways",
+    "commands": [
+      "list-customer-gateways",
+      "get-customer-gateway",
+      "create-customer-gateway",
+      "update-customer-gateway",
+      "delete-customer-gateway"
+    ]
+  },
+  {
+    "title": "Site-to-site connections",
+    "commands": [
+      "list-vpn-connections",
+      "get-vpn-connection",
+      "create-vpn-connection",
+      "get-vpn-connection-configuration",
+      "update-vpn-connection",
+      "delete-vpn-connection",
+      "list-vpn-vendors"
+    ]
+  }
+]
