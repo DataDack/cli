@@ -1,0 +1,56 @@
+{
+  "create-integration-trigger": [
+    {
+      "title": "Start a workflow from Slack",
+      "args": "--workflow-id WORKFLOW_ID --platform slack --config file://slack.json"
+    },
+    {
+      "title": "Start a workflow from a connected Google account",
+      "args": "--workflow-id WORKFLOW_ID --platform google_gmail --connected-account-id CONNECTED_ACCOUNT_ID"
+    }
+  ],
+  "set-integration-trigger-active": [
+    {
+      "title": "Turn a trigger on",
+      "args": "--id TRIGGER_ID --on"
+    },
+    {
+      "title": "Turn it off",
+      "args": "--id TRIGGER_ID --on=false"
+    }
+  ],
+  "update-integration-trigger": [
+    {
+      "title": "Start another workflow",
+      "args": "--id TRIGGER_ID --changes '{\"workflow_id\": \"WORKFLOW_ID\"}'"
+    },
+    {
+      "title": "Use another connected account",
+      "args": "--id TRIGGER_ID --changes '{\"account_id\": \"CONNECTED_ACCOUNT_ID\"}'"
+    }
+  ],
+  "list-github-repos": [
+    {
+      "title": "Find a repository",
+      "args": "--connection-id CONNECTION_ID --search shop"
+    }
+  ],
+  "detect-github-repo-framework": [
+    {
+      "title": "Look at an app in a folder of a repository",
+      "args": "--connection-id CONNECTION_ID --owner example --repo shop --root-dir web"
+    }
+  ],
+  "register-whatsapp-phone-number": [
+    {
+      "title": "Register a number with its PIN in a file",
+      "args": "--trigger-id TRIGGER_ID --pin file://pin.txt"
+    }
+  ],
+  "send-whatsapp-test-message": [
+    {
+      "title": "Send a WhatsApp message to yourself",
+      "args": "--trigger-id TRIGGER_ID --to 919812345678 --message Hello"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "SSO applications",
+  "sections": {
+    "Applications": "Applications",
+    "Environments": "Environments",
+    "Suggestions from a website": "Suggestions from a website"
+  },
+  "commands": {
+    "list-sso-applications": "List applications",
+    "get-sso-application": "View an application",
+    "create-sso-application": "Create an application",
+    "delete-sso-application": "Delete an application",
+    "list-sso-configurations": "List environments",
+    "create-sso-configuration": "Add an environment",
+    "get-sso-configuration": "View an environment",
+    "get-sso-env": "View the variables",
+    "get-sso-theme": "View the look",
+    "get-sso-metadata": "View the page details",
+    "get-sso-policies": "View the policies",
+    "detect-sso-site": "Suggest application details",
+    "detect-sso-brand": "Suggest a brand"
+  }
+}

@@ -1,0 +1,291 @@
+{
+  "list-integration-triggers": {
+    "summary": "List your integration triggers",
+    "description": "List your triggers. A trigger starts a workflow when something happens on another service, such as a push on GitHub or a message on Slack. Only the 20 changed last are shown. The settings can hold secrets you entered; keep the answer safe."
+  },
+  "get-integration-trigger": {
+    "summary": "Show an integration trigger",
+    "description": "Show a trigger: its service, its workflow, its connected account, its settings and whether it is on. The settings can hold secrets you entered; keep the answer safe.",
+    "inputs": {
+      "id": {
+        "help": "Id of the trigger, from list-integration-triggers."
+      }
+    }
+  },
+  "list-integration-triggers-by-workflow": {
+    "command": "get-integration-trigger-by-workflow",
+    "summary": "Show the integration trigger of a workflow",
+    "description": "Show the trigger that starts a workflow. When a workflow has several, only the latest is shown; see the others with list-integration-triggers.",
+    "inputs": {
+      "workflow_id": {
+        "help": "Id of the workflow."
+      }
+    }
+  },
+  "create-integration-trigger": {
+    "summary": "Create an integration trigger",
+    "description": "Create a trigger that starts a workflow when something happens on another service. A new trigger is off. Follow get-integration-trigger-setup, then turn it on with set-integration-trigger-active. Slack, Discord and Telegram can be set up completely with these commands. GitHub, Google, Microsoft, Jira, WhatsApp, Instagram and Threads need a sign-in in the browser first: connect the account in the DataDack console, and then use it here.",
+    "inputs": {
+      "workflow_id": {
+        "help": "Id of the workflow to start."
+      },
+      "integration_name": {
+        "flag": "platform",
+        "help": "Service that starts it, such as slack, from list-integrations-catalog."
+      },
+      "connected_account_id": {
+        "help": "Connected account to use, from list-connected-accounts. For Google, Microsoft and Jira."
+      },
+      "config": {
+        "help": "Settings of the trigger. Slack takes signing_secret, Discord takes public_key and Telegram takes bot_token. Use a file for these, because they are secrets."
+      }
+    }
+  },
+  "update-integration-trigger": {
+    "summary": "Change an integration trigger",
+    "description": "Change the workflow, the connected account or the settings of a trigger. Settings you leave out stay as they are. If the trigger is on, turn it off and on again with set-integration-trigger-active, so that the other service learns of the change.",
+    "inputs": {
+      "id": {
+        "help": "Id of the trigger, from list-integration-triggers."
+      },
+      "body": {
+        "flag": "changes",
+        "help": "What to change. The examples below show how to choose another workflow or connected account. config is a JSON object. Use a file when it holds secrets.",
+        "fields": {
+          "workflow_id": "Id of the workflow to start.",
+          "account_id": "Id of the connected account to use, from list-connected-accounts.",
+          "config": "Settings to change. The others are kept.",
+          "integration_name": "Has no effect. The service of a trigger cannot be changed."
+        }
+      }
+    }
+  },
+  "set-integration-trigger-active": {
+    "summary": "Turn an integration trigger on or off",
+    "description": "Turn a trigger on or off. While it is off, events do not start the workflow. Turning it on connects it to the other service, and is refused when that service refuses. It then runs the workflow as it is now: after you change the workflow, turn the trigger off and on again.",
+    "inputs": {
+      "id": {
+        "help": "Id of the trigger, from list-integration-triggers."
+      },
+      "is_active": {
+        "flag": "on",
+        "help": "Turn it on. Use --on=false to turn it off."
+      },
+      "active": {
+        "help": "The same as --on, which is used when both are given."
+      }
+    }
+  },
+  "delete-integration-trigger": {
+    "summary": "Delete an integration trigger",
+    "description": "Delete a trigger. The other service no longer starts the workflow. The workflow is kept. This cannot be undone.",
+    "inputs": {
+      "id": {
+        "help": "Id of the trigger, from list-integration-triggers."
+      }
+    }
+  },
+  "get-integration-trigger-setup": {
+    "summary": "Show how to connect a trigger to its service",
+    "description": "Show what is left to do on the other service: the address to enter there, and the steps. For Slack the answer also holds a secret; keep it safe.",
+    "inputs": {
+      "id": {
+        "help": "Id of the trigger, from list-integration-triggers."
+      }
+    }
+  },
+  "list-integration-trigger-events": {
+    "summary": "List the events a trigger received",
+    "description": "List the newest events a trigger received, at most 50.",
+    "inputs": {
+      "id": {
+        "flag": "trigger-id",
+        "help": "Id of the trigger, from list-integration-triggers."
+      }
+    }
+  },
+  "get-integration-trigger-event": {
+    "summary": "Show an event a trigger received",
+    "description": "Show the content of one event, as the other service sent it.",
+    "inputs": {
+      "id": {
+        "flag": "trigger-id",
+        "help": "Id of the trigger, from list-integration-triggers."
+      },
+      "event": {
+        "flag": "event-id",
+        "help": "Id of the event, from list-integration-trigger-events."
+      }
+    }
+  },
+  "list-integrations-catalog": {
+    "summary": "List the services you can connect",
+    "description": "List the services that can start a workflow, with how each is connected, the events it has, and whether it can be used now. The key is the name other commands take.",
+    "command": "list-integrations"
+  },
+  "list-integration-platforms": {
+    "summary": "List the names of services that can start a workflow",
+    "description": "List only the names of the services that can start a workflow. For details use list-integrations-catalog."
+  },
+  "list-integration-providers": {
+    "summary": "Show which sign-ins are available",
+    "description": "Show for Google, Microsoft, Jira, GitHub, WhatsApp, Instagram and Threads whether an account can be connected now. Connecting one is done in the DataDack console, because it needs a sign-in in the browser."
+  },
+  "list-integration-provider-events": {
+    "summary": "List the events a service can send",
+    "description": "List the events you can choose for a trigger. Only github and jira have such a list; it is empty for the others.",
+    "inputs": {
+      "provider": {
+        "flag": "platform",
+        "help": "Name of the service, such as github, from list-integrations-catalog."
+      }
+    }
+  },
+  "list-connected-accounts": {
+    "summary": "List connected Google, Microsoft and Jira accounts",
+    "description": "List the accounts on other services that you connected, with their email address and what they may be used for. To connect another one, sign in to it in the DataDack console.",
+    "inputs": {
+      "provider": {
+        "help": "Show only this service: google, microsoft, jira or github."
+      }
+    }
+  },
+  "disconnect-account": {
+    "summary": "Disconnect an account of another service",
+    "description": "Disconnect an account of another service. The triggers that use it are turned off first. To connect it again, sign in to it in the DataDack console.",
+    "inputs": {
+      "id": {
+        "help": "Id of the connected account, from list-connected-accounts."
+      }
+    }
+  },
+  "list-github-connections": {
+    "summary": "List your GitHub connections",
+    "description": "List the GitHub users and organizations connected to your account. To connect one, install the DataDack app on GitHub from the DataDack console; that needs a sign-in in the browser. The installation_id is the connection id other commands take."
+  },
+  "disconnect-github": {
+    "summary": "Disconnect a GitHub user or organization",
+    "description": "Disconnect a GitHub user or organization. Apps and triggers that use it no longer get updates. The DataDack app stays installed on GitHub unless you add --uninstall true.",
+    "inputs": {
+      "installation_id": {
+        "flag": "connection-id",
+        "help": "Id of the GitHub connection, from list-github-connections."
+      },
+      "uninstall": {
+        "help": "Use true to also remove the DataDack app from GitHub. Every DataDack account that uses the same installation then loses it."
+      }
+    }
+  },
+  "list-github-repos": {
+    "summary": "List repositories of a GitHub connection",
+    "description": "List repositories a GitHub connection can read, the latest changed first. Only the first 10 are shown; use --search to find another.",
+    "inputs": {
+      "installation_id": {
+        "flag": "connection-id",
+        "help": "Id of the GitHub connection, from list-github-connections."
+      },
+      "q": {
+        "flag": "search",
+        "help": "Show repositories with this text in their name."
+      }
+    }
+  },
+  "list-github-branches": {
+    "summary": "List branches of a GitHub repository",
+    "description": "List branches of a GitHub repository. Only the first 10 are shown. --connection-id is needed.",
+    "inputs": {
+      "owner": {
+        "help": "GitHub user or organization that owns the repository."
+      },
+      "repo": {
+        "help": "Name of the repository, without the owner."
+      },
+      "installation_id": {
+        "flag": "connection-id",
+        "help": "Required. Id of the GitHub connection, from list-github-connections."
+      }
+    }
+  },
+  "detect-github-repo-framework": {
+    "summary": "Find out how a GitHub repository is built",
+    "description": "Look at a GitHub repository and suggest its framework, the commands to install and build it, and the folder with the result. Nothing is changed. --connection-id is needed.",
+    "inputs": {
+      "owner": {
+        "help": "GitHub user or organization that owns the repository."
+      },
+      "repo": {
+        "help": "Name of the repository, without the owner."
+      },
+      "installation_id": {
+        "flag": "connection-id",
+        "help": "Required. Id of the GitHub connection, from list-github-connections."
+      },
+      "ref": {
+        "help": "Branch, tag or commit. The default branch when left out."
+      },
+      "root_dir": {
+        "help": "Folder of the app in the repository. The top folder when left out."
+      }
+    }
+  },
+  "get-meta-product-bootstrap": {
+    "command": "get-meta-connection-info",
+    "summary": "Show if WhatsApp, Instagram or Threads can be connected",
+    "description": "Show whether WhatsApp, Instagram or Threads can be connected now, with the reason when not, and the public values the sign-in uses. The sign-in itself is done in the DataDack console, because it needs a browser.",
+    "inputs": {
+      "product": {
+        "help": "Which one."
+      }
+    }
+  },
+  "list-whatsapp-phone-numbers": {
+    "summary": "List the phone numbers of a WhatsApp connection",
+    "description": "List the phone numbers of the WhatsApp Business account behind a trigger. Sign in to WhatsApp for the trigger in the DataDack console first.",
+    "inputs": {
+      "id": {
+        "flag": "trigger-id",
+        "help": "Id of the trigger for WhatsApp, from list-integration-triggers."
+      }
+    }
+  },
+  "list-whatsapp-templates": {
+    "summary": "List the message templates of a WhatsApp connection",
+    "description": "List the message templates of the WhatsApp Business account behind a trigger, at most 200. All are shown; only those with the status APPROVED can be sent. More than 24 hours after a customer's last message, WhatsApp only delivers templates. Sign in to WhatsApp for the trigger in the DataDack console first.",
+    "inputs": {
+      "id": {
+        "flag": "trigger-id",
+        "help": "Id of the trigger for WhatsApp, from list-integration-triggers."
+      }
+    }
+  },
+  "register-whatsapp-phone-number": {
+    "summary": "Register a phone number with WhatsApp",
+    "description": "Register the phone number of a trigger with WhatsApp, so that it can send and receive. Sign in to WhatsApp and choose the number in the DataDack console first.",
+    "inputs": {
+      "integration_id": {
+        "flag": "trigger-id",
+        "help": "Id of the trigger for WhatsApp, from list-integration-triggers."
+      },
+      "pin": {
+        "help": "The six-digit PIN of the number's two-step verification. Use file://PATH to keep it out of your shell history; the file must hold only the six digits, with no line break after them."
+      }
+    }
+  },
+  "send-whatsapp-test-message": {
+    "command": "send-meta-test-message",
+    "summary": "Send a test on WhatsApp, Instagram or Threads",
+    "description": "Send one real test message through a trigger. On WhatsApp and Instagram a person gets it. On Threads it is a public post that everyone can see. WhatsApp only delivers it when that person wrote to you in the last 24 hours.",
+    "inputs": {
+      "integration_id": {
+        "flag": "trigger-id",
+        "help": "Id of the trigger for WhatsApp, Instagram or Threads, from list-integration-triggers."
+      },
+      "to": {
+        "help": "For WhatsApp the phone number with country code, such as 919812345678. For Instagram the id of the person who wrote to you. Not used for Threads."
+      },
+      "message": {
+        "help": "Text to send. \"Test message from DataDack.\" when left out."
+      }
+    }
+  }
+}

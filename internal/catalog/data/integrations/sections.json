@@ -1,0 +1,53 @@
+[
+  {
+    "title": "Triggers",
+    "commands": [
+      "list-integration-triggers",
+      "get-integration-trigger",
+      "get-integration-trigger-by-workflow",
+      "create-integration-trigger",
+      "update-integration-trigger",
+      "set-integration-trigger-active",
+      "delete-integration-trigger",
+      "get-integration-trigger-setup",
+      "list-integration-trigger-events",
+      "get-integration-trigger-event"
+    ]
+  },
+  {
+    "title": "Services",
+    "commands": [
+      "list-integrations",
+      "list-integration-platforms",
+      "list-integration-providers",
+      "list-integration-provider-events"
+    ]
+  },
+  {
+    "title": "Connected accounts",
+    "commands": [
+      "list-connected-accounts",
+      "disconnect-account"
+    ]
+  },
+  {
+    "title": "GitHub",
+    "commands": [
+      "list-github-connections",
+      "disconnect-github",
+      "list-github-repos",
+      "list-github-branches",
+      "detect-github-repo-framework"
+    ]
+  },
+  {
+    "title": "WhatsApp, Instagram and Threads",
+    "commands": [
+      "get-meta-connection-info",
+      "list-whatsapp-phone-numbers",
+      "list-whatsapp-templates",
+      "register-whatsapp-phone-number",
+      "send-meta-test-message"
+    ]
+  }
+]

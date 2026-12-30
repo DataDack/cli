@@ -1,0 +1,12 @@
+{
+  "list-hosting-plans": {
+    "style": "page",
+    "input": "page",
+    "rows": "items"
+  },
+  "list-hosting-accounts": {
+    "style": "page",
+    "input": "page",
+    "rows": "items"
+  }
+}

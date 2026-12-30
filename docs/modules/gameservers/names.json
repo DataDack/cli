@@ -1,0 +1,28 @@
+{
+  "title": "Game servers",
+  "sections": {
+    "Game servers": "Game servers",
+    "Games": "Games on a server",
+    "Plans and prices": "Plans and prices"
+  },
+  "commands": {
+    "list-game-servers": "List game servers",
+    "get-game-server": "View a game server",
+    "order-game-server": "Order a game server",
+    "update-game-server": "Rename a game server",
+    "upgrade-game-server": "Upgrade a game server",
+    "resize-game-server-disk": "Make the disk larger",
+    "suspend-game-server": "Suspend a game server",
+    "terminate-game-server": "Terminate a game server",
+    "list-game-server-games": "List the games on a server",
+    "add-game-to-server": "Install a game",
+    "game-power": "Start or stop a game",
+    "remove-game-from-server": "Delete a game",
+    "get-game-console-ticket": "Open the live console",
+    "get-game-files-ticket": "Open the game's files",
+    "list-game-plans": "List plans",
+    "list-games": "List available games",
+    "quote-game-server": "See the price",
+    "get-game-server-cost": "View the current cost"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "resources": {
+    "application": {
+      "list": "list-sso-applications",
+      "id": "id",
+      "label": [
+        "name"
+      ]
+    }
+  },
+  "commands": {
+    "get-sso-application": {
+      "application_id": {
+        "resource": "application"
+      }
+    },
+    "delete-sso-application": {
+      "application_id": {
+        "resource": "application"
+      }
+    },
+    "list-sso-configurations": {
+      "application_id": {
+        "resource": "application"
+      }
+    },
+    "create-sso-configuration": {
+      "application_id": {
+        "resource": "application"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "list-sso-applications": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-sso-configurations": {
+    "style": "page",
+    "input": "page"
+  }
+}
