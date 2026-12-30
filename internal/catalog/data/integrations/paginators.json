@@ -1,7 +1,7 @@
 {
   "list-integration-triggers": {
-    "style": "page",
-    "input": "page",
+    "style": "offset",
+    "input": "offset",
     "rows": "items"
   },
   "list-integration-triggers-by-workflow": {
@@ -9,8 +9,8 @@
     "input": "page"
   },
   "list-integration-trigger-events": {
-    "style": "page",
-    "input": "page",
+    "style": "offset",
+    "input": "offset",
     "rows": "items"
   },
   "list-whatsapp-phone-numbers": {

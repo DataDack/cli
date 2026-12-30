@@ -89,8 +89,12 @@ type Example struct {
 
 // Paginator says how a list is read page by page.
 type Paginator struct {
-	Style string `json:"style"` // "page" or "cursor"
+	Style string `json:"style"` // "page", "cursor" or "offset" (rows to skip)
 	Input string `json:"input"` // the query parameter that selects the page
+	// Next is for a cursor in the answer itself: query parameter -> the field
+	// that holds its value for the next page. There may be two, which go
+	// together.
+	Next map[string]string `json:"next"`
 	// Rows is the field holding the rows, when the API wraps them in an object.
 	// Tables then show the rows; JSON output is left as the API sent it.
 	Rows string `json:"rows"`
@@ -252,5 +256,5 @@ var moneyWords = regexp.MustCompile(`(?i)costs money|wallet|\bcharge[sd]?\b|\bbi
 // hidden prompt.
 var secretInputs = map[string]bool{
 	"admin_password": true, "password": true, "shared_secret": true, "private_key": true,
-	"secret_access_key": true, "secrets": true, "otp": true,
+	"secret_access_key": true, "otp": true,
 }

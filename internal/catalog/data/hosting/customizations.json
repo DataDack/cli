@@ -30,7 +30,7 @@
   "order-hosting-account": {
     "summary": "Order a web hosting account",
     "paid": "Ordering this hosting account charges your wallet for the rest of the month now.",
-    "description": "Order a web hosting account. The rest of the month is charged upfront. The account is ready when its status is ACTIVE; check it with get-hosting-account, because --wait does not work here. The answer holds the first password; save it. --plan and --request-key are needed.",
+    "description": "Order a web hosting account. The rest of the month is charged upfront. The account is ready when its status is ACTIVE; check it with get-hosting-account, or add --wait. The answer holds the first password; save it. --plan and --request-key are needed.",
     "inputs": {
       "plan_sku": {
         "flag": "plan",
@@ -75,7 +75,7 @@
   },
   "change-hosting-password": {
     "summary": "Change the password of a hosting account",
-    "description": "Change the password of a hosting account. The answer shows the new password, only once, so save it. It works after about a minute. Do not add --wait, which would show the account instead of the password. --request-key is needed.",
+    "description": "Change the password of a hosting account. The answer shows the new password, only once, so save it. It works after about a minute. --request-key is needed.",
     "inputs": {
       "id": {
         "help": "Id of the hosting account, from list-hosting-accounts."

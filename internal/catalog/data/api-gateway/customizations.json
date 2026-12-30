@@ -7,7 +7,7 @@
         "help": "Rows to return, up to 200. 25 when left out."
       },
       "next_token": {
-        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+        "help": "nextToken of the previous page, which --output json shows."
       }
     }
   },
@@ -98,7 +98,7 @@
         "help": "Rows to return, up to 200. 25 when left out."
       },
       "next_token": {
-        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+        "help": "nextToken of the previous page, which --output json shows."
       }
     }
   },
@@ -292,7 +292,7 @@
         "help": "Rows to return, up to 200. 25 when left out."
       },
       "next_token": {
-        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+        "help": "nextToken of the previous page, which --output json shows."
       }
     }
   },
@@ -431,7 +431,7 @@
         "help": "Rows to return, up to 200. 25 when left out."
       },
       "next_token": {
-        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+        "help": "nextToken of the previous page, which --output json shows."
       }
     }
   },
@@ -506,7 +506,7 @@
         "help": "Rows to return, up to 200. 25 when left out."
       },
       "next_token": {
-        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+        "help": "nextToken of the previous page, which --output json shows."
       }
     }
   },
@@ -686,7 +686,7 @@
         "help": "Rows to return, up to 200. 25 when left out."
       },
       "next_token": {
-        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+        "help": "nextToken of the previous page, which --output json shows."
       }
     }
   },
@@ -813,7 +813,7 @@
         "help": "Rows to return, up to 200. 25 when left out."
       },
       "next_token": {
-        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+        "help": "nextToken of the previous page, which --output json shows."
       }
     }
   },
@@ -1065,7 +1065,7 @@
         "help": "Rows to return, up to 200. 25 when left out."
       },
       "next_token": {
-        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+        "help": "nextToken of the previous page, which --output json shows."
       }
     }
   },
@@ -1164,7 +1164,7 @@
         "help": "Rows to return, up to 200. 25 when left out."
       },
       "next_token": {
-        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+        "help": "nextToken of the previous page, which --output json shows."
       }
     },
     "command": "list-api-usage-plan-stages"
@@ -1210,7 +1210,7 @@
         "help": "Rows to return, up to 200. 25 when left out."
       },
       "next_token": {
-        "help": "nextToken of the previous page, which --output json shows. --all does not read further pages of this list yet."
+        "help": "nextToken of the previous page, which --output json shows."
       }
     }
   },

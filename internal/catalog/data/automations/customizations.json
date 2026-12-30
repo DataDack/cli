@@ -1,7 +1,7 @@
 {
   "list-agents": {
     "summary": "List your AI agents",
-    "description": "List your AI agents with their status and version. Only the 20 agents changed last are shown."
+    "description": "List your AI agents with their status and version. The 20 changed last come first; --all shows every one."
   },
   "create-agent": {
     "summary": "Create an AI agent",
@@ -57,7 +57,7 @@
   },
   "list-workflows": {
     "summary": "List your workflows",
-    "description": "List your workflows with their status, version and whether they are deployed. --all does not read on here: use --page.",
+    "description": "List your workflows with their status, version and whether they are deployed.",
     "inputs": {
       "keyword": {
         "help": "Only workflows that match this text."

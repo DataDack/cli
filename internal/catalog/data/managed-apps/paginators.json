@@ -47,8 +47,12 @@
     "input": "page"
   },
   "list-managed-app-cloudtrail-events": {
-    "style": "page",
-    "input": "page",
-    "rows": "events"
+    "style": "cursor",
+    "input": "before_ts",
+    "rows": "events",
+    "next": {
+      "before_ts": "next_before_ts",
+      "before_id": "next_before_id"
+    }
   }
 }

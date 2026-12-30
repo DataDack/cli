@@ -1,7 +1,7 @@
 {
   "list-integration-triggers": {
     "summary": "List your integration triggers",
-    "description": "List your triggers. A trigger starts a workflow when something happens on another service, such as a push on GitHub or a message on Slack. Only the 20 changed last are shown. The settings can hold secrets you entered; keep the answer safe."
+    "description": "List your triggers. A trigger starts a workflow when something happens on another service, such as a push on GitHub or a message on Slack. The 20 changed last come first; --all shows every one. The settings can hold secrets you entered; keep the answer safe."
   },
   "get-integration-trigger": {
     "summary": "Show an integration trigger",
@@ -96,7 +96,7 @@
   },
   "list-integration-trigger-events": {
     "summary": "List the events a trigger received",
-    "description": "List the newest events a trigger received, at most 50.",
+    "description": "List the events a trigger received, newest first. The first 50 are shown; --all shows every one.",
     "inputs": {
       "id": {
         "flag": "trigger-id",

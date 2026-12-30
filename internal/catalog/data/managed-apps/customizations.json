@@ -16,7 +16,7 @@
         "help": "Ignored. An app always has its account's plan; see change-managed-apps-plan."
       },
       "installation_id": {
-        "help": "Id of the GitHub connection that can read the repository. It is the number at the end of the page address when you configure the DataDack app in GitHub's settings. Needed for opennext and react."
+        "help": "Id of the GitHub connection that can read the repository, from list-github-connections. Needed for opennext and react."
       },
       "repo_owner": {
         "help": "GitHub user or organization that owns the repository. Needed for opennext and react."
@@ -722,7 +722,7 @@
   "list-managed-app-cloudtrail-events": {
     "command": "list-managed-app-events",
     "summary": "List who changed what in an app",
-    "description": "List what was done to an app, by whom and from where, newest first: builds, deployments and changes of settings. Events are kept for 400 days.\n\n--all does not read on here. For older events give next_before_ts and next_before_id of the last answer as --before-ts and --before-id.",
+    "description": "List what was done to an app, by whom and from where, newest first: builds, deployments and changes of settings. Events are kept for 400 days. Add --all for every page.",
     "inputs": {
       "project_id": {
         "flag": "id",

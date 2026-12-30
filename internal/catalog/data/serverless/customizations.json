@@ -65,7 +65,8 @@
       "resourceGroupId": {
         "help": "Resource group for the function."
       }
-    }
+    },
+    "destructive": true
   },
   "deploy-function-package": {
     "summary": "Create or replace a function from a package",

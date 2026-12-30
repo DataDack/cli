@@ -243,7 +243,7 @@ func TestListsHaveAPaginator(t *testing.T) {
 			if (tool.Method == "GET" && list.MatchString(tool.Name)) != (p != nil) {
 				t.Errorf("%s: a list needs an entry in paginators.json, and only a list", tool.Name)
 			}
-			if p != nil && (p.Input == "" || (p.Style != "page" && p.Style != "cursor")) {
+			if p != nil && (p.Input == "" || (p.Style != "page" && p.Style != "cursor" && p.Style != "offset")) {
 				t.Errorf("%s: paginator %+v", tool.Name, *p)
 			}
 			for _, in := range []string{"cursor", "next_token"} {
@@ -269,7 +269,6 @@ var noSuggestion = map[string]string{
 	"national_id":                     "typed by the person",
 	"razorpay_payment_id":             "from the payment gateway",
 	"resource_id":                     "any kind of resource",
-	"installation_id":                 "a GitHub connection; its commands are not enabled yet",
 	"get-managed-app-build id":        "builds are listed by app, which this command does not take",
 	"get-managed-app-build-logs id":   "builds are listed by app, which this command does not take",
 	"cancel-managed-app-build id":     "builds are listed by app, which this command does not take",

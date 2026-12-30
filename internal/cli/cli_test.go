@@ -462,3 +462,60 @@ func TestAccountChoice(t *testing.T) {
 		t.Errorf("account %q", got)
 	}
 }
+
+// Some lists say how to go on in the answer itself.
+func TestPagesInTheAnswer(t *testing.T) {
+	for _, c := range []struct {
+		name  string
+		pages []string // route, answer, route, answer
+		args  []string
+	}{
+		{"a token", []string{
+			"GET /v2/apis", `{"items":[{"apiId":"a"}],"nextToken":"t1"}`,
+			"GET /v2/apis?nextToken=t1", `{"items":[{"apiId":"b"}]}`,
+		}, []string{"api-gateway", "list-http-apis", "--query", "[].apiId"}},
+		{"a page number", []string{
+			"GET /v1/workflows/agents", `{"data":{"items":[{"id":"a"}],"page":1,"page_size":1,"total":2}}`,
+			"GET /v1/workflows/agents?page=2", `{"data":{"items":[{"id":"b"}],"page":2,"page_size":1,"total":2}}`,
+		}, []string{"automations", "list-agents", "--query", "[].id"}},
+		{"rows to skip", []string{
+			"GET /api/v1/integrations/triggers", `{"data":{"items":[{"id":"a"}],"total":2}}`,
+			"GET /api/v1/integrations/triggers?offset=1", `{"data":{"items":[{"id":"b"}],"total":2}}`,
+		}, []string{"integrations", "list-integration-triggers", "--query", "[].id"}},
+		{"two values", []string{
+			"GET /api/v1/cloudtrail", `{"data":{"events":[{"id":"a"}],"next_before_ts":"2026-12-30T00:00:00Z","next_before_id":"a"}}`,
+			"GET /api/v1/cloudtrail?before_id=a&before_ts=2026-12-30T00%3A00%3A00Z", `{"data":{"events":[{"id":"b"}]}}`,
+		}, []string{"monitoring", "list-cloudtrail-events", "--query", "[].id"}},
+	} {
+		p := newPlatform(t)
+		for i := 0; i < len(c.pages); i += 2 {
+			p.on(c.pages[i], answer{200, c.pages[i+1]})
+		}
+		u := p.user(t)
+		if r := u.want(ExitOK, append(c.args, "--all")...); r.out != "a\nb\n" {
+			t.Errorf("%s: %q %s\n%v", c.name, r.out, r.err, p.got)
+		}
+		contains(t, u.want(ExitOK, c.args[:2]...).err, "--all")
+	}
+}
+
+func TestWaitFindsTheResource(t *testing.T) {
+	p := newPlatform(t)
+	u := p.user(t)
+	// Read by its name, not by its id.
+	p.on("POST /v1/functions", ok(`{"id":"uuid","name":"hello"}`))
+	p.on("GET /v1/functions/hello", ok(`{"name":"hello","state":"Pending"}`), ok(`{"name":"hello","state":"Active"}`))
+	if r := u.want(ExitOK, "serverless", "deploy-function-package", "--function-name", "hello", "--image", "x", "--yes", "--wait", "--query", "state"); r.out != "Active\n" {
+		t.Errorf("%q %s", r.out, r.err)
+	}
+	// Deleting a part leaves the resource there.
+	p.on("DELETE /api/v1/domains/registry/a.example.com/redirect", ok(`{}`))
+	p.on("GET /api/v1/domains/registry/a.example.com", ok(`{"status":"active"}`))
+	u.want(ExitOK, "domains", "clear-hostname-redirect", "--hostname", "a.example.com", "--yes", "--wait")
+	// A password that only this answer has is not lost.
+	p.on("POST /api/v1/hosting/accounts/h/password", ok(`{"password":"made-for-you"}`))
+	p.on("GET /api/v1/hosting/accounts/h", ok(`{"id":"h","status":"PENDING"}`), ok(`{"id":"h","status":"ACTIVE"}`))
+	if r := u.want(ExitOK, "hosting", "change-hosting-password", "--id", "h", "--request-key", "k", "--yes", "--wait", "--query", "[status, password]", "--output", "json"); !strings.Contains(r.out, "ACTIVE") || !strings.Contains(r.out, "made-for-you") {
+		t.Errorf("%q %s", r.out, r.err)
+	}
+}

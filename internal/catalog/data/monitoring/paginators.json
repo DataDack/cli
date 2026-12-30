@@ -38,7 +38,11 @@
   "list-cloudtrail-events": {
     "style": "cursor",
     "input": "before_ts",
-    "rows": "events"
+    "rows": "events",
+    "next": {
+      "before_ts": "next_before_ts",
+      "before_id": "next_before_id"
+    }
   },
   "list-cloudtrail-filter-values": {
     "style": "page",

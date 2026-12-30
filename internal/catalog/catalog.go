@@ -443,7 +443,7 @@ func (t *Tool) Getter() (get *Tool, segs int, collection bool) {
 	if t.Request == nil || strings.Contains(t.Request.URL, "?") {
 		return nil, 0, false
 	}
-	parts := strings.Split(t.Request.URL, "/")
+	parts := strings.Split(strings.TrimSuffix(t.Request.URL, "/"), "/")
 	if t.Method == "POST" && !strings.Contains(t.Request.URL, "{") {
 		if g := getAt(append(append([]string{}, parts...), "{id}")); g != nil {
 			return g, len(parts) + 1, true
@@ -467,7 +467,7 @@ func getAt(parts []string) *Tool {
 	for gi := range l.groups {
 		for i := range l.groups[gi].Tools {
 			c := &l.groups[gi].Tools[i]
-			if c.Method != "GET" || c.Request == nil {
+			if c.Method != "GET" || !c.Supported() {
 				continue
 			}
 			cp := strings.Split(c.Request.URL, "/")

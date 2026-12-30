@@ -426,7 +426,7 @@
   },
   "list-cloudtrail-events": {
     "summary": "List who did what in the account",
-    "description": "List what happened in your account, newest first: who did it, to what, from where and whether it worked. Filters combine. Kept for 400 days. Show everything about one event with get-cloudtrail-event.\n\nThis list shows one page, and --all does not go further. For older events, give the ts of the last one as --before-ts and its id as --before-id.",
+    "description": "List what happened in your account, newest first: who did it, to what, from where and whether it worked. Filters combine. Kept for 400 days. Show everything about one event with get-cloudtrail-event. Add --all for every page; with it, limit the period, because there can be very many events.",
     "inputs": {
       "name": {
         "help": "Only events with this name. Up to 10. See the values in use with list-cloudtrail-filter-values."

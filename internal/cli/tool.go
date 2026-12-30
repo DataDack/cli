@@ -378,9 +378,9 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 		if out, err = a.rest(ctx, t, req, r.Pick, resp, out); err != nil {
 			return err
 		}
-	} else if t.Pages != nil && (resp.Meta.Pages > max(resp.Meta.Page, 1) || resp.Meta.NextCursor != "") {
+	} else if rows, ok := rowsOf(t, out); t.Pages != nil && ok && nextPage(t, resp.Meta, out, len(rows), url.Values{}) {
 		more := "More results are available"
-		if resp.Meta.Total > 0 {
+		if resp.Meta.Total > 0 && resp.Meta.Pages > 0 {
 			more = fmt.Sprintf("Showing page %d of %d (%d in total)", max(resp.Meta.Page, 1), resp.Meta.Pages, resp.Meta.Total)
 		}
 		a.say("%s; add --all for everything.", more)
@@ -526,43 +526,74 @@ func rowsOf(t *catalog.Tool, v any) ([]any, bool) {
 	return output.Items(m)
 }
 
+// nextPage sets the query for the page after an answer, and reports whether
+// there is one. had is how many rows have been read so far.
+func nextPage(t *catalog.Tool, meta api.Meta, answer any, had int, q url.Values) bool {
+	body, _ := answer.(map[string]any)
+	number := func(field string) int {
+		n, _ := body[field].(json.Number)
+		i, _ := n.Int64()
+		return int(i)
+	}
+	switch {
+	case t.Pages.Style == "cursor" && meta.NextCursor != "":
+		q.Set(t.Pages.Input, meta.NextCursor)
+	case len(t.Pages.Next) > 0:
+		for param, field := range t.Pages.Next {
+			v, _ := body[field].(string)
+			if v == "" {
+				return false
+			}
+			q.Set(param, v)
+		}
+	case t.Pages.Style == "offset":
+		if number("total") <= had {
+			return false
+		}
+		q.Set(t.Pages.Input, strconv.Itoa(had))
+	case meta.Pages > max(meta.Page, 1):
+		q.Set("page", strconv.Itoa(max(meta.Page, 1)+1))
+	case meta.Pages == 0 && number("page") > 0 && number("total") > had: // in the answer, not in the envelope
+		q.Set("page", strconv.Itoa(number("page")+1))
+	default:
+		return false
+	}
+	return true
+}
+
 // rest fetches the pages after the first and joins the rows.
 func (a *App) rest(ctx context.Context, t *catalog.Tool, req api.Request, pick string, resp *api.Response, firstPage any) (any, error) {
 	rows, ok := rowsOf(t, firstPage)
 	if !ok {
 		return firstPage, nil // not a list: there is nothing to join
 	}
-	seen := map[string]bool{}
+	seen, answer := map[string]bool{}, firstPage
 	for range maxPages {
 		u, err := url.Parse(req.Path)
 		if err != nil {
 			return nil, fail(ExitError, err)
 		}
 		q := u.Query()
-		prev := max(resp.Meta.Page, 1)
-		cur := resp.Meta.NextCursor
-		byCursor := cur != "" && t.Pages.Style == "cursor" && !seen[cur]
-		switch {
-		case byCursor:
-			seen[cur] = true
-			q.Set(t.Pages.Input, cur)
-		case resp.Meta.Pages > prev:
-			q.Set("page", strconv.Itoa(prev+1))
-		default:
+		if !nextPage(t, resp.Meta, answer, len(rows), q) {
 			return rows, nil
 		}
 		u.RawQuery = q.Encode()
+		if seen[u.RawQuery] {
+			return nil, fail(ExitError, errors.New("the API answered the same page twice; --all is not supported for this list"))
+		}
+		seen[u.RawQuery] = true
 		next := req
 		next.Path = u.RequestURI()
 		if resp, err = a.client.Do(ctx, next); err != nil {
 			return nil, classify(err)
 		}
-		if !byCursor && resp.Meta.Page <= prev {
-			return nil, fail(ExitError, errors.New("the API answered the same page twice; --all is not supported for this list"))
-		}
-		more, ok := rowsOf(t, catalog.Decode(resp.Status, resp.Raw, pick))
+		answer = catalog.Decode(resp.Status, resp.Raw, pick)
+		more, ok := rowsOf(t, answer)
 		if !ok {
 			return nil, fail(ExitError, errors.New("a later page was not a list"))
+		}
+		if len(more) == 0 {
+			return rows, nil
 		}
 		rows = append(rows, more...)
 	}

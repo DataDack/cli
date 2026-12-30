@@ -42,6 +42,9 @@
     "create-managed-app": {
       "framework": {
         "resource": "framework"
+      },
+      "installation_id": {
+        "resource": "integrations/github-connection"
       }
     },
     "rename-managed-app": {
@@ -87,6 +90,9 @@
     "reconnect-managed-app-source": {
       "id": {
         "resource": "app"
+      },
+      "installation_id": {
+        "resource": "integrations/github-connection"
       }
     },
     "deploy-managed-app": {

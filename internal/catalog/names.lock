@@ -666,7 +666,7 @@ serverless delete-function-url --domain
 serverless delete-function-warm-instances --function-name --qualifier
 serverless delete-layer-version --layer-name --version
 serverless deploy-function-draft --base-sha256 --function-name
-serverless deploy-function-package --annotations --architecture --code-artifact --command --description --env --ephemeral-storage --function-name --handler --image --image-digest --labels --layers --max-event-age --max-instances --max-requests-per-instance --max-retry-attempts --memory-size --min-instances --package-type --process --publish --region --reserved-concurrency --resource-group-id --runtime --runtime-mode --secrets-stdin --timeout --warm-instances
+serverless deploy-function-package --annotations --architecture --code-artifact --command --description --env --ephemeral-storage --function-name --handler --image --image-digest --labels --layers --max-event-age --max-instances --max-requests-per-instance --max-retry-attempts --memory-size --min-instances --package-type --process --publish --region --reserved-concurrency --resource-group-id --runtime --runtime-mode --secrets --timeout --warm-instances
 serverless discard-function-draft --function-name
 serverless get-async-job --id
 serverless get-function --function-name
