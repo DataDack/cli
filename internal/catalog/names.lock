@@ -49,6 +49,42 @@ account update-naming-policy --naming-convention
 account update-onboarding-address --city --country --line1 --line2 --postal-code --state
 account update-organization --billing-address --billing-email --id --name --status
 account update-resource-group --description --id --name --tags
+automations create-agent --body
+automations create-workflow --body
+automations create-workflow-credential --data --metadata --name --type
+automations create-workflow-from-template --slug
+automations create-workflow-template --author --category --content --description --name --slug --tags --thumbnail-url
+automations delete-agent --id
+automations delete-workflow --id
+automations delete-workflow-credential --id
+automations delete-workflow-template --slug
+automations deploy-workflow --body --id
+automations export-workflow-n8n --id
+automations get-agent --id
+automations get-workflow --id
+automations get-workflow-credential --id
+automations get-workflow-deploy-status --id
+automations get-workflow-execution --id --workflow-id
+automations get-workflow-template --slug
+automations invoke-workflow --body --id
+automations list-agent-models
+automations list-agent-versions --id
+automations list-agents
+automations list-all-workflow-executions
+automations list-workflow-credential-models --id
+automations list-workflow-credential-resources --id --resource
+automations list-workflow-credentials
+automations list-workflow-executions --id
+automations list-workflow-templates
+automations list-workflow-versions --id
+automations list-workflows --keyword --page --page-size
+automations redeploy-workflow --body --id
+automations save-workflow-as-template --author --category --content --description --id --name --slug --tags --thumbnail-url
+automations set-workflow-default-version --body --id
+automations undeploy-workflow --id
+automations update-agent --body --id
+automations update-workflow --body --id
+automations update-workflow-credential --data --id --metadata --name --type
 autoscaling cancel-instance-refresh --group-id --refresh-id
 autoscaling change-auto-scaling-billing-cycle --acknowledge-hourly-policy --apply-to-running --billing-cycle --group-id --revision
 autoscaling change-auto-scaling-instances --action --group-id --instance-ids --process
@@ -319,6 +355,55 @@ load-balancing update-listener --certificate-id --listener-id --load-balancer-id
 load-balancing update-listener-rule --hosts --listener-id --load-balancer-id --priority --rule-id --target-group-id
 load-balancing update-load-balancer --id --name --resource-group-id --tags
 load-balancing update-target-group --algorithm --health-check-interval --health-check-path --healthy-threshold --id --name --proxy-protocol --unhealthy-threshold
+managed-apps cancel-managed-app-build --id
+managed-apps change-managed-apps-plan --code
+managed-apps create-managed-app --branch --build-command --framework --install-command --installation-id --name --node-version --output-dir --plan --project-type --repo-name --repo-owner --root-dir
+managed-apps create-managed-app-environment --app-id --branch-mode --branch-value --description --import-from --name
+managed-apps delete-managed-app --id
+managed-apps delete-managed-app-environment --app-id --name
+managed-apps deploy-managed-app --build-id --id --mode
+managed-apps disconnect-managed-app-source --id
+managed-apps estimate-managed-apps-plan --code
+managed-apps get-managed-app --id
+managed-apps get-managed-app-analytics --id --range
+managed-apps get-managed-app-build --id
+managed-apps get-managed-app-build-logs --id --offset
+managed-apps get-managed-app-defaults --framework --node-version --project-type
+managed-apps get-managed-app-environment-restrictions --app-id --name
+managed-apps get-managed-app-logs --before --id --limit --method --range --search --status-class
+managed-apps get-managed-app-metrics --id --range
+managed-apps get-managed-app-restrictions --id
+managed-apps get-managed-app-setup --id
+managed-apps get-managed-app-usage --end --id --range --start
+managed-apps get-managed-app-usage-breakdown --by --end --id --order --range --slice --start
+managed-apps get-managed-app-usage-series --end --id --range --slice --start
+managed-apps get-managed-app-usage-split --by --end --id --range --slice --start --top
+managed-apps get-managed-apps-overview
+managed-apps get-managed-apps-plan
+managed-apps get-managed-apps-plan-catalog
+managed-apps list-ai-crawler-bots
+managed-apps list-managed-app-builds --app-id
+managed-apps list-managed-app-env-names --id
+managed-apps list-managed-app-environment-env-names --app-id --name
+managed-apps list-managed-app-environments --app-id
+managed-apps list-managed-app-events --actor-email --actor-id --actor-type --after-ts --auth-method --before-id --before-ts --category --client-kind --client-os --device-id --end --error-code --event-type --id --limit --name --operation-id --outcome --platform --range --request-id --resource-id --resource-type --source-ip --start --trace-id
+managed-apps list-managed-app-frameworks
+managed-apps list-managed-app-requests --before --end --id --limit --method --range --search --start --status-class
+managed-apps list-managed-app-source-tree --id --ref
+managed-apps list-managed-apps --project-type
+managed-apps list-managed-apps-plan-features
+managed-apps list-managed-apps-plans
+managed-apps read-managed-app-source-file --id --path --ref
+managed-apps reconnect-managed-app-source --branch --id --installation-id --repo-name --repo-owner
+managed-apps rename-managed-app --id --name
+managed-apps retry-managed-app-setup --id
+managed-apps set-managed-app-env --env --id
+managed-apps set-managed-app-environment-env --app-id --env --name
+managed-apps set-managed-app-environment-restrictions --app-id --name --restrictions
+managed-apps set-managed-app-restrictions --block-threshold --default-mode --id --ip-rules --rate-limit --signatures
+managed-apps start-managed-app-build --app-id --commit-sha
+managed-apps update-managed-app-domain --id --label
+managed-apps update-managed-app-environment --app-id --body --name
 networking accept-vpc-peering --id
 networking accept-vpc-peering-by-code --code
 networking allocate-static-ip --billing-cycle --name --region

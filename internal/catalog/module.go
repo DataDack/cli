@@ -25,7 +25,7 @@ import (
 // Only service.json is required. A module becomes commands when it is in
 // enabledModules; the tests then insist that the other files are complete.
 var enabledModules = []string{
-	"compute", "autoscaling", "load-balancing", "networking", "firewall", "storage", "iam", "billing", "account", "catalog",
+	"compute", "autoscaling", "load-balancing", "networking", "firewall", "storage", "managed-apps", "automations", "iam", "billing", "account", "catalog",
 }
 
 // Customization is what the CLI does differently from service.json.

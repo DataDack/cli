@@ -1,0 +1,54 @@
+{
+  "list-managed-apps": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-managed-app-frameworks": {
+    "style": "page",
+    "input": "page",
+    "rows": "frameworks"
+  },
+  "list-managed-app-source-tree": {
+    "style": "page",
+    "input": "page",
+    "rows": "entries"
+  },
+  "list-managed-app-env-names": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-managed-app-environments": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-managed-app-environment-env-names": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-managed-app-builds": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-managed-apps-plans": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-managed-apps-plan-features": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-managed-app-requests": {
+    "style": "page",
+    "input": "page",
+    "rows": "rows"
+  },
+  "list-ai-crawler-bots": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-managed-app-cloudtrail-events": {
+    "style": "page",
+    "input": "page",
+    "rows": "events"
+  }
+}

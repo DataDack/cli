@@ -1,0 +1,86 @@
+{
+  "create-workflow": [
+    {
+      "title": "Create a workflow from a file",
+      "args": "--body file://workflow.json"
+    }
+  ],
+  "update-workflow": [
+    {
+      "title": "Replace a workflow from a file",
+      "args": "--id WORKFLOW_ID --body file://workflow.json"
+    }
+  ],
+  "deploy-workflow": [
+    {
+      "title": "Deploy with a credential, 256 MB and 2 minutes",
+      "args": "--id WORKFLOW_ID --body '{\"credential_ids\": [\"CREDENTIAL_ID\"], \"wcu\": 2, \"timeout\": 120}'"
+    },
+    {
+      "title": "Deploy with the smallest size and no credentials",
+      "args": "--id WORKFLOW_ID"
+    }
+  ],
+  "redeploy-workflow": [
+    {
+      "title": "Deploy again with the same settings",
+      "args": "--id WORKFLOW_ID --body '{\"credential_ids\": [\"CREDENTIAL_ID\"], \"wcu\": 2, \"timeout\": 120}'"
+    }
+  ],
+  "invoke-workflow": [
+    {
+      "title": "Run a workflow with some input",
+      "args": "--id WORKFLOW_ID --body '{\"payload\": {\"email\": \"asha@example.com\"}}'"
+    }
+  ],
+  "get-workflow-execution": [
+    {
+      "title": "Show one run",
+      "args": "--workflow-id WORKFLOW_ID --id RUN_ID"
+    }
+  ],
+  "export-workflow-n8n": [
+    {
+      "title": "Save the graph to a file",
+      "args": "--id WORKFLOW_ID --output json > workflow.json"
+    }
+  ],
+  "list-workflows": [
+    {
+      "title": "Find workflows by name",
+      "args": "--keyword report"
+    },
+    {
+      "title": "Read the second page",
+      "args": "--page 2 --page-size 50"
+    }
+  ],
+  "create-workflow-from-template": [
+    {
+      "title": "Start a workflow from a template",
+      "args": "--slug daily-report"
+    }
+  ],
+  "promote-workflow-to-template": [
+    {
+      "title": "Save a workflow as a template",
+      "args": "--id WORKFLOW_ID --slug daily-report --name 'Daily report' --description 'Sends a report every day' --category reports --tags report --author none --content none --thumbnail-url none"
+    }
+  ],
+  "create-agent": [
+    {
+      "title": "Create an agent from a file",
+      "args": "--body file://agent.json"
+    },
+    {
+      "title": "Create a draft with only a name",
+      "args": "--body '{\"name\": \"Support helper\"}'"
+    }
+  ],
+  "update-agent": [
+    {
+      "title": "Replace an agent from a file",
+      "args": "--id AGENT_ID --body file://agent.json"
+    }
+  ]
+}

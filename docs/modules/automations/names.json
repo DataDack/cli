@@ -1,0 +1,43 @@
+{
+  "title": "AI and automations",
+  "sections": {
+    "Workflows": "Workflows",
+    "Deploying": "Deploying",
+    "Runs": "Runs",
+    "Credentials": "Credentials",
+    "Templates": "Templates",
+    "AI agents": "AI agents"
+  },
+  "commands": {
+    "list-workflows": "List workflows",
+    "get-workflow": "View a workflow",
+    "create-workflow": "Create a workflow",
+    "update-workflow": "Replace a workflow",
+    "delete-workflow": "Delete a workflow",
+    "list-workflow-versions": "List a workflow's versions",
+    "export-workflow-n8n": "Export as n8n JSON",
+    "deploy-workflow": "Deploy a workflow",
+    "redeploy-workflow": "Deploy again",
+    "undeploy-workflow": "Undeploy a workflow",
+    "get-workflow-deploy-status": "View the deployment",
+    "invoke-workflow": "Run a workflow",
+    "list-workflow-executions": "List a workflow's runs",
+    "get-workflow-execution": "View a run",
+    "list-all-workflow-executions": "List all runs",
+    "list-workflow-credentials": "List credentials",
+    "get-workflow-credential": "View a credential",
+    "delete-workflow-credential": "Delete a credential",
+    "list-workflow-templates": "List templates",
+    "get-workflow-template": "View a template",
+    "create-workflow-from-template": "Create a workflow from a template",
+    "save-workflow-as-template": "Save a workflow as a template",
+    "delete-workflow-template": "Delete a template",
+    "list-agents": "List agents",
+    "get-agent": "View an agent",
+    "create-agent": "Create an agent",
+    "update-agent": "Replace an agent",
+    "delete-agent": "Delete an agent",
+    "list-agent-versions": "List an agent's versions",
+    "list-agent-models": "List AI models"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "list-agents": {
+    "style": "page",
+    "input": "page",
+    "rows": "items"
+  },
+  "list-agent-versions": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-all-workflow-executions": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-agent-models": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-workflow-credentials": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-workflow-templates": {
+    "style": "page",
+    "input": "page",
+    "rows": "items"
+  },
+  "list-workflows": {
+    "style": "page",
+    "input": "page",
+    "rows": "items"
+  },
+  "list-workflow-executions": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-workflow-versions": {
+    "style": "page",
+    "input": "page"
+  }
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "title": "Workflows",
+    "commands": [
+      "list-workflows",
+      "get-workflow",
+      "create-workflow",
+      "update-workflow",
+      "delete-workflow",
+      "list-workflow-versions",
+      "export-workflow-n8n"
+    ]
+  },
+  {
+    "title": "Deploying",
+    "commands": [
+      "deploy-workflow",
+      "redeploy-workflow",
+      "undeploy-workflow",
+      "get-workflow-deploy-status"
+    ]
+  },
+  {
+    "title": "Runs",
+    "commands": [
+      "invoke-workflow",
+      "list-workflow-executions",
+      "get-workflow-execution",
+      "list-all-workflow-executions"
+    ]
+  },
+  {
+    "title": "Credentials",
+    "commands": [
+      "list-workflow-credentials",
+      "get-workflow-credential",
+      "delete-workflow-credential"
+    ]
+  },
+  {
+    "title": "Templates",
+    "commands": [
+      "list-workflow-templates",
+      "get-workflow-template",
+      "create-workflow-from-template",
+      "save-workflow-as-template",
+      "delete-workflow-template"
+    ]
+  },
+  {
+    "title": "AI agents",
+    "commands": [
+      "list-agents",
+      "get-agent",
+      "create-agent",
+      "update-agent",
+      "delete-agent",
+      "list-agent-versions",
+      "list-agent-models"
+    ]
+  }
+]

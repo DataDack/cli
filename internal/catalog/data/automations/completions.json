@@ -1,0 +1,161 @@
+{
+  "resources": {
+    "agent": {
+      "list": "list-agents",
+      "id": "id",
+      "label": [
+        "name",
+        "status"
+      ]
+    },
+    "workflow": {
+      "list": "list-workflows",
+      "id": "id",
+      "label": [
+        "name",
+        "deploy_status"
+      ]
+    },
+    "run": {
+      "list": "list-workflow-executions",
+      "id": "id",
+      "label": [
+        "status",
+        "recorded_at"
+      ]
+    },
+    "credential": {
+      "list": "list-workflow-credentials",
+      "id": "id",
+      "label": [
+        "name",
+        "type"
+      ]
+    },
+    "template": {
+      "list": "list-workflow-templates",
+      "id": "slug",
+      "label": [
+        "name"
+      ]
+    }
+  },
+  "commands": {
+    "delete-agent": {
+      "id": {
+        "resource": "agent"
+      }
+    },
+    "get-agent": {
+      "id": {
+        "resource": "agent"
+      }
+    },
+    "update-agent": {
+      "id": {
+        "resource": "agent"
+      }
+    },
+    "list-agent-versions": {
+      "id": {
+        "resource": "agent"
+      }
+    },
+    "delete-workflow-credential": {
+      "id": {
+        "resource": "credential"
+      }
+    },
+    "get-workflow-credential": {
+      "id": {
+        "resource": "credential"
+      }
+    },
+    "delete-workflow-template": {
+      "slug": {
+        "resource": "template"
+      }
+    },
+    "get-workflow-template": {
+      "slug": {
+        "resource": "template"
+      }
+    },
+    "create-workflow-from-template": {
+      "slug": {
+        "resource": "template"
+      }
+    },
+    "delete-workflow": {
+      "id": {
+        "resource": "workflow"
+      }
+    },
+    "get-workflow": {
+      "id": {
+        "resource": "workflow"
+      }
+    },
+    "update-workflow": {
+      "id": {
+        "resource": "workflow"
+      }
+    },
+    "deploy-workflow": {
+      "id": {
+        "resource": "workflow"
+      }
+    },
+    "get-workflow-deploy-status": {
+      "id": {
+        "resource": "workflow"
+      }
+    },
+    "list-workflow-executions": {
+      "id": {
+        "resource": "workflow"
+      }
+    },
+    "get-workflow-execution": {
+      "id": {
+        "resource": "workflow"
+      },
+      "execution": {
+        "resource": "run",
+        "with": {
+          "id": "id"
+        }
+      }
+    },
+    "export-workflow-n8n": {
+      "id": {
+        "resource": "workflow"
+      }
+    },
+    "invoke-workflow": {
+      "id": {
+        "resource": "workflow"
+      }
+    },
+    "promote-workflow-to-template": {
+      "id": {
+        "resource": "workflow"
+      }
+    },
+    "redeploy-workflow": {
+      "id": {
+        "resource": "workflow"
+      }
+    },
+    "undeploy-workflow": {
+      "id": {
+        "resource": "workflow"
+      }
+    },
+    "list-workflow-versions": {
+      "id": {
+        "resource": "workflow"
+      }
+    }
+  }
+}

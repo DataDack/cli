@@ -1,0 +1,811 @@
+{
+  "create-managed-app": {
+    "summary": "Create an app from a GitHub repository",
+    "description": "Create an app that is built from a GitHub repository. Connect GitHub to your account in the console first, under Apps. A pull request is opened in the repository that adds the build workflow. Merge it and the first build starts; each later push to the branch builds and deploys the app. Follow the pull request with get-managed-app-setup and the app with get-managed-app.\n\nThe app itself is not charged: your account's plan is, and it limits how many apps you can have. See get-managed-apps-plan.",
+    "inputs": {
+      "name": {
+        "help": "Display name. The app's address is made from it."
+      },
+      "project_type": {
+        "help": "opennext runs Next.js on a server. react serves a site built to static files, whichever framework built it. Do not use n8n: such an app cannot be started yet."
+      },
+      "framework": {
+        "help": "Framework, from list-managed-app-frameworks, such as nextjs or vite."
+      },
+      "plan": {
+        "help": "Ignored. An app always has its account's plan; see change-managed-apps-plan."
+      },
+      "installation_id": {
+        "help": "Id of the GitHub connection that can read the repository. It is the number at the end of the page address when you configure the DataDack app in GitHub's settings. Needed for opennext and react."
+      },
+      "repo_owner": {
+        "help": "GitHub user or organization that owns the repository. Needed for opennext and react."
+      },
+      "repo_name": {
+        "help": "Name of the repository, without its owner. Needed for opennext and react."
+      },
+      "branch": {
+        "help": "Branch to build and deploy. The repository's default branch when left out."
+      },
+      "root_dir": {
+        "help": "Folder of the app in the repository, when it is not the top one."
+      },
+      "install_command": {
+        "help": "Command that installs the packages. The framework's own by default; see get-managed-app-defaults."
+      },
+      "build_command": {
+        "help": "Command that builds the app. The framework's own by default."
+      },
+      "output_dir": {
+        "help": "Folder the build writes to. The framework's own by default. It cannot be changed for opennext."
+      },
+      "node_version": {
+        "help": "Node.js version: 20, 22 or 24. 22 by default."
+      }
+    }
+  },
+  "list-managed-apps": {
+    "summary": "List your apps",
+    "description": "List your apps with their type, address and state.",
+    "inputs": {
+      "project_type": {
+        "help": "Only apps of this type."
+      }
+    }
+  },
+  "rename-managed-app": {
+    "summary": "Change an app's display name",
+    "description": "Change an app's display name. Its address stays the same; change that with update-managed-app-domain.",
+    "inputs": {
+      "project_id": {
+        "flag": "id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "name": {
+        "help": "New display name."
+      }
+    }
+  },
+  "update-managed-app-domain": {
+    "summary": "Change an app's address",
+    "description": "Change the first part of an app's address. The old address stops working at once. A name that is taken or reserved is refused.",
+    "inputs": {
+      "project_id": {
+        "flag": "id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "label": {
+        "help": "New first part of the address: 3 to 63 lowercase letters, digits and hyphens."
+      }
+    }
+  },
+  "get-managed-app-defaults": {
+    "summary": "Show the build settings a new app gets",
+    "description": "Show the install command, build command and output folder that a new app gets when you name none.",
+    "inputs": {
+      "project_type": {
+        "help": "Type of app: opennext or react."
+      },
+      "framework": {
+        "help": "Framework, from list-managed-app-frameworks."
+      },
+      "node_version": {
+        "help": "Node.js version: 20, 22 or 24."
+      }
+    }
+  },
+  "list-managed-app-frameworks": {
+    "summary": "List the frameworks you can deploy",
+    "description": "List the frameworks you can deploy, and why one is not available."
+  },
+  "get-managed-app": {
+    "summary": "Show one app",
+    "description": "Show one app with its repository, address and state. deploy_state says how far it is: awaiting_setup, awaiting_build, building, built_pending_deploy, deploying, live, failed or source_disconnected.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      }
+    }
+  },
+  "delete-managed-app": {
+    "summary": "Delete an app",
+    "description": "Delete an app. It goes off the web, and its address, environments and variables are gone for good. Queued builds are cancelled. The GitHub repository is not touched.\n\nYour plan is charged as before; move to the free plan with change-managed-apps-plan to stop that.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      }
+    }
+  },
+  "get-managed-app-setup": {
+    "summary": "Show the pull request that sets up an app's builds",
+    "description": "Show the pull request that adds the build workflow to the repository, its state, and the file it adds. Nothing is built until it is merged.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      }
+    }
+  },
+  "retry-managed-app-setup": {
+    "summary": "Open an app's setup pull request again",
+    "description": "Open the setup pull request again, after it failed or was closed, or to update an outdated build workflow.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      }
+    }
+  },
+  "disconnect-managed-app-source": {
+    "summary": "Disconnect an app from its GitHub repository",
+    "description": "Disconnect an app from its GitHub repository. Pushes no longer build it. What is deployed stays online, and the workflow file stays in the repository. Connect it again with reconnect-managed-app-source.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      }
+    }
+  },
+  "reconnect-managed-app-source": {
+    "summary": "Connect an app to a GitHub repository again",
+    "description": "Connect a disconnected app to its repository again, or to another one. Setup runs again, which may open a new pull request; see get-managed-app-setup.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "installation_id": {
+        "help": "Id of the GitHub connection. The previous one by default."
+      },
+      "repo_owner": {
+        "help": "Owner of the repository. The previous one by default."
+      },
+      "repo_name": {
+        "help": "Name of the repository. The previous one by default."
+      },
+      "branch": {
+        "help": "Branch to build. The previous one by default."
+      }
+    }
+  },
+  "deploy-managed-app": {
+    "summary": "Put a build online, or go back to an earlier one",
+    "description": "Put a finished build online. With no options it is the newest successful production build. Give --build-id to go back to an earlier one. When nothing has been built yet, a build starts instead.\n\nThe command returns at once, and --wait does not follow the deployment. Look at deploy_state in get-managed-app until it is live.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "build_id": {
+        "help": "Build to put online, from list-managed-app-builds. Not with --mode rebuild."
+      },
+      "mode": {
+        "help": "cache puts a finished build online, and is the default. rebuild makes a new build from the newest commit of the branch."
+      }
+    }
+  },
+  "list-managed-app-source-tree": {
+    "summary": "List the files of an app's repository",
+    "description": "List the files of an app's repository at one commit. truncated is true when there are too many files to list all.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "ref": {
+        "help": "Commit or branch. The app's branch by default."
+      }
+    }
+  },
+  "read-managed-app-source-file": {
+    "summary": "Show one file of an app's repository",
+    "description": "Show one file of an app's repository at one commit. A binary or very large file comes without its content.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "path": {
+        "help": "Path of the file in the repository, such as src/index.ts. Needed."
+      },
+      "ref": {
+        "help": "Commit or branch. The app's branch by default."
+      }
+    }
+  },
+  "get-managed-app-metrics": {
+    "summary": "Show an app's CPU, memory and network use",
+    "description": "Show an app's CPU, memory and network use over time. Most apps do not run on a machine of their own and have no such figures: then source is serverless and points is empty. For traffic use get-managed-app-usage.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "range": {
+        "help": "hour, day, week, month or year. day by default."
+      }
+    }
+  },
+  "get-managed-app-analytics": {
+    "summary": "Show an app's traffic by hour or day",
+    "description": "Show an app's requests, bytes sent and answers by status. For 24h there is a figure for each hour, for longer one for each day. get-managed-app-usage has more detail.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "range": {
+        "help": "24h, 7d or 30d. 7d by default."
+      }
+    }
+  },
+  "get-managed-app-logs": {
+    "summary": "Show the requests an app answered",
+    "description": "Show the requests an app answered, newest first. They are kept for 30 days. For a window of your own choice use list-managed-app-requests.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "range": {
+        "help": "How far back to read. 24h by default."
+      },
+      "status_class": {
+        "help": "Only answers of this kind."
+      },
+      "method": {
+        "help": "Only this HTTP method, such as GET."
+      },
+      "search": {
+        "help": "Only requests whose path contains this text."
+      },
+      "limit": {
+        "help": "Requests to show, 1 to 500. 100 by default."
+      },
+      "before": {
+        "help": "Only requests before this time. Give the ts of the last row to read on."
+      }
+    }
+  },
+  "list-managed-app-env-names": {
+    "summary": "List the names of an app's variables",
+    "description": "List the names of an app's environment variables. The values are never shown. For one environment use list-managed-app-environment-env-names.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      }
+    }
+  },
+  "set-managed-app-env": {
+    "summary": "Replace the variables of a running app",
+    "destructive": true,
+    "description": "Replace all variables that the running app gets. A variable you leave out is deleted, and its value cannot be read back.\n\nBuilds do not see this change. To change a variable for both the build and the running app, use set-managed-app-environment-env with --name production. The change takes effect at the next deployment.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "env": {
+        "help": "Every variable as a JSON object of names and values, such as {\"API_URL\": \"https://api.example.com\"}. Use file://PATH to keep secrets out of your shell history."
+      }
+    }
+  },
+  "get-managed-app-restrictions": {
+    "summary": "Show who may reach an app, and its limits",
+    "description": "Show an app's IP rules, firewall rules and rate limit, what your plan allows, and the firewall rules you can turn on. enforced says whether they are in force now.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      }
+    }
+  },
+  "set-managed-app-restrictions": {
+    "summary": "Replace an app's IP rules, firewall rules and rate limit",
+    "description": "Replace an app's IP rules, firewall rules and rate limit. What you leave out is removed, so start from get-managed-app-restrictions. Your plan limits how many rules you can have. The change is in force within about a minute.\n\nTry a rule with mode log first. It then only records what it would refuse; see list-managed-app-requests.",
+    "inputs": {
+      "id": {
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "ip_rules": {
+        "help": "Addresses to allow or deny. The first rule that matches decides.",
+        "fields": {
+          "cidr": "An address or range, such as 203.0.113.7 or 203.0.113.0/24.",
+          "action": "allow or deny. An allowed address skips all later rules.",
+          "mode": "For deny: block refuses the request, log only records it.",
+          "note": "Your own note, up to 200 characters."
+        }
+      },
+      "signatures": {
+        "help": "Firewall rules to run, as a JSON object by rule id, such as {\"sqli-union\": {\"enabled\": true, \"mode\": \"log\"}}. The rule ids are under catalog in get-managed-app-restrictions. A rule may also have a score."
+      },
+      "default_mode": {
+        "help": "What a firewall rule without a mode does. log records a match and lets the request through. block refuses it. log by default."
+      },
+      "block_threshold": {
+        "help": "Score at which a request is refused. Each matching rule in mode block adds its score. 5 when left out or 0."
+      },
+      "rate_limit": {
+        "help": "Most requests a second for the whole app. The platform's own limit when left out.",
+        "fields": {
+          "rps": "Requests a second for the whole app. 0 serves nothing.",
+          "burst": "Requests that may arrive at once. The same as rps by default."
+        }
+      }
+    }
+  },
+  "list-managed-app-environments": {
+    "summary": "List an app's environments",
+    "description": "List an app's environments, which branches build in each, and how many variables each has. Every app starts with production, preview and development.",
+    "inputs": {
+      "id": {
+        "flag": "app-id",
+        "help": "Id of the app, from list-managed-apps."
+      }
+    }
+  },
+  "create-managed-app-environment": {
+    "summary": "Add an environment to an app",
+    "description": "Add an environment with its own variables. Branches that belong to it are built with them. Only production is put online: the builds of other environments are kept, not deployed.",
+    "inputs": {
+      "id": {
+        "flag": "app-id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "name": {
+        "help": "Name: a letter, then lowercase letters, digits and hyphens, up to 32 in all. It cannot be changed later."
+      },
+      "description": {
+        "help": "Description."
+      },
+      "branch_mode": {
+        "help": "Which branches build in it. none is no branch, and the default. exact is the branch --branch-value, prefix is every branch that starts with it. unassigned is every branch no other environment has; only one environment can have it."
+      },
+      "branch_value": {
+        "help": "Branch name, or how it starts. For exact and prefix."
+      },
+      "import_from": {
+        "help": "Environment of this app to copy the variables from."
+      }
+    }
+  },
+  "update-managed-app-environment": {
+    "summary": "Change an environment's description or branches",
+    "description": "Change an environment's description or which branches build in it. Its name cannot be changed.\n\nOnly three fields of --body count: description, branch_mode and branch_value. The other fields listed below are ignored.",
+    "inputs": {
+      "id": {
+        "flag": "app-id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "name": {
+        "help": "Name of the environment, from list-managed-app-environments."
+      },
+      "body": {
+        "help": "What to change, as a JSON object with any of description, branch_mode and branch_value, such as {\"branch_mode\": \"prefix\", \"branch_value\": \"feature/\"}. branch_mode is none, exact, prefix or unassigned.",
+        "fields": {
+          "branch": "Ignored by this command.",
+          "build_command": "Ignored by this command.",
+          "environments": "Ignored by this command.",
+          "install_command": "Ignored by this command.",
+          "name": "Ignored by this command.",
+          "node_version": "Ignored by this command.",
+          "output_dir": "Ignored by this command.",
+          "plan": "Ignored by this command.",
+          "project_type": "Ignored by this command.",
+          "root_dir": "Ignored by this command.",
+          "runtime_target": "Ignored by this command.",
+          "subnet_id": "Ignored by this command.",
+          "vpc_id": "Ignored by this command."
+        }
+      }
+    }
+  },
+  "delete-managed-app-environment": {
+    "summary": "Delete an environment",
+    "description": "Delete an environment with its variables. Production cannot be deleted.",
+    "inputs": {
+      "id": {
+        "flag": "app-id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "name": {
+        "help": "Name of the environment, from list-managed-app-environments."
+      }
+    }
+  },
+  "list-managed-app-environment-env-names": {
+    "summary": "List the names of an environment's variables",
+    "description": "List the names of the variables of one environment. The values are never shown.",
+    "inputs": {
+      "id": {
+        "flag": "app-id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "name": {
+        "help": "Name of the environment, from list-managed-app-environments."
+      }
+    }
+  },
+  "set-managed-app-environment-env": {
+    "summary": "Replace an environment's variables",
+    "destructive": true,
+    "description": "Replace all variables of one environment. A variable you leave out is deleted, and its value cannot be read back; {} deletes them all. See the names with list-managed-app-environment-env-names.\n\nThe variables of production are used by its builds and by the running app. The change takes effect at the next build or deployment, so run deploy-managed-app with --mode rebuild after it.",
+    "inputs": {
+      "id": {
+        "flag": "app-id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "name": {
+        "help": "Name of the environment, from list-managed-app-environments."
+      },
+      "env": {
+        "help": "Every variable as a JSON object of names and values, such as {\"API_URL\": \"https://api.example.com\"}. Use file://PATH to keep secrets out of your shell history."
+      }
+    }
+  },
+  "get-managed-app-environment-restrictions": {
+    "summary": "Show an environment's IP rules, firewall rules and rate limit",
+    "description": "Show the IP rules, firewall rules and rate limit saved for one environment. Only production's are in force; see those with get-managed-app-restrictions.",
+    "inputs": {
+      "id": {
+        "flag": "app-id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "name": {
+        "help": "Name of the environment, from list-managed-app-environments."
+      }
+    }
+  },
+  "set-managed-app-environment-restrictions": {
+    "summary": "Replace an environment's IP rules, firewall rules and limit",
+    "description": "Replace the IP rules, firewall rules and rate limit saved for one environment. What you leave out is removed. Only production is online, so those of other environments have no effect yet.\n\nFor production use set-managed-app-restrictions instead: it checks your plan's limits.",
+    "inputs": {
+      "id": {
+        "flag": "app-id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "name": {
+        "help": "Name of the environment, from list-managed-app-environments."
+      },
+      "restrictions": {
+        "help": "The rules and limits, as one JSON object.",
+        "fields": {
+          "block_threshold": "Score at which a request is refused. 5 when left out or 0.",
+          "default_mode": "What a firewall rule without a mode does: log or block. log by default.",
+          "ip_rules": "Addresses to allow or deny. The first rule that matches decides.",
+          "ip_rules.cidr": "An address or range, such as 203.0.113.7 or 203.0.113.0/24.",
+          "ip_rules.action": "allow or deny. An allowed address skips all later rules.",
+          "ip_rules.mode": "For deny: block refuses the request, log only records it.",
+          "ip_rules.note": "Your own note, up to 200 characters.",
+          "rate_limit": "Most requests a second. The platform's own limit when left out.",
+          "rate_limit.rps": "Requests a second for the whole app. 0 serves nothing.",
+          "rate_limit.burst": "Requests that may arrive at once. The same as rps by default.",
+          "signatures": "Firewall rules to run, as an object by rule id. Each has enabled, and may have a mode and a score."
+        }
+      }
+    }
+  },
+  "start-managed-app-build": {
+    "summary": "Build an app now",
+    "description": "Build an app now, without a push. It is a production build, and is put online when it succeeds. The setup pull request must be merged first. The build runs in your repository's GitHub Actions.\n\nThe command returns at once, and --wait does not follow the build. See get-managed-app-build and get-managed-app-build-logs.",
+    "inputs": {
+      "id": {
+        "flag": "app-id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "commit_sha": {
+        "help": "Commit to build. The newest commit of the app's branch by default."
+      }
+    }
+  },
+  "list-managed-app-builds": {
+    "summary": "List an app's builds",
+    "description": "List an app's builds, newest first. The first 10 are shown; --all shows every one.",
+    "inputs": {
+      "id": {
+        "flag": "app-id",
+        "help": "Id of the app, from list-managed-apps."
+      }
+    }
+  },
+  "get-managed-app-build": {
+    "summary": "Show one build",
+    "description": "Show one build with its status, commit and times. status is queued, building, uploading, built, deploying, ready, failed, canceled or superseded. ready means it was put online.",
+    "inputs": {
+      "id": {
+        "help": "Id of the build, from list-managed-app-builds."
+      }
+    }
+  },
+  "get-managed-app-build-logs": {
+    "summary": "Show the log of a build",
+    "description": "Show the log of a build. While it runs, run the command again with the offset of the last answer to get only the new text.",
+    "inputs": {
+      "id": {
+        "help": "Id of the build, from list-managed-app-builds."
+      },
+      "offset": {
+        "help": "Skip this many bytes of the log. Use the offset of the last answer."
+      }
+    }
+  },
+  "cancel-managed-app-build": {
+    "summary": "Cancel a queued build",
+    "description": "Cancel a build that is still queued. One that has started cannot be stopped.",
+    "inputs": {
+      "id": {
+        "help": "Id of the build, from list-managed-app-builds."
+      }
+    }
+  },
+  "list-managed-apps-plans": {
+    "summary": "List the plans, with prices and limits",
+    "description": "List the Managed Apps plans with their monthly price and limits. In a limit, -1 is unlimited and 0 is none.",
+    "money": {
+      "price_inr_monthly": "rupees"
+    }
+  },
+  "get-managed-apps-plan-catalog": {
+    "summary": "Show the plans and what each one includes",
+    "description": "Show every plan together with the features to compare them on.",
+    "money": {
+      "price_inr_monthly": "rupees"
+    }
+  },
+  "list-managed-apps-plan-features": {
+    "summary": "List the features the plans differ in",
+    "description": "List the features the plans differ in, and what each plan has."
+  },
+  "get-managed-apps-plan": {
+    "summary": "Show your plan and how much of it you use",
+    "description": "Show your account's Managed Apps plan and how much of its limits you use. One plan covers all apps of the account.",
+    "money": {
+      "price_inr_monthly": "rupees"
+    }
+  },
+  "estimate-managed-apps-plan": {
+    "summary": "Show what a plan would cost you",
+    "description": "Show what a plan would cost your account: the price, any discount and GST. due_now is what is charged at once for the rest of this month. Nothing is changed.",
+    "inputs": {
+      "code": {
+        "help": "Plan, from list-managed-apps-plans, such as starter or pro."
+      }
+    },
+    "money": {
+      "list_price": "rupees",
+      "base": "rupees",
+      "gst": "rupees",
+      "total": "rupees",
+      "due_now": "rupees"
+    }
+  },
+  "change-managed-apps-plan": {
+    "summary": "Change your account's plan",
+    "description": "Move your account to another Managed Apps plan. It covers all your apps. A plan whose limits you are already over is refused. The enterprise plan is arranged with our sales team. See the price first with estimate-managed-apps-plan.",
+    "paid": "A paid plan is charged to your wallet: the rest of this month at once, then every month. What you paid for the old plan is not refunded.",
+    "inputs": {
+      "code": {
+        "help": "Plan to move to, from list-managed-apps-plans: free, starter, growth or pro. Needed."
+      }
+    },
+    "money": {
+      "price_inr_monthly": "rupees"
+    }
+  },
+  "get-managed-apps-overview": {
+    "summary": "Show how many apps you have and their latest builds",
+    "description": "Show how many apps you have of each type, how many builds failed or are running, and the latest builds."
+  },
+  "get-managed-app-usage": {
+    "summary": "Show an app's traffic, with its busiest paths",
+    "description": "Show an app's traffic over a time: requests, errors, bytes, cache hits, refused requests, visitors and the 10 busiest paths. Data is kept for 30 days.",
+    "inputs": {
+      "project_id": {
+        "flag": "id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "range": {
+        "help": "How far back to read: a number with h or d, such as 1h, 24h or 7d. 24h by default, 30d at most."
+      },
+      "start": {
+        "help": "Read from this time instead of --range, such as 2026-12-01T00:00:00Z."
+      },
+      "end": {
+        "help": "Read up to this time. Only used with --start. Now by default."
+      }
+    }
+  },
+  "list-managed-app-requests": {
+    "summary": "List single requests to an app",
+    "description": "List the requests to an app, newest first, with status, time taken, client address and what the firewall did. Data is kept for 30 days.\n\n--all does not read on here. For older requests give the ts of the last row as --before.",
+    "inputs": {
+      "project_id": {
+        "flag": "id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "range": {
+        "help": "How far back to read: a number with h or d, such as 1h, 24h or 7d. 24h by default, 30d at most."
+      },
+      "start": {
+        "help": "Read from this time instead of --range, such as 2026-12-01T00:00:00Z."
+      },
+      "end": {
+        "help": "Read up to this time. Only used with --start. Now by default."
+      },
+      "status_class": {
+        "help": "Only answers of this kind."
+      },
+      "method": {
+        "help": "Only this HTTP method, such as GET."
+      },
+      "search": {
+        "help": "Only requests whose path contains this text."
+      },
+      "before": {
+        "help": "Only requests before this time. Give the ts of the last row to read on."
+      },
+      "limit": {
+        "help": "Requests to show, 1 to 500. 100 by default."
+      }
+    }
+  },
+  "get-managed-app-usage-series": {
+    "summary": "Show an app's traffic over time",
+    "description": "Show an app's requests, bytes, errors, cache hits and response time over time. The longer the window, the longer each step: a minute for 1h, 6 hours for 30d.",
+    "inputs": {
+      "project_id": {
+        "flag": "id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "range": {
+        "help": "How far back to read: a number with h or d, such as 1h, 24h or 7d. 24h by default, 30d at most."
+      },
+      "start": {
+        "help": "Read from this time instead of --range, such as 2026-12-01T00:00:00Z."
+      },
+      "end": {
+        "help": "Read up to this time. Only used with --start. Now by default."
+      },
+      "slice": {
+        "help": "Which requests to count. all by default. filtered is every request a firewall rule matched, errors is every 4xx and 5xx answer."
+      }
+    }
+  },
+  "get-managed-app-usage-breakdown": {
+    "summary": "Show an app's top paths, addresses, bots and more",
+    "description": "Show the most frequent values of one thing, such as paths, client addresses, firewall rules or AI bots, each with its requests, errors, bytes and response time.",
+    "inputs": {
+      "project_id": {
+        "flag": "id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "range": {
+        "help": "How far back to read: a number with h or d, such as 1h, 24h or 7d. 24h by default, 30d at most."
+      },
+      "start": {
+        "help": "Read from this time instead of --range, such as 2026-12-01T00:00:00Z."
+      },
+      "end": {
+        "help": "Read up to this time. Only used with --start. Now by default."
+      },
+      "by": {
+        "help": "What to group by, such as path, status, client_ip or ai_bot."
+      },
+      "slice": {
+        "help": "Which requests to count. all by default. filtered is every request a firewall rule matched, errors is every 4xx and 5xx answer."
+      },
+      "order": {
+        "help": "Sort by number of requests or by bytes sent. requests by default."
+      }
+    }
+  },
+  "get-managed-app-usage-split": {
+    "summary": "Show an app's traffic over time, split by one thing",
+    "description": "Show an app's traffic over time with one line for each top value, such as one line for each status or AI bot. keys names the lines, and each point has its counts in the same order.",
+    "inputs": {
+      "project_id": {
+        "flag": "id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "range": {
+        "help": "How far back to read: a number with h or d, such as 1h, 24h or 7d. 24h by default, 30d at most."
+      },
+      "start": {
+        "help": "Read from this time instead of --range, such as 2026-12-01T00:00:00Z."
+      },
+      "end": {
+        "help": "Read up to this time. Only used with --start. Now by default."
+      },
+      "by": {
+        "help": "What to group by, such as path, status, client_ip or ai_bot."
+      },
+      "slice": {
+        "help": "Which requests to count. all by default. filtered is every request a firewall rule matched, errors is every 4xx and 5xx answer."
+      },
+      "top": {
+        "help": "How many values get a line, 1 to 8. 4 by default."
+      }
+    }
+  },
+  "list-ai-crawler-bots": {
+    "summary": "List the AI bots that traffic reports recognize",
+    "description": "List the AI crawlers and assistants that traffic reports recognize, with who runs each. Use it with get-managed-app-usage-breakdown and --by ai_bot."
+  },
+  "list-managed-app-cloudtrail-events": {
+    "command": "list-managed-app-events",
+    "summary": "List who changed what in an app",
+    "description": "List what was done to an app, by whom and from where, newest first: builds, deployments and changes of settings. Events are kept for 400 days.\n\n--all does not read on here. For older events give next_before_ts and next_before_id of the last answer as --before-ts and --before-id.",
+    "inputs": {
+      "project_id": {
+        "flag": "id",
+        "help": "Id of the app, from list-managed-apps."
+      },
+      "name": {
+        "help": "Only events with this name. Up to 10."
+      },
+      "actor_id": {
+        "help": "Only events by the user or key with this id."
+      },
+      "actor_email": {
+        "help": "Only events by the user with this email address."
+      },
+      "actor_type": {
+        "help": "Only events by this kind of actor."
+      },
+      "resource_type": {
+        "help": "Only events about this kind of resource."
+      },
+      "resource_id": {
+        "help": "Only events about the resource with this id."
+      },
+      "platform": {
+        "help": "Only events of this part of DataDack."
+      },
+      "client_kind": {
+        "help": "Only events from this kind of client."
+      },
+      "outcome": {
+        "help": "Only events with this result, such as failure."
+      },
+      "error_code": {
+        "help": "Only events that failed with this error code."
+      },
+      "source_ip": {
+        "help": "Only events from this IP address."
+      },
+      "trace_id": {
+        "help": "Only events with this trace id."
+      },
+      "request_id": {
+        "help": "Only events with this request id."
+      },
+      "operation_id": {
+        "help": "Only events of this operation."
+      },
+      "device_id": {
+        "help": "Only events from this browser or device."
+      },
+      "event_type": {
+        "help": "Only events of this type."
+      },
+      "category": {
+        "help": "Only events in this category."
+      },
+      "auth_method": {
+        "help": "Only events signed in this way."
+      },
+      "client_os": {
+        "help": "Only events from this operating system."
+      },
+      "range": {
+        "help": "How far back to read: a number with h or d, such as 1h or 7d. 24h by default, 400d at most."
+      },
+      "start": {
+        "help": "Read from this time instead of --range, such as 2026-12-01T00:00:00Z."
+      },
+      "end": {
+        "help": "Read up to this time. Only used with --start. Now by default."
+      },
+      "after_ts": {
+        "help": "Only events after this time. Not with --before-ts."
+      },
+      "before_ts": {
+        "help": "Only events before this one: next_before_ts of the last answer."
+      },
+      "before_id": {
+        "help": "next_before_id of the last answer. Give it with --before-ts."
+      },
+      "limit": {
+        "help": "Events to show, 1 to 500. 100 by default."
+      }
+    }
+  }
+}

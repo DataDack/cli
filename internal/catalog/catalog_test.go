@@ -123,7 +123,10 @@ func TestNamesAreStable(t *testing.T) {
 }
 
 func TestUnsupportedToolsAreKnown(t *testing.T) {
-	want := []string{"autoscaling/complete-lifecycle-action", "autoscaling/create-lifecycle-hook", "autoscaling/delete-lifecycle-hook",
+	want := []string{"automations/create-workflow-credential", "automations/create-workflow-template",
+		"automations/list-workflow-credential-models", "automations/list-workflow-credential-resources",
+		"automations/set-workflow-default-version", "automations/update-workflow-credential",
+		"autoscaling/complete-lifecycle-action", "autoscaling/create-lifecycle-hook", "autoscaling/delete-lifecycle-hook",
 		"autoscaling/list-lifecycle-hooks", "autoscaling/record-lifecycle-action-heartbeat",
 		"sso/update-sso-application", "sso/update-sso-brand", "sso/update-sso-configuration"}
 	if got := Unsupported(); !reflect.DeepEqual(got, want) {
@@ -240,6 +243,16 @@ var noSuggestion = map[string]string{
 	"national_id":                     "typed by the person",
 	"razorpay_payment_id":             "from the payment gateway",
 	"resource_id":                     "any kind of resource",
+	"installation_id":                 "a GitHub connection; its commands are not enabled yet",
+	"get-managed-app-build id":        "builds are listed by app, which this command does not take",
+	"get-managed-app-build-logs id":   "builds are listed by app, which this command does not take",
+	"cancel-managed-app-build id":     "builds are listed by app, which this command does not take",
+	"actor_id":                        "a user or a key",
+	"trace_id":                        "copied from an event or an error",
+	"request_id":                      "copied from an event or an error",
+	"device_id":                       "copied from an event",
+	"before_id":                       "copied from the last answer",
+	"list-managed-app-cloudtrail-events operation_id": "copied from an event",
 }
 
 // Every id of an enabled module can be found with tab, so a new command cannot
