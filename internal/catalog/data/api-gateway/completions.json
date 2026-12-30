@@ -1,0 +1,468 @@
+{
+  "resources": {
+    "api": {
+      "list": "list-http-apis",
+      "id": "apiId",
+      "label": [
+        "name"
+      ]
+    },
+    "route": {
+      "list": "list-api-routes",
+      "id": "routeId",
+      "label": [
+        "routeKey"
+      ]
+    },
+    "integration": {
+      "list": "list-api-integrations",
+      "id": "integrationId",
+      "label": [
+        "integrationType",
+        "integrationUri"
+      ]
+    },
+    "authorizer": {
+      "list": "list-api-authorizers",
+      "id": "authorizerId",
+      "label": [
+        "name",
+        "authorizerType"
+      ]
+    },
+    "stage": {
+      "list": "list-api-stages",
+      "id": "stageName",
+      "label": [
+        "description"
+      ]
+    },
+    "deployment": {
+      "list": "list-api-deployments",
+      "id": "deploymentId",
+      "label": [
+        "description",
+        "createdDate"
+      ]
+    },
+    "key": {
+      "list": "list-api-keys",
+      "id": "apiKeyId",
+      "label": [
+        "name",
+        "maskedValue"
+      ]
+    },
+    "usage-plan": {
+      "list": "list-api-usage-plans",
+      "id": "usagePlanId",
+      "label": [
+        "name"
+      ]
+    },
+    "plan-stage": {
+      "list": "list-api-usage-plan-apis",
+      "id": "id",
+      "label": [
+        "apiId",
+        "stage"
+      ]
+    },
+    "plan-key": {
+      "list": "list-api-usage-plan-keys",
+      "id": "id",
+      "label": [
+        "apiKeyId"
+      ]
+    }
+  },
+  "commands": {
+    "delete-api-key": {
+      "api_key_id": {
+        "resource": "key"
+      }
+    },
+    "get-api-key": {
+      "api_key_id": {
+        "resource": "key"
+      }
+    },
+    "update-api-key": {
+      "api_key_id": {
+        "resource": "key"
+      }
+    },
+    "get-api-key-value": {
+      "api_key_id": {
+        "resource": "key"
+      }
+    },
+    "create-http-api": {
+      "region": {
+        "resource": "catalog/region"
+      }
+    },
+    "import-http-api": {
+      "region": {
+        "resource": "catalog/region"
+      }
+    },
+    "delete-http-api": {
+      "api_id": {
+        "resource": "api"
+      }
+    },
+    "get-http-api": {
+      "api_id": {
+        "resource": "api"
+      }
+    },
+    "update-http-api": {
+      "api_id": {
+        "resource": "api"
+      }
+    },
+    "list-api-authorizers": {
+      "api_id": {
+        "resource": "api"
+      }
+    },
+    "create-api-authorizer": {
+      "api_id": {
+        "resource": "api"
+      },
+      "authorizerUri": {
+        "resource": "serverless/function"
+      }
+    },
+    "delete-api-authorizer": {
+      "api_id": {
+        "resource": "api"
+      },
+      "authorizer_id": {
+        "resource": "authorizer",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "get-api-authorizer": {
+      "api_id": {
+        "resource": "api"
+      },
+      "authorizer_id": {
+        "resource": "authorizer",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "update-api-authorizer": {
+      "api_id": {
+        "resource": "api"
+      },
+      "authorizer_id": {
+        "resource": "authorizer",
+        "with": {
+          "api_id": "api_id"
+        }
+      },
+      "authorizerUri": {
+        "resource": "serverless/function"
+      }
+    },
+    "list-api-deployments": {
+      "api_id": {
+        "resource": "api"
+      }
+    },
+    "create-api-deployment": {
+      "api_id": {
+        "resource": "api"
+      },
+      "stageName": {
+        "resource": "stage",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "delete-api-deployment": {
+      "api_id": {
+        "resource": "api"
+      },
+      "deployment_id": {
+        "resource": "deployment",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "get-api-deployment": {
+      "api_id": {
+        "resource": "api"
+      },
+      "deployment_id": {
+        "resource": "deployment",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "export-http-api": {
+      "api_id": {
+        "resource": "api"
+      }
+    },
+    "list-api-integrations": {
+      "api_id": {
+        "resource": "api"
+      }
+    },
+    "create-api-integration": {
+      "api_id": {
+        "resource": "api"
+      },
+      "integrationUri": {
+        "resource": "serverless/function"
+      }
+    },
+    "delete-api-integration": {
+      "api_id": {
+        "resource": "api"
+      },
+      "integration_id": {
+        "resource": "integration",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "get-api-integration": {
+      "api_id": {
+        "resource": "api"
+      },
+      "integration_id": {
+        "resource": "integration",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "update-api-integration": {
+      "api_id": {
+        "resource": "api"
+      },
+      "integration_id": {
+        "resource": "integration",
+        "with": {
+          "api_id": "api_id"
+        }
+      },
+      "integrationUri": {
+        "resource": "serverless/function"
+      }
+    },
+    "list-api-routes": {
+      "api_id": {
+        "resource": "api"
+      }
+    },
+    "create-api-route": {
+      "api_id": {
+        "resource": "api"
+      },
+      "target": {
+        "resource": "integration",
+        "with": {
+          "api_id": "api_id"
+        }
+      },
+      "authorizerId": {
+        "resource": "authorizer",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "delete-api-route": {
+      "api_id": {
+        "resource": "api"
+      },
+      "route_id": {
+        "resource": "route",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "get-api-route": {
+      "api_id": {
+        "resource": "api"
+      },
+      "route_id": {
+        "resource": "route",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "update-api-route": {
+      "api_id": {
+        "resource": "api"
+      },
+      "route_id": {
+        "resource": "route",
+        "with": {
+          "api_id": "api_id"
+        }
+      },
+      "target": {
+        "resource": "integration",
+        "with": {
+          "api_id": "api_id"
+        }
+      },
+      "authorizerId": {
+        "resource": "authorizer",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "list-api-stages": {
+      "api_id": {
+        "resource": "api"
+      }
+    },
+    "create-api-stage": {
+      "api_id": {
+        "resource": "api"
+      },
+      "deploymentId": {
+        "resource": "deployment",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "delete-api-stage": {
+      "api_id": {
+        "resource": "api"
+      },
+      "stage_name": {
+        "resource": "stage",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "get-api-stage": {
+      "api_id": {
+        "resource": "api"
+      },
+      "stage_name": {
+        "resource": "stage",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "update-api-stage": {
+      "api_id": {
+        "resource": "api"
+      },
+      "stage_name": {
+        "resource": "stage",
+        "with": {
+          "api_id": "api_id"
+        }
+      },
+      "deploymentId": {
+        "resource": "deployment",
+        "with": {
+          "api_id": "api_id"
+        }
+      }
+    },
+    "get-http-api-waf": {
+      "api_id": {
+        "resource": "api"
+      }
+    },
+    "put-http-api-waf": {
+      "api_id": {
+        "resource": "api"
+      }
+    },
+    "delete-api-usage-plan": {
+      "usage_plan_id": {
+        "resource": "usage-plan"
+      }
+    },
+    "get-api-usage-plan": {
+      "usage_plan_id": {
+        "resource": "usage-plan"
+      }
+    },
+    "update-api-usage-plan": {
+      "usage_plan_id": {
+        "resource": "usage-plan"
+      }
+    },
+    "list-api-usage-plan-apis": {
+      "usage_plan_id": {
+        "resource": "usage-plan"
+      }
+    },
+    "create-api-usage-plan-api": {
+      "usage_plan_id": {
+        "resource": "usage-plan"
+      },
+      "apiId": {
+        "resource": "api"
+      },
+      "stage": {
+        "resource": "stage",
+        "with": {
+          "api_id": "apiId"
+        }
+      }
+    },
+    "delete-api-usage-plan-api": {
+      "usage_plan_id": {
+        "resource": "usage-plan"
+      },
+      "entry_id": {
+        "resource": "plan-stage",
+        "with": {
+          "usage_plan_id": "usage_plan_id"
+        }
+      }
+    },
+    "list-api-usage-plan-keys": {
+      "usage_plan_id": {
+        "resource": "usage-plan"
+      }
+    },
+    "create-api-usage-plan-key": {
+      "usage_plan_id": {
+        "resource": "usage-plan"
+      },
+      "apiKeyId": {
+        "resource": "key"
+      }
+    },
+    "delete-api-usage-plan-key": {
+      "usage_plan_id": {
+        "resource": "usage-plan"
+      },
+      "plan_key_id": {
+        "resource": "plan-key",
+        "with": {
+          "usage_plan_id": "usage_plan_id"
+        }
+      }
+    }
+  }
+}

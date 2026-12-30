@@ -123,7 +123,12 @@ func TestNamesAreStable(t *testing.T) {
 }
 
 func TestUnsupportedToolsAreKnown(t *testing.T) {
-	want := []string{"autoscaling/complete-lifecycle-action", "autoscaling/create-lifecycle-hook", "autoscaling/delete-lifecycle-hook",
+	want := []string{"api-gateway/create-api-domain-name", "api-gateway/create-api-mapping", "api-gateway/create-api-model",
+		"api-gateway/delete-api-domain-name", "api-gateway/delete-api-mapping", "api-gateway/delete-api-model",
+		"api-gateway/get-api-domain-name", "api-gateway/get-api-mapping", "api-gateway/get-api-model",
+		"api-gateway/list-api-domain-names", "api-gateway/list-api-mappings", "api-gateway/list-api-models",
+		"api-gateway/update-api-domain-name", "api-gateway/update-api-mapping", "api-gateway/update-api-model",
+		"autoscaling/complete-lifecycle-action", "autoscaling/create-lifecycle-hook", "autoscaling/delete-lifecycle-hook",
 		"autoscaling/list-lifecycle-hooks", "autoscaling/record-lifecycle-action-heartbeat",
 		"sso/update-sso-application", "sso/update-sso-brand", "sso/update-sso-configuration"}
 	if got := Unsupported(); !reflect.DeepEqual(got, want) {

@@ -1,0 +1,56 @@
+{
+  "list-api-keys": {
+    "style": "cursor",
+    "input": "nextToken",
+    "rows": "items"
+  },
+  "list-http-apis": {
+    "style": "cursor",
+    "input": "nextToken",
+    "rows": "items"
+  },
+  "list-api-authorizers": {
+    "style": "cursor",
+    "input": "nextToken",
+    "rows": "items"
+  },
+  "list-api-deployments": {
+    "style": "cursor",
+    "input": "nextToken",
+    "rows": "items"
+  },
+  "list-api-integrations": {
+    "style": "cursor",
+    "input": "nextToken",
+    "rows": "items"
+  },
+  "list-api-routes": {
+    "style": "cursor",
+    "input": "nextToken",
+    "rows": "items"
+  },
+  "list-api-stages": {
+    "style": "cursor",
+    "input": "nextToken",
+    "rows": "items"
+  },
+  "list-api-usage-plans": {
+    "style": "cursor",
+    "input": "nextToken",
+    "rows": "items"
+  },
+  "list-api-usage-plan-apis": {
+    "style": "cursor",
+    "input": "nextToken",
+    "rows": "items"
+  },
+  "list-api-usage-plan-keys": {
+    "style": "cursor",
+    "input": "nextToken",
+    "rows": "items"
+  },
+  "list-api-tags": {
+    "style": "page",
+    "input": "page"
+  }
+}

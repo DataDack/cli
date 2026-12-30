@@ -1,0 +1,160 @@
+{
+  "list-http-apis": [
+    {
+      "title": "Show the names and addresses",
+      "args": "--max-results 200 --query \"items[].[name,apiEndpoint]\""
+    }
+  ],
+  "create-http-api": [
+    {
+      "title": "Create an empty API",
+      "args": "--name shop"
+    },
+    {
+      "title": "Create an API that sends every request to one function",
+      "args": "--name shop --routes '[{\"routeKey\": \"ANY /{proxy+}\", \"target\": \"FUNCTION_NAME\", \"integrationType\": \"AWS_PROXY\"}]'"
+    },
+    {
+      "title": "Let the pages of one site call it",
+      "args": "--name shop --cors '{\"allowOrigins\": [\"https://shop.example.com\"], \"allowMethods\": [\"*\"], \"allowHeaders\": [\"content-type\"]}'"
+    }
+  ],
+  "update-http-api": [
+    {
+      "title": "Stop serving an API for a while",
+      "args": "--id API_ID --disabled"
+    },
+    {
+      "title": "Serve it again",
+      "args": "--id API_ID --disabled=false"
+    }
+  ],
+  "import-http-api": [
+    {
+      "title": "Create an API from a file",
+      "args": "--body file://openapi.json --fail-on-warnings"
+    }
+  ],
+  "export-http-api": [
+    {
+      "title": "Save the document to a file",
+      "args": "--id API_ID --output json > openapi.json"
+    }
+  ],
+  "create-api-integration": [
+    {
+      "title": "Call a function",
+      "args": "--api-id API_ID --integration-type AWS_PROXY --uri FUNCTION_NAME"
+    },
+    {
+      "title": "Pass requests to a web server",
+      "args": "--api-id API_ID --integration-type HTTP_PROXY --uri https://app.example.com"
+    },
+    {
+      "title": "Use another server for each stage",
+      "args": "--api-id API_ID --integration-type HTTP_PROXY --uri 'https://${stageVariables.host}'"
+    }
+  ],
+  "create-api-route": [
+    {
+      "title": "Send one method and path to an integration",
+      "args": "--api-id API_ID --route-key \"POST /orders\" --integration-id INTEGRATION_ID"
+    },
+    {
+      "title": "Catch every other request",
+      "args": "--api-id API_ID --route-key \"ANY /{proxy+}\" --integration-id INTEGRATION_ID"
+    },
+    {
+      "title": "Let in only people who signed in",
+      "args": "--api-id API_ID --route-key \"POST /orders\" --integration-id INTEGRATION_ID --authorization-type JWT --authorizer-id AUTHORIZER_ID"
+    }
+  ],
+  "update-api-route": [
+    {
+      "title": "Ask for an API key",
+      "args": "--api-id API_ID --route-id ROUTE_ID --api-key-required"
+    }
+  ],
+  "create-api-authorizer": [
+    {
+      "title": "Accept the tokens of a sign-in service",
+      "args": "--api-id API_ID --name login --authorizer-type JWT --jwt '{\"issuer\": \"https://login.example.com\", \"audience\": [\"shop\"]}'"
+    },
+    {
+      "title": "Ask a function",
+      "args": "--api-id API_ID --name check --authorizer-type REQUEST --function FUNCTION_NAME --identity-source '$request.header.Authorization' --enable-simple-responses"
+    }
+  ],
+  "create-api-stage": [
+    {
+      "title": "Add a stage for tests with its own variable",
+      "args": "--api-id API_ID --stage-name test --stage-variables '{\"host\": \"test.example.com\"}'"
+    },
+    {
+      "title": "Limit each route to 50 requests a second",
+      "args": "--api-id API_ID --stage-name v1 --throttle '{\"throttlingRateLimit\": 50, \"throttlingBurstLimit\": 100}'"
+    }
+  ],
+  "update-api-stage": [
+    {
+      "title": "Go back to an older deployment",
+      "args": "--api-id API_ID --stage-name v1 --deployment-id DEPLOYMENT_ID"
+    },
+    {
+      "title": "Serve the routes as they are again",
+      "args": "--api-id API_ID --stage-name v1 --deployment-id \"\" --auto-deploy"
+    }
+  ],
+  "create-api-deployment": [
+    {
+      "title": "Deploy to a stage",
+      "args": "--api-id API_ID --stage-name v1 --description \"Orders by date\""
+    }
+  ],
+  "create-api-key": [
+    {
+      "title": "Create a key for a partner",
+      "args": "--name partner"
+    }
+  ],
+  "update-api-key": [
+    {
+      "title": "Turn a key off",
+      "args": "--id API_KEY_ID --enabled=false"
+    }
+  ],
+  "create-api-usage-plan": [
+    {
+      "title": "Allow 10 requests a second and 100,000 a month",
+      "args": "--name partners --throttle '{\"rateLimit\": 10, \"burstLimit\": 20}' --quota '{\"limit\": 100000, \"period\": \"MONTH\"}'"
+    }
+  ],
+  "create-api-usage-plan-api": [
+    {
+      "title": "Let the keys of a plan use an API",
+      "args": "--usage-plan-id USAGE_PLAN_ID --api-id API_ID --stage-name '$default'"
+    }
+  ],
+  "put-http-api-waf": [
+    {
+      "title": "Refuse the usual database attacks",
+      "args": "--api-id API_ID --default-mode block --rules '{\"sqli-union\": {\"enabled\": true}, \"sqli-tautology\": {\"enabled\": true, \"score\": 5}}'"
+    },
+    {
+      "title": "Keep a range of addresses out",
+      "args": "--api-id API_ID --ip-rules '[{\"cidr\": \"203.0.113.0/24\", \"action\": \"deny\", \"mode\": \"block\"}]'"
+    }
+  ],
+  "tag-api-resource": [
+    {
+      "title": "Tag an API",
+      "args": "--resource /apis/API_ID --tags '{\"env\": \"prod\"}'"
+    }
+  ],
+  "untag-api-resource": [
+    {
+      "title": "Remove a tag from a stage",
+      "args": "--resource /apis/API_ID/stages/v1 --tag-keys env"
+    }
+  ]
+}

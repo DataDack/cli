@@ -1,0 +1,12 @@
+{
+  "resources": {
+    "function": {
+      "list": "list-functions",
+      "id": "name",
+      "rows": "functions",
+      "label": [
+        "runtime"
+      ]
+    }
+  }
+}
