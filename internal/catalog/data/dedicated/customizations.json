@@ -1,0 +1,418 @@
+{
+  "list-dedicated-servers": {
+    "summary": "List dedicated servers",
+    "money": {
+      "quoted_monthly_inr": "rupees",
+      "quoted_setup_inr": "rupees",
+      "quoted_first_inr": "rupees",
+      "unit_monthly_inr": "rupees",
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "list_monthly_inr": "rupees",
+      "discount_inr": "rupees",
+      "first_charge_inr": "rupees",
+      "term_total_inr": "rupees"
+    },
+    "description": "List the dedicated servers you rent: whole physical machines, not VMs. They are not part of a VPC. Terminated ones are left out unless you ask for that status.",
+    "inputs": {
+      "status": {
+        "help": "Only servers in this status: pending, provisioning, active, suspended, terminating or terminated."
+      }
+    }
+  },
+  "get-dedicated-server": {
+    "summary": "Show one dedicated server",
+    "money": {
+      "quoted_monthly_inr": "rupees",
+      "quoted_setup_inr": "rupees",
+      "quoted_first_inr": "rupees",
+      "unit_monthly_inr": "rupees",
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "list_monthly_inr": "rupees",
+      "discount_inr": "rupees",
+      "first_charge_inr": "rupees",
+      "term_total_inr": "rupees"
+    },
+    "description": "Show one dedicated server with its hardware, IP addresses, the parts and add-ons you pay for, and the end of its term. The password is not in it; see it with get-dedicated-server-credentials.",
+    "inputs": {
+      "id": {
+        "help": "Id of the server, from list-dedicated-servers."
+      }
+    }
+  },
+  "update-dedicated-server": {
+    "summary": "Rename a dedicated server",
+    "description": "Change the name or host name shown for a dedicated server. Nothing changes on the machine itself.",
+    "inputs": {
+      "id": {
+        "help": "Id of the server, from list-dedicated-servers."
+      },
+      "name": {
+        "help": "New name, 2-100 characters."
+      },
+      "hostname": {
+        "help": "New host name to show, up to 253 characters."
+      }
+    }
+  },
+  "get-dedicated-server-credentials": {
+    "summary": "Show the passwords of a dedicated server",
+    "description": "Show the user name and password of a dedicated server, and the address and password of its remote management, if it has one. Keep them secret. You can see them again at any time. They are ready once the server is handed over; before that the command is refused.",
+    "inputs": {
+      "id": {
+        "help": "Id of the server, from list-dedicated-servers."
+      }
+    }
+  },
+  "add-dedicated-server-addons": {
+    "summary": "Ask for add-ons on a dedicated server",
+    "paid": "Nothing is charged now. Once the add-ons are delivered, they are charged to your wallet every month.",
+    "money": {
+      "quoted_monthly_inr": "rupees",
+      "quoted_setup_inr": "rupees",
+      "quoted_first_inr": "rupees",
+      "unit_monthly_inr": "rupees",
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "list_monthly_inr": "rupees",
+      "discount_inr": "rupees",
+      "first_charge_inr": "rupees",
+      "term_total_inr": "rupees"
+    },
+    "description": "Ask for add-ons on a server you rent, such as more IP addresses. Our team checks the request and sets them up; follow it with get-dedicated-request. The server must be active. It is refused while another request for the server is open. Your wallet must already hold enough for the first charge.",
+    "inputs": {
+      "id": {
+        "flag": "server-id",
+        "help": "Id of the server, from list-dedicated-servers."
+      },
+      "addons": {
+        "help": "Add-ons to add.",
+        "fields": {
+          "catalog_id": "Id of the add-on, from ddc dedicated list-dedicated-addons.",
+          "quantity": "How many. 1 by default."
+        }
+      },
+      "note": {
+        "help": "Note to our team. Up to 2000 characters."
+      }
+    }
+  },
+  "change-dedicated-server-parts": {
+    "summary": "Ask for more or other memory and disks",
+    "paid": "Nothing is charged now. Once the parts are fitted, they are charged to your wallet every month.",
+    "money": {
+      "quoted_monthly_inr": "rupees",
+      "quoted_setup_inr": "rupees",
+      "quoted_first_inr": "rupees",
+      "unit_monthly_inr": "rupees",
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "list_monthly_inr": "rupees",
+      "discount_inr": "rupees",
+      "first_charge_inr": "rupees",
+      "term_total_inr": "rupees"
+    },
+    "description": "Ask for more memory or disks in a server you rent, or to swap a part for another. Our team checks the request and does the work; follow it with get-dedicated-request. A swapped part is no longer charged once the new one is. The server must be active. It is refused while another request for the server is open. Your wallet must already hold enough for the first charge.",
+    "inputs": {
+      "id": {
+        "flag": "server-id",
+        "help": "Id of the server, from list-dedicated-servers."
+      },
+      "parts": {
+        "help": "Parts to add or swap.",
+        "fields": {
+          "catalog_id": "Id of the part, from ddc dedicated list-dedicated-parts.",
+          "quantity": "How many. 1 by default.",
+          "replaces_item_id": "To swap a part of a server you rent: the id of the present part, from the items of ddc dedicated get-dedicated-server."
+        }
+      },
+      "note": {
+        "help": "Note to our team, such as a good time for the work. Up to 2000 characters."
+      }
+    }
+  },
+  "renew-dedicated-server": {
+    "summary": "Extend the term of a dedicated server",
+    "not_paid": "it moves the end of the term; monthly billing goes on as before",
+    "money": {
+      "quoted_monthly_inr": "rupees",
+      "quoted_setup_inr": "rupees",
+      "quoted_first_inr": "rupees",
+      "unit_monthly_inr": "rupees",
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "list_monthly_inr": "rupees",
+      "discount_inr": "rupees",
+      "first_charge_inr": "rupees",
+      "term_total_inr": "rupees"
+    },
+    "description": "Commit to a dedicated server for a further term. The new term starts when the present one ends, so renewing early loses nothing. Nothing is charged now, and the monthly charges go on. The server cannot be terminated before the new end of a term longer than one month.",
+    "inputs": {
+      "id": {
+        "help": "Id of the server, from list-dedicated-servers."
+      },
+      "months": {
+        "help": "Months to add, one of list-dedicated-terms. The same as the present term when left out."
+      }
+    }
+  },
+  "set-dedicated-server-renewal": {
+    "summary": "Choose what happens at the end of the term",
+    "money": {
+      "quoted_monthly_inr": "rupees",
+      "quoted_setup_inr": "rupees",
+      "quoted_first_inr": "rupees",
+      "unit_monthly_inr": "rupees",
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "list_monthly_inr": "rupees",
+      "discount_inr": "rupees",
+      "first_charge_inr": "rupees",
+      "term_total_inr": "rupees"
+    },
+    "description": "Choose what happens to a dedicated server when its term ends. The server must be active.",
+    "inputs": {
+      "id": {
+        "help": "Id of the server, from list-dedicated-servers."
+      },
+      "mode": {
+        "help": "auto keeps the server, billed every month. manual gives it back, and its data is wiped, unless you renew with renew-dedicated-server."
+      }
+    }
+  },
+  "terminate-dedicated-server": {
+    "summary": "Ask to give back a dedicated server",
+    "money": {
+      "quoted_monthly_inr": "rupees",
+      "quoted_setup_inr": "rupees",
+      "quoted_first_inr": "rupees",
+      "unit_monthly_inr": "rupees",
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "list_monthly_inr": "rupees",
+      "discount_inr": "rupees",
+      "first_charge_inr": "rupees",
+      "term_total_inr": "rupees"
+    },
+    "description": "Ask to give back a dedicated server. All data on it is wiped, so make a backup first. Our team does the work, and the monthly charges go on until it is done. Until they start you can take it back with cancel-dedicated-request. It is refused before the end of a term longer than one month, and while another request for the server is open.",
+    "inputs": {
+      "id": {
+        "help": "Id of the server, from list-dedicated-servers."
+      },
+      "note": {
+        "help": "Note to our team. Up to 2000 characters."
+      }
+    }
+  },
+  "quote-dedicated-server": {
+    "summary": "Show the price of a dedicated server",
+    "money": {
+      "unit_monthly_inr": "rupees",
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "list_monthly_inr": "rupees",
+      "discount_inr": "rupees",
+      "first_charge_inr": "rupees",
+      "term_total_inr": "rupees"
+    },
+    "description": "Show what a dedicated server would cost, without ordering it: the price of each part, the amount per month and the first charge. GST is added to these amounts. Order it with request-dedicated-server and the same options.",
+    "inputs": {
+      "server_sku_id": {
+        "flag": "model-id",
+        "help": "Model to rent, an id from list-dedicated-server-models."
+      },
+      "os_id": {
+        "help": "Operating system, an id from list-dedicated-os."
+      },
+      "parts": {
+        "help": "Extra memory and disks.",
+        "fields": {
+          "catalog_id": "Id of the part, from ddc dedicated ddc dedicated list-dedicated-parts.",
+          "quantity": "How many. 1 by default.",
+          "replaces_item_id": "Only for a server you already rent. Leave it out here."
+        }
+      },
+      "addons": {
+        "help": "Add-ons, such as extra IP addresses.",
+        "fields": {
+          "catalog_id": "Id of the add-on, from ddc dedicated ddc dedicated list-dedicated-addons.",
+          "quantity": "How many. 1 by default."
+        }
+      },
+      "term_months": {
+        "help": "Months you commit to, one of list-dedicated-terms. 1 by default, which is no commitment."
+      },
+      "renewal_mode": {
+        "help": "At the end of the term, auto keeps the server and manual gives it back unless you renew."
+      }
+    }
+  },
+  "list-dedicated-requests": {
+    "summary": "List requests for dedicated servers",
+    "money": {
+      "quoted_monthly_inr": "rupees",
+      "quoted_setup_inr": "rupees",
+      "quoted_first_inr": "rupees",
+      "unit_monthly_inr": "rupees",
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "list_monthly_inr": "rupees",
+      "discount_inr": "rupees",
+      "first_charge_inr": "rupees",
+      "term_total_inr": "rupees"
+    },
+    "description": "List your requests: new servers, add-ons, changed parts and servers to give back, with their status and quoted price.",
+    "inputs": {
+      "status": {
+        "help": "Only requests in this status: pending_review, approved, fulfilling, delivered, rejected or cancelled."
+      }
+    }
+  },
+  "request-dedicated-server": {
+    "summary": "Order a dedicated server",
+    "paid": "Nothing is charged now. When the server is handed over, your wallet is charged for the first month, and then every month.",
+    "money": {
+      "quoted_monthly_inr": "rupees",
+      "quoted_setup_inr": "rupees",
+      "quoted_first_inr": "rupees",
+      "unit_monthly_inr": "rupees",
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "list_monthly_inr": "rupees",
+      "discount_inr": "rupees",
+      "first_charge_inr": "rupees",
+      "term_total_inr": "rupees"
+    },
+    "description": "Order a dedicated server. Our team checks the request, prepares the machine and hands it over; get-dedicated-settings shows how many days that usually takes. See the price first with quote-dedicated-server. Your wallet must already hold enough for the first charge. Follow the request with get-dedicated-request. You can take it back with cancel-dedicated-request until our team starts the work.",
+    "inputs": {
+      "server_sku_id": {
+        "flag": "model-id",
+        "help": "Model to rent, an id from list-dedicated-server-models."
+      },
+      "os_id": {
+        "help": "Operating system, an id from list-dedicated-os."
+      },
+      "parts": {
+        "help": "Extra memory and disks.",
+        "fields": {
+          "catalog_id": "Id of the part, from ddc dedicated ddc dedicated list-dedicated-parts.",
+          "quantity": "How many. 1 by default.",
+          "replaces_item_id": "Only for a server you already rent. Leave it out here."
+        }
+      },
+      "addons": {
+        "help": "Add-ons, such as extra IP addresses.",
+        "fields": {
+          "catalog_id": "Id of the add-on, from ddc dedicated ddc dedicated list-dedicated-addons.",
+          "quantity": "How many. 1 by default."
+        }
+      },
+      "term_months": {
+        "help": "Months you commit to, one of list-dedicated-terms. 1 by default, which is no commitment."
+      },
+      "renewal_mode": {
+        "help": "At the end of the term, auto keeps the server and manual gives it back unless you renew."
+      },
+      "name": {
+        "help": "Name of the server, 2-100 characters."
+      },
+      "hostname": {
+        "help": "Host name you would like. Our team sets the final one."
+      },
+      "note": {
+        "help": "Note to our team. Up to 2000 characters."
+      },
+      "resource_group_id": {
+        "help": "Resource group for the server."
+      }
+    }
+  },
+  "get-dedicated-request": {
+    "summary": "Show one request for a dedicated server",
+    "money": {
+      "quoted_monthly_inr": "rupees",
+      "quoted_setup_inr": "rupees",
+      "quoted_first_inr": "rupees",
+      "unit_monthly_inr": "rupees",
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "list_monthly_inr": "rupees",
+      "discount_inr": "rupees",
+      "first_charge_inr": "rupees",
+      "term_total_inr": "rupees"
+    },
+    "description": "Show one request with its status, what you chose, the quoted price and when it is due. If it was rejected, reject_reason says why.",
+    "inputs": {
+      "id": {
+        "help": "Id of the request, from list-dedicated-requests."
+      }
+    }
+  },
+  "cancel-dedicated-request": {
+    "summary": "Take back a request for a dedicated server",
+    "not_paid": "nothing is charged before the hand-over",
+    "money": {
+      "quoted_monthly_inr": "rupees",
+      "quoted_setup_inr": "rupees",
+      "quoted_first_inr": "rupees",
+      "unit_monthly_inr": "rupees",
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "list_monthly_inr": "rupees",
+      "discount_inr": "rupees",
+      "first_charge_inr": "rupees",
+      "term_total_inr": "rupees"
+    },
+    "description": "Take back a request that is still pending_review or approved. Nothing was charged for it. Once our team has started the work it is refused; contact support instead.",
+    "inputs": {
+      "id": {
+        "help": "Id of the request, from list-dedicated-requests."
+      }
+    }
+  },
+  "list-dedicated-server-models": {
+    "summary": "List the models of dedicated server",
+    "money": {
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "exchange_credit_inr": "rupees"
+    },
+    "description": "List the dedicated servers you can order, with processor, memory, disks, location and price per month."
+  },
+  "list-dedicated-parts": {
+    "summary": "List memory and disks for dedicated servers",
+    "money": {
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "exchange_credit_inr": "rupees"
+    },
+    "description": "List the memory and disks you can add to a dedicated server, with the models they fit and their price per month."
+  },
+  "list-dedicated-addons": {
+    "summary": "List add-ons for dedicated servers",
+    "money": {
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "exchange_credit_inr": "rupees"
+    },
+    "description": "List the add-ons for dedicated servers, such as extra IP addresses, with their price per month."
+  },
+  "list-dedicated-os": {
+    "summary": "List operating systems for dedicated servers",
+    "money": {
+      "monthly_inr": "rupees",
+      "setup_inr": "rupees",
+      "exchange_credit_inr": "rupees"
+    },
+    "description": "List the operating systems a dedicated server can come with."
+  },
+  "list-dedicated-terms": {
+    "summary": "List the terms you can commit to",
+    "description": "List how many months you can commit to a dedicated server for, with the discount shown in quotes for each."
+  },
+  "get-dedicated-settings": {
+    "summary": "Show delivery time and limits",
+    "description": "Show how many days a dedicated server usually takes to deliver, how many IP addresses are included, and the most servers and extra addresses you can have. A limit of 0 means no limit."
+  }
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "title": "Alarms",
+    "commands": [
+      "list-alarms",
+      "get-alarm",
+      "create-alarm",
+      "update-alarm",
+      "delete-alarm",
+      "enable-alarm",
+      "disable-alarm",
+      "get-alarm-history",
+      "list-alarm-history"
+    ]
+  },
+  {
+    "title": "Alert channels",
+    "commands": [
+      "list-alert-channels",
+      "create-alert-channel",
+      "update-alert-channel",
+      "delete-alert-channel",
+      "test-alert-channel",
+      "test-alert-channel-settings",
+      "list-alert-notifications"
+    ]
+  },
+  {
+    "title": "Jira",
+    "commands": [
+      "list-jira-connections",
+      "disconnect-jira",
+      "list-jira-projects",
+      "list-jira-issue-types",
+      "list-jira-labels"
+    ]
+  },
+  {
+    "title": "Metrics",
+    "commands": [
+      "put-metric-data",
+      "query-metrics"
+    ]
+  },
+  {
+    "title": "CloudTrail",
+    "commands": [
+      "list-cloudtrail-events",
+      "get-cloudtrail-event",
+      "get-cloudtrail-event-chain",
+      "get-cloudtrail-summary",
+      "list-cloudtrail-filter-values",
+      "list-denied-requests"
+    ]
+  }
+]

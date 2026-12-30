@@ -7,6 +7,131 @@
         "name",
         "state"
       ]
+    },
+    "alert-channel": {
+      "list": "list-alert-channels",
+      "id": "id",
+      "label": [
+        "name",
+        "type"
+      ]
+    },
+    "jira-site": {
+      "list": "list-jira-connections",
+      "id": "cloud_id",
+      "label": [
+        "site_url"
+      ]
+    },
+    "jira-project": {
+      "list": "list-jira-projects",
+      "id": "key",
+      "label": [
+        "name"
+      ]
+    },
+    "event": {
+      "list": "list-cloudtrail-events",
+      "id": "event_id",
+      "label": [
+        "name",
+        "actor_email",
+        "outcome"
+      ]
+    }
+  },
+  "commands": {
+    "get-alarm": {
+      "id": {
+        "resource": "alarm"
+      }
+    },
+    "update-alarm": {
+      "id": {
+        "resource": "alarm"
+      }
+    },
+    "delete-alarm": {
+      "id": {
+        "resource": "alarm"
+      }
+    },
+    "enable-alarm": {
+      "id": {
+        "resource": "alarm"
+      }
+    },
+    "disable-alarm": {
+      "id": {
+        "resource": "alarm"
+      }
+    },
+    "get-alarm-history": {
+      "id": {
+        "resource": "alarm"
+      }
+    },
+    "test-alert-channel": {
+      "id": {
+        "resource": "alert-channel"
+      }
+    },
+    "update-alert-channel": {
+      "id": {
+        "resource": "alert-channel"
+      }
+    },
+    "delete-alert-channel": {
+      "id": {
+        "resource": "alert-channel"
+      }
+    },
+    "disconnect-jira": {
+      "cloud_id": {
+        "resource": "jira-site"
+      }
+    },
+    "list-jira-projects": {
+      "cloud_id": {
+        "resource": "jira-site"
+      }
+    },
+    "list-jira-labels": {
+      "cloud_id": {
+        "resource": "jira-site"
+      }
+    },
+    "list-jira-issue-types": {
+      "cloud_id": {
+        "resource": "jira-site"
+      },
+      "project_key": {
+        "resource": "jira-project",
+        "with": {
+          "cloud_id": "cloud_id"
+        }
+      }
+    },
+    "list-cloudtrail-events": {
+      "actor_id": {
+        "resource": "iam/user"
+      },
+      "operation_id": {
+        "resource": "compute/operation"
+      },
+      "before_id": {
+        "resource": "event"
+      }
+    },
+    "get-cloudtrail-event": {
+      "event_id": {
+        "resource": "event"
+      }
+    },
+    "get-cloudtrail-event-chain": {
+      "event_id": {
+        "resource": "event"
+      }
     }
   }
 }

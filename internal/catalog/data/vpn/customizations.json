@@ -1,0 +1,364 @@
+{
+  "list-vpn-vendors": {
+    "summary": "List the device types you can get a configuration for",
+    "description": "List the routers and firewalls that get-vpn-connection-configuration writes a ready-made configuration for. Use the id of one as its vendor."
+  },
+  "list-vpn-gateway-types": {
+    "summary": "List the types of VPN gateway",
+    "description": "List the types of VPN gateway with what each is for and its default settings."
+  },
+  "list-client-vpn-gateways": {
+    "command": "list-vpn-gateways",
+    "summary": "List VPN gateways",
+    "description": "List the VPN gateways of the account, of every type, with their status, public address and number of users and connections.",
+    "inputs": {
+      "vpc_id": {
+        "help": "Only the gateways of this VPC."
+      }
+    }
+  },
+  "create-client-vpn-gateway": {
+    "command": "create-vpn-gateway",
+    "summary": "Create a VPN gateway",
+    "paid": "A WireGuard or OpenVPN gateway charges your wallet each hour until you delete it. A site-to-site gateway is free, but a NAT gateway made for either one is charged.",
+    "description": "Create a VPN gateway, the way into a VPC from outside. A site_to_site gateway joins a whole network, such as an office, through its router: next, add your router with create-customer-gateway, then create-vpn-connection. A wireguard or openvpn gateway lets people connect from their own devices: next, add them with create-vpn-user.\n\nA VPC can have one gateway of each type, and needs a router of its own. The type cannot be changed later. The gateway is reached at the address of a NAT gateway: the one you name, or the first public one in the VPC. If there is none, a new one is made with a new public IP, and both are charged. Use public_access router to avoid that. See your NAT gateways first with list-nat-gateways. The gateway is ready when its status is available; add --wait to wait for that.",
+    "inputs": {
+      "name": {
+        "help": "Name of the gateway, 2-100 characters."
+      },
+      "type": {
+        "help": "site_to_site joins a network with IPsec. wireguard and openvpn let single devices connect."
+      },
+      "vpc_id": {
+        "help": "VPC to give access to."
+      },
+      "bgp_asn": {
+        "help": "AS number of the gateway, for site_to_site with BGP. 64512 by default. 23456 is refused."
+      },
+      "client_cidr": {
+        "help": "Addresses given to the users of a wireguard or openvpn gateway, /16 to /28, such as 100.101.0.0/24. It must not overlap the VPC. A free /24 is chosen when left out."
+      },
+      "internet_routing": {
+        "help": "Send all internet traffic of the users through the VPC too, unless a user is set otherwise. This is charged. It needs a NAT gateway with a public IP of its own. For wireguard and openvpn only."
+      },
+      "listen_port": {
+        "help": "Port the gateway listens on. 51820 by default for wireguard, 1194 for openvpn. 500 and 4500 are refused."
+      },
+      "protocol": {
+        "help": "Protocol of an openvpn gateway. udp by default. The other types ignore it."
+      },
+      "public_access": {
+        "help": "nat, the default, uses the address of a NAT gateway. router uses the address of the VPC's own router: it costs nothing more, but it can change, and internet routing does not work with it."
+      },
+      "nat_gateway_id": {
+        "help": "NAT gateway to be reached through. The first public one in the VPC when left out."
+      },
+      "nat_subnet_id": {
+        "help": "Subnet for the new NAT gateway, when one has to be made. The first subnet of the VPC when left out."
+      },
+      "networks": {
+        "help": "Give access to these subnets only. Without it the gateway reaches the whole VPC, with subnets you add later; security groups decide what each VM accepts.",
+        "fields": {
+          "vpc_id": "A VPC of your account.",
+          "subnet_ids": "Subnets of that VPC."
+        }
+      }
+    }
+  },
+  "get-client-vpn-gateway": {
+    "command": "get-vpn-gateway",
+    "summary": "Show one VPN gateway",
+    "description": "Show one VPN gateway with its public address, the networks it reaches, and its number of users and connections.",
+    "inputs": {
+      "id": {
+        "help": "Id of the VPN gateway, from list-client-vpn-gateways."
+      }
+    }
+  },
+  "update-client-vpn-gateway": {
+    "command": "update-vpn-gateway",
+    "summary": "Change a VPN gateway's name or internet routing",
+    "paid": "Internet routing charges your wallet for each hour a user is connected, and for data above the included amount. A new name costs nothing.",
+    "description": "Change the name of a VPN gateway, or whether its users send their internet traffic through the VPC. After a change of internet routing, the users set to inherit must get their configuration again with get-vpn-user-configuration.",
+    "inputs": {
+      "id": {
+        "help": "Id of the VPN gateway, from list-client-vpn-gateways."
+      },
+      "name": {
+        "help": "New name, 2-100 characters."
+      },
+      "internet_routing": {
+        "help": "Send the users' internet traffic through the VPC. Give --internet-routing=false to stop it. For wireguard and openvpn only."
+      }
+    }
+  },
+  "delete-client-vpn-gateway": {
+    "command": "delete-vpn-gateway",
+    "summary": "Delete a VPN gateway with its users and connections",
+    "description": "Delete a VPN gateway. All its users and connections are deleted with it and stop working. Its hourly charge ends. The NAT gateway it was reached through stays and is still charged: delete it with delete-nat-gateway if nothing else uses it.",
+    "inputs": {
+      "id": {
+        "help": "Id of the VPN gateway, from list-client-vpn-gateways."
+      }
+    }
+  },
+  "refresh-client-vpn-gateway": {
+    "command": "refresh-vpn-gateway",
+    "summary": "Update the shown status of tunnels and users",
+    "description": "Ask for the current state of the gateway's tunnels and users, instead of waiting for the next report. It answers at once and changes nothing in the VPN. A moment later, see the result with get-client-vpn-gateway, list-vpn-users or get-vpn-connection.",
+    "inputs": {
+      "id": {
+        "help": "Id of the VPN gateway, from list-client-vpn-gateways."
+      }
+    }
+  },
+  "retry-client-vpn-gateway": {
+    "command": "retry-vpn-gateway",
+    "summary": "Try again to set up a failed VPN gateway",
+    "description": "Try again to set up a VPN gateway whose status is failed. It is refused in any other status. get-client-vpn-gateway shows why it failed, in provision_error.",
+    "inputs": {
+      "id": {
+        "help": "Id of the VPN gateway, from list-client-vpn-gateways."
+      }
+    }
+  },
+  "set-client-vpn-networks": {
+    "command": "set-vpn-gateway-networks",
+    "summary": "Set which networks a VPN gateway reaches",
+    "description": "Replace the networks a VPN gateway gives access to. Without networks it reaches its whole VPC again, with subnets you add later. A gateway can also reach other VPCs of your account, if they are in the same location and their addresses do not overlap. Users must get their configuration again with get-vpn-user-configuration, and your own router needs the new networks too.",
+    "inputs": {
+      "id": {
+        "help": "Id of the VPN gateway, from list-client-vpn-gateways."
+      },
+      "networks": {
+        "help": "The full new list. Leave it out to reach the whole VPC.",
+        "fields": {
+          "vpc_id": "A VPC of your account.",
+          "subnet_ids": "Subnets of that VPC."
+        }
+      }
+    }
+  },
+  "list-vpn-users": {
+    "summary": "List the users of a VPN gateway",
+    "description": "List the users of a WireGuard or OpenVPN gateway, with their address, whether they are connected and when they were last seen. A revoked OpenVPN user stays in the list until the certificate runs out.",
+    "inputs": {
+      "id": {
+        "flag": "gateway-id",
+        "help": "Id of the VPN gateway, from list-client-vpn-gateways."
+      }
+    }
+  },
+  "create-vpn-user": {
+    "summary": "Add a user to a VPN gateway",
+    "paid": "Adding a user is free. Internet routing charges your wallet for each hour a user is connected, and for data above the included amount.",
+    "description": "Add a user, one for each person or device, to a WireGuard or OpenVPN gateway. The gateway must be available first. The answer holds the user's configuration file, with their private key: anyone who has it can connect, so keep it secret. You can get it again at any time with get-vpn-user-configuration, which is also the easier way to save it as a file.\n\nIf you give public_key, you keep the private key yourself: put it in the file where it says so.",
+    "inputs": {
+      "id": {
+        "flag": "gateway-id",
+        "help": "Id of the VPN gateway, from list-client-vpn-gateways."
+      },
+      "name": {
+        "help": "Name of the person or device, 1-64 characters."
+      },
+      "internet_routing": {
+        "help": "Send this user's internet traffic through the VPC: on, off, or inherit to do what the gateway does. inherit by default."
+      },
+      "public_key": {
+        "help": "The user's own WireGuard public key, if they made a key pair themselves. OpenVPN ignores it."
+      }
+    }
+  },
+  "get-vpn-user-configuration": {
+    "summary": "Get a user's VPN configuration file",
+    "description": "Get the configuration file of a user, to import into the WireGuard or OpenVPN app. It holds the user's private key, so keep it secret. You can get it again at any time. For a user added with their own public key, the private key is left for them to fill in. It is refused for a revoked user.\n\nTo save it as a file, use --output json, and take the content field out with a JSON program such as jq. Text output joins its lines into one.",
+    "inputs": {
+      "id": {
+        "flag": "gateway-id",
+        "help": "Id of the VPN gateway, from list-client-vpn-gateways."
+      },
+      "client_id": {
+        "flag": "id",
+        "help": "Id of the user, from list-vpn-users."
+      }
+    }
+  },
+  "update-vpn-user": {
+    "summary": "Change a user's internet routing",
+    "paid": "Internet routing charges your wallet for each hour a user is connected, and for data above the included amount.",
+    "description": "Choose whether a user sends their internet traffic through the VPC. The user must then get their configuration again with get-vpn-user-configuration.",
+    "inputs": {
+      "id": {
+        "flag": "gateway-id",
+        "help": "Id of the VPN gateway, from list-client-vpn-gateways."
+      },
+      "client_id": {
+        "flag": "id",
+        "help": "Id of the user, from list-vpn-users."
+      },
+      "internet_routing": {
+        "help": "on, off, or inherit to do what the gateway does."
+      }
+    }
+  },
+  "delete-vpn-user": {
+    "summary": "Remove a user from a VPN gateway",
+    "description": "Remove a user, who can then no longer connect. A WireGuard user is deleted. An OpenVPN user is revoked, and stays in the list until the certificate runs out.",
+    "inputs": {
+      "id": {
+        "flag": "gateway-id",
+        "help": "Id of the VPN gateway, from list-client-vpn-gateways."
+      },
+      "client_id": {
+        "flag": "id",
+        "help": "Id of the user, from list-vpn-users."
+      }
+    }
+  },
+  "get-client-vpn-usage": {
+    "command": "get-vpn-gateway-usage",
+    "summary": "Show a month's internet routing use and cost",
+    "description": "Show how much internet routing the users of a VPN gateway used in a month: connected hours, data and estimated charges for each user. The account part adds up all your VPN gateways, because the included data is shared by them. The hourly price of the gateway itself is not in it.",
+    "money": {
+      "user_charge": "rupees",
+      "data_charge": "rupees",
+      "total": "rupees"
+    },
+    "inputs": {
+      "id": {
+        "flag": "gateway-id",
+        "help": "Id of the VPN gateway, from list-client-vpn-gateways."
+      },
+      "month": {
+        "help": "Month as YYYY-MM, in UTC. This month by default."
+      }
+    }
+  },
+  "list-customer-gateways": {
+    "summary": "List customer gateways",
+    "description": "List your customer gateways: the routers and firewalls on your side of a site-to-site VPN, with their public address and AS number."
+  },
+  "create-customer-gateway": {
+    "summary": "Add your router for a site-to-site VPN",
+    "not_paid": "customer gateways are free",
+    "description": "Add a customer gateway: the public address of the router or firewall on your side of a site-to-site VPN. It is free. Use it in create-vpn-connection. The address and the AS number cannot be changed later; add a new customer gateway instead.",
+    "inputs": {
+      "name": {
+        "help": "Name of the customer gateway, 2-100 characters."
+      },
+      "public_ip": {
+        "help": "Public IPv4 address of your router. A private address is accepted for a router behind NAT, which must then start the tunnel itself."
+      },
+      "bgp_asn": {
+        "help": "AS number of your router. Needed only for BGP. It must differ from the VPN gateway's."
+      }
+    }
+  },
+  "get-customer-gateway": {
+    "summary": "Show one customer gateway",
+    "description": "Show one customer gateway with its public address and AS number.",
+    "inputs": {
+      "id": {
+        "help": "Id of the customer gateway, from list-customer-gateways."
+      }
+    }
+  },
+  "update-customer-gateway": {
+    "summary": "Rename a customer gateway",
+    "description": "Rename a customer gateway. Its address and AS number cannot be changed; add a new one instead.",
+    "inputs": {
+      "id": {
+        "help": "Id of the customer gateway, from list-customer-gateways."
+      },
+      "name": {
+        "help": "New name, 2-100 characters."
+      }
+    }
+  },
+  "delete-customer-gateway": {
+    "summary": "Delete a customer gateway",
+    "description": "Delete a customer gateway. It is refused while a VPN connection uses it.",
+    "inputs": {
+      "id": {
+        "help": "Id of the customer gateway, from list-customer-gateways."
+      }
+    }
+  },
+  "list-vpn-connections": {
+    "summary": "List site-to-site VPN connections",
+    "description": "List your site-to-site VPN connections with their status, routing and networks. The status says whether the connection is set up; whether the tunnel is up is in the tunnel part."
+  },
+  "create-vpn-connection": {
+    "summary": "Connect your network to a VPC",
+    "not_paid": "connections are free",
+    "description": "Create a site-to-site VPN connection: one encrypted IPsec tunnel between a VPN gateway of type site_to_site and your router, a customer gateway. It is free. Leave shared_secret out to have a strong key made. The answer shows the key once; get-vpn-connection does not show it. The configuration for your router holds it too: get that at any time with get-vpn-connection-configuration. The tunnel comes up when your router is set up with it.",
+    "inputs": {
+      "name": {
+        "help": "Name of the connection, 2-100 characters."
+      },
+      "vpn_gateway_id": {
+        "help": "VPN gateway of type site_to_site, from list-client-vpn-gateways."
+      },
+      "customer_gateway_id": {
+        "help": "Your router, from list-customer-gateways."
+      },
+      "routing_type": {
+        "help": "static, the default, uses the networks in --remote-cidrs. bgp learns them from your router, and needs an AS number on the customer gateway."
+      },
+      "remote_cidrs": {
+        "help": "Networks behind your router, such as 192.168.1.0/24. Needed for static, ignored for bgp. They must not overlap the VPC. 0.0.0.0/0 is refused."
+      },
+      "shared_secret": {
+        "help": "The key both sides use, 8-64 letters, digits, dots and underscores, not starting with 0. A strong one is made when left out."
+      }
+    }
+  },
+  "get-vpn-connection": {
+    "summary": "Show one VPN connection and its tunnel",
+    "description": "Show one VPN connection with its routing, its networks and whether the tunnel is up. The key is not shown; get-vpn-connection-configuration has it.",
+    "inputs": {
+      "id": {
+        "help": "Id of the connection, from list-vpn-connections."
+      }
+    }
+  },
+  "update-vpn-connection": {
+    "summary": "Change a VPN connection's name, key or networks",
+    "description": "Change the name, the key or the networks of a VPN connection. What you leave out stays as it is. After a new key the tunnel stays down until your router has the same key.",
+    "inputs": {
+      "id": {
+        "help": "Id of the connection, from list-vpn-connections."
+      },
+      "name": {
+        "help": "New name, 2-100 characters."
+      },
+      "remote_cidrs": {
+        "help": "Networks behind your router. They replace all the present ones. Refused for a bgp connection."
+      },
+      "shared_secret": {
+        "help": "New key, 8-64 letters, digits, dots and underscores, not starting with 0."
+      }
+    }
+  },
+  "delete-vpn-connection": {
+    "summary": "Delete a VPN connection",
+    "description": "Delete a VPN connection. The tunnel goes down, and the VPC and your network no longer reach each other through it. The VPN gateway and the customer gateway stay.",
+    "inputs": {
+      "id": {
+        "help": "Id of the connection, from list-vpn-connections."
+      }
+    }
+  },
+  "get-vpn-connection-configuration": {
+    "summary": "Get the configuration for your router",
+    "description": "Get a ready-made configuration for the router on your side of a VPN connection. It holds the key of the connection, so keep it secret. You can get it again at any time. The VPN gateway must have its public address first.\n\nTo save it as a file, use --output json, and take the content field out with a JSON program such as jq. Text output joins its lines into one.",
+    "inputs": {
+      "id": {
+        "help": "Id of the connection, from list-vpn-connections."
+      },
+      "vendor": {
+        "help": "Device to write it for, an id from list-vpn-vendors. generic, plain settings for any device, by default."
+      }
+    }
+  }
+}

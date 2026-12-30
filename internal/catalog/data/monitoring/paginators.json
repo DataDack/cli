@@ -1,0 +1,47 @@
+{
+  "list-alert-channels": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-jira-connections": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-jira-projects": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-jira-issue-types": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-jira-labels": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-alarms": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-alarm-history": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-alert-notifications": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-audit-events": {
+    "style": "page",
+    "input": "page"
+  },
+  "list-cloudtrail-events": {
+    "style": "cursor",
+    "input": "before_ts",
+    "rows": "events"
+  },
+  "list-cloudtrail-filter-values": {
+    "style": "page",
+    "input": "page"
+  }
+}

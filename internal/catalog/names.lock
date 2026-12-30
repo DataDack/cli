@@ -187,6 +187,26 @@ compute set-vm-public-ip-type --id --type
 compute update-placement-group --id --name --revision
 compute update-vm --description --instance-id --name --termination-protection
 compute vm-power --action --instance-id
+dedicated add-dedicated-server-addons --addons --note --server-id
+dedicated cancel-dedicated-request --id
+dedicated change-dedicated-server-parts --note --parts --server-id
+dedicated get-dedicated-request --id
+dedicated get-dedicated-server --id
+dedicated get-dedicated-server-credentials --id
+dedicated get-dedicated-settings
+dedicated list-dedicated-addons
+dedicated list-dedicated-os
+dedicated list-dedicated-parts
+dedicated list-dedicated-requests --limit --page --status
+dedicated list-dedicated-server-models
+dedicated list-dedicated-servers --limit --page --status
+dedicated list-dedicated-terms
+dedicated quote-dedicated-server --addons --model-id --os-id --parts --renewal-mode --term-months
+dedicated renew-dedicated-server --id --months
+dedicated request-dedicated-server --addons --hostname --model-id --name --note --os-id --parts --renewal-mode --resource-group-id --term-months
+dedicated set-dedicated-server-renewal --id --mode
+dedicated terminate-dedicated-server --id --note
+dedicated update-dedicated-server --hostname --id --name
 firewall add-ip-set-entries --entries --id
 firewall add-network-acl-rule --action --cidr --direction --id --port-from --port-to --protocol --rule-number
 firewall add-security-group-rule --action --description --direction --port-from --port-to --protocol --security-group-id --source-cidr --source-ip-set-id --source-sg-id --source-type
@@ -319,6 +339,35 @@ load-balancing update-listener --certificate-id --listener-id --load-balancer-id
 load-balancing update-listener-rule --hosts --listener-id --load-balancer-id --priority --rule-id --target-group-id
 load-balancing update-load-balancer --id --name --resource-group-id --tags
 load-balancing update-target-group --algorithm --health-check-interval --health-check-path --healthy-threshold --id --name --proxy-protocol --unhealthy-threshold
+monitoring create-alarm --channels --comparison-operator --datapoints-to-alarm --description --dimensions --evaluation-periods --metric-name --metric-namespace --name --period --severity --statistic --threshold --treat-missing-data
+monitoring create-alert-channel --discord --jira --min-severity --name --type --webhook
+monitoring delete-alarm --id
+monitoring delete-alert-channel --id
+monitoring disable-alarm --id
+monitoring disconnect-jira --cloud-id
+monitoring enable-alarm --id
+monitoring get-alarm --id
+monitoring get-alarm-history --id --limit
+monitoring get-cloudtrail-event --id
+monitoring get-cloudtrail-event-chain --id
+monitoring get-cloudtrail-summary --end --project --range --start
+monitoring list-alarm-history --limit
+monitoring list-alarms
+monitoring list-alert-channels
+monitoring list-alert-notifications --limit
+monitoring list-cloudtrail-events --actor-email --actor-id --actor-type --after-ts --auth-method --before-id --before-ts --category --client-kind --client-os --device-id --end --error-code --event-type --limit --name --operation-id --outcome --platform --project --range --request-id --resource-id --resource-type --source-ip --start --trace-id
+monitoring list-cloudtrail-filter-values --attribute --end --prefix --project --range --start
+monitoring list-denied-requests --action --resource-id --service
+monitoring list-jira-connections
+monitoring list-jira-issue-types --cloud-id --project-key
+monitoring list-jira-labels --cloud-id
+monitoring list-jira-projects --cloud-id
+monitoring put-metric-data --datapoints
+monitoring query-metrics --from --metric --namespace --statistic --to
+monitoring test-alert-channel --id --severity
+monitoring test-alert-channel-settings --discord --jira --severity --type --webhook
+monitoring update-alarm --channels --comparison-operator --datapoints-to-alarm --description --dimensions --evaluation-periods --id --metric-name --metric-namespace --name --period --severity --statistic --threshold --treat-missing-data
+monitoring update-alert-channel --discord --enabled --id --jira --min-severity --name --webhook
 networking accept-vpc-peering --id
 networking accept-vpc-peering-by-code --code
 networking allocate-static-ip --billing-cycle --name --region
@@ -406,3 +455,30 @@ storage revert-vm-to-snapshot --id
 storage update-disk --delete-on-termination --description --id --multi-attach --name
 storage update-snapshot --description --id --name
 storage update-snapshot-schedule --days-of-week --description --frequency --id --interval-hours --name --retention-count --retention-days --status --time-of-day --timezone
+vpn create-customer-gateway --bgp-asn --name --public-ip
+vpn create-vpn-connection --customer-gateway-id --name --remote-cidrs --routing-type --shared-secret-stdin --vpn-gateway-id
+vpn create-vpn-gateway --bgp-asn --client-cidr --internet-routing --listen-port --name --nat-gateway-id --nat-subnet-id --networks --protocol --public-access --type --vpc-id
+vpn create-vpn-user --gateway-id --internet-routing --name --public-key
+vpn delete-customer-gateway --id
+vpn delete-vpn-connection --id
+vpn delete-vpn-gateway --id
+vpn delete-vpn-user --gateway-id --id
+vpn get-customer-gateway --id
+vpn get-vpn-connection --id
+vpn get-vpn-connection-configuration --id --vendor
+vpn get-vpn-gateway --id
+vpn get-vpn-gateway-usage --gateway-id --month
+vpn get-vpn-user-configuration --gateway-id --id
+vpn list-customer-gateways
+vpn list-vpn-connections --limit --page
+vpn list-vpn-gateway-types
+vpn list-vpn-gateways --vpc-id
+vpn list-vpn-users --gateway-id
+vpn list-vpn-vendors
+vpn refresh-vpn-gateway --id
+vpn retry-vpn-gateway --id
+vpn set-vpn-gateway-networks --id --networks
+vpn update-customer-gateway --id --name
+vpn update-vpn-connection --id --name --remote-cidrs --shared-secret-stdin
+vpn update-vpn-gateway --id --internet-routing --name
+vpn update-vpn-user --gateway-id --id --internet-routing

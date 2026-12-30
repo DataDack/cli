@@ -1,0 +1,42 @@
+[
+  {
+    "title": "Your servers",
+    "commands": [
+      "list-dedicated-servers",
+      "get-dedicated-server",
+      "update-dedicated-server",
+      "get-dedicated-server-credentials",
+      "terminate-dedicated-server"
+    ]
+  },
+  {
+    "title": "Order a server",
+    "commands": [
+      "list-dedicated-server-models",
+      "list-dedicated-os",
+      "list-dedicated-parts",
+      "list-dedicated-addons",
+      "list-dedicated-terms",
+      "get-dedicated-settings",
+      "quote-dedicated-server",
+      "request-dedicated-server"
+    ]
+  },
+  {
+    "title": "Requests",
+    "commands": [
+      "list-dedicated-requests",
+      "get-dedicated-request",
+      "cancel-dedicated-request"
+    ]
+  },
+  {
+    "title": "Changes and renewal",
+    "commands": [
+      "add-dedicated-server-addons",
+      "change-dedicated-server-parts",
+      "renew-dedicated-server",
+      "set-dedicated-server-renewal"
+    ]
+  }
+]

@@ -229,17 +229,20 @@ func TestListsHaveAPaginator(t *testing.T) {
 // noSuggestion are the ids tab cannot list, and why: of any command, or of one
 // as "tool input".
 var noSuggestion = map[string]string{
-	"kms_key_id":                      "no command lists keys",
-	"target_id":                       "depends on the route's target type",
-	"parent_id":                       "a meter's parent; no list of them",
-	"test-launch-template-ecs region": "an AWS region",
-	"iam_profile_id":                  "no command lists machine profiles",
-	"access_key_id":                   "an AWS key, typed by the person",
-	"principal_id":                    "a user, a role or a group",
-	"tax_id":                          "typed by the person",
-	"national_id":                     "typed by the person",
-	"razorpay_payment_id":             "from the payment gateway",
-	"resource_id":                     "any kind of resource",
+	"kms_key_id":                        "no command lists keys",
+	"target_id":                         "depends on the route's target type",
+	"parent_id":                         "a meter's parent; no list of them",
+	"test-launch-template-ecs region":   "an AWS region",
+	"iam_profile_id":                    "no command lists machine profiles",
+	"access_key_id":                     "an AWS key, typed by the person",
+	"principal_id":                      "a user, a role or a group",
+	"tax_id":                            "typed by the person",
+	"national_id":                       "typed by the person",
+	"razorpay_payment_id":               "from the payment gateway",
+	"resource_id":                       "any kind of resource",
+	"list-cloudtrail-events trace_id":   "read from an event",
+	"list-cloudtrail-events request_id": "read from an event",
+	"list-cloudtrail-events device_id":  "list-cloudtrail-filter-values lists them",
 }
 
 // Every id of an enabled module can be found with tab, so a new command cannot
