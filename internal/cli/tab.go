@@ -73,9 +73,21 @@ func aboutOption(usage string) string {
 	return strings.ToUpper(s[:1]) + s[1:]
 }
 
-// tabSections puts commands and options under headings, for a tab press only.
-func (a *App) tabSections(root *cobra.Command) {
-	if !a.tab || !a.headings() {
+// tabSections writes the options of the command being typed, and puts commands
+// and options under headings. It is for a tab press only.
+func (a *App) tabSections(root *cobra.Command, args []string) {
+	if !a.tab {
+		return
+	}
+	typed := func(c *cobra.Command) bool {
+		return slices.Contains(args, c.Name()) && slices.Contains(args, c.Parent().Name())
+	}
+	for c, t := range a.tools {
+		if typed(c) {
+			explainFlags(c, t)
+		}
+	}
+	if !a.headings() {
 		return
 	}
 	root.PersistentFlags().VisitAll(func(f *pflag.Flag) { f.Usage = under("Global options", aboutOption(f.Usage)) })
@@ -84,7 +96,9 @@ func (a *App) tabSections(root *cobra.Command) {
 		c.Short = under(c.GroupID, c.Short)
 		if g := a.groups[c]; g != nil {
 			for _, s := range c.Commands() {
-				optionSections(s)
+				if typed(s) {
+					optionSections(s)
+				}
 				title, _ := g.Section(s.Name())
 				s.Short = under(title, s.Short)
 			}

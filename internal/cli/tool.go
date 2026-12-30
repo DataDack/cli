@@ -82,36 +82,22 @@ func (a *App) toolCmd(t *catalog.Tool) *cobra.Command {
 		return 0
 	})
 	for _, in := range all {
-		must := "" // first, because a narrow terminal cuts the end off
-		if slices.Contains(t.Input.Required, in) {
-			must = "(required) "
-		}
 		p, name := t.Input.Properties[in], t.Flag(in)
-		help := strings.ReplaceAll(t.InputHelp(in), "`", "")
-		if len(p.Enum) > 0 {
-			help = strings.TrimSpace(help + " One of: " + strings.Join(enum(p), ", ") + ".")
-		}
 		if catalog.IsSecret(in) {
-			f.Bool(name+"-stdin", false, strings.TrimSpace(must+"read it from a hidden prompt or stdin. "+help))
+			f.Bool(name+"-stdin", false, "")
 			continue
 		}
-		switch p.Type {
-		case "boolean":
-			f.Bool(name, false, strings.TrimSpace(must+help))
-		case "integer":
-			f.Int64(name, 0, strings.TrimSpace(must+help))
-		case "number":
-			f.Float64(name, 0, strings.TrimSpace(must+help))
-		case "array":
-			if p.Items != nil && p.Items.Type == "object" {
-				f.String(name, "", strings.TrimSpace(must+"JSON list, or file://PATH. "+help))
-			} else {
-				f.StringArray(name, nil, strings.TrimSpace(must+"repeat for more than one. "+help))
-			}
-		case "string":
-			f.String(name, "", strings.TrimSpace(must+help))
+		switch {
+		case p.Type == "boolean":
+			f.Bool(name, false, "")
+		case p.Type == "integer":
+			f.Int64(name, 0, "")
+		case p.Type == "number":
+			f.Float64(name, 0, "")
+		case p.Type == "array" && (p.Items == nil || p.Items.Type != "object"):
+			f.StringArray(name, nil, "")
 		default:
-			f.String(name, "", strings.TrimSpace(must+"JSON, or file://PATH. "+help))
+			f.String(name, "", "")
 		}
 		if len(p.Enum) > 0 {
 			_ = c.RegisterFlagCompletionFunc(name, cobra.FixedCompletions(enum(p), cobra.ShellCompDirectiveNoFileComp))
@@ -129,6 +115,34 @@ func (a *App) toolCmd(t *catalog.Tool) *cobra.Command {
 		f.StringVar(&k.idemKey, "idempotency-key", "", "reuse a key to repeat a request safely, where the API supports it")
 	}
 	return c
+}
+
+// explainFlags writes what a command's options are for. It is done only for the
+// command it is needed for: there are 900, and every run makes them all.
+func explainFlags(c *cobra.Command, t *catalog.Tool) {
+	for _, in := range inputs(t) {
+		p, name := t.Input.Properties[in], t.Flag(in)
+		must := "" // first, because a narrow terminal cuts the end off
+		if slices.Contains(t.Input.Required, in) {
+			must = "(required) "
+		}
+		help := strings.ReplaceAll(t.InputHelp(in), "`", "")
+		if len(p.Enum) > 0 {
+			help = strings.TrimSpace(help + " One of: " + strings.Join(enum(p), ", ") + ".")
+		}
+		switch {
+		case catalog.IsSecret(in):
+			name += "-stdin"
+			must += "read it from a hidden prompt or stdin. "
+		case p.Type == "array" && p.Items != nil && p.Items.Type == "object":
+			must += "JSON list, or file://PATH. "
+		case p.Type == "array":
+			must += "repeat for more than one. "
+		case !slices.Contains([]string{"boolean", "integer", "number", "string"}, p.Type):
+			must += "JSON, or file://PATH. "
+		}
+		c.Flags().Lookup(name).Usage = strings.TrimSpace(must + help)
+	}
 }
 
 func inputs(t *catalog.Tool) []string {
