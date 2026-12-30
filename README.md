@@ -220,9 +220,10 @@ for every option in words meant for customers.
   `.goreleaser.yaml` that a test compares with it.
 * **Another way to sign in:** implement `auth.Credential`.
 
-Not available: `update-sso-application`, `update-sso-brand` and
+Not commands: `update-sso-application`, `update-sso-brand` and
 `update-sso-configuration`, which the server handles in Go code rather than by a
-request template.
+request template, and the operations with a `leave_out` in `customizations.json`,
+which do not do what they say yet. `TestUnsupportedToolsAreKnown` lists them all.
 
 ## Licence
 

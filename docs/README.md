@@ -13,11 +13,27 @@ docs
 │   └── automate
 └── modules                the command reference: a folder for each module
     ├── compute
+    ├── autoscaling
+    ├── load-balancing
     ├── networking
+    ├── vpn
     ├── firewall
     ├── storage
+    ├── dedicated
+    ├── gameservers
+    ├── hosting
+    ├── serverless
+    ├── api-gateway
+    ├── managed-apps
+    ├── automations
+    ├── domains
+    ├── monitoring
+    ├── iam
+    ├── sso
     ├── billing
     ├── account
+    ├── support
+    ├── integrations
     ├── catalog
     └── setup              login, configure and the other commands without a module
 ```

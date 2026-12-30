@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/url"
 	"os"
 	"slices"
@@ -391,9 +392,9 @@ func (a *App) runTool(c *cobra.Command, k *call) error {
 		}
 		a.say("%s; add --all for everything.", more)
 	}
-	if t.Pages != nil && t.Pages.Rows != "" && a.flags.output == "table" && a.flags.query == "" {
+	if t.Pages != nil && t.Pages.Rows+t.Pages.Inside != "" && a.flags.output == "table" && a.flags.query == "" {
 		if rows, ok := rowsOf(t, out); ok {
-			out = rows
+			out = inside(t, rows)
 		}
 	}
 	if k.wait {
@@ -530,6 +531,24 @@ func rowsOf(t *catalog.Tool, v any) ([]any, bool) {
 		return l, ok
 	}
 	return output.Items(m)
+}
+
+// inside takes rows out of the field that wraps them, and keeps their id.
+func inside(t *catalog.Tool, rows []any) []any {
+	if t.Pages == nil || t.Pages.Inside == "" {
+		return rows
+	}
+	out := make([]any, len(rows))
+	for i, r := range rows {
+		out[i] = r
+		outer, _ := r.(map[string]any)
+		if in, ok := outer[t.Pages.Inside].(map[string]any); ok {
+			flat := maps.Clone(in)
+			flat["id"] = outer["id"]
+			out[i] = flat
+		}
+	}
+	return out
 }
 
 // nextPage sets the query for the page after an answer, and reports whether

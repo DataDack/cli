@@ -100,6 +100,9 @@ type Paginator struct {
 	// that holds its value for the next page. There may be two, which go
 	// together.
 	Next map[string]string `json:"next"`
+	// Inside is the field of a row that holds the row itself: {"id", "row"}.
+	// Tables and tab show what is inside.
+	Inside string `json:"inside"`
 	// Rows is the field holding the rows, when the API wraps them in an object.
 	// Tables then show the rows; JSON output is left as the API sent it.
 	Rows string `json:"rows"`

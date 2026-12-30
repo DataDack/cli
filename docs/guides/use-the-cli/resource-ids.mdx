@@ -37,10 +37,16 @@ The numbers are counted over all DataDack accounts, so yours do not start at 1 a
 | `DISK`   | Disk              | [`storage list-disks`](/reference/storage/list-disks/)                                 |
 | `SNAP`   | Snapshot          | [`storage list-snapshots`](/reference/storage/list-snapshots/)                         |
 | `SCH`    | Snapshot schedule | [`storage list-snapshot-schedules`](/reference/storage/list-snapshot-schedules/)       |
+| `LT` | Launch template | [`autoscaling list-launch-templates`](/reference/autoscaling/list-launch-templates/) |
+| `ASG` | Auto scaling group | [`autoscaling list-auto-scaling-groups`](/reference/autoscaling/list-auto-scaling-groups/) |
+| `LB` | Load balancer | [`load-balancing list-load-balancers`](/reference/load-balancing/list-load-balancers/) |
+| `TG` | Target group | [`load-balancing list-target-groups`](/reference/load-balancing/list-target-groups/) |
+| `VPN` | VPN gateway | [`vpn list-vpn-gateways`](/reference/vpn/list-vpn-gateways/) |
+| `DED` | Dedicated server | [`dedicated list-dedicated-servers`](/reference/dedicated/list-dedicated-servers/) |
 
 ## Resources without a number
 
-These are known by their UUID or code only: resource groups, accounts, organizations, machine types, images, operations, invoices, wallet top-ups, tax registrations, routes, firewall rules, IP set entries and managed IP sets.
+These are known by their UUID or code only: resource groups, accounts, organizations, machine types, images, operations, invoices, wallet top-ups, tax registrations, routes, firewall rules, IP set entries, managed IP sets, listeners, game servers, hosting accounts, users, roles and policies. Functions and hostnames are known by their name.
 
 A deleted resource is found only by its UUID, even if it had a number.
 

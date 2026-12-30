@@ -9,22 +9,27 @@
   },
   "list-dedicated-server-models": {
     "style": "page",
-    "input": "page"
+    "input": "page",
+    "inside": "row"
   },
   "list-dedicated-parts": {
     "style": "page",
-    "input": "page"
+    "input": "page",
+    "inside": "row"
   },
   "list-dedicated-addons": {
     "style": "page",
-    "input": "page"
+    "input": "page",
+    "inside": "row"
   },
   "list-dedicated-os": {
     "style": "page",
-    "input": "page"
+    "input": "page",
+    "inside": "row"
   },
   "list-dedicated-terms": {
     "style": "page",
-    "input": "page"
+    "input": "page",
+    "inside": "row"
   }
 }
