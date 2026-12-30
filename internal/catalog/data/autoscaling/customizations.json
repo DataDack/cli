@@ -576,7 +576,14 @@
         "help": "Not for groups: a protected VM could not be replaced."
       },
       "ecs_anywhere": {
-        "help": "Register the VMs in an Amazon ECS cluster of yours. Pass it with file://PATH, because it holds an AWS secret."
+        "help": "Register the VMs in an Amazon ECS cluster of yours. Pass it with file://PATH, because it holds an AWS secret.",
+        "fields": {
+          "region": "AWS region of the cluster.",
+          "cluster": "Name of the cluster.",
+          "create_cluster": "Create the cluster when it does not exist.",
+          "iam_role": "IAM role in AWS for the VMs. The usual one when left out.",
+          "secret_access_key": "Stored encrypted and never shown again."
+        }
       },
       "acknowledge_hourly_policy": {
         "help": "No longer needed, and ignored. An hourly VM can be terminated at any time."
@@ -596,7 +603,16 @@
         "help": "Version this one is based on, for the record."
       },
       "template": {
-        "help": "The whole new version, with the same fields as the options of create-launch-template."
+        "help": "The whole new version, with the same fields as the options of create-launch-template.",
+        "fields": {
+          "delete_on_termination": "Delete a VM's boot disk with the VM. True when left out.",
+          "disk_size_gb": "At least 10.",
+          "hostname": "Not used for groups.",
+          "private_ip": "Not used for groups.",
+          "ecs_anywhere": "Amazon ECS cluster to register the VMs in. Leaving it out turns this off for the new version.",
+          "ecs_anywhere.secret_access_key": "Leave it empty to keep the saved secret of the same access key.",
+          "user_data": "Script or cloud-config that runs at a VM's first start."
+        }
       }
     }
   },

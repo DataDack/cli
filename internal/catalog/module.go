@@ -52,6 +52,27 @@ type Customization struct {
 type InputCustomization struct {
 	Flag string `json:"flag"`
 	Help string `json:"help"`
+	// Fields replaces the help of fields inside a JSON input, by their path:
+	// "port", or "peer.cidr" for a field of a field.
+	Fields map[string]string `json:"fields"`
+}
+
+// describe gives a field inside p other words, and reports whether it exists.
+func describe(p *Property, path, help string) bool {
+	if p.Items != nil {
+		return describe(p.Items, path, help)
+	}
+	name, rest, deeper := strings.Cut(path, ".")
+	f, ok := p.Properties[name]
+	if ok && deeper {
+		ok = describe(&f, rest, help)
+	} else {
+		f.Description = help
+	}
+	if ok {
+		p.Properties[name] = f
+	}
+	return ok
 }
 
 // Section is a heading in a list of commands.
@@ -157,6 +178,14 @@ func loadModule(name string) (Group, completions, error) {
 		known[t.Name] = true
 		t.Group, t.custom, t.Pages, t.waiter, t.suggest = name, custom[t.Name], pages[t.Name], waits[t.Name], c.Commands[t.Name]
 		t.Examples = examples[t.Name]
+		for in, c := range t.custom.Inputs {
+			p := t.Input.Properties[in]
+			for path, help := range c.Fields {
+				if !describe(&p, path, help) {
+					return g, completions{}, fmt.Errorf("catalogue %scustomizations.json: %s has no field %s.%s", dir, t.Name, in, path)
+				}
+			}
+		}
 	}
 	check := func(file, op string) error {
 		if known[op] {

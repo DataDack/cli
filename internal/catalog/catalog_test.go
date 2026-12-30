@@ -365,10 +365,21 @@ func TestGetter(t *testing.T) {
 	}
 }
 
+// nested collects the help of the fields inside a JSON input.
+func nested(p Property, path string, out map[string]string) {
+	if p.Items != nil {
+		nested(*p.Items, path, out)
+	}
+	for n, f := range p.Properties {
+		out[path+"."+n] = f.Description
+		nested(f, path+"."+n, out)
+	}
+}
+
 // Help is read by customers. The catalogue's own text is written for an AI
 // model or by a server programmer, so a new command needs words of its own.
 func TestHelpIsWrittenForPeople(t *testing.T) {
-	bad := regexp.MustCompile(`…|[Tt]he caller\b|[Tt]enant\b|POINTER|PATCH|\bPUTs?\b|GET /|\b(202|409)\b|VNet|DataDack (VM|security group|account)|\b[Tt]ools?\b|[Hh]ypervisor|cloud_platform|Fan-out|[Ii]dempotent\b`)
+	bad := regexp.MustCompile(`…|[Tt]he caller\b|[Tt]enant\b|POINTER|PATCH|\bPUTs?\b|GET /|\b(202|409)\b|VNet|DataDack (VM|security group|account)|\b[Tt]ools?\b|[Hh]ypervisor|cloud_platform|Fan-out|\bAPI has never\b|validateTLS|service auto-generates|\b(ID|IDs|Addresses) (is|are|defaults)\b|\bNIC\b|[Ii]dempotent\b`)
 	snake := regexp.MustCompile(`[a-z]+_[a-z]+_(id|ip)s?\b`)
 	for _, g := range groups(t, Enabled) {
 		for i := range g.Tools {
@@ -398,6 +409,7 @@ func TestHelpIsWrittenForPeople(t *testing.T) {
 					t.Errorf("%s: --%s has no help; add it to %s/customizations.json or inputs.json", tool.Name, tool.Flag(in), g.Name)
 				}
 				texts["--"+tool.Flag(in)] = h
+				nested(tool.Input.Properties[in], tool.Flag(in), texts)
 			}
 			for where, s := range texts {
 				if m := bad.FindString(s); m != "" {
@@ -434,5 +446,15 @@ func TestEveryCommandHasASection(t *testing.T) {
 		for c := range left {
 			t.Errorf("%s/sections.json: add %s", g.Name, c)
 		}
+	}
+}
+
+func TestFieldHelpIsReplaced(t *testing.T) {
+	p := Property{Type: "array", Items: &Property{Properties: map[string]Property{"peer": {Properties: map[string]Property{"cidr": {Description: "old"}}}}}}
+	if !describe(&p, "peer.cidr", "new") || p.Items.Properties["peer"].Properties["cidr"].Description != "new" {
+		t.Errorf("not replaced: %+v", p)
+	}
+	if describe(&p, "peer.port", "new") || describe(&p, "nothing", "new") {
+		t.Error("a field that does not exist was described")
 	}
 }

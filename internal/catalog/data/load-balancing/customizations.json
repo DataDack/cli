@@ -182,7 +182,14 @@
         "help": "Build two members that share one address. Not available to every account."
       },
       "listeners": {
-        "help": "Listeners to create with it. Each has a port, a protocol, and a default_target_group_id, or a target_group_ref that names an entry of --target-groups."
+        "help": "Listeners to create with it. Each has a port, a protocol, and a default_target_group_id, or a target_group_ref that names an entry of --target-groups.",
+        "fields": {
+          "port": "Port to listen on.",
+          "protocol": "HTTP or HTTPS for an application load balancer, TCP or TLS for a network one.",
+          "default_target_group_id": "An existing target group that gets the traffic.",
+          "target_group_ref": "The ref of an entry in --target-groups, instead of an existing group.",
+          "ssl_certificate_id": "Certificate from your account, for HTTPS and TLS."
+        }
       },
       "name": {
         "help": "Name of the load balancer, 2-100 characters."
@@ -200,10 +207,25 @@
         "help": "Subnet it reaches its targets from. It reaches the other subnets of that VPC too."
       },
       "subnets": {
-        "help": "Several subnets, also of different VPCs, instead of --subnet-id."
+        "help": "Several subnets, also of different VPCs, instead of --subnet-id.",
+        "fields": {
+          "subnet_id": "Subnet to be in.",
+          "vpc_id": "VPC of the subnet."
+        }
       },
       "target_groups": {
-        "help": "Target groups to create with it. Each has a name, a port and a ref that listeners use to name it."
+        "help": "Target groups to create with it. Each has a name, a port and a ref that listeners use to name it.",
+        "fields": {
+          "ref": "A name of your choice that --listeners use for this group.",
+          "port": "Port the targets listen on.",
+          "protocol": "How the targets are spoken to. HTTP by default.",
+          "vpc_id": "VPC of the targets. The load balancer's first VPC by default.",
+          "targets": "VMs or addresses to add at once.",
+          "health_check_interval_s": "Seconds between two checks, 5 to 300. 30 by default.",
+          "health_check_path": "Path asked for to check a target. /healthz by default.",
+          "healthy_threshold": "Good checks that bring a target back. 3 by default.",
+          "unhealthy_threshold": "Failed checks that take a target out. 3 by default."
+        }
       },
       "type": {
         "help": "application for HTTP and HTTPS listeners, network for TCP and TLS."

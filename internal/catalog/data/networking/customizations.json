@@ -215,7 +215,10 @@
         "help": "Resource group for the VPC."
       },
       "subnets": {
-        "help": "Subnets to create together with the VPC."
+        "help": "Subnets to create together with the VPC.",
+        "fields": {
+          "name": "Name of the subnet. One is made up when left out."
+        }
       }
     }
   },
