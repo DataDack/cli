@@ -464,7 +464,7 @@
       ]
      },
      "high_availability": {
-      "description": "Build the load balancer as a failover pair: two VMs on different nodes sharing its public address. Platform (super admin) accounts only for now.",
+      "description": "Leave this out: subnets in two zones already give a VM in each zone sharing one public address, at the same price. Asking for a pair within one zone is for platform (super admin) accounts only.",
       "type": "boolean"
      },
      "listeners": {

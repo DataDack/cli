@@ -169,6 +169,9 @@
       },
       "target_group_ids": {
         "resource": "load-balancing/target-group"
+      },
+      "subnet_ids": {
+        "resource": "networking/subnet"
       }
     },
     "delete-auto-scaling-group": {
