@@ -224,10 +224,10 @@
         "help": "Name for this game, 1-64 characters."
       },
       "memory_mb": {
-        "help": "Memory for the game in MB. The least the game needs, when left out."
+        "help": "Memory for the game in MB. When left out, it is what the game recommends, but at most half of the free memory and at least the minimum the game needs."
       },
       "disk_mb": {
-        "help": "Disk for the game in MB. 1024 when left out."
+        "help": "Disk for the game in MB. A game over this limit does not start. When left out, it is three quarters of the free disk, after 10 GB for the system."
       }
     }
   },
