@@ -387,6 +387,7 @@ gameservers order-game-server --billing-cycle --dedicated-ip --extra-disk-gb --g
 gameservers quote-game-server --dedicated-ip --extra-disk-gb --load-balancer --plan --zone-id
 gameservers remove-game-from-server --game-id --game-server-id
 gameservers resize-game-server-disk --id --size-gb
+gameservers resume-game-server --id
 gameservers suspend-game-server --id
 gameservers terminate-game-server --force --id
 gameservers update-game-server --id --name

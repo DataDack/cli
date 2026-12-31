@@ -9,6 +9,7 @@
       "upgrade-game-server",
       "resize-game-server-disk",
       "suspend-game-server",
+      "resume-game-server",
       "terminate-game-server"
     ]
   },

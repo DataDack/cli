@@ -13,6 +13,7 @@
     "upgrade-game-server": "Upgrade a game server",
     "resize-game-server-disk": "Make the disk larger",
     "suspend-game-server": "Suspend a game server",
+    "resume-game-server": "Resume a game server",
     "terminate-game-server": "Terminate a game server",
     "list-game-server-games": "List the games on a server",
     "add-game-to-server": "Install a game",
