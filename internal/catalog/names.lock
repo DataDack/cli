@@ -198,7 +198,7 @@ autoscaling set-warm-pool --group-id --instance-reuse-policy --max-group-prepare
 autoscaling start-instance-refresh --auto-rollback --checkpoint-delay --checkpoint-percentages --group-id --instance-warmup --max-healthy-percentage --min-healthy-percentage --skip-matching --target-template-version
 autoscaling sync-auto-scaling-integration --group-id --integration-id
 autoscaling test-launch-template-ecs --access-key-id --cluster --create-cluster --iam-role --region --secret-access-key-stdin --template-id
-autoscaling update-auto-scaling-group --capacity-rebalance --cooldown --description --desired-capacity --health-check-grace-period --health-check-type --id --launch-template-id --launch-template-version --max-instance-lifetime --max-size --min-size --revision --target-group-id --target-group-ids --termination-policies --termination-policy --zone-balance
+autoscaling update-auto-scaling-group --capacity-rebalance --cooldown --description --desired-capacity --health-check-grace-period --health-check-type --id --launch-template-id --launch-template-version --max-instance-lifetime --max-size --min-size --revision --subnet-ids --target-group-id --target-group-ids --termination-policies --termination-policy --zone-balance
 autoscaling update-auto-scaling-integration --custom --ecs --enabled --group-id --integration-id --name --rotate-secret
 billing apply-referral-code --code
 billing create-tax-registration --body

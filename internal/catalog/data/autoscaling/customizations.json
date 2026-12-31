@@ -42,7 +42,7 @@
         "help": "How many VMs to start with. Nothing starts at 0."
       },
       "capacity_rebalance": {
-        "help": "Also start a new VM before one that is about to be taken away stops."
+        "help": "Has no effect. A group with subnets in several zones evens itself out."
       },
       "cooldown_seconds": {
         "flag": "cooldown",
@@ -96,6 +96,9 @@
       "launch_template_id": {
         "help": "Another launch template for new VMs, for the same region and network."
       },
+      "subnet_ids": {
+        "help": "Subnets for new VMs, all in the group's VPC. They replace the current ones. With subnets in two zones the group moves one VM at a time until both have the same number."
+      },
       "min_size": {
         "help": "Fewest VMs the group has."
       },
@@ -106,7 +109,7 @@
         "help": "How many VMs the group has now."
       },
       "capacity_rebalance": {
-        "help": "Also start a new VM before one that is about to be taken away stops."
+        "help": "Has no effect. A group with subnets in several zones evens itself out."
       },
       "cooldown_seconds": {
         "flag": "cooldown",

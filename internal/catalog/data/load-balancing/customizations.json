@@ -179,7 +179,7 @@
         "help": "hourly (default) charges each hour; monthly charges the rest of the month upfront."
       },
       "high_availability": {
-        "help": "Build two members that share one address. Not available to every account."
+        "help": "Not needed: with --subnets in two zones you get a VM in each, sharing one address, at the same price. Two VMs in one zone is not available to every account."
       },
       "listeners": {
         "help": "Listeners to create with it. Each has a port, a protocol, and a default_target_group_id, or a target_group_ref that names an entry of --target-groups.",

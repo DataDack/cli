@@ -537,7 +537,8 @@
     "type": "object",
     "properties": {
      "capacity_rebalance": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "Has no effect. A group with subnets in several zones always evens out its members by itself; suspend the AZRebalance process to stop that."
      },
      "cooldown_seconds": {
       "type": "integer",
@@ -585,6 +586,7 @@
       "type": "string"
      },
      "subnet_ids": {
+      "description": "Subnets the members launch in, all in one VPC. Choose subnets in two zones to survive the loss of one: members are split evenly and evened out by themselves.",
       "type": "array",
       "items": {
        "type": "string"
@@ -710,7 +712,7 @@
   },
   {
    "name": "update-auto-scaling-group",
-   "description": "Change an auto scaling group's sizes (min_size, desired_capacity, max_size), cooldown, health check type and grace period, instance lifetime, capacity rebalance or description. Pass the group's current revision from get-auto-scaling-group; a stale one is refused. A capacity change launches or terminates VMs (and billing) asynchronously - follow list-auto-scaling-activities. IAM: vm:autoscaling:update.",
+   "description": "Change an auto scaling group's sizes (min_size, desired_capacity, max_size), cooldown, health check type and grace period, instance lifetime, subnets or description. Pass the group's current revision from get-auto-scaling-group; a stale one is refused. A capacity change launches or terminates VMs (and billing) asynchronously - follow list-auto-scaling-activities. IAM: vm:autoscaling:update.",
    "input": {
     "type": "object",
     "properties": {
@@ -719,7 +721,8 @@
       "description": "id (path)"
      },
      "capacity_rebalance": {
-      "type": "boolean"
+      "type": "boolean",
+      "description": "Has no effect. A group with subnets in several zones always evens out its members by itself; suspend the AZRebalance process to stop that."
      },
      "cooldown_seconds": {
       "type": "integer",
@@ -793,6 +796,14 @@
       "maxItems": 10,
       "description": "Replaces the whole set of target groups; an empty list takes the members out of all of them."
      },
+     "subnet_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "description": "Replaces the subnets new members launch in, all in the group's VPC. Subnets in two zones spread the group over both, moving one member at a time. Members in a removed subnet stay until a scale-in or start-instance-refresh."
+     },
      "az_distribution": {
       "type": "string",
       "description": "balanced_best_effort uses another zone when one has no room; balanced_only waits for room, to keep the zones even.",
@@ -831,6 +842,7 @@
      "termination_policy": "{termination_policy}",
      "launch_template_version": "{launch_template_version}",
      "target_group_ids": "{target_group_ids}",
+     "subnet_ids": "{subnet_ids}",
      "az_distribution": "{az_distribution}",
      "launch_template_id": "{launch_template_id}"
     },
