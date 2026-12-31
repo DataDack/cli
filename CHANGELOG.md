@@ -5,6 +5,19 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.4.5 - 2026-12-31
+
+Auto scaling groups can move to other subnets, and two zones are explained.
+
+### Added
+
+- `ddc autoscaling update-auto-scaling-group --subnet-ids` changes the subnets of a group. With subnets in two zones, the group moves one VM at a time until both zones have the same number.
+
+### Changed
+
+- The help of `ddc load-balancing create-load-balancer` says that subnets in two zones give a VM in each, sharing one address, at the same price.
+- The help of `--capacity-rebalance` says that it has no effect: a group with subnets in several zones evens itself out.
+
 ## 0.4.4 - 2026-12-31
 
 A new game gets a fair share of its server.
