@@ -5,6 +5,15 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.4.3 - 2026-12-31
+
+An upgrade gives a game server all of its new size.
+
+### Changed
+
+- `ddc gameservers upgrade-game-server` now also grows the disk to the size of the new plan, and the games on the server get the added memory and disk. A server whose disk is already bigger than the plan's can be upgraded too, and keeps its disk. The help says so.
+- `ddc gameservers resize-game-server-disk` shares the added disk between the games on the server.
+
 ## 0.4.2 - 2026-12-31
 
 Games start again by themselves after an upgrade.
