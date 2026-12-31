@@ -130,7 +130,7 @@
   "upgrade-game-server": {
     "summary": "Move a game server to a larger size",
     "paid": "The larger size costs more. The difference for the time already paid is charged to your wallet now.",
-    "description": "Move a game server to a larger size. Give --plan or --machine-type-id. The new size must have at least the vCPUs, memory and disk the server has now; it cannot be made smaller. The price difference is charged before anything changes. The server restarts. Every game on it is stopped and stays stopped: start each one again with game-power.",
+    "description": "Move a game server to a larger size. Give --plan or --machine-type-id. The new size must have at least the vCPUs, memory and disk the server has now; it cannot be made smaller. The price difference is charged before anything changes. The server restarts, so its games stop for a short time. The ones that were running start again by themselves.",
     "inputs": {
       "id": {
         "help": "Id of the game server, from list-game-servers."
@@ -148,7 +148,7 @@
   "resize-game-server-disk": {
     "summary": "Make a game server's disk larger",
     "paid": "The extra disk is charged to your wallet by the month.",
-    "description": "Make the disk of a game server larger. A disk can never be made smaller again. The server must be active and must have no snapshots. The server restarts. Every game on it is stopped and stays stopped: start each one again with game-power.",
+    "description": "Make the disk of a game server larger. A disk can never be made smaller again. The server must be active and must have no snapshots. The server restarts, so its games stop for a short time. The ones that were running start again by themselves.",
     "inputs": {
       "id": {
         "help": "Id of the game server, from list-game-servers."

@@ -5,6 +5,14 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.4.2 - 2026-12-31
+
+Games start again by themselves after an upgrade.
+
+### Changed
+
+- After `ddc gameservers upgrade-game-server` and `resize-game-server-disk`, the games that were running now start again by themselves. The help of both commands says so.
+
 ## 0.4.1 - 2026-12-31
 
 Suspended game servers can be switched back on.
