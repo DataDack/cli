@@ -5,6 +5,18 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.4.1 - 2026-12-31
+
+Suspended game servers can be switched back on.
+
+### Added
+
+- `ddc gameservers resume-game-server` starts a suspended game server again, with the games that were running.
+
+### Fixed
+
+- The help of `ddc gameservers suspend-game-server` says what a suspension does and what is still charged.
+
 ## 0.4.0 - 2026-12-30
 
 The CLI now covers every DataDack service: 16 new services with 488 commands.

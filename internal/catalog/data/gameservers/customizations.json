@@ -159,10 +159,20 @@
     }
   },
   "suspend-game-server": {
-    "summary": "Suspend a game server and stop its games",
+    "summary": "Switch a game server off",
     "destructive": true,
-    "not_paid": "changes no charge",
-    "description": "Suspend a game server. Every game on it is stopped and cannot be started again. Files and worlds are kept, and you keep paying for the server. There is no command to resume it; only support can do that. To stop one game for a while, use game-power instead.",
+    "not_paid": "stops the hourly charge for the machine",
+    "description": "Suspend a game server. Its games are stopped and the machine is switched off. Files and worlds are kept. With hourly billing you stop paying for the machine; extra disk, backups and a dedicated address are still charged. A monthly server is already paid for its month. Bring it back with resume-game-server. To stop one game for a while, use game-power instead.",
+    "inputs": {
+      "id": {
+        "help": "Id of the game server, from list-game-servers."
+      }
+    }
+  },
+  "resume-game-server": {
+    "summary": "Switch a suspended game server back on",
+    "paid": "Charges for the machine start again.",
+    "description": "Resume a suspended game server. The machine is switched on and the games that were running start again, which takes a few minutes. Charges for the machine start again from now. A monthly server that was suspended for an unpaid bill is charged for the rest of the month.",
     "inputs": {
       "id": {
         "help": "Id of the game server, from list-game-servers."

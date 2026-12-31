@@ -202,7 +202,7 @@
   {
    "name": "get-api-key-value",
    "sensitive": true,
-   "description": "Reveal the full secret value of an API key. A deliberate, separately logged call; only use it when the person needs the key. api_key_id comes from list-api-keys.",
+   "description": "Reveal the full secret value of an API key. A deliberate, separately logged call; only use it when the person needs the key. A read-only role cannot. IAM: serverless:apikeys:reveal. api_key_id comes from list-api-keys.",
    "input": {
     "type": "object",
     "properties": {

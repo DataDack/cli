@@ -485,8 +485,37 @@
    "destructive": true
   },
   {
+   "name": "resume-game-server",
+   "description": "Resume a suspended game server instance (id from list-game-servers): the machine is switched on and the games that were running start again. Billing for the machine starts again from now; one suspended for an unpaid monthly bill is charged for the rest of the month. IAM: gameservers:instances:update.",
+   "input": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "description": "id (path)"
+     },
+     "account_id": {
+      "type": "string",
+      "description": "Account to act in. Optional when you belong to one account; see list-my-accounts."
+     }
+    },
+    "required": [
+     "id"
+    ]
+   },
+   "method": "POST",
+   "request": {
+    "method": "POST",
+    "url": "/api/v1/gameservers/instances/{id}/resume",
+    "pick": "data"
+   },
+   "read_only": false,
+   "destructive": false,
+   "account": true
+  },
+  {
    "name": "suspend-game-server",
-   "description": "Suspend a game server instance (id from list-game-servers): it is marked suspended, every game on it is stopped, and the node refuses to start them again, even after a reboot. There is no resume tool here. Confirm with the person first. IAM: gameservers:instances:update.",
+   "description": "Suspend a game server instance (id from list-game-servers): its games are stopped, then the machine is switched off. An hourly machine stops being billed; extra disk, backups and a dedicated address still are, and a monthly machine stays paid for its month. Files and worlds are kept. It takes a minute or two; undo it with resume-game-server. Confirm with the person first. IAM: gameservers:instances:update.",
    "input": {
     "type": "object",
     "properties": {

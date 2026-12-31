@@ -102,6 +102,11 @@
         "resource": "game-server"
       }
     },
+    "resume-game-server": {
+      "id": {
+        "resource": "game-server"
+      }
+    },
     "suspend-game-server": {
       "id": {
         "resource": "game-server"
