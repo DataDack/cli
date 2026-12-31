@@ -5,6 +5,18 @@ so write it for the people who use the CLI. A release adds its section before
 its tag: `## 1.2.0 - 2026-12-25`, a line that sums it up, then what is Added,
 Changed or Fixed.
 
+## 0.4.4 - 2026-12-31
+
+A new game gets a fair share of its server.
+
+### Changed
+
+- `ddc gameservers add-game-to-server` and `order-game-server` now give a game memory and disk that fit the size of the server. Before, every game got its minimum memory and 1 GB of disk. `--memory-mb` and `--disk-mb` still set your own limits.
+
+### Fixed
+
+- Minecraft now uses the memory it gets from `upgrade-game-server`.
+
 ## 0.4.3 - 2026-12-31
 
 An upgrade gives a game server all of its new size.
